@@ -211,7 +211,6 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
         if(bannerRenderer != null) bannerRenderer.renderBanner(guiGraphics, this.guiLeft + x1, guiTop + y1, this.width, this.height, 60);
     }
     @Override
-    @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE, 256, 256);
         for (int i = 0; i < units; i++) {
@@ -240,7 +239,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
             if(ClientManager.ownFaction.maxNPCs > 0) npcs = npcs + "/" + ClientManager.ownFaction.maxNPCs;
             if(ClientManager.ownFaction.maxPlayers > 0) players = players + "/" + ClientManager.ownFaction.maxPlayers;
 
-            guiGraphics.text(font, this.getTitle().getString(), width / 2F - font.width(getTitle()) / 2F, guiTop + 5, 0xFF000000 | TextColor.fromLegacyFormat(ChatFormatting.values()[Math.floorMod(ClientManager.ownFaction.getTeamColor(), ChatFormatting.values().length)]).getValue(), false);
+            guiGraphics.text(font, this.getTitle().getString(), width / 2 - font.width(getTitle()) / 2, guiTop + 5, 0xFF000000 | TextColor.fromLegacyFormat(ChatFormatting.values()[Math.floorMod(ClientManager.ownFaction.getTeamColor(), ChatFormatting.values().length)]).getValue(), false);
 
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LEADER_CROWN, crownX, crownY, 0, 0, 16, 16, 16, 16);
 
