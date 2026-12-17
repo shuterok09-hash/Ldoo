@@ -118,11 +118,11 @@ public class RecruitsDiplomacyManager {
 
     public static Map<String, Map<String, RecruitsDiplomacyManager.DiplomacyStatus>> mapFromNbt(CompoundTag nbt) {
         Map<String, Map<String, RecruitsDiplomacyManager.DiplomacyStatus>> diplomacyMap = new HashMap<>();
-        for (String team : nbt.getAllKeys()) {
+        for (String team : nbt.keySet()) {
             CompoundTag teamTag = nbt.getCompoundOrEmpty(team);
             Map<String, DiplomacyStatus> relations = new HashMap<>();
-            for (String otherTeam : teamTag.getAllKeys()) {
-                byte statusByte = teamTag.getByte(otherTeam);
+            for (String otherTeam : teamTag.keySet()) {
+                byte statusByte = teamTag.getByte(otherTeam).orElse((byte) 0);
                 relations.put(otherTeam, DiplomacyStatus.fromByte(statusByte));
             }
             diplomacyMap.put(team, relations);
@@ -235,7 +235,7 @@ public class RecruitsDiplomacyManager {
 
     public static Map<UUID, String> embargoMapFromNbt(CompoundTag nbt) {
         Map<UUID, String> map = new HashMap<>();
-        for (String key : nbt.getAllKeys()) {
+        for (String key : nbt.keySet()) {
             String csv = nbt.getStringOr(key, "");
             if (!csv.isEmpty()) {
                 map.put(UUID.fromString(key), csv);
