@@ -195,7 +195,7 @@ public class RecruitsAdminCommands {
                         .then(Commands.literal("delete")
                                 .then(Commands.argument("Faction", StringArgumentType.greedyString())
                                         .executes((context) -> {
-                                            String userInput = StringArgumentType.getString(context, "Faction");
+                                            String userInput = StringArgumentType.getStringOr(context, "Faction", "");
                                             RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(userInput);
 
                                             if(faction == null) {

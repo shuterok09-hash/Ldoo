@@ -88,7 +88,7 @@ public class ClaimEvents {
         if(event.getLevel().isClientSide()) return;
 
         if(event.getEntity() instanceof ServerPlayer player){
-            ServerLevel overworld = player.serverLevel().getServer().overworld();
+            ServerLevel overworld = player.level().getServer().overworld();
             RecruitsPacketUtils.sendTo(player, new MessageToClientWorldMapIdentity(RecruitsWorldSaveData.get(overworld).getWorldId()));
             recruitsClaimManager.sendClaimsTo(player);
         }

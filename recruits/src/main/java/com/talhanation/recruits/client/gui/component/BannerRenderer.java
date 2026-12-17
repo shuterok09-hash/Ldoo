@@ -1,7 +1,5 @@
 package com.talhanation.recruits.client.gui.component;
 
-
-import com.talhanation.recruits.util.ItemStackNbtUtils;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,7 +33,7 @@ public class BannerRenderer {
             return;
         }
 
-        ItemStack itemStack = ItemStackNbtUtils.parseOptional(
+        ItemStack itemStack = ItemStack.parseOptional(
                 Minecraft.getInstance().level.registryAccess(), faction.getBanner()
         );
         this.bannerItem = itemStack.getItem() instanceof BannerItem ? itemStack : ItemStack.EMPTY;

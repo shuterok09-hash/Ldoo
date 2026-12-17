@@ -45,7 +45,7 @@ public class MessageTransferRoute implements Message<MessageTransferRoute> {
         RecruitsRoute route = RecruitsRoute.fromNBT(routeNBT);
         if (route == null) return;
 
-        ServerPlayer target = sender.serverLevel().getServer().getPlayerList().getPlayer(targetPlayerUUID);
+        ServerPlayer target = sender.level().getServer().getPlayerList().getPlayer(targetPlayerUUID);
         if (target == null) return;
         RecruitsPacketUtils.sendTo(target, new MessageToClientReceiveRoute(route.toNBT()));
     }
