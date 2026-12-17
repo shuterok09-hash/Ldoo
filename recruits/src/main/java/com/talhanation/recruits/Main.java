@@ -40,7 +40,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -241,7 +241,7 @@ public class Main {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder : ModEntityTypes.ENTITY_TYPES.getEntries()) {
-            event.registerEntity(Capabilities.ItemHandler.ENTITY, (EntityType) holder.get(), (entity, context) -> ((AbstractInventoryEntity) entity).getItemHandler());
+            event.registerEntity(Capabilities.Item.ENTITY, (EntityType) holder.get(), (entity, context) -> ((AbstractInventoryEntity) entity).getItemHandler());
         }
     }
 
@@ -323,7 +323,7 @@ public class Main {
     // Forge SimpleChannel replacement, so all Main.SIMPLE_CHANNEL.sendToServer(...) calls stay as they are
     public static class SimpleChannel {
         public void sendToServer(CustomPacketPayload message) {
-            PacketDistributor.sendToServer(message);
+            ClientPacketDistributor.sendToServer(message);
         }
     }
 }
