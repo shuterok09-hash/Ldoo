@@ -297,10 +297,10 @@ for path in ROOT.rglob("*.java"):
     )
 
     # CompoundTag's typed getters now return Optional<T>.
-    source = re.sub(r"\b(\w+)\.getList\(([^,()]+),\s*\d+\)",
-                    r"\1.getListOrEmpty(\2)", source)
-    source = re.sub(r"\b(\w+)\.getCompound\(([^)]+)\)",
-                    r"\1.getCompoundOrEmpty(\2)", source)
+    source = re.sub(r"\.getList\(([^,()]+),\s*\d+\)",
+                    r".getListOrEmpty(\1)", source)
+    source = re.sub(r"\.getCompound\(([^)]+)\)",
+                    r".getCompoundOrEmpty(\1)", source)
     source = re.sub(r"\b(\w+)\.getInt\(([^)]+)\)",
                     r"\1.getIntOr(\2, 0)", source)
     source = re.sub(r"\b(\w+)\.getLong\(([^)]+)\)",
@@ -324,6 +324,7 @@ for path in ROOT.rglob("*.java"):
 
     # Generic Object casts from CFR are not accepted by the new typed ListTag.
     source = source.replace(".add((Object)", ".add(")
+    source = source.replace(".orElse(new int[0]).orElse(new int[4])", ".orElse(new int[4])")
 
     if "UUIDUtil." in source and "import net.minecraft.core.UUIDUtil;" not in source:
         match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
