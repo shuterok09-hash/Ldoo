@@ -37,10 +37,12 @@ public abstract class RecruitsScreenBase extends Screen{
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        this.extractTransparentBackground(guiGraphics);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        // 1.20.1 drew the dimmed background (renderBackground(GuiGraphicsExtractor)) and then the screen texture.
-        // Since 1.20.2 Screen#render calls renderBackground(GuiGraphicsExtractor, int, int, float) (the texture) itself.
-        renderTransparentBackground(guiGraphics);
         super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         renderForeground(guiGraphics, mouseX, mouseY, delta);
     }
