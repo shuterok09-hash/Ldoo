@@ -1245,3 +1245,77 @@ patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambd
     ensure_import(ensure_import(s, "import net.minecraft.core.registries.BuiltInRegistries;"),
                   "import net.minecraft.resources.Identifier;"))
 
+
+
+# Compiler pass follow-up: close the remaining typed-collection and banner compatibility errors.
+patch_java_file("com/diego/recruitsvillages/compat/EpicKnightsCompat.java", lambda s:
+    re.sub(
+        r"            int index;\s*switch \(slot\) \{[\s\S]*?            \}",
+        """            int index = switch (slot) {
+                case HEAD -> 0;
+                case CHEST -> 1;
+                case LEGS -> 2;
+                case FEET -> 3;
+                default -> -1;
+            };""",
+        s,
+        count=1
+    ))
+
+patch_java_file("com/diego/recruitsvillages/war/WarManager.java", lambda s:
+    ensure_import(s, "import net.minecraft.world.item.ItemStack;"))
+
+def fix_recruits_faction_bridge(source: str) -> str:
+    source = ensure_import(source, "import net.minecraft.core.component.DataComponents;")
+    source = ensure_import(source, "import net.minecraft.world.item.component.CustomData;")
+    source = source.replace("Object candidate = base;", "String candidate = base;")
+    source = source.replace("(String)candidate", "candidate")
+    source = source.replace(
+        'Item bannerItem = (Item)BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", base.getName() + "_banner"));',
+        'Item bannerItem = BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", base.getName() + "_banner")).map(reference -> reference.value()).orElseGet(() -> BuiltInRegistries.ITEM.get(Identifier.parse("minecraft:white_banner")).map(reference -> reference.value()).orElseThrow());'
+    )
+    source = source.replace(
+        "ItemStack stack = new ItemStack((ItemLike)(bannerItem != Items.AIR ? bannerItem : Items.WHITE_BANNER));",
+        "ItemStack stack = new ItemStack(bannerItem);"
+    )
+    source = source.replace(
+        '        stack.getOrCreateTag().put("BlockEntityTag", (Tag)blockEntityTag);\n        return stack.serializeNBT();',
+        '        CompoundTag tag = new CompoundTag();\n'
+        '        tag.put("BlockEntityTag", blockEntityTag);\n'
+        '        CompoundTag serialized = new CompoundTag();\n'
+        '        serialized.putString("id", BuiltInRegistries.ITEM.getKey(bannerItem).toString());\n'
+        '        serialized.putByte("Count", (byte)1);\n'
+        '        serialized.put("tag", tag);\n'
+        '        return serialized;'
+    )
+    return source
+patch_java_file("com/diego/recruitsvillages/faction/RecruitsFactionBridge.java", fix_recruits_faction_bridge)
+
+patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
+    s.replace("return type == entityType(\"minecraft:cow\") ? SoundEvents.COW_DEATH : SoundEvents.SHEEP_DEATH;",
+              'return type == entityType("minecraft:cow")\n'
+              '                ? BuiltInRegistries.SOUND_EVENT.get(Identifier.parse("minecraft:entity.cow.death")).map(reference -> reference.value()).orElse(SoundEvents.SHEEP_DEATH)\n'
+              '                : SoundEvents.SHEEP_DEATH;'))
+
+patch_java_file("com/diego/recruitsvillages/materialize/MaterializationManager.java", lambda s:
+    s.replace("for (Mob w : (List)entry.getValue())", "for (Mob w : (List<Mob>)entry.getValue())")
+     .replace("for (Mob stray : (List)e.getValue())", "for (Mob stray : (List<Mob>)e.getValue())"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/FactionLedger.java", lambda s:
+    ensure_import(s, "import java.util.List;"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/TownHallLectern.java", lambda s:
+    ensure_import(s, "import java.util.List;"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/Shields.java", lambda s:
+    s.replace("CustomData.update(DataComponents.CUSTOM_DATA, shield, tag -> tag.put(\"BlockEntityTag\", (Tag)arms));",
+              "CustomData.update(DataComponents.CUSTOM_DATA, shield, customData -> customData.put(\"BlockEntityTag\", (Tag)arms));"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/StructurePlacer.java", lambda s:
+    s.replace("getMaxBuildHeight()", "getMaxY()")
+     .replace("(Boolean)e.get()", "(Boolean)e.getValue()")
+     .replace("(List)RecruitsVillagesConfig.HOUSE_VARIANTS.get()", "(List<String>)RecruitsVillagesConfig.HOUSE_VARIANTS.get()")
+     .replace("(List)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()", "(List<String>)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()")
+     .replace("(List)RecruitsVillagesConfig.MINE_VARIANTS.get()", "(List<String>)RecruitsVillagesConfig.MINE_VARIANTS.get()")
+     .replace("(List)RecruitsVillagesConfig.TEMPLATE_FACING.get()", "(List<String>)RecruitsVillagesConfig.TEMPLATE_FACING.get()"))
+
