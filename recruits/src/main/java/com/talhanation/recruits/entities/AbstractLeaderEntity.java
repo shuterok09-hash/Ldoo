@@ -44,9 +44,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.*;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
 
 public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity implements ICompanion {
     private static final EntityDataAccessor<Integer> WAYPOINT_INDEX = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);

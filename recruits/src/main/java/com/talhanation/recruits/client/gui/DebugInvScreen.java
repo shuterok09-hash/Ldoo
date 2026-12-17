@@ -26,7 +26,6 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import org.lwjgl.glfw.GLFW;
 
 
-import org.lwjgl.glfw.GLFW;
 import java.text.DecimalFormat;
 
 @OnlyIn(Dist.CLIENT)
