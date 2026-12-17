@@ -1,14 +1,15 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+
+
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.talhanation.recruits.Main;
-import com.talhanation.recruits.client.gui.component.RecruitsMultiLineEditBox;
 import com.talhanation.recruits.entities.MessengerEntity;
 import com.talhanation.recruits.network.MessageAnswerMessenger;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -20,7 +21,7 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/professions/blank_gui.png");
     private final Player player;
     private final MessengerEntity messenger;
-    private RecruitsMultiLineEditBox textFieldMessage;
+    private MultiLineEditBox textFieldMessage;
 
     private final String message;
 
@@ -37,9 +38,9 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
     @Override
     protected void init() {
         super.init();
-        this.textFieldMessage = new RecruitsMultiLineEditBox(font, guiLeft + 3, guiTop + ySize - 215, 186, 165, Component.empty(), Component.empty());
+        this.textFieldMessage = MultiLineEditBox.builder().setX(guiLeft + 3).setY(guiTop + ySize - 215).setPlaceholder(Component.empty()).setShowBackground(false).build(font, 186, 165, Component.empty());
         this.textFieldMessage.setValue(message);
-        this.textFieldMessage.setEnableEditing(false);
+        this.textFieldMessage.active = false;
 
         addRenderableWidget(textFieldMessage);
 
@@ -49,8 +50,8 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
         super.tick();
     }
 
-    public boolean mouseClicked(double p_100753_, double p_100754_, int p_100755_) {
-        return super.mouseClicked(p_100753_, p_100754_, p_100755_);
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void setOKButton() {
@@ -71,11 +72,8 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
 
 
     @Override
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
     }
 
     @Override
@@ -98,7 +96,7 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
         guiGraphics.text(font, "Time: " + time + unit, guiLeft + 130, guiTop + 9, fontColor, false);
 
         if(!messenger.getMainHandItem().isEmpty()){
-            guiGraphics.renderFakeItem(messenger.getMainHandItem(), guiLeft + 120, guiTop + ySize - 48);
+            guiGraphics.fakeItem(messenger.getMainHandItem(), guiLeft + 120, guiTop + ySize - 48);
             guiGraphics.itemDecorations(font, messenger.getMainHandItem(),guiLeft + 120, guiTop + ySize - 48);
         }
     }

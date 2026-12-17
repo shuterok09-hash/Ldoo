@@ -156,8 +156,8 @@ public class FactionEvents {
             PlayerTeam newTeam = scoreboard.addPlayerTeam(teamName);
             newTeam.setDisplayName(Component.literal(displayName));
 
-            TeamColor scoreboardColor = TeamColor.byName(color.getName());
-            newTeam.setColor(scoreboardColor == null ? TeamColor.WHITE : scoreboardColor);
+            TeamColor scoreboardColor = TeamColor.byName(color.name().toLowerCase(Locale.ROOT));
+            newTeam.setColor(Optional.ofNullable(scoreboardColor == null ? TeamColor.WHITE : scoreboardColor));
             newTeam.setAllowFriendlyFire(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamFriendlyFireSetting.get());
             newTeam.setSeeFriendlyInvisibles(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamSeeFriendlyInvisibleSetting.get());
 
@@ -287,7 +287,7 @@ public class FactionEvents {
             recruitsFaction.setMaxNPCsPerPlayer(editedTeam.getMaxNPCsPerPlayer());
 
             playerTeam.setDisplayName(Component.literal(editedTeam.getTeamDisplayName()));
-            playerTeam.setColor(TeamColor.VALUES.get(Math.floorMod(editedTeam.getTeamColor(), TeamColor.VALUES.size())));
+            playerTeam.setColor(Optional.of(TeamColor.VALUES.get(Math.floorMod(editedTeam.getTeamColor(), TeamColor.VALUES.size()))));
 
 
             for(RecruitsClaim claim : ClaimEvents.recruitsClaimManager.getAllClaims()){
@@ -716,7 +716,7 @@ public class FactionEvents {
                         PlayerTeam newTeam = scoreboard.addPlayerTeam(teamName);
                         newTeam.setDisplayName(Component.literal(teamName));
 
-                        newTeam.setColor(Objects.requireNonNull(TeamColor.byName(color)));
+                        newTeam.setColor(Optional.ofNullable(TeamColor.byName(color)).or(() -> Optional.of(TeamColor.WHITE)));
                         newTeam.setAllowFriendlyFire(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamFriendlyFireSetting.get());
                         newTeam.setSeeFriendlyInvisibles(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamSeeFriendlyInvisibleSetting.get());
 

@@ -1,6 +1,8 @@
 package com.talhanation.recruits;
 
 
+
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.config.RecruitsServerConfig;
@@ -95,7 +97,7 @@ public class VillagerEvents {
     public void onVillagerLivingUpdate(EntityTickEvent.Pre event) {
         Entity entity = event.getEntity();
         if (entity instanceof Villager villager) {
-            VillagerProfession profession = villager.getVillagerData().getProfession();
+            VillagerProfession profession = villager.getVillagerData().profession().value();
 
             if(entitiesByProfession.containsKey(profession)) {
                 EntityType<? extends AbstractRecruitEntity> recruitType = entitiesByProfession.get(profession);
@@ -165,7 +167,7 @@ public class VillagerEvents {
     }
 
     private static void createRecruit(Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level(), EntitySpawnReason.CONVERSION);
         if (abstractRecruit != null) {
             abstractRecruit.copyPosition(villager);
 
@@ -195,7 +197,7 @@ public class VillagerEvents {
 
     public static void createNobleVillager(Villager villager){
         Level level = villager.level();
-        VillagerNobleEntity nobleEntity = ModEntityTypes.VILLAGER_NOBLE.get().create(level);
+        VillagerNobleEntity nobleEntity = ModEntityTypes.VILLAGER_NOBLE.get().create(level, EntitySpawnReason.CONVERSION);
 
         if (nobleEntity != null && !level.isClientSide()){
             nobleEntity.copyPosition(villager);
@@ -220,7 +222,7 @@ public class VillagerEvents {
 
             Optional<GlobalPos> meetingMemory = villager.getBrain().getMemory(MemoryModuleType.MEETING_POINT);
             if(meetingMemory.isPresent()){
-                nobleEntity.setHoldPos(meetingMemory.get().pos().getCenter());
+                nobleEntity.setHoldPos(Vec3.atCenterOf(meetingMemory.get().pos()));
 
             }
 
@@ -233,7 +235,7 @@ public class VillagerEvents {
     }
 
     public static void createHiredRecruitFromVillager(ServerLevel serverLevel, Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level(), EntitySpawnReason.CONVERSION);
         if(abstractRecruit == null) return;
 
         abstractRecruit.initSpawn();
@@ -271,7 +273,7 @@ public class VillagerEvents {
     }
 
     public static void spawnHiredRecruit(ServerLevel serverLevel, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(player.level());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(player.level(), EntitySpawnReason.CONVERSION);
         if(abstractRecruit == null) return;
 
         abstractRecruit.initSpawn();
@@ -295,7 +297,7 @@ public class VillagerEvents {
 
 
     private static void createRecruitIronGolem(LivingEntity entity){
-        RecruitEntity recruit = ModEntityTypes.RECRUIT.get().create(entity.level());
+        RecruitEntity recruit = ModEntityTypes.RECRUIT.get().create(entity.level(), EntitySpawnReason.CONVERSION);
         IronGolem villager = (IronGolem) entity;
         recruit.copyPosition(villager);
 
@@ -308,7 +310,7 @@ public class VillagerEvents {
     }
 
     private void createRecruitShieldmanIronGolem(LivingEntity entity){
-        RecruitShieldmanEntity recruitShieldman = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(entity.level());
+        RecruitShieldmanEntity recruitShieldman = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(entity.level(), EntitySpawnReason.CONVERSION);
         IronGolem villager = (IronGolem) entity;
         recruitShieldman.copyPosition(villager);
 
@@ -320,7 +322,7 @@ public class VillagerEvents {
     }
 
     private static void createBowmanIronGolem(LivingEntity entity){
-        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(entity.level());
+        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(entity.level(), EntitySpawnReason.CONVERSION);
         IronGolem villager = (IronGolem) entity;
         bowman.copyPosition(villager);
 
@@ -332,7 +334,7 @@ public class VillagerEvents {
     }
 
     private static void createCrossbowmanIronGolem(LivingEntity entity){
-        CrossBowmanEntity crossBowmanEntity = ModEntityTypes.CROSSBOWMAN.get().create(entity.level());
+        CrossBowmanEntity crossBowmanEntity = ModEntityTypes.CROSSBOWMAN.get().create(entity.level(), EntitySpawnReason.CONVERSION);
         IronGolem villager = (IronGolem) entity;
         crossBowmanEntity.copyPosition(villager);
 
@@ -389,8 +391,10 @@ public class VillagerEvents {
     }
 
     public static RecruitEntity createGuardLeader(BlockPos upPos, String name, ServerLevel world, Random random){
-        RecruitEntity patrolLeader = ModEntityTypes.RECRUIT.get().create(world);
-        patrolLeader.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        RecruitEntity patrolLeader = ModEntityTypes.RECRUIT.get().create(world, EntitySpawnReason.PATROL);
+        patrolLeader.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        patrolLeader.setYRot(random.nextFloat() * 360 - 180F);
+        patrolLeader.setXRot(0.0F);
         patrolLeader.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         setGuardLeaderEquipment(patrolLeader);
         patrolLeader.setPersistenceRequired();
@@ -438,8 +442,10 @@ public class VillagerEvents {
     }
 
     private static void createGuardRecruit(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
-        RecruitEntity recruitEntity = ModEntityTypes.RECRUIT.get().create(world);
-        recruitEntity.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        RecruitEntity recruitEntity = ModEntityTypes.RECRUIT.get().create(world, EntitySpawnReason.PATROL);
+        recruitEntity.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        recruitEntity.setYRot(random.nextFloat() * 360 - 180F);
+        recruitEntity.setXRot(0.0F);
         recruitEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         recruitEntity.setPersistenceRequired();
         recruitEntity.setEquipment();
@@ -460,8 +466,10 @@ public class VillagerEvents {
     }
 
     private static void createGuardBowman(BlockPos upPos, RecruitEntity patrolLeader, ServerLevel world, Random random) {
-        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(world);
-        bowman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(world, EntitySpawnReason.PATROL);
+        bowman.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        bowman.setYRot(random.nextFloat() * 360 - 180F);
+        bowman.setXRot(0.0F);
         bowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         bowman.setEquipment();
         bowman.setPersistenceRequired();
@@ -481,8 +489,10 @@ public class VillagerEvents {
     }
 
     private static void createGuardShieldman(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
-        RecruitShieldmanEntity shieldmanEntity = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(world);
-        shieldmanEntity.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        RecruitShieldmanEntity shieldmanEntity = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(world, EntitySpawnReason.PATROL);
+        shieldmanEntity.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        shieldmanEntity.setYRot(random.nextFloat() * 360 - 180F);
+        shieldmanEntity.setXRot(0.0F);
         shieldmanEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         shieldmanEntity.setEquipment();
         shieldmanEntity.setPersistenceRequired();
@@ -502,8 +512,10 @@ public class VillagerEvents {
     }
 
     private static void createGuardHorseman(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
-        HorsemanEntity horseman = ModEntityTypes.HORSEMAN.get().create(world);
-        horseman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        HorsemanEntity horseman = ModEntityTypes.HORSEMAN.get().create(world, EntitySpawnReason.PATROL);
+        horseman.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        horseman.setYRot(random.nextFloat() * 360 - 180F);
+        horseman.setXRot(0.0F);
         horseman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         horseman.setEquipment();
         horseman.setPersistenceRequired();
@@ -523,8 +535,10 @@ public class VillagerEvents {
     }
 
     private static void createGuardNomad(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
-        NomadEntity nomad = ModEntityTypes.NOMAD.get().create(world);
-        nomad.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        NomadEntity nomad = ModEntityTypes.NOMAD.get().create(world, EntitySpawnReason.PATROL);
+        nomad.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        nomad.setYRot(random.nextFloat() * 360 - 180F);
+        nomad.setXRot(0.0F);
         nomad.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         nomad.setEquipment();
         nomad.setPersistenceRequired();
@@ -544,8 +558,10 @@ public class VillagerEvents {
     }
 
     private static void createPatrolCrossbowman(BlockPos upPos, RecruitEntity patrolLeader, ServerLevel world, Random random) {
-        CrossBowmanEntity crossBowman = ModEntityTypes.CROSSBOWMAN.get().create(world);
-        crossBowman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        CrossBowmanEntity crossBowman = ModEntityTypes.CROSSBOWMAN.get().create(world, EntitySpawnReason.PATROL);
+        crossBowman.setPos(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D);
+        crossBowman.setYRot(random.nextFloat() * 360 - 180F);
+        crossBowman.setXRot(0.0F);
         crossBowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         crossBowman.setEquipment();
         crossBowman.setPersistenceRequired();

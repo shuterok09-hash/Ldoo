@@ -3,6 +3,8 @@ package com.talhanation.recruits.entities;
 
 
 
+
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -139,11 +141,11 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         this.arrivedWaitTimer = nbt.getIntOr("arrivedWaitTimer", 0);
         this.treatyNotAccepted = nbt.getBooleanOr("treatyNotAccepted", false);
         this.targetPlayerOpened = nbt.getBooleanOr("targetPlayerOpened", false);
-        if(nbt.contains("state")){
+        if(nbt.getInt("state").isPresent()){
             this.setMessengerState(MessengerState.fromIndex(nbt.getIntOr("state", 0)));
         }
 
-        if (nbt.contains("initialPosX")) {
+        if (nbt.getInt("initialPosX").isPresent()) {
             this.initialPos = new BlockPos(
                     nbt.getIntOr("initialPosX", 0),
                     nbt.getIntOr("initialPosY", 0),
@@ -187,7 +189,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
 
     @Override
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
-        if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
+        if((itemStack.is(ItemTags.SWORDS) && this.getMatchingItem(item -> item.is(ItemTags.SWORDS)) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
@@ -322,7 +324,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     public void start(){
         if(!this.level().isClientSide()){
             this.initialPos = this.getOnPos();
-            ServerLevel serverLevel = (ServerLevel) getCommandSenderWorld();
+            ServerLevel serverLevel = (ServerLevel) level();
 
             MinecraftServer server = serverLevel.getServer();
             ServerPlayer targetPlayer = server.getPlayerList().getPlayer(this.getTargetPlayerInfo().getUUID());
