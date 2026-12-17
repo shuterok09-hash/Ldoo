@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -29,6 +29,17 @@ jobs:
           curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-9.2.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-9.2.1/bin" >> "$GITHUB_PATH"
+
+      - name: Migrate legacy Forge APIs
+        run: |
+          python3 tools/port_migrate.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Migrate legacy Forge event and registry APIs to NeoForge"
+            git push origin HEAD:port/26.2-neoforge
+          fi
 
       - name: Compile Java sources
         run: gradle --no-daemon --stacktrace compileJava
