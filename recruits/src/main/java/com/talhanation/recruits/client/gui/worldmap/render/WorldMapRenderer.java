@@ -239,23 +239,6 @@ public final class WorldMapRenderer {
 
 
 
-    private static void appendQuad(
-            BufferBuilder buffer,
-            Matrix4f matrix,
-            double x1,
-            double z1,
-            double x2,
-            double z2,
-            float u1,
-            float v1,
-            float u2,
-            float v2) {
-        buffer.addVertex(matrix, (float) x1, (float) z2, 0.0F).setUv(u1, v2);
-        buffer.addVertex(matrix, (float) x2, (float) z2, 0.0F).setUv(u2, v2);
-        buffer.addVertex(matrix, (float) x2, (float) z1, 0.0F).setUv(u2, v1);
-        buffer.addVertex(matrix, (float) x1, (float) z1, 0.0F).setUv(u1, v1);
-    }
-
     private static float getMapBrightness() {
         if (!RecruitsClientConfig.WorldMapNightShading.get()) {
             return 1.0F;
