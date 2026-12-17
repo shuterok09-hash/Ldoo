@@ -4,7 +4,9 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.ai.NomadAttackAI;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
 import net.minecraft.util.Util;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -45,13 +47,13 @@ public class NomadEntity extends BowmanEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putBoolean("hadHorse", this.getHadHorse());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setHadHorse(nbt.getBooleanOr("hadHorse", false));
         //this.reassessWeaponGoal();
@@ -115,7 +117,7 @@ public class NomadEntity extends BowmanEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!getHadHorse() && (RecruitsServerConfig.RecruitHorseUnitsHorse.get() || isPatrol)){
+        if (this.level() instanceof ServerLevel serverLevel && !getHadHorse() && (RecruitsServerConfig.RecruitHorseUnitsHorse.get() || isPatrol)){
             boolean hasHorse = this.getVehicle() != null && this.getVehicle() instanceof AbstractHorse;
             if (!hasHorse){
                 boolean isDesert = this.getBiome() == 0;
@@ -138,7 +140,7 @@ public class NomadEntity extends BowmanEntity {
 
                     Variant variant = Util.getRandom(Variant.values(), this.getRandom());
                     Markings markings = Util.getRandom(Markings.values(), this.getRandom());
-                    horse.setVariantAndMarkings(variant, markings);
+                    horse.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, new Horse.HorseGroupData(variant));
 
                     this.startRiding(horse);
                     this.getCommandSenderWorld().addFreshEntity(horse);
@@ -153,11 +155,11 @@ public class NomadEntity extends BowmanEntity {
     public void aiStep() {
         super.aiStep();
         this.getCommandSenderWorld().getProfiler().push("looting");
-        if (!this.getCommandSenderWorld().isClientSide() && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.getCommandSenderWorld(), this)) {
+        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.getCommandSenderWorld(), this)) {
             this.getCommandSenderWorld().getEntitiesOfClass(
                     ItemEntity.class,
                     this.getBoundingBox().inflate(2.5D, 2.5D, 2.5D),
-                    (itemEntity) -> !itemEntity.isRemoved() && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(itemEntity.getItem())
+                    (itemEntity) -> !itemEntity.isRemoved() && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(serverLevel, itemEntity.getItem())
             ).forEach((this::pickUpItem));
         }
 
