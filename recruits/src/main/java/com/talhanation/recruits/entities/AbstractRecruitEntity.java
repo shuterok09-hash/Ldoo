@@ -498,7 +498,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
 
-        if(input.getInt("despawnTimer").isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
+        if(input.getIntOr("despawnTimer", 0).isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
         else this.despawnTimer = -1;//fixes random recruits disappearing
 
         this.setXpLevel(input.getIntOr("Level", 0));
@@ -529,7 +529,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         this.isInFormation = input.getBooleanOr("isInFormation", false);
         this.holdFormation = input.getBooleanOr("holdFormation", false);
 
-        if(input.getInt("paymentTimer").isPresent()){
+        if(input.getIntOr("paymentTimer", 0).isPresent()){
             this.paymentTimer = (input.getIntOr("paymentTimer", 0));
         }
         else{
@@ -544,7 +544,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                     input.getDoubleOr("HoldPosZ", 0.0)));
         }
 
-        if (input.getInt("MovePosX").isPresent() && input.getInt("MovePosY").isPresent() && input.getInt("MovePosZ").isPresent()) {
+        if (input.getIntOr("MovePosX", 0).isPresent() && input.getIntOr("MovePosY", 0).isPresent() && input.getIntOr("MovePosZ", 0).isPresent()) {
             this.setShouldMovePos(input.getBooleanOr("ShouldMovePos", false));
             this.setMovePos(new BlockPos (
                     input.getIntOr("MovePosX", 0),
@@ -572,7 +572,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
             this.setUpkeepUUID(uuid);
         }
 
-        if (input.getInt("UpkeepPosX").isPresent() && input.getInt("UpkeepPosY").isPresent() && input.getInt("UpkeepPosZ").isPresent()) {
+        if (input.getIntOr("UpkeepPosX", 0).isPresent() && input.getIntOr("UpkeepPosY", 0).isPresent() && input.getIntOr("UpkeepPosZ", 0).isPresent()) {
             this.setUpkeepPos(new BlockPos (
                     input.getIntOr("UpkeepPosX", 0),
                     input.getIntOr("UpkeepPosY", 0),
@@ -584,11 +584,11 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         if(this.level().isClientSide()) return;
 
-        Optional<Integer> legacyGroupIndex = input.getInt("Group");
+        Optional<Integer> legacyGroupIndex = input.getIntOr("Group", 0);
         if (legacyGroupIndex.isPresent()) {
             RecruitEvents.handleGroupBackwardCompatibility(this, legacyGroupIndex.get());
         } else {
-            input.getIntArray("Group").ifPresent(uuidArray -> this.setGroupUUID(UUIDUtil.uuidFromIntArray(uuidArray)));
+            input.getIntArray("Group").orElse(new int[4]).ifPresent(uuidArray -> this.setGroupUUID(UUIDUtil.uuidFromIntArray(uuidArray)));
         }
     }
 
