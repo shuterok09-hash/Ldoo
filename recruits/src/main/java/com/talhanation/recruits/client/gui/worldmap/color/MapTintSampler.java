@@ -6,14 +6,14 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 
-public final class MapTintSampler implements BlockAndTintGetter, MapTintStateOverride {
+public final class MapTintSampler implements BlockAndLightGetter, MapTintStateOverride {
     private static final int MAX_BIOME_CACHE_ENTRIES = 16_384;
     private static final int NO_BIOME_COLOR = Integer.MIN_VALUE + 1;
     private static final int BIOME_COLOR_CACHE_MISS = Integer.MIN_VALUE;
@@ -56,7 +56,7 @@ public final class MapTintSampler implements BlockAndTintGetter, MapTintStateOve
         if (tintState != null) return tintState;
 
         ClientLevel level = level();
-        return level == null ? null : level.getBlockState(pos);
+        return level == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : level.getBlockState(pos);
     }
 
     @Override
@@ -64,10 +64,9 @@ public final class MapTintSampler implements BlockAndTintGetter, MapTintStateOve
         if (tintState != null) return tintState.getFluidState();
 
         ClientLevel level = level();
-        return level == null ? null : level.getFluidState(pos);
+        return level == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState().getFluidState() : level.getFluidState(pos);
     }
 
-    @Override
     public float getShade(Direction direction, boolean shade) {
         return 1.0f;
     }
@@ -85,12 +84,11 @@ public final class MapTintSampler implements BlockAndTintGetter, MapTintStateOve
     }
 
     @Override
-    public int getMinBuildHeight() {
+    public int getMinY() {
         ClientLevel level = level();
-        return level == null ? 0 : level.getMinBuildHeight();
+        return level == null ? 0 : level.getMinY();
     }
 
-    @Override
     public int getBlockTint(BlockPos pos, ColorResolver resolver) {
         if (context == null) return NO_BIOME_COLOR;
 

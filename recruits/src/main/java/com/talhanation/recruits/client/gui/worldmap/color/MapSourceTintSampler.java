@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.FluidState;
 /**
  * Small BlockAndTintGetter wrapper for saved map samples.
  */
-public final class MapSourceTintSampler implements BlockAndTintGetter, MapTintStateOverride {
+public final class MapSourceTintSampler implements BlockAndLightGetter, MapTintStateOverride {
     private static final int NO_BIOME_COLOR = Integer.MIN_VALUE + 1;
 
     private final ClientLevel level;
@@ -51,7 +51,6 @@ public final class MapSourceTintSampler implements BlockAndTintGetter, MapTintSt
         return getBlockState(pos).getFluidState();
     }
 
-    @Override
     public float getShade(Direction direction, boolean shade) {
         return 1.0F;
     }
@@ -67,11 +66,10 @@ public final class MapSourceTintSampler implements BlockAndTintGetter, MapTintSt
     }
 
     @Override
-    public int getMinBuildHeight() {
-        return level.getMinBuildHeight();
+    public int getMinY() {
+        return level.getMinY();
     }
 
-    @Override
     public int getBlockTint(BlockPos pos, ColorResolver resolver) {
         int x = pos.getX();
         int z = pos.getZ();

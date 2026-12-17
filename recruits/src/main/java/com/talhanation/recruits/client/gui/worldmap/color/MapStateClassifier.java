@@ -1,7 +1,5 @@
 package com.talhanation.recruits.client.gui.worldmap.color;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
@@ -42,7 +40,7 @@ public final class MapStateClassifier {
         if (block == Blocks.GLASS || block == Blocks.GLASS_PANE) return false;
 
         if (block instanceof HalfTransparentBlock) return true;
-        return hasTranslucentRenderType(state);
+        return false;
     }
 
     public static float getTransparentOverlayAlpha(BlockState state) {
@@ -87,14 +85,6 @@ public final class MapStateClassifier {
         }
 
         return state.getRenderShape() != RenderShape.INVISIBLE;
-    }
-
-    private static boolean hasTranslucentRenderType(BlockState state) {
-        try {
-            return ItemBlockRenderTypes.getRenderLayers(state).contains(RenderType.translucent());
-        } catch (RuntimeException ignored) {
-            return false;
-        }
     }
 
     private record StateTraits(boolean renderable, boolean transparentOverlay) {}
