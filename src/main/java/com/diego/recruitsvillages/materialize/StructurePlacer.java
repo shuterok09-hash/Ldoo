@@ -955,11 +955,11 @@ public final class StructurePlacer {
         if (StructurePlacer.blocked(x, z, walls)) {
             return;
         }
-        if (y - 1 <= level.getMinY() || y >= level.getMaxBuildHeight()) {
+        if (y - 1 <= level.getMinY() || y >= level.getMaxY()) {
             return;
         }
         int clear = 0;
-        for (int hy = y; hy < y + 3 + dig && hy < level.getMaxBuildHeight(); ++hy) {
+        for (int hy = y; hy < y + 3 + dig && hy < level.getMaxY(); ++hy) {
             BlockPos p2 = new BlockPos(x, hy, z);
             BlockState st = level.getBlockState(p2);
             if (st.isAir()) {
@@ -982,7 +982,7 @@ public final class StructurePlacer {
     public static String templateOf(StructureSlot slot) {
         List upgraded;
         if (slot.getType().equals("mine")) {
-            List levels = (List)RecruitsVillagesConfig.MINE_VARIANTS.get();
+            List levels = (List<String>)RecruitsVillagesConfig.MINE_VARIANTS.get();
             if (levels.isEmpty()) {
                 return slot.getType();
             }
@@ -992,7 +992,7 @@ public final class StructurePlacer {
         if (!slot.getType().equals("house")) {
             return slot.getType();
         }
-        List variants = (List)RecruitsVillagesConfig.HOUSE_VARIANTS.get();
+        List variants = (List<String>)RecruitsVillagesConfig.HOUSE_VARIANTS.get();
         if (variants.isEmpty()) {
             return slot.getType();
         }
@@ -1000,7 +1000,7 @@ public final class StructurePlacer {
             slot.setVariant(new Random(slot.getId().getMostSignificantBits()).nextInt(variants.size()));
         }
         int design = Math.floorMod(slot.getVariant(), variants.size());
-        if (slot.getTier() > 0 && design < (upgraded = (List)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()).size()) {
+        if (slot.getTier() > 0 && design < (upgraded = (List<String>)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()).size()) {
             return (String)upgraded.get(design);
         }
         return (String)variants.get(design);
@@ -1238,7 +1238,7 @@ public final class StructurePlacer {
         }
         BlockState air = Blocks.AIR.defaultBlockState();
         for (Map.Entry e : ownedByRemoved.entrySet()) {
-            if (!((Boolean)e.get()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).getX(), ((BlockPos)e.getKey()).getZ(), placed)) continue;
+            if (!((Boolean)e.getValue()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).getX(), ((BlockPos)e.getKey()).getZ(), placed)) continue;
             level.setBlock((BlockPos)e.getKey(), air, 34);
         }
     }
@@ -1321,14 +1321,14 @@ public final class StructurePlacer {
         ArrayList<String> designs = new ArrayList<String>();
         designs.add(StructurePlacer.templateOf(slot));
         if (slot.getType().equals("house")) {
-            for (String s : (List)RecruitsVillagesConfig.HOUSE_VARIANTS.get()) {
+            for (String s : (List<String>)RecruitsVillagesConfig.HOUSE_VARIANTS.get()) {
                 designs.add(s);
             }
-            for (String s : (List)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()) {
+            for (String s : (List<String>)RecruitsVillagesConfig.HOUSE_UPGRADE_VARIANTS.get()) {
                 designs.add(s);
             }
         } else if ("mine".equals(slot.getType())) {
-            for (String s : (List)RecruitsVillagesConfig.MINE_VARIANTS.get()) {
+            for (String s : (List<String>)RecruitsVillagesConfig.MINE_VARIANTS.get()) {
                 designs.add(s);
             }
         }
@@ -1403,7 +1403,7 @@ public final class StructurePlacer {
     }
 
     private static Direction authoredFacing(String type) {
-        for (String entry : (List)RecruitsVillagesConfig.TEMPLATE_FACING.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.TEMPLATE_FACING.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             Direction dir = Direction.byName((String)entry.substring(eq + 1).trim().toLowerCase(Locale.ROOT));

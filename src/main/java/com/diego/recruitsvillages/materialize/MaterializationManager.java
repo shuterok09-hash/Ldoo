@@ -143,7 +143,7 @@ public final class MaterializationManager {
             VILLAGER_TO_FACTION.put(mob.getUUID(), factionId);
         }
         for (Map.Entry entry : census.workers().entrySet()) {
-            for (Mob w : (List)entry.getValue()) {
+            for (Mob w : (List<Mob>)entry.getValue()) {
                 active.workers().put(w.getUUID(), (UUID)entry.getKey());
                 WORKER_TO_FACTION.put(w.getUUID(), factionId);
             }
@@ -448,7 +448,7 @@ public final class MaterializationManager {
             if (staffed.contains(e.getKey())) {
                 return false;
             }
-            for (Mob stray : (List)e.getValue()) {
+            for (Mob stray : (List<Mob>)e.getValue()) {
                 stray.discard();
             }
             return true;

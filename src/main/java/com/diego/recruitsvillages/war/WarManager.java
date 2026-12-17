@@ -4,6 +4,8 @@
 package com.diego.recruitsvillages.war;
 
 
+
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.compat.CorpseCompat;

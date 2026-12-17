@@ -266,12 +266,13 @@ public final class EpicKnightsCompat {
     public record Kit(List<String> pieces, int cost, int goldCost, int tier) {
         @Nullable
         public Item piece(EquipmentSlot slot) {
-            int index;
-            switch (slot) {
-                case HEAD: {
-                    int n = 0;
-                    break;
-                }
+            int index = switch (slot) {
+                case HEAD -> 0;
+                case CHEST -> 1;
+                case LEGS -> 2;
+                case FEET -> 3;
+                default -> -1;
+            };
                 case CHEST: {
                     int n = 1;
                     break;

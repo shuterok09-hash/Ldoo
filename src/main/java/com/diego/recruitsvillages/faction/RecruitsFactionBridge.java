@@ -3,6 +3,10 @@
  */
 package com.diego.recruitsvillages.faction;
 
+
+
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -321,9 +325,9 @@ public final class RecruitsFactionBridge {
         if (base.length() > 13) {
             base = base.substring(0, 13);
         }
-        Object candidate = base;
+        String candidate = base;
         int i = 1;
-        while (scoreboard.getPlayerTeam((String)candidate) != null || FactionEvents.recruitsFactionManager.isNameInUse((String)candidate)) {
+        while (scoreboard.getPlayerTeam(candidate) != null || FactionEvents.recruitsFactionManager.isNameInUse(candidate)) {
             String suffix = String.valueOf(i++);
             candidate = base.substring(0, Math.min(base.length(), 13 - suffix.length())) + suffix;
         }
@@ -337,8 +341,8 @@ public final class RecruitsFactionBridge {
 
     private static CompoundTag generateBanner(FactionData faction, DyeColor base) {
         Random rng = new Random(faction.getId().getMostSignificantBits() ^ faction.getId().getLeastSignificantBits());
-        Item bannerItem = (Item)BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", base.getName() + "_banner"));
-        ItemStack stack = new ItemStack((ItemLike)(bannerItem != Items.AIR ? bannerItem : Items.WHITE_BANNER));
+        Item bannerItem = BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", base.getName() + "_banner")).map(reference -> reference.value()).orElseGet(() -> BuiltInRegistries.ITEM.get(Identifier.parse("minecraft:white_banner")).map(reference -> reference.value()).orElseThrow());
+        ItemStack stack = new ItemStack(bannerItem);
         ListTag patterns = new ListTag();
         DyeColor prev = base;
         prev = RecruitsFactionBridge.addPattern(patterns, FIELD_PATTERNS[rng.nextInt(FIELD_PATTERNS.length)], RecruitsFactionBridge.differentColor(rng, prev));
@@ -348,8 +352,13 @@ public final class RecruitsFactionBridge {
         }
         CompoundTag blockEntityTag = new CompoundTag();
         blockEntityTag.put("Patterns", (Tag)patterns);
-        stack.getOrCreateTag().put("BlockEntityTag", (Tag)blockEntityTag);
-        return stack.serializeNBT();
+        CompoundTag tag = new CompoundTag();
+        tag.put("BlockEntityTag", blockEntityTag);
+        CompoundTag serialized = new CompoundTag();
+        serialized.putString("id", BuiltInRegistries.ITEM.getKey(bannerItem).toString());
+        serialized.putByte("Count", (byte)1);
+        serialized.put("tag", tag);
+        return serialized;
     }
 
     private static DyeColor addPattern(ListTag patterns, String hashname, DyeColor color) {

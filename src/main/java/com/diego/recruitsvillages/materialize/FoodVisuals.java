@@ -299,7 +299,9 @@ public final class FoodVisuals {
     }
 
     private static SoundEvent deathSound(EntityType<?> type) {
-        return type == entityType("minecraft:cow") ? SoundEvents.COW_DEATH : SoundEvents.SHEEP_DEATH;
+        return type == entityType("minecraft:cow")
+                ? BuiltInRegistries.SOUND_EVENT.get(Identifier.parse("minecraft:entity.cow.death")).map(reference -> reference.value()).orElse(SoundEvents.SHEEP_DEATH)
+                : SoundEvents.SHEEP_DEATH;
     }
 
     private static AABB paddockBox(List<BlockPos> pens) {

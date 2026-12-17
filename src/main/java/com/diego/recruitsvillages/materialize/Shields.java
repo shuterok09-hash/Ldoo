@@ -82,7 +82,7 @@ public final class Shields {
             ListTag patterns = tag.getCompoundOrEmpty("BlockEntityTag").getListOrEmpty("Patterns");
             arms.put("Patterns", (Tag)patterns.copy());
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, shield, tag -> tag.put("BlockEntityTag", (Tag)arms));
+        CustomData.update(DataComponents.CUSTOM_DATA, shield, customData -> customData.put("BlockEntityTag", (Tag)arms));
     }
 
     public static DyeColor baseColour(CompoundTag banner) {
