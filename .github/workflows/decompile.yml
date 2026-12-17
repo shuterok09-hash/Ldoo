@@ -67,11 +67,11 @@ jobs:
           for line in Path("build/srg-to-mojang.tsv").read_text(encoding="utf-8").splitlines():
               if not line or line.startswith("#"):
                   continue
-              parts = line.split("\\t")
+              parts = line.split("\t")
               if len(parts) == 3 and parts[0] in {"FIELD", "METHOD"}:
                   mapping[parts[1]] = parts[2]
 
-          token = re.compile(r"\\b[fm]_\\d+_\\b")
+          token = re.compile(r"\b[fm]_\d+_\b")
           replaced = missing = 0
           for source in Path("src/main/java").rglob("*.java"):
               text = source.read_text(encoding="utf-8")
