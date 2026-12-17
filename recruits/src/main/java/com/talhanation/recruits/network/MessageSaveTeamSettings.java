@@ -35,7 +35,7 @@ public class MessageSaveTeamSettings implements Message<MessageSaveTeamSettings>
     @Override
     public void executeServerSide(IPayloadContext context) {
         RecruitsFaction editedTeam = RecruitsFaction.fromNBT(nbt);
-        FactionEvents.modifyTeam(((ServerPlayer) context.player()).serverLevel().getServer().overworld(), stringID, editedTeam, ((ServerPlayer) context.player()), cost);
+        FactionEvents.modifyTeam(((ServerPlayer) context.player()).level().getServer().overworld(), stringID, editedTeam, ((ServerPlayer) context.player()), cost);
     }
 
     @Override
