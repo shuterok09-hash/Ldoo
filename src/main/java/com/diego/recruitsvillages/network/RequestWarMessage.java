@@ -1,3 +1,8 @@
+
+    public static final CustomPacketPayload.Type<RequestWarMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_war"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, RequestWarMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), RequestWarMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -17,17 +22,25 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class RequestWarMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public final class RequestWarMessage implements CustomPacketPayload {
     private final UUID targetVillageId;
     private final List<String> groups;
     private final List<UUID> supportVillageIds;
@@ -65,12 +78,11 @@ public final class RequestWarMessage {
         return new RequestWarMessage(target, groups, support);
     }
 
-    public static void handle(RequestWarMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(RequestWarMessage m, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             HashSet<UUID> support;
             boolean started;
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -103,9 +115,9 @@ public final class RequestWarMessage {
             if (!(started = WarManager.declareWar(level, own, target, player, groupUuids, support = new HashSet<UUID>(m.supportVillageIds)))) {
                 player.sendSystemMessage((Component)Component.literal((String)"Can't declare war right now \u2014 a war may already be under way, or you were repelled from this target recently.").withStyle(ChatFormatting.RED));
             }
-            RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)VillageScreenData.build(level, data, own, true, player));
+            RVNetwork.sendTo(player, VillageScreenData.build(level, data, own, true, player));
         });
-        ctx.setPacketHandled(true);
+
     }
 
     private static boolean isAlly(String teamA, String teamB) {
@@ -113,6 +125,11 @@ public final class RequestWarMessage {
             return false;
         }
         return FactionEvents.recruitsDiplomacyManager.getRelation(teamA, teamB) == RecruitsDiplomacyManager.DiplomacyStatus.ALLY;
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

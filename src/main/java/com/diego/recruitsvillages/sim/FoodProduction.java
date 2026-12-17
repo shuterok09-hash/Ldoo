@@ -20,14 +20,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class FoodProduction {
     public static void step(ServerLevel level, FactionData faction) {
@@ -65,7 +65,7 @@ public final class FoodProduction {
             if (visible) {
                 LiveEffects.foodProduced(level, StructurePlacer.doorstepOf(level, faction, slot));
             }
-            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(ForgeRegistries.ITEMS.getKey((Object)material.item())), material.count())) > 0) {
+            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)material.item())), material.count())) > 0) {
                 RecruitsVillages.LOGGER.info("Faction '{}': master {} tanned {}x {}", new Object[]{faction.getName(), slot.getType(), stored, material.item()});
             }
             int fed = FoodProduction.deal(level, faction, out, visible);
@@ -81,7 +81,7 @@ public final class FoodProduction {
     private static int deal(ServerLevel level, FactionData faction, FoodJobs.Output out, boolean visible) {
         List<AbstractRecruitEntity> army = FoodProduction.liveArmy(level, faction);
         if (army.isEmpty()) {
-            faction.addPendingFood(String.valueOf(ForgeRegistries.ITEMS.getKey((Object)out.item())), out.count());
+            faction.addPendingFood(String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)out.item())), out.count());
             return Math.min(out.count(), faction.getRecruitCount());
         }
         FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
@@ -119,8 +119,8 @@ public final class FoodProduction {
         while (it.hasNext()) {
             Item item;
             Map.Entry<String, Integer> entry = it.next();
-            ResourceLocation id = ResourceLocation.tryParse((String)entry.getKey());
-            Item item2 = item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
+            Identifier id = Identifier.tryParse((String)entry.getKey());
+            Item item2 = item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
             if (item == null || item == Items.AIR) {
                 it.remove();
                 continue;

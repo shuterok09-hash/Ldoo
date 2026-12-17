@@ -298,7 +298,7 @@ public final class RecruitsVillagesCommands {
             FactionData own = PlayerFactionService.factionOfPlayer(level, player);
             FactionData def = WarManager.defendingVillage(level, player);
             if (own != null && def != null) {
-                RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)OpenVillageScreenMessage.asDefendPrompt(VillageScreenData.build(level, data, own, false, player), def.getName()));
+                RVNetwork.sendTo(player, OpenVillageScreenMessage.asDefendPrompt(VillageScreenData.build(level, data, own, false, player), def.getName()));
             }
         }
         return 1;
@@ -367,7 +367,7 @@ public final class RecruitsVillagesCommands {
                 return 0;
             }
         }
-        RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)VillageScreenData.build(level, data, faction, false, player));
+        RVNetwork.sendTo(player, VillageScreenData.build(level, data, faction, false, player));
         return 1;
     }
 

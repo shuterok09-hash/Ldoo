@@ -1,3 +1,8 @@
+
+    public static final CustomPacketPayload.Type<DefendWarMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "defend_war"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, DefendWarMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), DefendWarMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -10,15 +15,23 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public final class DefendWarMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public final class DefendWarMessage implements CustomPacketPayload {
     private final List<String> groups;
 
     public DefendWarMessage(List<String> groups) {
@@ -41,11 +54,10 @@ public final class DefendWarMessage {
         return new DefendWarMessage(groups);
     }
 
-    public static void handle(DefendWarMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(DefendWarMessage m, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             boolean ok;
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -61,7 +73,12 @@ public final class DefendWarMessage {
                 player.sendSystemMessage((Component)Component.literal((String)"There's no defence to join right now.").withStyle(ChatFormatting.RED));
             }
         });
-        ctx.setPacketHandled(true);
+
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

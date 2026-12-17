@@ -31,7 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -40,7 +40,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class RecruitMaterializer {
     public static Map<UUID, UUID> spawn(ServerLevel level, FactionData faction, int limit, List<Vec3> townHall, Deque<Vec3> houseQueue, Map<UUID, UUID> spawned) {
@@ -250,8 +250,8 @@ public final class RecruitMaterializer {
 
     private static EntityType<?> resolveType(String type) {
         EntityType found;
-        ResourceLocation id = ResourceLocation.tryParse((String)type);
-        if (id != null && (found = (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
+        Identifier id = Identifier.tryParse((String)type);
+        if (id != null && (found = (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
             return found;
         }
         return (EntityType)ModEntityTypes.RECRUIT.get();

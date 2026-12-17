@@ -4,13 +4,26 @@
 package com.diego.recruitsvillages.network;
 
 import com.diego.recruitsvillages.client.ClientHooks;
-import java.util.function.Supplier;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class OpenGuideMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public class OpenGuideMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<OpenGuideMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "open_guide"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenGuideMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), OpenGuideMessage::decode);
+
     public final boolean creative;
 
     public OpenGuideMessage(boolean creative) {
@@ -25,13 +38,18 @@ public class OpenGuideMessage {
         return new OpenGuideMessage(buf.readBoolean());
     }
 
-    public static void handle(OpenGuideMessage msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(OpenGuideMessage msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ClientHooks.openGuide(msg.creative);
             }
         });
-        ctx.get().setPacketHandled(true);
+
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

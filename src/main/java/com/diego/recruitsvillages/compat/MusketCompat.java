@@ -6,7 +6,7 @@ package com.diego.recruitsvillages.compat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BowItem;
@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class MusketCompat {
     public static final String MOD_ID = "musketmod";
@@ -38,8 +38,8 @@ public final class MusketCompat {
         if (!MusketCompat.installed()) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
-        return id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
+        Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
+        return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
     }
 
     public static boolean armsMuskets(String type) {
@@ -103,8 +103,8 @@ public final class MusketCompat {
 
     @Nullable
     private static Item resolve(String id) {
-        ResourceLocation key = ResourceLocation.tryParse((String)id);
-        return key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
+        Identifier key = Identifier.tryParse((String)id);
+        return key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
     }
 
     private MusketCompat() {

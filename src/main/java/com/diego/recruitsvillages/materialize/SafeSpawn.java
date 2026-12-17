@@ -9,7 +9,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -44,7 +44,7 @@ public final class SafeSpawn {
     }
 
     private static double ringRadius(ServerLevel level, BlockPos center) {
-        Optional townHall = level.getStructureManager().get(new ResourceLocation("recruitsvillages", "town_hall"));
+        Optional townHall = level.getStructureManager().get(Identifier.fromNamespaceAndPath("recruitsvillages", "town_hall"));
         int half = 6;
         if (townHall.isPresent()) {
             Vec3i size = ((StructureTemplate)townHall.get()).getSize();

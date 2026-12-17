@@ -11,12 +11,12 @@ import com.diego.recruitsvillages.data.RecruitUnit;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class RecruitGear {
     public static void apply(AbstractRecruitEntity recruit, RecruitUnit unit) {
@@ -201,8 +201,8 @@ public final class RecruitGear {
         for (String entry : (List)RecruitsVillagesConfig.RANGED_WEAPONS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
-            ResourceLocation id = ResourceLocation.tryParse((String)entry.substring(eq + 1).trim());
-            return id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
+            Identifier id = Identifier.tryParse((String)entry.substring(eq + 1).trim());
+            return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
         }
         return null;
     }

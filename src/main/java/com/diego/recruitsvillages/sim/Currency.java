@@ -4,24 +4,24 @@
 package com.diego.recruitsvillages.sim;
 
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class Currency {
     public static Item item() {
-        ResourceLocation id = ResourceLocation.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
-        Item item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
+        Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
+        Item item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
         return item == null || item == Items.AIR ? Items.EMERALD : item;
     }
 
     public static String id() {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey((Object)Currency.item());
+        Identifier id = NeoForgeRegistries.ITEMS.getKey((Object)Currency.item());
         return id == null ? "minecraft:emerald" : id.toString();
     }
 

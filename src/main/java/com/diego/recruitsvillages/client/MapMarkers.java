@@ -14,13 +14,13 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 
 public final class MapMarkers {
-    private static final ResourceLocation CROWN = new ResourceLocation("recruitsvillages", "textures/gui/map/crown.png");
-    private static final ResourceLocation VILLAGE = new ResourceLocation("recruitsvillages", "textures/gui/map/village.png");
-    private static final ResourceLocation SIEGE = new ResourceLocation("recruitsvillages", "textures/gui/map/siege.png");
+    private static final Identifier CROWN = Identifier.fromNamespaceAndPath("recruitsvillages", "textures/gui/map/crown.png");
+    private static final Identifier VILLAGE = Identifier.fromNamespaceAndPath("recruitsvillages", "textures/gui/map/village.png");
+    private static final Identifier SIEGE = Identifier.fromNamespaceAndPath("recruitsvillages", "textures/gui/map/siege.png");
     private static final int CROWN_W = 23;
     private static final int CROWN_H = 17;
     private static final int VILLAGE_W = 17;
@@ -50,7 +50,7 @@ public final class MapMarkers {
         for (RecruitsClaim claim : ClientManager.recruitsClaims) {
             int ih;
             int iw;
-            ResourceLocation icon;
+            Identifier icon;
             if (claim == null || claim.getClaimedChunks() == null || claim.getClaimedChunks().isEmpty()) continue;
             ChunkPos centre = claim.getCenter();
             VillageMarkersMessage.Marker marker = centre == null ? null : MARKERS.get(ChunkPos.asLong((int)centre.x, (int)centre.z));

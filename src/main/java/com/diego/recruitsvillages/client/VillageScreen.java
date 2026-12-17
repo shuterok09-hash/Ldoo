@@ -26,7 +26,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -34,7 +34,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class VillageScreen
 extends Screen {
@@ -216,7 +218,7 @@ extends Screen {
         this.refreshCooldown = 20;
         OpenVillageScreenMessage.VillageInfo sel = this.selected();
         if (sel != null) {
-            RVNetwork.CHANNEL.sendToServer((Object)new RequestVillageDataMessage(sel.id));
+            ClientPacketDistributor.sendToServer((Object)new RequestVillageDataMessage(sel.id));
         }
     }
 
@@ -787,7 +789,7 @@ extends Screen {
 
     @Nullable
     private static Item itemOf(String id) {
-        return id.isEmpty() ? null : (Item)ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+        return id.isEmpty() ? null : (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(id));
     }
 
     private void gearIcon(GuiGraphics g, @Nullable Item item, int x, int y) {
@@ -1306,9 +1308,9 @@ extends Screen {
             }
             if (this.confirmYesRect != null && VillageScreen.inside(mx, my, this.confirmYesRect[0], this.confirmYesRect[1], this.confirmYesRect[2], this.confirmYesRect[3])) {
                 if (this.defenseMode) {
-                    RVNetwork.CHANNEL.sendToServer((Object)new DefendWarMessage(new ArrayList<String>(this.warGroupSel)));
+                    ClientPacketDistributor.sendToServer((Object)new DefendWarMessage(new ArrayList<String>(this.warGroupSel)));
                 } else if (this.confirmTarget >= 0 && this.confirmTarget < this.warTargets.size()) {
-                    RVNetwork.CHANNEL.sendToServer((Object)new RequestWarMessage(this.warTargets.get((int)this.confirmTarget).villageId, new ArrayList<String>(this.warGroupSel), new ArrayList<UUID>(this.warSupportSel)));
+                    ClientPacketDistributor.sendToServer((Object)new RequestWarMessage(this.warTargets.get((int)this.confirmTarget).villageId, new ArrayList<String>(this.warGroupSel), new ArrayList<UUID>(this.warSupportSel)));
                 }
                 this.confirmOpen = false;
                 this.confirmTarget = -1;
@@ -1436,7 +1438,7 @@ extends Screen {
                 if (!VillageScreen.inside(mx, my, b[0], b[1], b[2], b[3])) continue;
                 List<String> gs = this.effectiveGroups();
                 String group = gs.get(Mth.clamp((int)this.selectedGroup, (int)0, (int)(gs.size() - 1)));
-                RVNetwork.CHANNEL.sendToServer((Object)new HireFromScreenMessage(this.hireOptions.get((int)b[4]).type, group));
+                ClientPacketDistributor.sendToServer((Object)new HireFromScreenMessage(this.hireOptions.get((int)b[4]).type, group));
                 this.click();
                 return true;
             }
@@ -1552,8 +1554,8 @@ extends Screen {
 
     private static String recruitName(String typeId) {
         EntityType type;
-        ResourceLocation id = ResourceLocation.tryParse((String)typeId);
-        EntityType entityType = type = id == null ? null : (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(id);
+        Identifier id = Identifier.tryParse((String)typeId);
+        EntityType entityType = type = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
         if (type != null) {
             return type.getDescription().getString();
         }
@@ -1599,7 +1601,7 @@ extends Screen {
     }
 
     private static ItemStack stackOf(String itemId) {
-        Item item = (Item)ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
+        Item item = (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(itemId));
         return item == null ? new ItemStack((ItemLike)Items.BREAD) : new ItemStack((ItemLike)item);
     }
 

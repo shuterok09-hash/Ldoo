@@ -18,12 +18,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class RelationsScreen
 extends Screen {
@@ -107,7 +109,7 @@ extends Screen {
     }
 
     private void request(@Nullable UUID id) {
-        RVNetwork.CHANNEL.sendToServer((Object)new RequestRelationsMessage(id));
+        ClientPacketDistributor.sendToServer((Object)new RequestRelationsMessage(id));
     }
 
     public boolean isPauseScreen() {
@@ -361,8 +363,8 @@ extends Screen {
     }
 
     private String typeName(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse((String)id);
-        EntityType type = rl == null ? null : (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(rl);
+        Identifier rl = Identifier.tryParse((String)id);
+        EntityType type = rl == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(rl);
         return type == null ? id : type.getDescription().getString();
     }
 

@@ -10,10 +10,10 @@ import com.diego.recruitsvillages.data.StructureSlot;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class FoodJobs {
     public static final String FARM = "farm";
@@ -93,7 +93,7 @@ public final class FoodJobs {
     }
 
     public static double xpWeight(Item item) {
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey((Object)item);
+        Identifier key = NeoForgeRegistries.ITEMS.getKey((Object)item);
         if (key != null) {
             for (String entry : (List)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()) {
                 int eq = entry.lastIndexOf(61);
@@ -135,8 +135,8 @@ public final class FoodJobs {
         if (eq <= 0) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.tryParse((String)entry.substring(0, eq).trim());
-        Item item2 = item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
+        Identifier id = Identifier.tryParse((String)entry.substring(0, eq).trim());
+        Item item2 = item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
         if (item == null || item == Items.AIR) {
             RecruitsVillages.LOGGER.warn("Unknown item in {} output config: '{}'", (Object)buildingType, (Object)entry);
             return null;

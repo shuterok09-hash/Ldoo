@@ -55,7 +55,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -65,7 +65,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class WarManager {
     private static final List<War> WARS = new ArrayList<War>();
@@ -792,7 +792,7 @@ public final class WarManager {
     }
 
     private static String typeKeyOf(AbstractRecruitEntity recruit) {
-        ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
+        Identifier key = NeoForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
         return key == null ? "" : key.toString();
     }
 

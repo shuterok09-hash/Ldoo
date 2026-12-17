@@ -9,14 +9,27 @@ import com.diego.recruitsvillages.data.FactionData;
 import com.diego.recruitsvillages.data.LivingVillagesSavedData;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class VillageMarkersMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public class VillageMarkersMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<VillageMarkersMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "village_markers"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, VillageMarkersMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), VillageMarkersMessage::decode);
+
     public static final byte KIND_CAPITAL = 0;
     public static final byte KIND_VILLAGE = 1;
     public final List<Marker> markers;
@@ -57,16 +70,21 @@ public class VillageMarkersMessage {
         return new VillageMarkersMessage(markers);
     }
 
-    public static void handle(VillageMarkersMessage msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(VillageMarkersMessage msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ClientHooks.acceptMarkers(msg);
             }
         });
-        ctx.get().setPacketHandled(true);
+
     }
 
     public record Marker(int chunkX, int chunkZ, byte kind, int power) {
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

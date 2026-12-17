@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class Shields {
     public static void apply(AbstractRecruitEntity recruit, RecruitUnit unit, FactionData faction) {
@@ -96,8 +96,8 @@ public final class Shields {
     }
 
     public static boolean isShield(String id) {
-        ResourceLocation key = ResourceLocation.tryParse((String)id);
-        Item item = key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
+        Identifier key = Identifier.tryParse((String)id);
+        Item item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
         return item instanceof ShieldItem;
     }
 

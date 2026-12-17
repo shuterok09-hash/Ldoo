@@ -85,7 +85,7 @@ public final class TownHallLectern {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
-        RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player2), (Object)VillageScreenData.build(level2, LivingVillagesSavedData.get(level2), faction, false, player2));
+        RVNetwork.sendTo(player2, VillageScreenData.build(level2, LivingVillagesSavedData.get(level2), faction, false, player2));
     }
 
     @SubscribeEvent

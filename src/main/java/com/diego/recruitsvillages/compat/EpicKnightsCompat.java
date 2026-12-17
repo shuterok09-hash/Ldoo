@@ -19,13 +19,13 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
 
 public final class EpicKnightsCompat {
     public static final String MOD_ID = "magistuarmory";
@@ -245,8 +245,8 @@ public final class EpicKnightsCompat {
         if (id == null || id.isBlank()) {
             return null;
         }
-        ResourceLocation key = ResourceLocation.tryParse((String)id);
-        Item item2 = item = key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
+        Identifier key = Identifier.tryParse((String)id);
+        Item item2 = item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
         if (item == null && MISSING.add(id)) {
             RecruitsVillages.LOGGER.warn("Epic Knights: no such item '{}' \u2014 check the id in the config", (Object)id);
         }

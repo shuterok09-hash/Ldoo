@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -1007,7 +1007,7 @@ public final class StructurePlacer {
     }
 
     public static Vec3i footprintOf(ServerLevel level, String type) {
-        return level.getStructureManager().get(new ResourceLocation("recruitsvillages", type)).map(StructureTemplate::getSize).orElse(PLACEHOLDER_SIZE);
+        return level.getStructureManager().get(Identifier.fromNamespaceAndPath("recruitsvillages", type)).map(StructureTemplate::getSize).orElse(PLACEHOLDER_SIZE);
     }
 
     private static int localGroundY(ServerLevel level, int x, int z, Vec3i size) {
@@ -1345,7 +1345,7 @@ public final class StructurePlacer {
     }
 
     private static Vec3i placeStructure(ServerLevel level, BlockPos cellCenter, String type, Rotation rotation) {
-        ResourceLocation id = new ResourceLocation("recruitsvillages", type);
+        Identifier id = Identifier.fromNamespaceAndPath("recruitsvillages", type);
         Optional template = level.getStructureManager().get(id);
         if (template.isPresent()) {
             StructureTemplate tmpl = (StructureTemplate)template.get();

@@ -1,3 +1,8 @@
+
+    public static final CustomPacketPayload.Type<OpenVillageScreenMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "open_village_screen"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageScreenMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), OpenVillageScreenMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -7,14 +12,22 @@ import com.diego.recruitsvillages.client.ClientHooks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public final class OpenVillageScreenMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public final class OpenVillageScreenMessage implements CustomPacketPayload {
     public final String factionName;
     public final int openedIndex;
     public final boolean refresh;
@@ -375,8 +388,7 @@ public final class OpenVillageScreenMessage {
         return new OpenVillageScreenMessage(factionName, openedIndex, refresh, villages, member, battleLog, relations, allyScore, enemyScore, warTargets, hireOptions, groups, commitGroups, supportVillages, warStage, warCooldownSeconds, warCooldownTotal, defendPrompt, defendVillage, currencyId);
     }
 
-    public static void handle(OpenVillageScreenMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(OpenVillageScreenMessage m, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 if (m.refresh) {
@@ -386,7 +398,7 @@ public final class OpenVillageScreenMessage {
                 }
             }
         });
-        ctx.setPacketHandled(true);
+
     }
 
     public static final class VillageInfo {
@@ -685,6 +697,11 @@ public final class OpenVillageScreenMessage {
             this.name = name;
             this.recruits = recruits;
         }
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

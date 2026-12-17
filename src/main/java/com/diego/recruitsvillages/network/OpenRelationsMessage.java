@@ -13,16 +13,29 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class OpenRelationsMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public class OpenRelationsMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<OpenRelationsMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "open_relations"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenRelationsMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), OpenRelationsMessage::decode);
+
     public final List<FactionRow> factions;
     @Nullable
     public final UUID detailId;
@@ -150,13 +163,13 @@ public class OpenRelationsMessage {
         return new OpenRelationsMessage(rows, detailId, roster, relations, buf.readInt(), buf.readInt(), buf.readBoolean());
     }
 
-    public static void handle(OpenRelationsMessage m, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(OpenRelationsMessage m, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ClientHooks.openRelationsScreen(m);
             }
         });
-        ctx.get().setPacketHandled(true);
+
     }
 
     public static final class FactionRow {
@@ -176,6 +189,11 @@ public class OpenRelationsMessage {
             this.villages = villages;
             this.playerFaction = playerFaction;
         }
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

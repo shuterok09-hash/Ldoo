@@ -21,7 +21,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
@@ -114,11 +114,11 @@ public final class ArmourTrim {
 
     @Nullable
     private static <T> Holder<T> holder(RegistryAccess access, ResourceKey<Registry<T>> registry, String id) {
-        ResourceLocation key = ResourceLocation.tryParse((String)id);
+        Identifier key = Identifier.tryParse((String)id);
         if (key == null) {
             return null;
         }
-        return access.registryOrThrow(registry).getHolder(ResourceKey.create(registry, (ResourceLocation)key)).orElse(null);
+        return access.registryOrThrow(registry).getHolder(ResourceKey.create(registry, (Identifier)key)).orElse(null);
     }
 
     private ArmourTrim() {

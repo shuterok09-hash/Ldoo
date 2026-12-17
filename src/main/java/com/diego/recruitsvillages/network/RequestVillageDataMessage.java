@@ -1,3 +1,8 @@
+
+    public static final CustomPacketPayload.Type<RequestVillageDataMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_village_data"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, RequestVillageDataMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), RequestVillageDataMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -9,14 +14,22 @@ import com.diego.recruitsvillages.network.RVNetwork;
 import com.diego.recruitsvillages.network.VillageScreenData;
 import com.diego.recruitsvillages.player.PlayerFactionService;
 import java.util.UUID;
-import java.util.function.Supplier;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class RequestVillageDataMessage {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import net.minecraft.network.codec.StreamCodec;
+
+import net.minecraft.resources.Identifier;
+
+public final class RequestVillageDataMessage implements CustomPacketPayload {
     private final UUID villageId;
 
     public RequestVillageDataMessage(UUID villageId) {
@@ -31,10 +44,9 @@ public final class RequestVillageDataMessage {
         return new RequestVillageDataMessage(buf.readUUID());
     }
 
-    public static void handle(RequestVillageDataMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(RequestVillageDataMessage m, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -44,9 +56,9 @@ public final class RequestVillageDataMessage {
             if (faction == null || !RequestVillageDataMessage.mayView(level, player, faction)) {
                 return;
             }
-            RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)VillageScreenData.build(level, data, faction, true, player));
+            RVNetwork.sendTo(player, VillageScreenData.build(level, data, faction, true, player));
         });
-        ctx.setPacketHandled(true);
+
     }
 
     private static boolean mayView(ServerLevel level, ServerPlayer player, FactionData faction) {
@@ -63,6 +75,11 @@ public final class RequestVillageDataMessage {
 
     private static boolean sameFaction(FactionData a, FactionData b) {
         return a.getFactionId().equals(b.getFactionId());
+    }
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
 

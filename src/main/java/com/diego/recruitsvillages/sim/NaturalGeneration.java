@@ -20,7 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -128,8 +128,8 @@ public final class NaturalGeneration {
         boolean biomeOk = false;
         for (String entry : (List)RecruitsVillagesConfig.GEN_BIOME_TAGS.get()) {
             String id = entry.startsWith("#") ? entry.substring(1) : entry;
-            ResourceLocation rl = ResourceLocation.tryParse((String)id);
-            if (rl == null || !biome.is(TagKey.create((ResourceKey)Registries.BIOME, (ResourceLocation)rl)) && !biome.is(ResourceKey.create((ResourceKey)Registries.BIOME, (ResourceLocation)rl))) continue;
+            Identifier rl = Identifier.tryParse((String)id);
+            if (rl == null || !biome.is(TagKey.create((ResourceKey)Registries.BIOME, (Identifier)rl)) && !biome.is(ResourceKey.create((ResourceKey)Registries.BIOME, (Identifier)rl))) continue;
             biomeOk = true;
             break;
         }
