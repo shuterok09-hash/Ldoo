@@ -230,8 +230,8 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
                                                      //angle            //force             //accuracy 0 = 100%
             arrow.shoot(d0, d1 + d3 + angle, d2, force + 1.95F, accuracy);
 
-            this.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-            this.getCommandSenderWorld().addFreshEntity(arrow);
+            this.playSound(SoundEvents.ARROW_SHOOT.value(), 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+            this.level().addFreshEntity(arrow);
 
             if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get()){
                 this.consumeArrow();
@@ -276,7 +276,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
 
     @Override
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
-        if ((itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || itemStack.getItem() instanceof SwordItem) && this.getMainHandItem().isEmpty()){
+        if ((itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || itemStack.is(ItemTags.SWORDS)) && this.getMainHandItem().isEmpty()){
             return !hasSameTypeOfItem(itemStack);
         }
         else if(itemStack.is(ItemTags.ARROWS) && RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get())

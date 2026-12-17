@@ -102,12 +102,12 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
     }
 
     private void setForceChunk(RecruitsChunk chunk, boolean add) {
-        CHUNK_LOADER.forceChunk((ServerLevel) this.getCommandSenderWorld(), this, chunk.x, chunk.z, add, false);
+        CHUNK_LOADER.forceChunk((ServerLevel) this.level(), this, chunk.x, chunk.z, add, false);
     }
 
     public void die(DamageSource dmg) {
         super.die(dmg);
-        if(!this.getCommandSenderWorld().isClientSide()) loadedChunk.ifPresent(chunk -> this.getSetOfChunks(chunk).forEach(chunk1 -> this.setForceChunk(chunk1, false)));
+        if(!this.level().isClientSide()) loadedChunk.ifPresent(chunk -> this.getSetOfChunks(chunk).forEach(chunk1 -> this.setForceChunk(chunk1, false)));
     }
 
     public static class RecruitsChunk {

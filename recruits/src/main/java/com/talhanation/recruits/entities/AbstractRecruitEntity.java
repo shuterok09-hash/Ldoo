@@ -1663,15 +1663,15 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void makeLevelUpSound() {
-        this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.PLAYER_LEVELUP.value(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
 
         if(RecruitsClientConfig.RecruitsLookLikeVillagers.get())
-            this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.VILLAGER_CELEBRATE, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+            this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.VILLAGER_CELEBRATE.value(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
     }
 
     public void makeHireSound() {
         if(RecruitsClientConfig.RecruitsLookLikeVillagers.get())
-            this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+            this.playSound(SoundEvents.VILLAGER_AMBIENT.value(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
     }
 
     @Override
@@ -1703,7 +1703,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && hasHeadArmor) {
             this.inventory.setItem(0, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.HEAD);
         }
 
@@ -1716,7 +1716,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && hasChestArmor) {
             this.inventory.setItem(1, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.CHEST);
         }
 
@@ -1730,7 +1730,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && hasLegsArmor) {
             this.inventory.setItem(2, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.LEGS);
         }
 
@@ -1746,7 +1746,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.FEET).isEmpty() && hasFeetArmor) {
             this.inventory.setItem(3, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.FEET);
         }
     }
@@ -1762,7 +1762,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getMainHandItem().isEmpty() && hasHandItem) {
             this.inventory.setItem(5, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.MAINHAND);
         }
     }
@@ -1804,7 +1804,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getOffhandItem().isEmpty()) {
             this.inventory.setItem(4, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequipShield();
         }
     }
