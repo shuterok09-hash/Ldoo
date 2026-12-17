@@ -7,6 +7,8 @@ import com.google.common.collect.ImmutableSet;
 import com.talhanation.recruits.Main;
 
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.Component;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -31,8 +33,8 @@ public class ModProfessions {
     private static DeferredHolder<VillagerProfession, VillagerProfession> makeProfession(String name, DeferredHolder<PoiType, PoiType> pointOfInterest) {
         logger.info("Registering profession for {} with POI {}", name, pointOfInterest);
         return PROFESSIONS.register(name,
-                () -> new VillagerProfession(name, poi -> poi.value().equals(pointOfInterest.get()),
+                () -> new VillagerProfession(Component.literal(name), poi -> poi.value().equals(pointOfInterest.get()),
                         poi -> poi.value().equals(pointOfInterest.get()), ImmutableSet.of(), ImmutableSet.of(),
-                        SoundEvents.VILLAGER_CELEBRATE));
+                        SoundEvents.VILLAGER_CELEBRATE, Int2ObjectMaps.emptyMap()));
     }
 }

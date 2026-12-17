@@ -14,13 +14,13 @@ public class GameProfileUtils {
     public static Identifier getSkin(UUID uuid) {
         ClientPacketListener connection = mc.getConnection();
         if (connection == null) {
-            return DefaultPlayerSkin.get(uuid).texture();
+            return DefaultPlayerSkin.get(uuid).body().texturePath();
         }
         PlayerInfo playerInfo = connection.getPlayerInfo(uuid);
         if (playerInfo == null) {
-            return DefaultPlayerSkin.get(uuid).texture();
+            return DefaultPlayerSkin.get(uuid).body().texturePath();
         }
-        return playerInfo.getSkin().texture();
+        return playerInfo.getSkin().body().texturePath();
     }
 
 }

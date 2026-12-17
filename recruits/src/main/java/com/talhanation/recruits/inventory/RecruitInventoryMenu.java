@@ -1,6 +1,5 @@
 package com.talhanation.recruits.inventory;
 
-import com.mojang.datafixers.util.Pair;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.init.ModScreens;
@@ -93,8 +92,8 @@ public class RecruitInventoryMenu extends ContainerBase {
             }
 
             @Override
-            public Pair<Identifier, Identifier> getNoItemIcon () {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+            public Identifier getNoItemIcon() {
+                return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
 
@@ -145,8 +144,8 @@ public class RecruitInventoryMenu extends ContainerBase {
                 }
 
                 @OnlyIn(Dist.CLIENT)
-                public Pair<Identifier, Identifier> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()]);
+                public Identifier getNoItemIcon() {
+                    return TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()];
                 }
             });
         }
