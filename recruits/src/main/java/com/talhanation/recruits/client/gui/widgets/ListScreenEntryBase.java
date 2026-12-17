@@ -3,6 +3,7 @@ package com.talhanation.recruits.client.gui.widgets;
 
 import com.google.common.collect.Lists;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -28,8 +29,8 @@ public abstract class ListScreenEntryBase<T extends ContainerObjectSelectionList
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0) {
             getList().setFocused(this);
             return true;
         }
