@@ -8,7 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -24,7 +24,7 @@ public final class MapFramebufferPass implements AutoCloseable {
     }
 
     public Frame begin(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             double offsetX,
             double offsetZ,
             double scale,
@@ -44,7 +44,7 @@ public final class MapFramebufferPass implements AutoCloseable {
         return frame;
     }
 
-    public void endAndBlit(GuiGraphics guiGraphics, Frame frame) {
+    public void endAndBlit(GuiGraphicsExtractor guiGraphics, Frame frame) {
         guiGraphics.flush();
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -63,10 +63,10 @@ public final class MapFramebufferPass implements AutoCloseable {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, framebuffer.getColorTextureId());
 
-        guiGraphics.pose().pushPose();
+        guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale((float) frame.secondaryScale(), (float) frame.secondaryScale(), 1.0F);
         drawFramebuffer(guiGraphics, frame);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
 
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
@@ -88,7 +88,7 @@ public final class MapFramebufferPass implements AutoCloseable {
         framebufferHeight = height;
     }
 
-    private void drawFramebuffer(GuiGraphics guiGraphics, Frame frame) {
+    private void drawFramebuffer(GuiGraphicsExtractor guiGraphics, Frame frame) {
         Matrix4f matrix = guiGraphics.pose().last().pose();
         float left = (float) -frame.secondaryOffsetX();
         float top = (float) -frame.secondaryOffsetZ();

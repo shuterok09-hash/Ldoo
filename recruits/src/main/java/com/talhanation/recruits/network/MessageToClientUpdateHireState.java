@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.ClientManager;
@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 public class MessageToClientUpdateHireState implements Message<MessageToClientUpdateHireState> {
     public static final CustomPacketPayload.Type<MessageToClientUpdateHireState> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientupdatehirestate"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientupdatehirestate"));
     public ItemStack currency;
     public boolean canHire;
     public MessageToClientUpdateHireState() {

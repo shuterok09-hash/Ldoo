@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.gui.MessengerAnswerScreen;
@@ -20,7 +20,7 @@ import java.util.UUID;
 public class MessageToClientOpenMessengerAnswerScreen implements Message<MessageToClientOpenMessengerAnswerScreen> {
 
     public static final CustomPacketPayload.Type<MessageToClientOpenMessengerAnswerScreen> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientopenmessengeranswerscreen"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientopenmessengeranswerscreen"));
     public String message;
     public CompoundTag nbt;
     public UUID recruitUUID;

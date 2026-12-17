@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import de.maxhenkel.corelib.net.Message;
@@ -14,7 +14,7 @@ import java.util.UUID;
 public class MessageOpenTeamListScreen implements Message<MessageOpenTeamListScreen> {
 
     public static final CustomPacketPayload.Type<MessageOpenTeamListScreen> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageopenteamlistscreen"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageopenteamlistscreen"));
     private UUID uuid;
 
     public MessageOpenTeamListScreen() {

@@ -8,14 +8,14 @@ import com.talhanation.recruits.world.RecruitsClaim;
 import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
 public class ClaimInfoMenu {
-    private static final ResourceLocation SIEGE_ICON = ResourceLocation.parse("recruits:textures/gui/image/enemy.png");
+    private static final Identifier SIEGE_ICON = Identifier.parse("recruits:textures/gui/image/enemy.png");
     private static final int PANEL_BACKGROUND = 0xD0000000;
     private static final int PANEL_OUTLINE = 0xFFFFFFFF;
     private static final int LABEL_COLOR = 0xFFB8B8B8;
@@ -106,7 +106,7 @@ public class ClaimInfoMenu {
         }
     }
 
-    public void render(GuiGraphics guiGraphics) {
+    public void render(GuiGraphicsExtractor guiGraphics) {
         if (!visible || currentClaim == null) return;
 
         Font font = parent.getMinecraft().font;
@@ -148,7 +148,7 @@ public class ClaimInfoMenu {
         drawPermissionRow(guiGraphics, font, textY, "gui.recruits.map.claim_info.block_use", currentClaim.isBlockInteractionAllowed());
     }
 
-    private void renderBanners(GuiGraphics guiGraphics) {
+    private void renderBanners(GuiGraphicsExtractor guiGraphics) {
         int bannerX = x + width - SIDE_BANNER_WIDTH + 2;
         int bannerY = y + 23;
         int bannerWidth = SIDE_BANNER_WIDTH - 6;
@@ -177,17 +177,17 @@ public class ClaimInfoMenu {
         }
     }
 
-    private void drawInfoRow(GuiGraphics guiGraphics, Font font, int rowY, String labelKey, String value, int valueColor) {
+    private void drawInfoRow(GuiGraphicsExtractor guiGraphics, Font font, int rowY, String labelKey, String value, int valueColor) {
         String label = Component.translatable(labelKey).getString();
         int labelX = x + 8;
         int valueX = labelX + LABEL_COLUMN_WIDTH;
         int maxValueWidth = x + width - 8 - valueX;
 
-        guiGraphics.drawString(font, trimToWidth(font, label, LABEL_COLUMN_WIDTH - 4), labelX, rowY, LABEL_COLOR);
-        guiGraphics.drawString(font, trimToWidth(font, value, maxValueWidth), valueX, rowY, valueColor);
+        guiGraphics.text(font, trimToWidth(font, label, LABEL_COLUMN_WIDTH - 4), labelX, rowY, LABEL_COLOR);
+        guiGraphics.text(font, trimToWidth(font, value, maxValueWidth), valueX, rowY, valueColor);
     }
 
-    private void drawPermissionRow(GuiGraphics guiGraphics, Font font, int rowY, String labelKey, boolean allowed) {
+    private void drawPermissionRow(GuiGraphicsExtractor guiGraphics, Font font, int rowY, String labelKey, boolean allowed) {
         drawInfoRow(
                 guiGraphics,
                 font,
@@ -200,7 +200,7 @@ public class ClaimInfoMenu {
     }
 
     private void renderChunkProgress(
-            GuiGraphics guiGraphics, int barX, int barY, int barWidth, int barHeight, int chunks, int maxChunks) {
+            GuiGraphicsExtractor guiGraphics, int barX, int barY, int barWidth, int barHeight, int chunks, int maxChunks) {
         guiGraphics.fill(barX, barY, barX + barWidth, barY + barHeight, 0x80333333);
 
         if (maxChunks > 0 && chunks > 0) {
@@ -213,9 +213,9 @@ public class ClaimInfoMenu {
     }
 
     private void drawTrimmedString(
-            GuiGraphics guiGraphics, Font font, String text, int textX, int textY, int maxWidth, int color) {
+            GuiGraphicsExtractor guiGraphics, Font font, String text, int textX, int textY, int maxWidth, int color) {
         String trimmed = trimToWidth(font, text == null ? "" : text, maxWidth);
-        guiGraphics.drawString(font, trimmed, textX, textY, color);
+        guiGraphics.text(font, trimmed, textX, textY, color);
     }
 
     private String trimToWidth(Font font, String text, int maxWidth) {

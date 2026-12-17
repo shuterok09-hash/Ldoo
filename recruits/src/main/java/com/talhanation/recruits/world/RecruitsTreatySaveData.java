@@ -23,7 +23,7 @@ public class RecruitsTreatySaveData extends SavedData {
 
     public static RecruitsTreatySaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitsTreatySaveData data = new RecruitsTreatySaveData();
-        data.treaties = RecruitsTreatyManager.mapFromNbt(nbt.getCompound("treaties"));
+        data.treaties = RecruitsTreatyManager.mapFromNbt(nbt.getCompoundOrEmpty("treaties"));
         return data;
     }
 

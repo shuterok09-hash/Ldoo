@@ -13,11 +13,11 @@ import com.talhanation.recruits.world.RecruitsGroup;
 import com.talhanation.recruits.world.RecruitsHireTrade;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -28,13 +28,13 @@ import java.util.UUID;
 
 public class MessageHireFromNobleVillager implements Message<MessageHireFromNobleVillager> {
     public static final CustomPacketPayload.Type<MessageHireFromNobleVillager> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagehirefromnoblevillager"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagehirefromnoblevillager"));
     private UUID nobleUUID;
     private UUID villagerUUID;
     private int cost;
     private boolean needsVillager;
     private boolean closing;
-    private ResourceLocation resource;
+    private Identifier resource;
     private UUID groupUUID;
     public MessageHireFromNobleVillager() {
     }
@@ -49,7 +49,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
         }
         else{
             this.cost = 0;
-            this.resource = ResourceLocation.fromNamespaceAndPath("","");
+            this.resource = Identifier.fromNamespaceAndPath("","");
         }
 
         this.needsVillager = needsVillager;
@@ -62,7 +62,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel serverLevel = player.serverLevel();
+        ServerLevel serverLevel = player.level();
         VillagerNobleEntity villagerNoble = player.getCommandSenderWorld().getEntitiesOfClass(
                 VillagerNobleEntity.class,
                 player.getBoundingBox().inflate(32.0D),
@@ -110,7 +110,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
         this.nobleUUID = buf.readUUID();
         this.villagerUUID = buf.readUUID();
         this.cost = buf.readInt();
-        this.resource = buf.readResourceLocation();
+        this.resource = buf.readIdentifier();
         this.needsVillager = buf.readBoolean();
         this.closing = buf.readBoolean();
         this.groupUUID = buf.readUUID();
@@ -121,7 +121,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
         buf.writeUUID(this.nobleUUID);
         buf.writeUUID(this.villagerUUID);
         buf.writeInt(this.cost);
-        buf.writeResourceLocation(resource);
+        buf.writeIdentifier(resource);
         buf.writeBoolean(needsVillager);
         buf.writeBoolean(closing);
         buf.writeUUID(this.groupUUID);

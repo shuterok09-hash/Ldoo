@@ -1,4 +1,6 @@
 package com.talhanation.recruits.world;
+
+import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.ClaimEvents;
 import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.SiegeEvent;
@@ -160,7 +162,7 @@ public class RecruitsClaim {
 
     public CompoundTag toNBT() {
         CompoundTag nbt = new CompoundTag();
-        nbt.putUUID("UUID", this.uuid);
+        nbt.putIntArray("UUID", UUIDUtil.uuidToIntArray(this.uuid));
         nbt.putString("name", name);
         if (ownerFaction != null) nbt.put("ownerFaction", ownerFaction.toNBT());
         if (playerInfo != null) nbt.put("playerInfo", playerInfo.toNBT());
@@ -208,37 +210,37 @@ public class RecruitsClaim {
     }
 
     public static RecruitsClaim fromNBT(CompoundTag nbt) {
-        UUID uuid = nbt.getUUID("UUID");
-        String name = nbt.getString("name");
-        RecruitsFaction recruitsFaction = RecruitsFaction.fromNBT(nbt.getCompound("ownerFaction"));
+        UUID uuid = UUIDUtil.uuidFromIntArray(nbt.getIntArray("UUID").orElse(new int[4]));
+        String name = nbt.getStringOr("name", "");
+        RecruitsFaction recruitsFaction = RecruitsFaction.fromNBT(nbt.getCompoundOrEmpty("ownerFaction"));
         RecruitsClaim claim = new RecruitsClaim(uuid, name, recruitsFaction);
-        RecruitsPlayerInfo playerInfo = RecruitsPlayerInfo.getFromNBT(nbt.getCompound("playerInfo"));
+        RecruitsPlayerInfo playerInfo = RecruitsPlayerInfo.getFromNBT(nbt.getCompoundOrEmpty("playerInfo"));
         if (playerInfo != null) claim.setPlayer(playerInfo);
 
 
-        claim.setBlockInteractionAllowed(nbt.getBoolean("allowInteraction"));
-        claim.setBlockPlacementAllowed(nbt.getBoolean("allowPlacement"));
-        claim.setBlockBreakingAllowed(nbt.getBoolean("allowBreaking"));
-        claim.setAdminClaim(nbt.getBoolean("isAdmin"));
-        claim.isUnderSiege = nbt.getBoolean("isUnderSiege");
-        claim.isRemoved = nbt.getBoolean("isRemoved");
+        claim.setBlockInteractionAllowed(nbt.getBooleanOr("allowInteraction", false));
+        claim.setBlockPlacementAllowed(nbt.getBooleanOr("allowPlacement", false));
+        claim.setBlockBreakingAllowed(nbt.getBooleanOr("allowBreaking", false));
+        claim.setAdminClaim(nbt.getBooleanOr("isAdmin", false));
+        claim.isUnderSiege = nbt.getBooleanOr("isUnderSiege", false);
+        claim.isRemoved = nbt.getBooleanOr("isRemoved", false);
 
         if (nbt.contains("chunks", Tag.TAG_LIST)) {
             ListTag chunkList = nbt.getList("chunks", Tag.TAG_COMPOUND);
             for (Tag tag : chunkList) {
                 CompoundTag chunkTag = (CompoundTag) tag;
-                int x = chunkTag.getInt("x");
-                int z = chunkTag.getInt("z");
+                int x = chunkTag.getIntOr("x", 0);
+                int z = chunkTag.getIntOr("z", 0);
                 claim.addChunk(new ChunkPos(x, z));
             }
         }
 
-        int x = nbt.getInt("centerX");
-        int z = nbt.getInt("centerZ");
+        int x = nbt.getIntOr("centerX", 0);
+        int z = nbt.getIntOr("centerZ", 0);
         claim.setCenter(new ChunkPos(x, z));
 
-        claim.setHealth(nbt.getInt("health"));
-        claim.setSiegeSpeedPercent(nbt.getFloat("siegeSpeedPercent"));
+        claim.setHealth(nbt.getIntOr("health", 0));
+        claim.setSiegeSpeedPercent(nbt.getFloatOr("siegeSpeedPercent", 0.0f));
 
         // Defending Parties
         if (nbt.contains("defendingParties", Tag.TAG_LIST)) {
@@ -277,7 +279,7 @@ public class RecruitsClaim {
         ListTag claimList = nbt.getList("Claims", Tag.TAG_COMPOUND);
 
         for (int i = 0; i < claimList.size(); i++) {
-            CompoundTag claimTag = claimList.getCompound(i);
+            CompoundTag claimTag = claimList.getCompoundOrEmpty(i);
             RecruitsClaim claim = RecruitsClaim.fromNBT(claimTag);
             list.add(claim);
         }

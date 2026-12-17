@@ -5,10 +5,10 @@ import com.talhanation.recruits.Main;
 import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -50,7 +50,7 @@ public class RecruitsDiplomacyButton extends ExtendedButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float f) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float f) {
         super.renderWidget(guiGraphics, mouseX, mouseY, f);
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -59,13 +59,13 @@ public class RecruitsDiplomacyButton extends ExtendedButton {
         guiGraphics.blit(getTextureLocation(), this.getX(), this.getY(), 0, 0, 21, 21, 21, 21);
     }
 
-    private ResourceLocation getTextureLocation() {
-        ResourceLocation location;
+    private Identifier getTextureLocation() {
+        Identifier location;
 
         switch (this.status){
-            default -> location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/neutral.png");
-            case ALLY ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/ally.png");
-            case ENEMY ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/enemy.png");
+            default -> location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/neutral.png");
+            case ALLY ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/ally.png");
+            case ENEMY ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/enemy.png");
         }
         return location;
     }

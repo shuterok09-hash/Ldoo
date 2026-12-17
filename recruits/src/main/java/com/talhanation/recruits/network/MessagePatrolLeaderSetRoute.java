@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AbstractLeaderEntity;
@@ -24,7 +24,7 @@ import java.util.UUID;
 public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderSetRoute> {
 
     public static final CustomPacketPayload.Type<MessagePatrolLeaderSetRoute> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagepatrolleadersetroute"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleadersetroute"));
     private UUID recruit;
     @Nullable private UUID routeId;       // null = clear route
     private List<BlockPos> waypoints;     // ordered waypoint positions

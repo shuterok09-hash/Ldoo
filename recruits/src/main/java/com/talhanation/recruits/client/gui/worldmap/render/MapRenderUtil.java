@@ -1,14 +1,14 @@
 package com.talhanation.recruits.client.gui.worldmap.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 
 public final class MapRenderUtil {
     private MapRenderUtil() {}
 
-    public static void fill(GuiGraphics graphics, double x1, double y1, double x2, double y2, int color) {
+    public static void fill(GuiGraphicsExtractor graphics, double x1, double y1, double x2, double y2, int color) {
         double left = Math.min(x1, x2);
         double right = Math.max(x1, x2);
         double top = Math.min(y1, y2);
@@ -20,7 +20,7 @@ public final class MapRenderUtil {
         quad(graphics, left, bottom, right, bottom, right, top, left, top, color);
     }
 
-    public static void line(GuiGraphics graphics,
+    public static void line(GuiGraphicsExtractor graphics,
                             double x1, double y1,
                             double x2, double y2,
                             double thickness,
@@ -40,7 +40,7 @@ public final class MapRenderUtil {
         quad(graphics, x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, x1 + nx, y1 + ny, color);
     }
 
-    private static void quad(GuiGraphics graphics,
+    private static void quad(GuiGraphicsExtractor graphics,
                              double x1, double y1,
                              double x2, double y2,
                              double x3, double y3,

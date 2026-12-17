@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -23,7 +23,7 @@ import java.util.UUID;
 public class MessageSetLeaderGroup implements Message<MessageSetLeaderGroup> {
 
     public static final CustomPacketPayload.Type<MessageSetLeaderGroup> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagesetleadergroup"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagesetleadergroup"));
     private UUID leaderUUID;
     @Nullable
     private UUID groupUUID;
@@ -43,7 +43,7 @@ public class MessageSetLeaderGroup implements Message<MessageSetLeaderGroup> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.serverLevel().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100D),
                 leader -> leader.getUUID().equals(this.leaderUUID) && leader.isAlive()

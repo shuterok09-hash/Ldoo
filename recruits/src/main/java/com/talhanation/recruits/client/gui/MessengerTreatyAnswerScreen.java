@@ -8,17 +8,17 @@ import com.talhanation.recruits.client.gui.widgets.SelectedFactionWidget;
 import com.talhanation.recruits.entities.MessengerEntity;
 import com.talhanation.recruits.network.MessageAnswerTreaty;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.lwjgl.glfw.GLFW;
 
 public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/gui_big.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/gui_big.png");
 
     private static final Component TITLE        = Component.translatable("gui.recruits.messenger.treaty_title");
     private static final Component BUTTON_ACCEPT  = Component.translatable("gui.recruits.messenger.accept_treaty");
@@ -111,7 +111,7 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -119,13 +119,13 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         // Title – centred
-        guiGraphics.drawString(font, TITLE, guiLeft + xSize / 2 - font.width(TITLE) / 2, guiTop + 8, FONT_COLOR, false);
+        guiGraphics.text(font, TITLE, guiLeft + xSize / 2 - font.width(TITLE) / 2, guiTop + 8, FONT_COLOR, false);
 
         if(!messenger.getMainHandItem().isEmpty()){
             guiGraphics.renderFakeItem(messenger.getMainHandItem(), guiLeft + 70, guiTop + ySize - 63);
-            guiGraphics.renderItemDecorations(font, messenger.getMainHandItem(),guiLeft + 70, guiTop + ySize - 63);
+            guiGraphics.itemDecorations(font, messenger.getMainHandItem(),guiLeft + 70, guiTop + ySize - 63);
         }
     }
 }

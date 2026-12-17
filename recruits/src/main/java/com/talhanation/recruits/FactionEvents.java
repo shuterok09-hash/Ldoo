@@ -13,7 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -489,7 +489,7 @@ public class FactionEvents {
     public static ItemStack getCurrency(){
         ItemStack currencyItemStack;
         String str = RecruitsServerConfig.RecruitCurrency.get();
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(str));
+        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(str));
 
         currencyItemStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance()).orElseGet(Items.EMERALD::getDefaultInstance);
 

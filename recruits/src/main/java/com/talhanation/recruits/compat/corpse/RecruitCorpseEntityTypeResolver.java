@@ -3,7 +3,7 @@ package com.talhanation.recruits.compat.corpse;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -17,15 +17,15 @@ import java.util.zip.CRC32;
 
 public final class RecruitCorpseEntityTypeResolver {
 
-    private static final ResourceLocation DEFAULT_RECRUIT_ID = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "recruit");
-    private static final ResourceLocation DEFAULT_SCOUT_ID = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "scout");
+    private static final Identifier DEFAULT_RECRUIT_ID = Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit");
+    private static final Identifier DEFAULT_SCOUT_ID = Identifier.fromNamespaceAndPath(Main.MOD_ID, "scout");
     private static final Map<Integer, EntityType<? extends AbstractRecruitEntity>> RESOLVED_TYPES = new ConcurrentHashMap<>();
 
     private RecruitCorpseEntityTypeResolver() {
     }
 
     public static int getEntityTypeHash(AbstractRecruitEntity recruit) {
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(recruit.getType());
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(recruit.getType());
         return id == null ? 0 : stableHash(id);
     }
 
@@ -38,7 +38,7 @@ public final class RecruitCorpseEntityTypeResolver {
             }
 
             for (Map.Entry<ResourceKey<EntityType<?>>, EntityType<?>> entry : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
-                ResourceLocation id = entry.getKey().location();
+                Identifier id = entry.getKey().location();
                 if (!Main.MOD_ID.equals(id.getNamespace()) || stableHash(id) != hash) {
                     continue;
                 }
@@ -54,7 +54,7 @@ public final class RecruitCorpseEntityTypeResolver {
             }
         }
 
-        ResourceLocation fallbackId = companionFallback ? DEFAULT_SCOUT_ID : DEFAULT_RECRUIT_ID;
+        Identifier fallbackId = companionFallback ? DEFAULT_SCOUT_ID : DEFAULT_RECRUIT_ID;
         EntityType<?> fallbackType = BuiltInRegistries.ENTITY_TYPE.get(fallbackId);
         if (fallbackType == null) {
             return null;
@@ -69,7 +69,7 @@ public final class RecruitCorpseEntityTypeResolver {
         return null;
     }
 
-    private static int stableHash(ResourceLocation id) {
+    private static int stableHash(Identifier id) {
         CRC32 crc32 = new CRC32();
         crc32.update(id.toString().getBytes(StandardCharsets.UTF_8));
         return (int) crc32.getValue();

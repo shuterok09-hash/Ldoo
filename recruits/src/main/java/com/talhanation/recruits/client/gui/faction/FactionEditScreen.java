@@ -18,7 +18,7 @@ import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import com.talhanation.recruits.world.RecruitsFactionManager;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -26,7 +26,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +43,7 @@ import static com.talhanation.recruits.client.gui.faction.FactionInspectionScree
 import static com.talhanation.recruits.client.ClientManager.*;
 public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/team/team_create_gui.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/team/team_create_gui.png");
     private static final Component EDIT = Component.translatable("gui.recruits.team.edit");
     private static final Component BACK = Component.translatable("gui.recruits.button.back");
     private static final Component SAVE = Component.translatable("gui.recruits.button.save");
@@ -455,21 +455,21 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
     int x1 = 15;
     int y1 = 61;
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         if(bannerRenderer != null) bannerRenderer.renderBanner(guiGraphics, this.guiLeft + x1, guiTop + y1, this.width, this.height, 50);
         renderForeground(guiGraphics, mouseX, mouseY, delta);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float p_97788_, int p_97789_, int p_97790_) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float p_97788_, int p_97789_, int p_97790_) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
         guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, imageWidth, imageHeight);
     }
 
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         int crownX = width / 2 - 23;
         int crownY = guiTop + 41;
 
@@ -480,7 +480,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             currencyX = width / 2 + 63;
         }
 
-        guiGraphics.drawString(font, getTitle(), guiLeft + imageWidth / 2 - font.width(getTitle()) / 2, guiTop + 5, FONT_COLOR);
+        guiGraphics.text(font, getTitle(), guiLeft + imageWidth / 2 - font.width(getTitle()) / 2, guiTop + 5, FONT_COLOR);
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
@@ -489,7 +489,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
         if(totalCost > 0 && currency != null){
             guiGraphics.renderFakeItem(currency, currencyX, currencyY);
-            guiGraphics.renderItemDecorations(font, currency, currencyX, currencyY);
+            guiGraphics.itemDecorations(font, currency, currencyX, currencyY);
         }
 
         if(textFieldTeamName != null) textFieldTeamName.render(guiGraphics, mouseX, mouseY, delta);

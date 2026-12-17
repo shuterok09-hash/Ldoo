@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AssassinLeaderEntity;
@@ -16,7 +16,7 @@ import java.util.UUID;
 public class MessageAssassinGui implements Message<MessageAssassinGui> {
 
     public static final CustomPacketPayload.Type<MessageAssassinGui> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageassassingui"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageassassingui"));
     private UUID uuid;
     private UUID recruit;
 

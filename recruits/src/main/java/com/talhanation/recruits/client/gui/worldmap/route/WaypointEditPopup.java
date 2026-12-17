@@ -4,7 +4,7 @@ import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
 import com.talhanation.recruits.world.RecruitsRoute;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -116,7 +116,7 @@ public class WaypointEditPopup {
     public void tick() {
     }
 
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (!visible) return;
 
         int px = (parent.width - WIDTH) / 2;
@@ -126,11 +126,11 @@ public class WaypointEditPopup {
         guiGraphics.fill(px, py, px + WIDTH, py + HEIGHT, BG_COLOR);
         guiGraphics.renderOutline(px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
 
-        guiGraphics.drawCenteredString(
+        guiGraphics.centeredText(
                 Minecraft.getInstance().font, waypoint.getName(), px + WIDTH / 2, py + 6, TEXT_COLOR);
 
         int rowY = py + 22;
-        guiGraphics.drawString(Minecraft.getInstance().font, ACTION, px + 8, rowY + 3, TEXT_MUTED, false);
+        guiGraphics.text(Minecraft.getInstance().font, ACTION, px + 8, rowY + 3, TEXT_MUTED, false);
 
         renderActionButton(guiGraphics, mouseX, mouseY, ACTION_NONE, null, px + ACTION_BUTTON_X, rowY);
         renderActionButton(
@@ -142,7 +142,7 @@ public class WaypointEditPopup {
         if (actionType == RecruitsRoute.WaypointAction.Type.WAIT) {
             ensureWaitField();
             int fieldY = rowY + 20;
-            guiGraphics.drawString(Minecraft.getInstance().font, SECONDS, px + 8, fieldY + 2, TEXT_MUTED, false);
+            guiGraphics.text(Minecraft.getInstance().font, SECONDS, px + 8, fieldY + 2, TEXT_MUTED, false);
             int fieldX = px + 66;
             int fieldW = 54;
             guiGraphics.fill(fieldX - 1, fieldY - 1, fieldX + fieldW + 1, fieldY + 13, 0x80303030);
@@ -156,7 +156,7 @@ public class WaypointEditPopup {
     }
 
     private void renderActionButton(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             int mouseX,
             int mouseY,
             Component label,
@@ -168,16 +168,16 @@ public class WaypointEditPopup {
         int bg = selected ? BTN_SELECTED_COLOR : (hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
         guiGraphics.fill(x, y, x + BTN_W, y + BTN_H, bg);
         guiGraphics.renderOutline(x, y, BTN_W, BTN_H, selected ? TEXT_COLOR : OUTLINE_COLOR);
-        guiGraphics.drawCenteredString(
+        guiGraphics.centeredText(
                 Minecraft.getInstance().font, label, x + BTN_W / 2, y + (BTN_H - 8) / 2, TEXT_COLOR);
     }
 
     private void renderButton(
-            GuiGraphics guiGraphics, int mouseX, int mouseY, Component label, int x, int y, int w, int h) {
+            GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, Component label, int x, int y, int w, int h) {
         boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         guiGraphics.fill(x, y, x + w, y + h, hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
         guiGraphics.renderOutline(x, y, w, h, OUTLINE_COLOR);
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
+        guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 
     public boolean mouseClicked(double mouseX, double mouseY) {

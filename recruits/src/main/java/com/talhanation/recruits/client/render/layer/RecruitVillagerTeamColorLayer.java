@@ -11,41 +11,41 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 ;
 
 
 public class RecruitVillagerTeamColorLayer extends RenderLayer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation[] TEXTURE = {
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_white.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_black.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_grey.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_grey.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_grey.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_blue.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_blue.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_blue.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_green.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_green.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_green.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_red.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_red.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_red.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_brown.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_brown.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_brown.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_cyan.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_cyan.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_cyan.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_yellow.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_orange.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_magenta.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_purple.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_gold.png")
+    private static final Identifier[] TEXTURE = {
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_white.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_black.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_grey.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_grey.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_grey.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_blue.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_blue.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_blue.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_green.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_green.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_green.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_red.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_red.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_red.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_brown.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_brown.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_brown.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_light_cyan.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_cyan.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_dark_cyan.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_yellow.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_orange.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_magenta.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_purple.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_team_gold.png")
     };
-    private static final ResourceLocation TEXTURE2 = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_base_cloth.png");
+    private static final Identifier TEXTURE2 = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_base_cloth.png");
 
     public RecruitVillagerTeamColorLayer(LivingEntityRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> renderer) {
         super(renderer);

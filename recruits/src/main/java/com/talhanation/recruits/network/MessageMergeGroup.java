@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -18,7 +18,7 @@ import java.util.UUID;
 public class MessageMergeGroup implements Message<MessageMergeGroup> {
 
     public static final CustomPacketPayload.Type<MessageMergeGroup> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagemergegroup"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagemergegroup"));
     private UUID groupUUID;
     private UUID mergeUUID;
 
@@ -41,7 +41,7 @@ public class MessageMergeGroup implements Message<MessageMergeGroup> {
 
         if(groupToMerge == null || baseGroup == null) return;
 
-        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.serverLevel());
+        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.level());
     }
 
     public MessageMergeGroup fromBytes(RegistryFriendlyByteBuf buf) {

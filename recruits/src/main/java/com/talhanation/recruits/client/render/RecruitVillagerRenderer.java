@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.CrossbowItem;
@@ -29,10 +29,10 @@ import net.minecraft.world.item.UseAnim;
 
 public class RecruitVillagerRenderer extends MobRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation[] TEXTURE = {
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_1.png"),
+    private static final Identifier[] TEXTURE = {
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/villager_1.png"),
     };
-    public ResourceLocation getTextureLocation(AbstractRecruitEntity recruit) {
+    public Identifier getTextureLocation(AbstractRecruitEntity recruit) {
         return TEXTURE[0];
     }
     public RecruitVillagerRenderer(EntityRendererProvider.Context context) {

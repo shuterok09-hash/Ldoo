@@ -9,19 +9,19 @@ import com.talhanation.recruits.network.MessageChangeDiplomacyStatus;
 import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.jetbrains.annotations.NotNull;
 
 
 public class DiplomacyEditScreen extends RecruitsScreenBase {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/gui_big.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/gui_big.png");
     private static final Component TITLE = Component.translatable("gui.recruits.diplomacy_edit.title");
     protected static final Component BUTTON_CONFIRM = Component.translatable("gui.recruits.button.confirm");
     protected static final Component BUTTON_BACK = Component.translatable("gui.recruits.button.back");
@@ -143,7 +143,7 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -162,25 +162,25 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
     int x8 = -25;
     int y8 = -100;
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         if(ClientManager.ownFaction == null) return;
 
-        guiGraphics.drawString(font, TITLE, guiLeft + xSize / 2 - font.width(TITLE) / 2, guiTop + 7, FONT_COLOR, false);
+        guiGraphics.text(font, TITLE, guiLeft + xSize / 2 - font.width(TITLE) / 2, guiTop + 7, FONT_COLOR, false);
 
-        guiGraphics.drawString(font, ClientManager.ownFaction.getTeamDisplayName(), x5 + guiLeft + xSize / 2 - font.width(ClientManager.ownFaction.getTeamDisplayName()) / 2, guiTop + 7 - y5, FONT_COLOR, false);
-        guiGraphics.drawString(font, otherTeam.getTeamDisplayName(), x6 + guiLeft + xSize / 2 - font.width(otherTeam.getTeamDisplayName()) / 2, guiTop + 7 - y6, FONT_COLOR, false);
+        guiGraphics.text(font, ClientManager.ownFaction.getTeamDisplayName(), x5 + guiLeft + xSize / 2 - font.width(ClientManager.ownFaction.getTeamDisplayName()) / 2, guiTop + 7 - y5, FONT_COLOR, false);
+        guiGraphics.text(font, otherTeam.getTeamDisplayName(), x6 + guiLeft + xSize / 2 - font.width(otherTeam.getTeamDisplayName()) / 2, guiTop + 7 - y6, FONT_COLOR, false);
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, getDiplomacyStatusIcon(othersStance));
         guiGraphics.blit(getDiplomacyStatusIcon(othersStance), this.guiLeft + x3, guiTop + ySize - y3, 0, 0, 21, 21, 21, 21);
-        guiGraphics.drawString(font, othersStance.name(), x7 + guiLeft + xSize / 2 - font.width(othersStance.name()) / 2, guiTop + 7 - y7, FONT_COLOR,false);
+        guiGraphics.text(font, othersStance.name(), x7 + guiLeft + xSize / 2 - font.width(othersStance.name()) / 2, guiTop + 7 - y7, FONT_COLOR,false);
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, getDiplomacyStatusIcon(newStance));
         guiGraphics.blit(getDiplomacyStatusIcon(newStance), this.guiLeft + x4, guiTop + ySize - y4, 0, 0, 21, 21, 21, 21);
-        guiGraphics.drawString(font, newStance.name(), x8 + guiLeft + xSize / 2 - font.width(newStance.name()) / 2,  guiTop + 7 - y8, FONT_COLOR, false);
+        guiGraphics.text(font, newStance.name(), x8 + guiLeft + xSize / 2 - font.width(newStance.name()) / 2,  guiTop + 7 - y8, FONT_COLOR, false);
 
         boolean hasTreaty = ClientManager.hasTreaty(ClientManager.ownFaction.getStringID(), otherTeam.getStringID());
         if (hasTreaty) {
@@ -192,7 +192,7 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
             if(minutes == 0) minutes = 1;
 
             String treatyText = "Treaty: " + hours + "h " + minutes + "min remaining";
-            guiGraphics.drawCenteredString(font, treatyText, guiLeft + xSize / 2, guiTop + 25, 0xFF55FF55);
+            guiGraphics.centeredText(font, treatyText, guiLeft + xSize / 2, guiTop + 25, 0xFF55FF55);
         }
     }
     int x1 = 15;
@@ -200,19 +200,19 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
     int x2 = 160;
     int y2 = 75;
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         bannerOwn.renderBanner(guiGraphics, this.guiLeft + x1, guiTop + ySize - y1, this.width, this.height, 40);
         bannerOther.renderBanner(guiGraphics, this.guiLeft + x2, guiTop + ySize - y2, this.width, this.height, 40);
     }
 
-    public ResourceLocation getDiplomacyStatusIcon(RecruitsDiplomacyManager.DiplomacyStatus status){
-        ResourceLocation location;
+    public Identifier getDiplomacyStatusIcon(RecruitsDiplomacyManager.DiplomacyStatus status){
+        Identifier location;
 
          switch (status){
-            default -> location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/neutral.png");
-            case ALLY ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/ally.png");
-            case ENEMY ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/enemy.png");
+            default -> location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/neutral.png");
+            case ALLY ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/ally.png");
+            case ENEMY ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/enemy.png");
         }
         return location;
     }

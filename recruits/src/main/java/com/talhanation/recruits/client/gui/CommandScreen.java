@@ -11,7 +11,7 @@ import com.talhanation.recruits.inventory.CommandMenu;
 import com.talhanation.recruits.network.*;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -20,7 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +38,7 @@ import java.util.*;
 @OnlyIn(Dist.CLIENT)
 public class CommandScreen extends ScreenBase<CommandMenu> {
 
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/command_gui.png");
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/command_gui.png");
     private static final MutableComponent TEXT_EVERYONE = Component.translatable("gui.recruits.command.text.everyone");
     private static final int fontColor = 16250871;
     public final Player player;
@@ -180,14 +180,14 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
 
     private ICommandCategory getSelectionFromClient() {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         byte x = nbt.getByte("RecruitsCategory");
         return CommandCategoryManager.getByIndex(x);
     }
     private void saveCategoryOnClient() {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         nbt.putInt("RecruitsCategory", CommandCategoryManager.getCategories().indexOf(currentCategory));
         playerNBT.put(Player.PERSISTED_NBT_TAG, nbt);
@@ -412,28 +412,28 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
     int xTipPos = 140;
     int yTipPos = 177;
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
 
         String tipAllGroups = TEXT_SELECT_ALL_GROUPS().getString();
         String tipScroll = TEXT_SCROLL_CATEGORIES().getString();
-        guiGraphics.drawString(font, tipAllGroups, xTipPos, yTipPos, FONT_COLOR, false);
-        guiGraphics.drawString(font, tipScroll, xTipPos, yTipPos + 15, FONT_COLOR, false);
+        guiGraphics.text(font, tipAllGroups, xTipPos, yTipPos, FONT_COLOR, false);
+        guiGraphics.text(font, tipScroll, xTipPos, yTipPos + 15, FONT_COLOR, false);
 
     }
 
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
     }
 
     // 1.21: ScreenBase#render and AbstractContainerScreen#renderBackground both darken the screen, which made it far too dark.
     // Use the background of the vanilla pause menu instead (blurred world + menu background).
     @Override
-    public void renderTransparentBackground(GuiGraphics guiGraphics) {
+    public void renderTransparentBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         this.renderBlurredBackground(partialTicks);
         this.renderMenuBackground(guiGraphics);
         this.renderBg(guiGraphics, partialTicks, mouseX, mouseY);

@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.CommandEvents;
@@ -19,7 +19,7 @@ import java.util.function.Function;
 public class MessageAggro implements Message<MessageAggro> {
 
     public static final CustomPacketPayload.Type<MessageAggro> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageaggro"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageaggro"));
     private UUID player;
     private UUID recruit;
     private int state;

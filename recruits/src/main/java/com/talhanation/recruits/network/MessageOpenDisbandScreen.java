@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -15,7 +15,7 @@ import java.util.UUID;
 public class MessageOpenDisbandScreen implements Message<MessageOpenDisbandScreen> {
 
     public static final CustomPacketPayload.Type<MessageOpenDisbandScreen> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageopendisbandscreen"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageopendisbandscreen"));
     private UUID player;
     private UUID recruit;
 

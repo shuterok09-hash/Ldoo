@@ -6,18 +6,18 @@ import com.talhanation.recruits.client.gui.component.RecruitsMultiLineEditBox;
 import com.talhanation.recruits.entities.MessengerEntity;
 import com.talhanation.recruits.network.MessageAnswerMessenger;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 
 public class MessengerAnswerScreen extends RecruitsScreenBase {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/professions/blank_gui.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/professions/blank_gui.png");
     private final Player player;
     private final MessengerEntity messenger;
     private RecruitsMultiLineEditBox textFieldMessage;
@@ -71,7 +71,7 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
 
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -79,7 +79,7 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         String targetPlayer = playerInfo.getName();
         String owner = this.messenger.getOwnerName();
         String unit = "min";
@@ -90,16 +90,16 @@ public class MessengerAnswerScreen extends RecruitsScreenBase {
 
         //Info
         int fontColor = 4210752;
-        guiGraphics.drawString(font, "From:", guiLeft + 9, guiTop + 9, fontColor, false);
-        guiGraphics.drawString(font, "To:", guiLeft + 9,  guiTop + 20, fontColor, false);
-        guiGraphics.drawString(font, "" + owner, guiLeft + 50,  guiTop + 9, fontColor, false);
-        guiGraphics.drawString(font, "" + targetPlayer, guiLeft + 50,  guiTop + 20, fontColor, false);
+        guiGraphics.text(font, "From:", guiLeft + 9, guiTop + 9, fontColor, false);
+        guiGraphics.text(font, "To:", guiLeft + 9,  guiTop + 20, fontColor, false);
+        guiGraphics.text(font, "" + owner, guiLeft + 50,  guiTop + 9, fontColor, false);
+        guiGraphics.text(font, "" + targetPlayer, guiLeft + 50,  guiTop + 20, fontColor, false);
 
-        guiGraphics.drawString(font, "Time: " + time + unit, guiLeft + 130, guiTop + 9, fontColor, false);
+        guiGraphics.text(font, "Time: " + time + unit, guiLeft + 130, guiTop + 9, fontColor, false);
 
         if(!messenger.getMainHandItem().isEmpty()){
             guiGraphics.renderFakeItem(messenger.getMainHandItem(), guiLeft + 120, guiTop + ySize - 48);
-            guiGraphics.renderItemDecorations(font, messenger.getMainHandItem(),guiLeft + 120, guiTop + ySize - 48);
+            guiGraphics.itemDecorations(font, messenger.getMainHandItem(),guiLeft + 120, guiTop + ySize - 48);
         }
     }
 }

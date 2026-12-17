@@ -1,4 +1,6 @@
 package com.talhanation.recruits.world;
+
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderLookup;
 
 import net.minecraft.nbt.CompoundTag;
@@ -28,13 +30,13 @@ public class RecruitsWorldSaveData extends SavedData {
     }
 
     public static RecruitsWorldSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
-        UUID worldId = nbt.hasUUID("WorldId") ? nbt.getUUID("WorldId") : null;
+        UUID worldId = nbt.getIntArray("WorldId").isPresent() ? UUIDUtil.uuidFromIntArray(nbt.getIntArray("WorldId").orElse(new int[4])) : null;
         return new RecruitsWorldSaveData(worldId);
     }
 
     @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
-        nbt.putUUID("WorldId", worldId);
+        nbt.putIntArray("WorldId", UUIDUtil.uuidToIntArray(worldId));
         return nbt;
     }
 

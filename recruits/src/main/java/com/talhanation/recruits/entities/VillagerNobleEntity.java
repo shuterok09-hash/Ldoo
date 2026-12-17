@@ -20,13 +20,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -117,10 +117,10 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setTrades(RecruitsHireTrade.listFromNbt(nbt.getCompound("Trades")));
-        this.setTraderProgress(nbt.getInt("TraderProgress"));
-        this.setTraderLevel(nbt.getInt("TraderLevel"));
-        this.setTraderType(nbt.getString("Type"));
+        this.setTrades(RecruitsHireTrade.listFromNbt(nbt.getCompoundOrEmpty("Trades")));
+        this.setTraderProgress(nbt.getIntOr("TraderProgress", 0));
+        this.setTraderLevel(nbt.getIntOr("TraderLevel", 0));
+        this.setTraderType(nbt.getStringOr("Type", ""));
     }
 
         //ATTRIBUTES
@@ -322,7 +322,7 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
         this.entityData.set(TRADES, RecruitsHireTrade.listToNbt(list));
     }
 
-    public void doTrade(ResourceLocation resourceLocation){
+    public void doTrade(Identifier resourceLocation){
         RecruitsHireTrade trade = null;
         List<RecruitsHireTrade> list = this.getTrades();
         for(RecruitsHireTrade canditade : list){
@@ -350,13 +350,13 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
         setTrades(current);
     }
 
-    public void removeTrade(ResourceLocation recruitType) {
+    public void removeTrade(Identifier recruitType) {
         if (recruitType == null) return;
         List<RecruitsHireTrade> current = getTrades();
         boolean removed = current.removeIf(t -> Objects.equals(t.resourceLocation, recruitType));
         if (removed) setTrades(current);
     }
-    public boolean hasTrade(ResourceLocation recruitType) {
+    public boolean hasTrade(Identifier recruitType) {
         if (recruitType == null) return false;
 
         List<RecruitsHireTrade> trades = this.getTrades();

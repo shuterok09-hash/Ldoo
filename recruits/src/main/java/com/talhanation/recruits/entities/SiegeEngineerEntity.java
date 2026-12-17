@@ -79,17 +79,17 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
 
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setOwnerName(nbt.getString("OwnerName"));
+        this.setOwnerName(nbt.getStringOr("OwnerName", ""));
 
         if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
             this.setStrategicFirePos(new BlockPos (
-                    nbt.getInt("StrategicFirePosX"),
-                    nbt.getInt("StrategicFirePosY"),
-                    nbt.getInt("StrategicFirePosZ")));
+                    nbt.getIntOr("StrategicFirePosX", 0),
+                    nbt.getIntOr("StrategicFirePosY", 0),
+                    nbt.getIntOr("StrategicFirePosZ", 0)));
 
         }
-        this.setShouldStrategicFire(nbt.getBoolean("ShouldStrategicFire"));
-        if(nbt.contains("TargetPriority")) this.setTargetPriority(TargetPriority.fromIndex(nbt.getInt("TargetPriority")));
+        this.setShouldStrategicFire(nbt.getBooleanOr("ShouldStrategicFire", false));
+        if(nbt.contains("TargetPriority")) this.setTargetPriority(TargetPriority.fromIndex(nbt.getIntOr("TargetPriority", 0)));
 
     }
 

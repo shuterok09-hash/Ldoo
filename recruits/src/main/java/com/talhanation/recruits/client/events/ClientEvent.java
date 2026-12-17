@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -30,9 +30,9 @@ import javax.annotation.Nullable;
 @EventBusSubscriber(modid = Main.MOD_ID, bus = EventBusSubscriber.Bus.MOD , value = Dist.CLIENT)
 public class ClientEvent {
 
-    public static ModelLayerLocation RECRUIT = new ModelLayerLocation(ResourceLocation.parse(Main.MOD_ID + "recruit"), "recruit");
-    public static ModelLayerLocation RECRUIT_OUTER_ARMOR = new ModelLayerLocation(ResourceLocation.parse(Main.MOD_ID + "recruit_outer_layer"), "recruit_outer_layer");
-    public static ModelLayerLocation RECRUIT_INNER_ARMOR = new ModelLayerLocation(ResourceLocation.parse(Main.MOD_ID + "recruit_inner_layer"), "recruit_inner_layer");
+    public static ModelLayerLocation RECRUIT = new ModelLayerLocation(Identifier.parse(Main.MOD_ID + "recruit"), "recruit");
+    public static ModelLayerLocation RECRUIT_OUTER_ARMOR = new ModelLayerLocation(Identifier.parse(Main.MOD_ID + "recruit_outer_layer"), "recruit_outer_layer");
+    public static ModelLayerLocation RECRUIT_INNER_ARMOR = new ModelLayerLocation(Identifier.parse(Main.MOD_ID + "recruit_inner_layer"), "recruit_inner_layer");
 
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)

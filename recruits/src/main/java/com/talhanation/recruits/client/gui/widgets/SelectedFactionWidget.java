@@ -3,7 +3,7 @@ package com.talhanation.recruits.client.gui.widgets;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -46,7 +46,7 @@ public class SelectedFactionWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (faction == null) return;
 
         int x = getX();
@@ -64,11 +64,11 @@ public class SelectedFactionWidget extends AbstractWidget {
         // Faction display name
         int textX = x + 22;
         int nameY = h > 20 ? y + (h / 2) - font.lineHeight : y + (h - font.lineHeight) / 2;
-        guiGraphics.drawString(font, faction.getTeamDisplayName(), textX, nameY, NAME_COLOR, false);
+        guiGraphics.text(font, faction.getTeamDisplayName(), textX, nameY, NAME_COLOR, false);
 
         // Leader name in smaller/lighter text if there's enough space
         if (h > 20 && faction.getTeamLeaderName() != null && !faction.getTeamLeaderName().isEmpty()) {
-            guiGraphics.drawString(font, "Leader: " + faction.getTeamLeaderName(), textX, nameY + font.lineHeight + 1, LEADER_COLOR, false);
+            guiGraphics.text(font, "Leader: " + faction.getTeamLeaderName(), textX, nameY + font.lineHeight + 1, LEADER_COLOR, false);
         }
 
         actionButton.render(guiGraphics, mouseX, mouseY, partialTick);

@@ -1,5 +1,7 @@
 package com.talhanation.recruits;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.ai.controller.SmallShipsController;
 import com.talhanation.recruits.entities.ai.controller.siegeengineer.SiegeWeaponCatapultController;
@@ -16,7 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
@@ -498,7 +500,7 @@ public class CommandEvents {
 
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         CompoundTag playerData = event.getEntity().getPersistentData();
-        CompoundTag data = playerData.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag data = playerData.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             if (!data.contains("MaxRecruits")) data.putInt("MaxRecruits", RecruitsServerConfig.MaxRecruitsForPlayer.get());
             if (!data.contains("CommandingGroup")) data.putInt("CommandingGroup", 0);
             if (!data.contains("TotalRecruits")) data.putInt("TotalRecruits", 0);
@@ -511,14 +513,14 @@ public class CommandEvents {
 
     public static int getSavedFormation(Player player) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
-        return nbt.getInt("Formation");
+        return nbt.getIntOr("Formation", 0);
     }
 
     public static void saveFormation(Player player, int formation) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         nbt.putInt( "Formation", formation);
         playerNBT.put(Player.PERSISTED_NBT_TAG, nbt);
@@ -527,12 +529,12 @@ public class CommandEvents {
 
     public static void saveUUIDList(Player player, String key, Collection<UUID> uuids) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag persisted = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag persisted = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         ListTag list = new ListTag();
         for (UUID uuid : uuids) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("UUID", uuid);
+            tag.putIntArray("UUID", UUIDUtil.uuidToIntArray(uuid));
             list.add(tag);
         }
 
@@ -542,7 +544,7 @@ public class CommandEvents {
 
     public static List<UUID> getSavedUUIDList(Player player, String key) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag persisted = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag persisted = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         List<UUID> result = new ArrayList<>();
         if (!persisted.contains(key, Tag.TAG_LIST)) return result;
@@ -550,8 +552,8 @@ public class CommandEvents {
         ListTag list = persisted.getList(key, Tag.TAG_COMPOUND);
         for (Tag t : list) {
             CompoundTag tag = (CompoundTag) t;
-            if (tag.hasUUID("UUID")) {
-                result.add(tag.getUUID("UUID"));
+            if (tag.getIntArray("UUID").isPresent()) {
+                UUIDUtil.uuidFromIntArray(result.add(tag.getIntArray("UUID").orElse(new int[4])));
             }
         }
 
@@ -560,14 +562,14 @@ public class CommandEvents {
 
     public static int[] getSavedFormationPos(Player player) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
-        return nbt.getIntArray("FormationPos");
+        return nbt.getIntArray("FormationPos").orElse(new int[4]);
     }
 
     public static void saveFormationPos(Player player, int[] pos) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         nbt.putIntArray( "FormationPos", pos);
         playerNBT.put(Player.PERSISTED_NBT_TAG, nbt);
@@ -575,7 +577,7 @@ public class CommandEvents {
 
     public static void saveFormationCenter(Player player, Vec3 center) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         nbt.putDouble("FormationCenterX", center.x);
         nbt.putDouble("FormationCenterY", center.y);
@@ -586,14 +588,14 @@ public class CommandEvents {
     @Nullable
     public static Vec3 getSavedFormationCenter(Player player) {
         CompoundTag playerNBT = player.getPersistentData();
-        CompoundTag nbt = playerNBT.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         if(!nbt.contains("FormationCenterX")) return null;
 
         return new Vec3(
-                nbt.getDouble("FormationCenterX"),
-                nbt.getDouble("FormationCenterY"),
-                nbt.getDouble("FormationCenterZ")
+                nbt.getDoubleOr("FormationCenterX", 0.0),
+                nbt.getDoubleOr("FormationCenterY", 0.0),
+                nbt.getDoubleOr("FormationCenterZ", 0.0)
         );
     }
 
@@ -604,7 +606,7 @@ public class CommandEvents {
         int playerEmeralds = 0;
 
         String str = RecruitsServerConfig.RecruitCurrency.get();
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(str));
+        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(str));
 
         ItemStack currencyItemStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance()).orElseGet(Items.EMERALD::getDefaultInstance);
 
@@ -646,12 +648,12 @@ public class CommandEvents {
 
 
                 if(player.getTeam() != null){
-                    if(player.getCommandSenderWorld().isClientSide){
+                    if(player.getCommandSenderWorld().isClientSide()){
                         Main.SIMPLE_CHANNEL.sendToServer(new MessageAddRecruitToTeam(player.getTeam().getName(), 1));
                     }
                     else {
                         ServerPlayer serverPlayer = (ServerPlayer) player;
-                        FactionEvents.addNPCToData(serverPlayer.serverLevel(), player.getTeam().getName(), 1);
+                        FactionEvents.addNPCToData(serverPlayer.level(), player.getTeam().getName(), 1);
                     }
                 }
 

@@ -1,6 +1,6 @@
 package com.talhanation.recruits.client.gui.worldmap.render;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.20.5+ removed the textures/map/map_icons.png atlas. Every decoration is now its own texture
@@ -16,8 +16,8 @@ public final class MapIconTextures {
     private MapIconTextures() {
     }
 
-    public static ResourceLocation byLegacyIndex(int index) {
+    public static Identifier byLegacyIndex(int index) {
         String name = index >= 0 && index < NAMES.length ? NAMES[index] : NAMES[0];
-        return ResourceLocation.withDefaultNamespace("textures/map/decorations/" + name + ".png");
+        return Identifier.withDefaultNamespace("textures/map/decorations/" + name + ".png");
     }
 }

@@ -254,7 +254,7 @@ public class RecruitUpkeepPosGoal extends Goal {
             if(recruit.getCommandSenderWorld().getBlockEntity(chestPos) instanceof ChestBlockEntity chestBlockEntity){
                 compoundTag = chestBlockEntity.getPersistentData();
                 if(compoundTag.contains("isOpened"))
-                    isOpened = compoundTag.getBoolean("isOpened");
+                    isOpened = compoundTag.getBooleanOr("isOpened", false);
                 else
                     compoundTag.putBoolean("isOpened", false);
             }

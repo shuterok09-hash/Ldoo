@@ -1,6 +1,6 @@
 package com.talhanation.recruits.client.gui.worldmap;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.claim.ClaimInfoMenu;
 import com.talhanation.recruits.client.gui.worldmap.claim.ClaimRenderer;
@@ -22,7 +22,7 @@ import com.talhanation.recruits.world.RecruitsClaim;
 import com.talhanation.recruits.world.RecruitsFaction;
 import com.talhanation.recruits.world.RecruitsRoute;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -191,7 +191,7 @@ public class WorldMapScreen extends Screen {
     // Route UI
     // -------------------------------------------------------------------------
 
-    private void renderRouteUI(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    private void renderRouteUI(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         routeControls.render(guiGraphics, font, selectedRoute, mouseX, mouseY, partialTicks);
     }
 
@@ -212,7 +212,7 @@ public class WorldMapScreen extends Screen {
     // -------------------------------------------------------------------------
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         camera.animate();
         refreshSelectedClaim();
         renderMapBackground(guiGraphics);
@@ -235,12 +235,12 @@ public class WorldMapScreen extends Screen {
         renderRouteUI(guiGraphics, mouseX, mouseY, partialTicks);
         settingsPanel.render(guiGraphics, font, width, height, mouseX, mouseY);
 
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         PoseStack overlayPose = guiGraphics.pose();
-        overlayPose.pushPose();
+        overlayPose.pushMatrix();
         try {
-            overlayPose.translate(0.0F, 0.0F, 400.0F);
+            overlayPose.translate(0.0F, 0.0F);
             if (selectedClaim != null && claimInfoMenu.isVisible()) {
                 Point p = getClaimInfoMenuPosition(selectedClaim, claimInfoMenu.width, claimInfoMenu.height);
                 claimInfoMenu.setPosition(p.x, p.y);
@@ -248,7 +248,7 @@ public class WorldMapScreen extends Screen {
             }
             contextMenu.render(guiGraphics, this, mouseX, mouseY);
         } finally {
-            overlayPose.popPose();
+            overlayPose.popMatrix();
         }
 
         if (routeNamePopup.isVisible()) routeNamePopup.render(guiGraphics, mouseX, mouseY);
@@ -257,9 +257,9 @@ public class WorldMapScreen extends Screen {
     }
 
     private void renderMapOverlays(
-            GuiGraphics guiGraphics, int mouseX, int mouseY, MapFramebufferPass.Frame frame) {
+            GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, MapFramebufferPass.Frame frame) {
         PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
+        pose.pushMatrix();
         double inverseSecondaryScale = 1.0 / frame.secondaryScale();
         pose.translate(frame.secondaryOffsetX(), frame.secondaryOffsetZ(), 0.0);
         pose.scale((float) inverseSecondaryScale, (float) inverseSecondaryScale, 1.0F);
@@ -304,17 +304,17 @@ public class WorldMapScreen extends Screen {
                 }
             }
         } finally {
-            pose.popPose();
+            pose.popMatrix();
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // 1.20.2+: Screen#render calls renderBackground itself. The background is drawn at the start of
         // render() (renderMapBackground), it must not be painted again over the map.
     }
 
-    private void renderMapBackground(GuiGraphics guiGraphics) {
+    private void renderMapBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fill(0, 0, width, height, DARK_GRAY_BG);
     }
 
@@ -371,14 +371,14 @@ public class WorldMapScreen extends Screen {
         return RouteRenderer.getWaypointAt(selectedRoute, mouseX, mouseY, offsetX, offsetZ, scale) != null;
     }
 
-    private void renderChunkHighlight(GuiGraphics guiGraphics, int chunkX, int chunkZ) {
+    private void renderChunkHighlight(GuiGraphicsExtractor guiGraphics, int chunkX, int chunkZ) {
         double pixelX = offsetX + chunkX * 16.0 * scale;
         double pixelZ = offsetZ + chunkZ * 16.0 * scale;
         double size = 16.0 * scale;
         MapRenderUtil.fill(guiGraphics, pixelX, pixelZ, pixelX + size, pixelZ + size, CHUNK_HIGHLIGHT_COLOR);
     }
 
-    private void renderChunkOutline(GuiGraphics guiGraphics, int chunkX, int chunkZ, int color) {
+    private void renderChunkOutline(GuiGraphicsExtractor guiGraphics, int chunkX, int chunkZ, int color) {
         double pixelX = offsetX + chunkX * 16.0 * scale;
         double pixelZ = offsetZ + chunkZ * 16.0 * scale;
         double size = 16.0 * scale;
@@ -389,7 +389,7 @@ public class WorldMapScreen extends Screen {
         MapRenderUtil.fill(guiGraphics, pixelX + size - thickness, pixelZ, pixelX + size, pixelZ + size, color);
     }
 
-    private void renderCoordinatesAndZoom(GuiGraphics guiGraphics) {
+    private void renderCoordinatesAndZoom(GuiGraphicsExtractor guiGraphics) {
         if (!RecruitsClientConfig.WorldMapShowCoordinates.get()) return;
 
         int scaleTenths = (int) Math.round(scale * 10.0);
@@ -408,7 +408,7 @@ public class WorldMapScreen extends Screen {
                 cachedReadoutBgY + 20,
                 0x80000000);
         guiGraphics.renderOutline(cachedReadoutBgX, cachedReadoutBgY, cachedReadoutBgWidth, 20, 0x40FFFFFF);
-        guiGraphics.drawString(font, cachedReadoutText, cachedReadoutBgX + 8, height - 25, 0xFFFFFF);
+        guiGraphics.text(font, cachedReadoutText, cachedReadoutBgX + 8, height - 25, 0xFFFFFF);
     }
 
     private void rebuildCoordinatesReadout(int scaleTenths) {

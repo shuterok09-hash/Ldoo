@@ -1,4 +1,6 @@
 package com.talhanation.recruits.entities;
+
+import net.minecraft.core.UUIDUtil;
 import de.maxhenkel.corelib.net.NetUtils;
 
 import com.talhanation.recruits.Main;
@@ -107,7 +109,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
         nbt.putString("OwnerName", this.ownerName);
         nbt.putByte("patrolSpeed", this.getPatrolSpeed());
         nbt.putByte("enemyAction", this.getEnemyAction());
-        if (this.getRouteID() != null) nbt.putUUID("routeId", this.getRouteID());
+        if (this.getRouteID() != null) nbt.putIntArray("routeId", UUIDUtil.uuidToIntArray(this.getRouteID()));
         nbt.putInt("waitForRecruitsUpkeepTime", this.waitForRecruitsUpkeepTime);
 
         ListTag waypointItems = new ListTag();
@@ -151,48 +153,48 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
 
-        this.setWaypointIndex(nbt.getInt("waypoint_index"));
-        this.setWaitTimeInMin(nbt.getInt("wait_time_in_min"));
-        this.setCycle(nbt.getBoolean("cycle"));
+        this.setWaypointIndex(nbt.getIntOr("waypoint_index", 0));
+        this.setWaitTimeInMin(nbt.getIntOr("wait_time_in_min", 0));
+        this.setCycle(nbt.getBooleanOr("cycle", false));
         this.setPatrolState(State.fromIndex(nbt.getByte("patrolState")));
         this.prevState = State.fromIndex(nbt.getByte("prevPatrolState"));
-        this.returning = nbt.getBoolean("returning");
-        this.retreating = nbt.getBoolean("retreating");
-        this.waitingTime = nbt.getInt("waiting_time");
-        this.waitForRecruitsUpkeepTime = nbt.getInt("waitForRecruitsUpkeepTime");
+        this.returning = nbt.getBooleanOr("returning", false);
+        this.retreating = nbt.getBooleanOr("retreating", false);
+        this.waitingTime = nbt.getIntOr("waiting_time", 0);
+        this.waitForRecruitsUpkeepTime = nbt.getIntOr("waitForRecruitsUpkeepTime", 0);
         this.setInfoMode(nbt.getByte("infoMode"));
-        this.ownerName = nbt.getString("ownerName");
+        this.ownerName = nbt.getStringOr("ownerName", "");
         this.setPatrolSpeed(nbt.getByte("patrolSpeed"));
         this.setEnemyAction(nbt.getByte("enemyAction"));
-        if (nbt.hasUUID("routeId")) this.setRouteID(nbt.getUUID("routeId"));
+        if (nbt.getIntArray("routeId").isPresent()) UUIDUtil.uuidFromIntArray(this.setRouteID(nbt.getIntArray("routeId").orElse(new int[4])));
 
-        ListTag waypointItems = nbt.getList("WaypointItems", 10);
+        ListTag waypointItems = nbt.getListOrEmpty("WaypointItems");
         for (int i = 0; i < waypointItems.size(); ++i) {
-            CompoundTag compoundnbt = waypointItems.getCompound(i);
+            CompoundTag compoundnbt = waypointItems.getCompoundOrEmpty(i);
 
             ItemStack itemStack = ItemStack.parseOptional(this.registryAccess(), compoundnbt);
             this.WAYPOINT_ITEMS.push(itemStack);
         }
 
-        ListTag waypoints = nbt.getList("Waypoints", 10);
+        ListTag waypoints = nbt.getListOrEmpty("Waypoints");
         for (int i = 0; i < waypoints.size(); ++i) {
-            CompoundTag compoundnbt = waypoints.getCompound(i);
+            CompoundTag compoundnbt = waypoints.getCompoundOrEmpty(i);
             BlockPos pos = new BlockPos(
-                    (int)compoundnbt.getDouble("PosX"),
-                    (int)compoundnbt.getDouble("PosY"),
-                    (int)compoundnbt.getDouble("PosZ"));
+                    (int)compoundnbt.getDoubleOr("PosX", 0.0),
+                    (int)compoundnbt.getDoubleOr("PosY", 0.0),
+                    (int)compoundnbt.getDoubleOr("PosZ", 0.0));
             this.WAYPOINTS.push(pos);
         }
 
         WAYPOINT_WAIT_SECONDS.clear();
-        ListTag waypointWaits = nbt.getList("WaypointWaits", 10);
+        ListTag waypointWaits = nbt.getListOrEmpty("WaypointWaits");
         for (int i = 0; i < waypointWaits.size(); i++) {
-            WAYPOINT_WAIT_SECONDS.add(waypointWaits.getCompound(i).getInt("WaitSec"));
+            WAYPOINT_WAIT_SECONDS.add(waypointWaits.getCompoundOrEmpty(i).getInt("WaitSec"));
         }
         while (WAYPOINT_WAIT_SECONDS.size() < WAYPOINTS.size()) WAYPOINT_WAIT_SECONDS.add(0);
 
         if (nbt.contains("ArmyData") && !this.getCommandSenderWorld().isClientSide()) {
-            army = NPCArmy.load((ServerLevel) this.getCommandSenderWorld(), nbt.getCompound("ArmyData"));
+            army = NPCArmy.load((ServerLevel) this.getCommandSenderWorld(), nbt.getCompoundOrEmpty("ArmyData"));
             army.initRecruits(true);
         }
     }

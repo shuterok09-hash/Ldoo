@@ -10,7 +10,7 @@ import com.talhanation.recruits.client.gui.widgets.ImageSelectionDropdownMatrix;
 import com.talhanation.recruits.network.*;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 
@@ -35,7 +35,7 @@ public class EditOrAddGroupScreen extends Screen {
     private int topPos;
     private int imageWidth;
     private int imageHeight;
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/gui_big.png");
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/gui_big.png");
     private static final MutableComponent TEXT_CANCEL = Component.translatable("gui.recruits.groups.cancel");
     private static final MutableComponent TEXT_SAVE = Component.translatable("gui.recruits.groups.save");
     private static final MutableComponent TEXT_ADD = Component.translatable("gui.recruits.groups.add");
@@ -52,7 +52,7 @@ public class EditOrAddGroupScreen extends Screen {
     private static final MutableComponent BUTTON_NEARBY = Component.translatable("gui.recruits.groups.nearby");
     private static final MutableComponent TOOLTIP_PUT_NEARBY = Component.translatable("gui.recruits.groups.tooltip.nearby");
     private ImageSelectionDropdownMatrix imageDropdownMatrix;
-    private ResourceLocation image;
+    private Identifier image;
     private final Player player;
 
     public EditOrAddGroupScreen(RecruitsGroupListScreen parent) {
@@ -167,7 +167,7 @@ public class EditOrAddGroupScreen extends Screen {
         }));
     }
 
-    private void setGroupImage(ResourceLocation resourceLocation){
+    private void setGroupImage(Identifier resourceLocation){
         this.image = resourceLocation;
         if(groupToEdit != null){
             int index = RecruitsGroup.IMAGES.indexOf(resourceLocation);
@@ -216,22 +216,22 @@ public class EditOrAddGroupScreen extends Screen {
         return super.mouseClicked(x, y, p_94697_);
     }
 
-    private void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        guiGraphics.drawString(font, groupToEdit == null? TEXT_ADD_TITLE : TEXT_EDIT_TITLE, leftPos + 7, topPos + 5, fontColor, false);
+    private void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.text(font, groupToEdit == null? TEXT_ADD_TITLE : TEXT_EDIT_TITLE, leftPos + 7, topPos + 5, fontColor, false);
     }
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         guiGraphics.blit(RESOURCE_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        // 1.20.1: renderBackground(GuiGraphics) (dimmed background) + own texture. Screen#render now calls
-        // renderBackground(GuiGraphics, int, int, float) (the texture) itself.
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        // 1.20.1: renderBackground(GuiGraphicsExtractor) (dimmed background) + own texture. Screen#render now calls
+        // renderBackground(GuiGraphicsExtractor, int, int, float) (the texture) itself.
         this.renderTransparentBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, delta);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         this.renderForeground(guiGraphics, mouseX, mouseY, delta);
     }
 
@@ -240,7 +240,7 @@ public class EditOrAddGroupScreen extends Screen {
         return false;
     }
 
-    public ResourceLocation getSelectedImage() {
+    public Identifier getSelectedImage() {
         return this.image;
     }
 }

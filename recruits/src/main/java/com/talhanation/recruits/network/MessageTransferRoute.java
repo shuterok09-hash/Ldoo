@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.world.RecruitsRoute;
@@ -24,7 +24,7 @@ import de.maxhenkel.corelib.net.NetUtils;
 public class MessageTransferRoute implements Message<MessageTransferRoute> {
 
     public static final CustomPacketPayload.Type<MessageTransferRoute> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetransferroute"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetransferroute"));
     private UUID targetPlayerUUID;
     private CompoundTag routeNBT;
 

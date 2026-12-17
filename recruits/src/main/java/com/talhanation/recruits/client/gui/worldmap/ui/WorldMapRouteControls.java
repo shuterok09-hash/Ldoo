@@ -4,7 +4,7 @@ import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.widgets.DropDownMenu;
 import com.talhanation.recruits.world.RecruitsRoute;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ public final class WorldMapRouteControls {
     }
 
     public void render(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Font font,
             RecruitsRoute selectedRoute,
             int mouseX,
@@ -102,7 +102,7 @@ public final class WorldMapRouteControls {
     }
 
     private void renderRouteDropdown(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Font font,
             RecruitsRoute selectedRoute,
             int mouseX,
@@ -121,13 +121,13 @@ public final class WorldMapRouteControls {
         if (routeDropDown.isOpen()) {
             routeDropDown.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
         } else {
-            guiGraphics.drawString(
+            guiGraphics.text(
                     font, cachedCollapsedLabel, cachedCollapsedLabelX, ROUTE_UI_Y + (ROUTE_BTN_SIZE - 8) / 2, 0xFFFFFF);
         }
     }
 
     private void renderRouteButton(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             int mouseX,
             int mouseY,
             int x,
@@ -140,7 +140,7 @@ public final class WorldMapRouteControls {
 
         guiGraphics.fill(x, ROUTE_UI_Y, x + ROUTE_BTN_SIZE, ROUTE_UI_Y + ROUTE_BTN_SIZE, bg);
         guiGraphics.renderOutline(x, ROUTE_UI_Y, ROUTE_BTN_SIZE, ROUTE_BTN_SIZE, 0x40FFFFFF);
-        guiGraphics.drawString(cachedFont, label, labelX, ROUTE_UI_Y + 6, color);
+        guiGraphics.text(cachedFont, label, labelX, ROUTE_UI_Y + 6, color);
     }
 
     private void updateLabelLayout(Font font, RecruitsRoute selectedRoute) {

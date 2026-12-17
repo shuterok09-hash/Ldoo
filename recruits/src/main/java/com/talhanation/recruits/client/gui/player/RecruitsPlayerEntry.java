@@ -7,7 +7,7 @@ import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
 import com.talhanation.recruits.util.GameProfileUtils;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,7 +34,7 @@ public class RecruitsPlayerEntry extends ListScreenEntryBase<RecruitsPlayerEntry
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
+    public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
         int skinX = left + PADDING;
         int skinY = top + (height - SKIN_SIZE) / 2;
         int textX = skinX + SKIN_SIZE + PADDING;
@@ -45,7 +45,7 @@ public class RecruitsPlayerEntry extends ListScreenEntryBase<RecruitsPlayerEntry
         renderElement(guiGraphics, index, top, left, width, height, mouseX, mouseY, hovered, delta, skinX, skinY, textX, textY);
     }
 
-    public void renderElement(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta, int skinX, int skinY, int textX, int textY){
+    public void renderElement(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta, int skinX, int skinY, int textX, int textY){
         boolean selected = screen.getSelected() != null && player.getUUID().equals(screen.getSelected().getUUID());
         if (selected) {
             guiGraphics.fill(left, top, left + width, top + height, BG_FILL_SELECTED);
@@ -65,7 +65,7 @@ public class RecruitsPlayerEntry extends ListScreenEntryBase<RecruitsPlayerEntry
             guiGraphics.fill(skinX, skinY, skinX + SKIN_SIZE, skinY + SKIN_SIZE, FastColor.ARGB32.color(120, 0, 0, 0));
         }
         RenderSystem.disableBlend();
-        guiGraphics.drawString(minecraft.font, player.getName(), (float) textX, (float) textY, nameColor, false);
+        guiGraphics.text(minecraft.font, player.getName(), (float) textX, (float) textY, nameColor, false);
 
         if(bannerRenderer != null){
             bannerRenderer.renderBanner(guiGraphics, left + 185, top, width, height, 15);

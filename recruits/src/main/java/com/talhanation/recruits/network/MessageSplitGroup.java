@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -16,7 +16,7 @@ import java.util.UUID;
 public class MessageSplitGroup implements Message<MessageSplitGroup> {
 
     public static final CustomPacketPayload.Type<MessageSplitGroup> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagesplitgroup"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagesplitgroup"));
     private UUID groupUUID;
 
     public MessageSplitGroup() {
@@ -36,7 +36,7 @@ public class MessageSplitGroup implements Message<MessageSplitGroup> {
 
         if(groupToSplit == null) return;
 
-        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.serverLevel());
+        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.level());
     }
 
     public MessageSplitGroup fromBytes(RegistryFriendlyByteBuf buf) {

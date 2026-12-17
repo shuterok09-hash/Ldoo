@@ -4,12 +4,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 public class RecruitsGroupButton extends ExtendedButton {
 
     private RecruitsGroup group;
-    private ResourceLocation image;
+    private Identifier image;
 
     public RecruitsGroupButton(RecruitsGroup group, int xPos, int yPos, int width, int height, Component displayString, OnPress handler) {
         super(xPos, yPos, width, height, displayString, handler);
@@ -56,7 +56,7 @@ public class RecruitsGroupButton extends ExtendedButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         int k = !this.active ? 0 : (this.isHoveredOrFocused() ? 2 : 1);
         // 1.20.2+: widgets.png (rows 46/66/86) was replaced by the vanilla button sprites
@@ -95,17 +95,17 @@ public class RecruitsGroupButton extends ExtendedButton {
         int countY = this.getY() + (int)(mc.font.lineHeight * scale) + 24; // Below the group name with some padding
 
         // Draw the texts with scaling
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(nameX, nameY, 0);
-        guiGraphics.pose().scale(scale, scale, 1.0f);
-        guiGraphics.drawString(mc.font, Language.getInstance().getVisualOrder(FormattedText.of(groupName)), 0, 0, getFGColor(), false);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(nameX, nameY);
+        guiGraphics.pose().scale(scale, scale);
+        guiGraphics.text(mc.font, Language.getInstance().getVisualOrder(FormattedText.of(groupName)), 0, 0, getFGColor(), false);
+        guiGraphics.pose().popMatrix();
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(countX, countY, 0);
-        guiGraphics.pose().scale(scale, scale, 1.0f);
-        guiGraphics.drawString(mc.font, Language.getInstance().getVisualOrder(FormattedText.of(groupCount)), 0, 0, getFGColor(), false);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(countX, countY);
+        guiGraphics.pose().scale(scale, scale);
+        guiGraphics.text(mc.font, Language.getInstance().getVisualOrder(FormattedText.of(groupCount)), 0, 0, getFGColor(), false);
+        guiGraphics.pose().popMatrix();
 
         Component aggroState = ClientManager.getGroupAggroState(group.getUUID());
         Component moveState = ClientManager.getGroupMoveState(group.getUUID());
@@ -137,15 +137,15 @@ public class RecruitsGroupButton extends ExtendedButton {
         };
     }
 
-    private int drawStateLine(GuiGraphics guiGraphics, Minecraft mc, Component text, float scale, int y, int color) {
+    private int drawStateLine(GuiGraphicsExtractor guiGraphics, Minecraft mc, Component text, float scale, int y, int color) {
         int textWidth = (int)(mc.font.width(text) * scale);
         int textX = this.getX() + (this.width - textWidth) / 2;
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(textX, y, 0);
-        guiGraphics.pose().scale(scale, scale, 1.0f);
-        guiGraphics.drawString(mc.font, text.getVisualOrderText(), 0, 0, color, false);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(textX, y);
+        guiGraphics.pose().scale(scale, scale);
+        guiGraphics.text(mc.font, text.getVisualOrderText(), 0, 0, color, false);
+        guiGraphics.pose().popMatrix();
 
         return y + (int)(mc.font.lineHeight * scale) + 1;
     }

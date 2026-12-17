@@ -4,11 +4,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.CommandScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.talhanation.recruits.client.gui.component.ActivateableButton;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -23,7 +23,7 @@ public class RecruitsFormationButton extends ActivateableButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float f) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float f) {
         super.renderWidget(guiGraphics, mouseX, mouseY, f);
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -31,18 +31,18 @@ public class RecruitsFormationButton extends ActivateableButton {
         guiGraphics.blit(getTextureLocation(), getX(), getY(), 0, 0, 21, 21, 21, 21);
     }
 
-    private ResourceLocation getTextureLocation() {
-        ResourceLocation location;
+    private Identifier getTextureLocation() {
+        Identifier location;
         switch (this.formation.getIndex()){
-            default -> location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/none.png");
-            case 1 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/line.png");
-            case 2 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/square.png");
-            case 3 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/triangle.png");
-            case 4 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/hcircle.png");
-            case 5 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/hsquare.png");
-            case 6 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/vform.png");
-            case 7 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/circle.png");
-            case 8 ->  location = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/movement.png");
+            default -> location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/none.png");
+            case 1 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/line.png");
+            case 2 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/square.png");
+            case 3 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/triangle.png");
+            case 4 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/hcircle.png");
+            case 5 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/hsquare.png");
+            case 6 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/vform.png");
+            case 7 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/circle.png");
+            case 8 ->  location = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/movement.png");
         }
         return location;
     }

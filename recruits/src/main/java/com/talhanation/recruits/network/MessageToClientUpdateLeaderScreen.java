@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.gui.PatrolLeaderScreen;
@@ -15,7 +15,7 @@ import java.util.List;
 
 public class MessageToClientUpdateLeaderScreen implements Message<MessageToClientUpdateLeaderScreen> {
     public static final CustomPacketPayload.Type<MessageToClientUpdateLeaderScreen> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientupdateleaderscreen"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientupdateleaderscreen"));
     public List<BlockPos> waypoints;
     public List<ItemStack> waypointItems;
     public int size;

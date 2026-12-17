@@ -2,12 +2,12 @@ package com.talhanation.recruits.client.gui.widgets;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.client.gui.group.EditOrAddGroupScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 
 import java.util.List;
@@ -19,18 +19,18 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
     protected static final int BG_FILL_HOVERED = FastColor.ARGB32.color(255, 100, 100, 100);
     protected static final int BG_FILL_SELECTED = FastColor.ARGB32.color(255, 10, 10, 10);
 
-    private final List<ResourceLocation> options;
-    private final Consumer<ResourceLocation> onSelect;
+    private final List<Identifier> options;
+    private final Consumer<Identifier> onSelect;
     private final EditOrAddGroupScreen parent;
 
-    private ResourceLocation selectedOption;
+    private Identifier selectedOption;
     private boolean isOpen;
 
     private final int cellSize = 22;
     private final int columns = 4;
     private final int rows = 5;
 
-    public ImageSelectionDropdownMatrix(EditOrAddGroupScreen parent, int x, int y, int width, int height, List<ResourceLocation> options, Consumer<ResourceLocation> onSelect) {
+    public ImageSelectionDropdownMatrix(EditOrAddGroupScreen parent, int x, int y, int width, int height, List<Identifier> options, Consumer<Identifier> onSelect) {
         super(x, y, width, height, Component.literal(""));
         this.parent = parent;
         this.options = options;
@@ -44,7 +44,7 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
     // ------------------------------------------------------------
 
     @Override
-    public void renderWidget(GuiGraphics gui, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         gui.fill(getX(), getY(), getX() + width, getY() + height, BG_FILL_SELECTED);
 
         // Selected Image
@@ -66,7 +66,7 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
                 int ox = startX + col * cellSize;
                 int oy = startY + row * cellSize;
 
-                ResourceLocation img = options.get(i);
+                Identifier img = options.get(i);
 
                 // Background
                 if (mouseX >= ox && mouseX <= ox + cellSize && mouseY >= oy && mouseY <= oy + cellSize)
@@ -139,7 +139,7 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
     }
 
 
-    private void selectOption(ResourceLocation option) {
+    private void selectOption(Identifier option) {
         selectedOption = option;
         onSelect.accept(option);
         isOpen = false;

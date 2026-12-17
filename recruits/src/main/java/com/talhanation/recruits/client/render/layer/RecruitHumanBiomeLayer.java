@@ -10,18 +10,18 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RecruitHumanBiomeLayer extends RenderLayer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation[] TEXTURE = {
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_desert.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_jungle.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_plains.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_savanna.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_snowy_tundra.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_swamp.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_taiga.png"),
+    private static final Identifier[] TEXTURE = {
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_desert.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_jungle.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_plains.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_savanna.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_snowy_tundra.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_swamp.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/biome/human_taiga.png"),
     };
 
     public RecruitHumanBiomeLayer(LivingEntityRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> renderer) {

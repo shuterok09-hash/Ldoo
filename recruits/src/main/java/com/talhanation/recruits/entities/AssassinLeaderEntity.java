@@ -156,7 +156,7 @@ public class AssassinLeaderEntity extends AbstractOrderAbleEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setCount(nbt.getInt("Count"));
+        this.setCount(nbt.getIntOr("Count", 0));
     }
 
     public void setCount(int x){

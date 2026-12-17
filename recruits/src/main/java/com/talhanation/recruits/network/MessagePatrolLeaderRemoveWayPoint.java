@@ -2,7 +2,7 @@ package com.talhanation.recruits.network;
 import de.maxhenkel.corelib.net.NetUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.Main;
@@ -20,7 +20,7 @@ import java.util.UUID;
 
 public class MessagePatrolLeaderRemoveWayPoint implements Message<MessagePatrolLeaderRemoveWayPoint> {
     public static final CustomPacketPayload.Type<MessagePatrolLeaderRemoveWayPoint> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagepatrolleaderremovewaypoint"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleaderremovewaypoint"));
     private UUID worker;
 
     public MessagePatrolLeaderRemoveWayPoint() {

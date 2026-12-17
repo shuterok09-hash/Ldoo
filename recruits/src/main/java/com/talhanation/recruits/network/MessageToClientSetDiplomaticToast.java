@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.events.RecruitsToastManager;
@@ -17,7 +17,7 @@ import static com.talhanation.recruits.client.events.RecruitsToastManager.*;
 public class MessageToClientSetDiplomaticToast implements Message<MessageToClientSetDiplomaticToast> {
 
     public static final CustomPacketPayload.Type<MessageToClientSetDiplomaticToast> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientsetdiplomatictoast"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientsetdiplomatictoast"));
     private int x;
     private String s;
     private CompoundTag nbt;

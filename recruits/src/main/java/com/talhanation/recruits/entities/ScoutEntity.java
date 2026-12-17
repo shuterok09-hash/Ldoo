@@ -68,10 +68,10 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
 
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setOwnerName(nbt.getString("OwnerName"));
+        this.setOwnerName(nbt.getStringOr("OwnerName", ""));
 
-        this.setTaskState(State.fromIndex(nbt.getInt("taskState")));
-        this.timerScouting = nbt.getInt("timerScouting");
+        this.setTaskState(State.fromIndex(nbt.getIntOr("taskState", 0)));
+        this.timerScouting = nbt.getIntOr("timerScouting", 0);
     }
 
     //ATTRIBUTES

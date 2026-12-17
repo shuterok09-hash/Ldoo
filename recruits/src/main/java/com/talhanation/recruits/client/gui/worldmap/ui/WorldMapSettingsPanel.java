@@ -2,7 +2,7 @@ package com.talhanation.recruits.client.gui.worldmap.ui;
 
 import com.talhanation.recruits.config.RecruitsClientConfig;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class WorldMapSettingsPanel {
@@ -36,7 +36,7 @@ public final class WorldMapSettingsPanel {
     private int cachedSettingsIconX;
     private int cachedCloseIconX;
 
-    public void render(GuiGraphics guiGraphics, Font font, int screenWidth, int screenHeight, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor guiGraphics, Font font, int screenWidth, int screenHeight, int mouseX, int mouseY) {
         renderToggleButton(guiGraphics, font, screenWidth, mouseX, mouseY);
         if (!open) return;
 
@@ -45,7 +45,7 @@ public final class WorldMapSettingsPanel {
         int hoveredRow = getHoveredRow(mouseX, mouseY, screenWidth, screenHeight);
         guiGraphics.fill(panelX, PANEL_TOP, panelX + PANEL_WIDTH, PANEL_TOP + panelHeight, BG_COLOR);
         guiGraphics.renderOutline(panelX, PANEL_TOP, PANEL_WIDTH, panelHeight, OUTLINE_COLOR);
-        guiGraphics.drawString(font, TITLE, panelX + 8, PANEL_TOP + 7, TEXT_COLOR, false);
+        guiGraphics.text(font, TITLE, panelX + 8, PANEL_TOP + 7, TEXT_COLOR, false);
 
         renderCheckBox(
                 guiGraphics,
@@ -150,18 +150,18 @@ public final class WorldMapSettingsPanel {
         RecruitsClientConfig.WorldMapPlayerIconStyle.set(next);
     }
 
-    private void renderToggleButton(GuiGraphics guiGraphics, Font font, int screenWidth, int mouseX, int mouseY) {
+    private void renderToggleButton(GuiGraphicsExtractor guiGraphics, Font font, int screenWidth, int mouseX, int mouseY) {
         int x = toggleButtonX(screenWidth);
         updateToggleLayout(font, screenWidth, x);
         boolean hovered = isToggleButtonHovered(mouseX, mouseY, screenWidth);
         int color = hovered || open ? BUTTON_HOVERED_COLOR : BUTTON_COLOR;
         guiGraphics.fill(x, MARGIN, x + BUTTON_SIZE, MARGIN + BUTTON_SIZE, color);
         guiGraphics.renderOutline(x, MARGIN, BUTTON_SIZE, BUTTON_SIZE, OUTLINE_COLOR);
-        guiGraphics.drawString(font, open ? CLOSE_ICON : SETTINGS_ICON, open ? cachedCloseIconX : cachedSettingsIconX, MARGIN + 6, TEXT_COLOR);
+        guiGraphics.text(font, open ? CLOSE_ICON : SETTINGS_ICON, open ? cachedCloseIconX : cachedSettingsIconX, MARGIN + 6, TEXT_COLOR);
     }
 
     private void renderCheckBox(
-            GuiGraphics guiGraphics, Font font, int panelX, int rowY, Component label, boolean checked, boolean hovered) {
+            GuiGraphicsExtractor guiGraphics, Font font, int panelX, int rowY, Component label, boolean checked, boolean hovered) {
         if (hovered) {
             guiGraphics.fill(panelX + 4, rowY - 2, panelX + PANEL_WIDTH - 4, rowY + ROW_HEIGHT - 2, 0x30444444);
         }
@@ -174,7 +174,7 @@ public final class WorldMapSettingsPanel {
             guiGraphics.fill(boxX + 2, boxY + 2, boxX + CHECKBOX_SIZE - 2, boxY + CHECKBOX_SIZE - 2, SELECTED_COLOR);
         }
 
-        guiGraphics.drawString(font, label, boxX + CHECKBOX_SIZE + 7, rowY + 4, TEXT_COLOR, false);
+        guiGraphics.text(font, label, boxX + CHECKBOX_SIZE + 7, rowY + 4, TEXT_COLOR, false);
     }
 
     private static boolean isToggleButtonHovered(double mouseX, double mouseY, int screenWidth) {

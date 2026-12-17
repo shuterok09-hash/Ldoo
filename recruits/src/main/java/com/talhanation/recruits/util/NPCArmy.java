@@ -1,5 +1,7 @@
 package com.talhanation.recruits.util;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.compat.smallships.SmallShips;
 import com.talhanation.recruits.entities.*;
 import net.minecraft.nbt.CompoundTag;
@@ -232,7 +234,7 @@ public class NPCArmy {
             ListTag recruitsTag = new ListTag();
             for (UUID recruitId : uuids) {
                 CompoundTag recruitTag = new CompoundTag();
-                recruitTag.putUUID("Recruit", recruitId);
+                recruitTag.putIntArray("Recruit", UUIDUtil.uuidToIntArray(recruitId));
                 recruitsTag.add(recruitTag);
             }
             nbt.put("Recruits", recruitsTag);
@@ -245,8 +247,8 @@ public class NPCArmy {
         ListTag recruitsTag = nbt.getList("Recruits", Tag.TAG_COMPOUND);
         List<UUID> uuids = new ArrayList<>();
         for (int i = 0; i < recruitsTag.size(); i++) {
-            CompoundTag recruitTag = recruitsTag.getCompound(i);
-            uuids.add(recruitTag.getUUID("Recruit"));
+            CompoundTag recruitTag = recruitsTag.getCompoundOrEmpty(i);
+            UUIDUtil.uuidFromIntArray(uuids.add(recruitTag.getIntArray("Recruit").orElse(new int[4])));
         }
 
         return new NPCArmy(serverLevel, null, uuids);

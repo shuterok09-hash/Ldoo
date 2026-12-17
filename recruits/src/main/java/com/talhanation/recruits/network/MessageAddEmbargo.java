@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -17,7 +17,7 @@ import java.util.UUID;
 public class MessageAddEmbargo implements Message<MessageAddEmbargo> {
 
     public static final CustomPacketPayload.Type<MessageAddEmbargo> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageaddembargo"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageaddembargo"));
     private UUID embargoPlayer;
 
     public MessageAddEmbargo() {

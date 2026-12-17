@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.CommandEvents;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public class MessageClearTargetGui implements Message<MessageClearTargetGui> {
     public static final CustomPacketPayload.Type<MessageClearTargetGui> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagecleartargetgui"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagecleartargetgui"));
     private UUID recruit;
     private UUID player;
 

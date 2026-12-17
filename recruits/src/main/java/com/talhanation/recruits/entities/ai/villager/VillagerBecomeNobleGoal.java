@@ -4,8 +4,8 @@ import com.talhanation.recruits.VillagerEvents;
 import com.talhanation.recruits.entities.VillagerNobleEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 import java.util.List;
 

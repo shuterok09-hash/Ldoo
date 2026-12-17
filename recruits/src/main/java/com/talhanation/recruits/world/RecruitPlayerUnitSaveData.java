@@ -21,11 +21,11 @@ public class RecruitPlayerUnitSaveData extends SavedData {
 
     public static RecruitPlayerUnitSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitPlayerUnitSaveData data = new RecruitPlayerUnitSaveData();
-        CompoundTag recruitCounts = nbt.getCompound("recruitCounts");
+        CompoundTag recruitCounts = nbt.getCompoundOrEmpty("recruitCounts");
 
         for (String uuidKey : recruitCounts.getAllKeys()) {
             UUID uuid = UUID.fromString(uuidKey);
-            int count = recruitCounts.getInt(uuidKey);
+            int count = recruitCounts.getIntOr(uuidKey, 0);
             recruitCountMap.put(uuid, count);
         }
 

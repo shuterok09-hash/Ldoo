@@ -6,7 +6,7 @@ import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
 import com.talhanation.recruits.network.MessageLeaveTeam;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.GameRenderer;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
@@ -24,7 +24,7 @@ import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -34,8 +34,8 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 @OnlyIn(Dist.CLIENT)
 public class FactionInspectionScreen extends ListScreenBase implements IPlayerSelection {
 
-    protected static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/team/team_inspect.png");
-    protected static final ResourceLocation LEADER_CROWN = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/leader_crown.png");
+    protected static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/team/team_inspect.png");
+    protected static final Identifier LEADER_CROWN = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/leader_crown.png");
     private static final Component CLAIM_BUTTON = Component.translatable("gui.recruits.team.claim");
     private static final Component LEAVE_BUTTON = Component.translatable("gui.recruits.team.leave");
     private static final Component DELETE_BUTTON = Component.translatable("gui.recruits.team.delete_team");
@@ -205,12 +205,12 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
     int x1 = 25;
     int y1 = 80;
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         if(bannerRenderer != null) bannerRenderer.renderBanner(guiGraphics, this.guiLeft + x1, guiTop + y1, this.width, this.height, 60);
     }
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShaderTexture(0, TEXTURE);
         guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE);
         for (int i = 0; i < units; i++) {
@@ -221,7 +221,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
     }
 
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         int textX = width / 2 - 48;
         int textY = guiTop + 25;
         int crownX = width / 2 - 6;
@@ -239,23 +239,23 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
             if(ClientManager.ownFaction.maxNPCs > 0) npcs = npcs + "/" + ClientManager.ownFaction.maxNPCs;
             if(ClientManager.ownFaction.maxPlayers > 0) players = players + "/" + ClientManager.ownFaction.maxPlayers;
 
-            guiGraphics.drawString(font, this.getTitle().getString(), width / 2F - font.width(getTitle()) / 2F, guiTop + 5, 0xFF000000 | ChatFormatting.getById(ClientManager.ownFaction.getTeamColor()).getColor(), false);
+            guiGraphics.text(font, this.getTitle().getString(), width / 2F - font.width(getTitle()) / 2F, guiTop + 5, 0xFF000000 | ChatFormatting.getById(ClientManager.ownFaction.getTeamColor()).getColor(), false);
 
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
             RenderSystem.setShaderTexture(0, LEADER_CROWN);
             guiGraphics.blit(LEADER_CROWN, crownX, crownY, 0, 0, 16, 16, 16, 16);
 
-            guiGraphics.drawString(font, LEADER_TEXT.getString(), textX, textY, 4210752, false);
+            guiGraphics.text(font, LEADER_TEXT.getString(), textX, textY, 4210752, false);
 
-            guiGraphics.drawString(font, MEMBERS_TEXT.getString(), textX, textY + 25, 4210752, false);
-            guiGraphics.drawString(font, "" + members, textX + numbersX, textY + 25, 4210752, false);
+            guiGraphics.text(font, MEMBERS_TEXT.getString(), textX, textY + 25, 4210752, false);
+            guiGraphics.text(font, "" + members, textX + numbersX, textY + 25, 4210752, false);
 
-            guiGraphics.drawString(font, PLAYERS_TEXT.getString(), textX, textY + 40, 4210752, false);
-            guiGraphics.drawString(font, players, textX + numbersX, textY + 40, 4210752, false);
+            guiGraphics.text(font, PLAYERS_TEXT.getString(), textX, textY + 40, 4210752, false);
+            guiGraphics.text(font, players, textX + numbersX, textY + 40, 4210752, false);
 
-            guiGraphics.drawString(font, NPCS_TEXT.getString(), textX, textY + 55, 4210752, false);
-            guiGraphics.drawString(font, npcs, textX + numbersX, textY + 55, 4210752, false);
+            guiGraphics.text(font, NPCS_TEXT.getString(), textX, textY + 55, 4210752, false);
+            guiGraphics.text(font, npcs, textX + numbersX, textY + 55, 4210752, false);
         }
     }
 

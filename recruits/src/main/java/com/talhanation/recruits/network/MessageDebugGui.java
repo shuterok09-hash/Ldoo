@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.DebugEvents;
@@ -17,7 +17,7 @@ import java.util.UUID;
 public class MessageDebugGui implements Message<MessageDebugGui> {
 
     public static final CustomPacketPayload.Type<MessageDebugGui> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagedebuggui"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagedebuggui"));
     private int id;
     private UUID uuid;
     private String name;

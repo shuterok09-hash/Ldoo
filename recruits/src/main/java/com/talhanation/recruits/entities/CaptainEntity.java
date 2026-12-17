@@ -121,17 +121,17 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
         super.readAdditionalSaveData(nbt);
         if (nbt.contains("SailPosX") && nbt.contains("SailPosY") && nbt.contains("SailPosZ")) {
             this.setSailPos(new BlockPos (
-                    nbt.getInt("SailPosX"),
-                    nbt.getInt("SailPosY"),
-                    nbt.getInt("SailPosZ")));
+                    nbt.getIntOr("SailPosX", 0),
+                    nbt.getIntOr("SailPosY", 0),
+                    nbt.getIntOr("SailPosZ", 0)));
         }
 
         if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
             this.setStrategicFirePos(new BlockPos (
-                    nbt.getInt("StrategicFirePosX"),
-                    nbt.getInt("StrategicFirePosY"),
-                    nbt.getInt("StrategicFirePosZ")));
-            this.setShouldStrategicFire(nbt.getBoolean("ShouldStrategicFire"));
+                    nbt.getIntOr("StrategicFirePosX", 0),
+                    nbt.getIntOr("StrategicFirePosY", 0),
+                    nbt.getIntOr("StrategicFirePosZ", 0)));
+            this.setShouldStrategicFire(nbt.getBooleanOr("ShouldStrategicFire", false));
         }
     }
 

@@ -9,7 +9,7 @@ import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.CaptainEntity;
 import com.talhanation.recruits.entities.IRangedRecruit;
 import com.talhanation.recruits.util.Kalkuel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -455,7 +455,7 @@ public class SmallShips {
 
     @Nullable
     public static ItemStack getSmallShipsItem() {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse("smallships:oak_cog")).getDefaultInstance();
+        return BuiltInRegistries.ITEM.get(Identifier.tryParse("smallships:oak_cog")).getDefaultInstance();
     }
 
     public void repairShip(CaptainEntity captain) {

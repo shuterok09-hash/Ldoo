@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,7 +17,7 @@ import java.util.UUID;
 public class MessageFaceCommand implements Message<MessageFaceCommand> {
 
     public static final CustomPacketPayload.Type<MessageFaceCommand> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagefacecommand"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagefacecommand"));
     private UUID player_uuid;
     private UUID group;
     private int formation;

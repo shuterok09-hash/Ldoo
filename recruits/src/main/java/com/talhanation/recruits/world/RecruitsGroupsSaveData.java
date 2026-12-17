@@ -1,4 +1,6 @@
 package com.talhanation.recruits.world;
+
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderLookup;
 
 import net.minecraft.nbt.CompoundTag;
@@ -31,8 +33,8 @@ public class RecruitsGroupsSaveData extends SavedData {
             ListTag redirectList = nbt.getList("redirects", Tag.TAG_COMPOUND);
             for (Tag t : redirectList) {
                 CompoundTag tag = (CompoundTag) t;
-                UUID oldId = tag.getUUID("old");
-                UUID newId = tag.getUUID("new");
+                UUID oldId = UUIDUtil.uuidFromIntArray(tag.getIntArray("old").orElse(new int[4]));
+                UUID newId = UUIDUtil.uuidFromIntArray(tag.getIntArray("new").orElse(new int[4]));
                 data.redirects.put(oldId, newId);
             }
         }
@@ -41,8 +43,8 @@ public class RecruitsGroupsSaveData extends SavedData {
             ListTag recruitRedirectList = nbt.getList("recruitRedirects", Tag.TAG_COMPOUND);
             for (Tag t : recruitRedirectList) {
                 CompoundTag tag = (CompoundTag) t;
-                UUID oldId = tag.getUUID("recruit");
-                UUID newId = tag.getUUID("group");
+                UUID oldId = UUIDUtil.uuidFromIntArray(tag.getIntArray("recruit").orElse(new int[4]));
+                UUID newId = UUIDUtil.uuidFromIntArray(tag.getIntArray("group").orElse(new int[4]));
                 data.recruitRedirects.put(oldId, newId);
             }
         }
@@ -61,8 +63,8 @@ public class RecruitsGroupsSaveData extends SavedData {
         ListTag redirectList = new ListTag();
         for (Map.Entry<UUID, UUID> e : redirects.entrySet()) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("old", e.getKey());
-            tag.putUUID("new", e.getValue());
+            tag.putIntArray("old", UUIDUtil.uuidToIntArray(e.getKey()));
+            tag.putIntArray("new", UUIDUtil.uuidToIntArray(e.getValue()));
             redirectList.add(tag);
         }
         nbt.put("redirects", redirectList);
@@ -70,8 +72,8 @@ public class RecruitsGroupsSaveData extends SavedData {
         ListTag recruitRedirectList = new ListTag();
         for (Map.Entry<UUID, UUID> e : recruitRedirects.entrySet()) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("recruit", e.getKey());
-            tag.putUUID("group", e.getValue());
+            tag.putIntArray("recruit", UUIDUtil.uuidToIntArray(e.getKey()));
+            tag.putIntArray("group", UUIDUtil.uuidToIntArray(e.getValue()));
             recruitRedirectList.add(tag);
         }
         nbt.put("recruitRedirects", recruitRedirectList);

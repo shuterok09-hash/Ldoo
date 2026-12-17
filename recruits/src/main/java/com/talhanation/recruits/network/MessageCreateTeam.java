@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -15,7 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 public class MessageCreateTeam implements Message<MessageCreateTeam> {
 
     public static final CustomPacketPayload.Type<MessageCreateTeam> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagecreateteam"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagecreateteam"));
     private String teamName;
     private String displayName;
     private ChatFormatting color;
@@ -39,7 +39,7 @@ public class MessageCreateTeam implements Message<MessageCreateTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = ((ServerPlayer) context.player());
-        ServerLevel world = player.serverLevel();
+        ServerLevel world = player.level();
         FactionEvents.createTeam(true, ((ServerPlayer) context.player()), world, this.teamName, this.displayName, player.getName().getString(), this.banner, this.color, (byte) index);
     }
 

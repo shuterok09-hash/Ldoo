@@ -14,7 +14,7 @@ import com.talhanation.recruits.world.RecruitsClaim;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -186,7 +186,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
     int claimMiniY = -60;
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         super.renderBackground(guiGraphics, mouseX, mouseY, delta);
         guiGraphics.fill(
                 panelX - 1 + x,
@@ -198,14 +198,14 @@ public class ClaimEditScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         super.renderForeground(guiGraphics, mouseX, mouseY, delta);
 
         renderClaimMiniMapAreaFramed(guiGraphics, claimMiniX + x, claimMiniY + y, 140, 70, this.claim);
     }
 
     private void renderClaimMiniMapAreaFramed(
-            GuiGraphics guiGraphics, int x, int y, int width, int height, RecruitsClaim claim) {
+            GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, RecruitsClaim claim) {
         List<ChunkPos> chunks = claim.getClaimedChunks();
         if (chunks.isEmpty()) return;
         if (claim.getOwnerFaction() == null) return;
@@ -292,7 +292,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
         float cz = offsetY + (center.z - minZ + 0.5f) * cellSize;
 
         int textWidth = font.width(claim.getName());
-        guiGraphics.drawString(
+        guiGraphics.text(
                 font, claim.getName(), (int) (cx - textWidth / 2f), (int) (cz - 6), 0xFFFFFF, false);
 
         RenderSystem.disableScissor();

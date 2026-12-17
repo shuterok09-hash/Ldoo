@@ -9,7 +9,7 @@ import com.talhanation.recruits.client.gui.worldmap.claim.WorldMapClaimIndex;
 import com.talhanation.recruits.network.MessageTeleportPlayer;
 import com.talhanation.recruits.network.MessageUpdateClaim;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -241,7 +241,7 @@ public class WorldMapContextMenu {
         return containsTag(hoveredEntryTag, tag);
     }
 
-    public void render(GuiGraphics guiGraphics, WorldMapScreen screen, double mouseX, double mouseY) {
+    public void render(GuiGraphicsExtractor guiGraphics, WorldMapScreen screen, double mouseX, double mouseY) {
         if (!visible) return;
 
         hoveredEntryTag = null;
@@ -272,11 +272,11 @@ public class WorldMapContextMenu {
                 textColor = hovered ? 0xFFFFFF : 0xCCCCCC;
             }
 
-            guiGraphics.drawString(screen.getMinecraft().font, entry.text(), x + 8, entryY + 6, textColor);
+            guiGraphics.text(screen.getMinecraft().font, entry.text(), x + 8, entryY + 6, textColor);
 
             if (!entry.stack.isEmpty()) {
                 guiGraphics.renderFakeItem(entry.stack, x + width - 20, entryY + 1);
-                guiGraphics.renderItemDecorations(
+                guiGraphics.itemDecorations(
                         screen.getMinecraft().font, entry.stack, x + width - 20, entryY + 1);
             }
 
@@ -329,7 +329,7 @@ public class WorldMapContextMenu {
                 && mouseY <= entryY + entryHeight;
     }
 
-    private void renderDisabledReason(GuiGraphics guiGraphics, WorldMapScreen screen, Component reason, double mouseY) {
+    private void renderDisabledReason(GuiGraphicsExtractor guiGraphics, WorldMapScreen screen, Component reason, double mouseY) {
         if (reason == null || reason.getString().isBlank()) return;
 
         int padding = 5;
@@ -344,7 +344,7 @@ public class WorldMapContextMenu {
 
         guiGraphics.fill(tooltipX, tooltipY, tooltipX + tooltipWidth, tooltipY + tooltipHeight, 0xDD101010);
         guiGraphics.renderOutline(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 0xFF555555);
-        guiGraphics.drawString(screen.getMinecraft().font, reason, tooltipX + padding, tooltipY + 5, 0xFFE0E0E0);
+        guiGraphics.text(screen.getMinecraft().font, reason, tooltipX + padding, tooltipY + 5, 0xFFE0E0E0);
     }
 
     private static String tags(String... tags) {

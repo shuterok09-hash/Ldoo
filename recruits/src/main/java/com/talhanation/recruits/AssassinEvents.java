@@ -1,4 +1,6 @@
 package com.talhanation.recruits;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 
 import java.util.Optional;
@@ -72,7 +74,7 @@ public class AssassinEvents {
         int playerEmeralds = 0;
         String str = RecruitsModConfig.RecruitCurrency.get();
         ItemStack currencyItemStack;
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(str));
+        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(str));
 
         if (holder.isPresent()){
             currencyItemStack = holder.get().value().getDefaultInstance();

@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.gui.faction.TakeOverScreen;
@@ -17,7 +17,7 @@ import java.util.UUID;
 public class MessageToClientOpenTakeOverScreen implements Message<MessageToClientOpenTakeOverScreen> {
 
     public static final CustomPacketPayload.Type<MessageToClientOpenTakeOverScreen> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientopentakeoverscreen"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientopentakeoverscreen"));
     private UUID recruit;
 
     public MessageToClientOpenTakeOverScreen() {

@@ -11,10 +11,10 @@ import com.talhanation.recruits.client.gui.worldmap.render.tile.WorldMapRenderTi
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
 import com.talhanation.recruits.config.RecruitsClientConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
@@ -36,7 +36,7 @@ public final class WorldMapRenderer {
     private final WorldMapRenderTileCache renderTileCache;
     private final List<VisibleTile> visibleTiles = new ArrayList<>();
     private final List<WorldMapRenderTileKey> preparedTileKeys = new ArrayList<>();
-    private final Map<ResourceLocation, DrawBatch> drawBatches = new LinkedHashMap<>();
+    private final Map<Identifier, DrawBatch> drawBatches = new LinkedHashMap<>();
     private int visibleLevel = -1;
     private int visibleStartX = Integer.MIN_VALUE;
     private int visibleEndX = Integer.MIN_VALUE;
@@ -51,7 +51,7 @@ public final class WorldMapRenderer {
     }
 
     public void render(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             int screenWidth,
             int screenHeight,
             double offsetX,
@@ -85,7 +85,7 @@ public final class WorldMapRenderer {
         FRAMEBUFFER_PASS.prepare();
     }
 
-    private void renderVisibleTiles(GuiGraphics guiGraphics, MapFramebufferPass.Frame frame,
+    private void renderVisibleTiles(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame,
                                     double scale, float brightness) {
         int level = selectTextureLevel(scale);
         List<VisibleTile> visible = collectVisibleTiles(
@@ -234,7 +234,7 @@ public final class WorldMapRenderer {
         }
     }
 
-    private void drawBatches(GuiGraphics guiGraphics, MapFramebufferPass.Frame frame) {
+    private void drawBatches(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame) {
         Matrix4f matrix = guiGraphics.pose().last().pose();
         BufferBuilder buffer;
         Iterator<DrawBatch> iterator = drawBatches.values().iterator();
@@ -309,14 +309,14 @@ public final class WorldMapRenderer {
 
     @FunctionalInterface
     public interface MapOverlayRenderer {
-        void render(GuiGraphics guiGraphics, MapFramebufferPass.Frame frame);
+        void render(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame);
     }
 
     private static final class DrawBatch {
-        private final ResourceLocation textureId;
+        private final Identifier textureId;
         private final List<DrawTile> tiles = new ArrayList<>();
 
-        private DrawBatch(ResourceLocation textureId) {
+        private DrawBatch(Identifier textureId) {
             this.textureId = textureId;
         }
     }

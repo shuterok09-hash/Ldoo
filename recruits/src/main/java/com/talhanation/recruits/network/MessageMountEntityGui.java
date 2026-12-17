@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.compat.siegeweapons.SiegeWeapon;
@@ -25,7 +25,7 @@ import java.util.function.Function;
 
 public class MessageMountEntityGui implements Message<MessageMountEntityGui> {
     public static final CustomPacketPayload.Type<MessageMountEntityGui> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagemountentitygui"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagemountentitygui"));
     private UUID recruit;
     private boolean back;
 

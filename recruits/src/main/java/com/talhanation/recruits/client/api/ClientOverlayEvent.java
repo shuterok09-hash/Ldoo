@@ -2,7 +2,7 @@ package com.talhanation.recruits.client.api;
 
 import com.talhanation.recruits.client.gui.overlay.ClaimOverlayManager;
 import com.talhanation.recruits.world.RecruitsClaim;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
@@ -34,9 +34,9 @@ public abstract class ClientOverlayEvent extends Event {
 
 
     public static class RenderPre extends ClientOverlayEvent implements ICancellableEvent {
-        private final GuiGraphics guiGraphics;
+        private final GuiGraphicsExtractor guiGraphics;
 
-        public RenderPre(GuiGraphics guiGraphics,
+        public RenderPre(GuiGraphicsExtractor guiGraphics,
                          @Nullable RecruitsClaim claim,
                          ClaimOverlayManager.OverlayState state,
                          float alpha) {
@@ -44,19 +44,19 @@ public abstract class ClientOverlayEvent extends Event {
             this.guiGraphics = guiGraphics;
         }
 
-        public GuiGraphics getGuiGraphics() { return guiGraphics; }
+        public GuiGraphicsExtractor getGuiGraphics() { return guiGraphics; }
     }
 
 
     public static class RenderPost extends ClientOverlayEvent {
-        private final GuiGraphics guiGraphics;
+        private final GuiGraphicsExtractor guiGraphics;
 
-        public RenderPost(GuiGraphics guiGraphics, @Nullable RecruitsClaim claim, ClaimOverlayManager.OverlayState state, float alpha) {
+        public RenderPost(GuiGraphicsExtractor guiGraphics, @Nullable RecruitsClaim claim, ClaimOverlayManager.OverlayState state, float alpha) {
             super(claim, state, alpha);
             this.guiGraphics = guiGraphics;
         }
 
-        public GuiGraphics getGuiGraphics(){
+        public GuiGraphicsExtractor getGuiGraphics(){
             return guiGraphics;
         }
     }

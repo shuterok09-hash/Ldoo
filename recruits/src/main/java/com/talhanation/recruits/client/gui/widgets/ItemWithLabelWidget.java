@@ -1,7 +1,7 @@
 package com.talhanation.recruits.client.gui.widgets;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,7 @@ public class ItemWithLabelWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
 
         // Hintergrund zeichnen (halbtransparent grau)
@@ -34,15 +34,15 @@ public class ItemWithLabelWidget extends AbstractWidget {
         // Item rendern
         int itemX = getX() + 2;
         int itemY = getY() + (height - 16) / 2; // zentrieren
-        guiGraphics.renderItem(itemStack, itemX, itemY);
+        guiGraphics.item(itemStack, itemX, itemY);
         if (drawDecoration) {
-            guiGraphics.renderItemDecorations(mc.font, itemStack, itemX, itemY);
+            guiGraphics.itemDecorations(mc.font, itemStack, itemX, itemY);
         }
 
         // Text rendern
         int textX = itemX + 20;
         int textY = getY() + (this.height - mc.font.lineHeight) / 2;
-        guiGraphics.drawString(mc.font, label, textX, textY, 0xFFFFFF);
+        guiGraphics.text(mc.font, label, textX, textY, 0xFFFFFF);
     }
 
     @Override

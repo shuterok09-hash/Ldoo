@@ -10,7 +10,7 @@ import com.talhanation.recruits.entities.CrossBowmanEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,31 +23,31 @@ import net.minecraft.world.item.UseAnim;
 
 public class RecruitHumanRenderer extends MobRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation[] TEXTURE = {
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_0.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_1.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_2.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_3.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_4.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_5.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_6.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_7.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_8.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_9.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_10.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_11.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_12.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_13.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_14.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_15.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_16.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_17.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_18.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_19.png")
+    private static final Identifier[] TEXTURE = {
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_0.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_1.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_2.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_3.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_4.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_5.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_6.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_7.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_8.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_9.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_10.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_11.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_12.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_13.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_14.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_15.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_16.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_17.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_18.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_19.png")
     };
 
     @Override
-    public ResourceLocation getTextureLocation(AbstractRecruitEntity recruit) {
+    public Identifier getTextureLocation(AbstractRecruitEntity recruit) {
         return TEXTURE[recruit.getVariant()];
     }
     public RecruitHumanRenderer(EntityRendererProvider.Context mgr) {

@@ -1,4 +1,6 @@
 package com.talhanation.recruits;
+
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import de.maxhenkel.corelib.net.NetUtils;
 
 import com.talhanation.recruits.config.RecruitsServerConfig;
@@ -18,7 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.BucketItem;
@@ -419,7 +421,7 @@ public class ClaimEvents {
                 .toList();
     }
     @SubscribeEvent
-    public void onBlockBreakEvent(BlockEvent.BreakEvent event) {
+    public void onBlockBreakEvent(BreakBlockEvent event) {
         if(event.getLevel().isClientSide()) return;
 
         ChunkAccess access = server.overworld().getChunk(event.getPos());

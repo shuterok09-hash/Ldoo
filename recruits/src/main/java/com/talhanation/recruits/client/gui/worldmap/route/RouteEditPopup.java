@@ -8,7 +8,7 @@ import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
 import com.talhanation.recruits.network.MessageTransferRoute;
 import com.talhanation.recruits.world.RecruitsRoute;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -115,7 +115,7 @@ public class RouteEditPopup {
     public void tick() {
     }
 
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (!visible) return;
 
         int px = (parent.width - WIDTH) / 2;
@@ -126,7 +126,7 @@ public class RouteEditPopup {
         guiGraphics.fill(px, py, px + WIDTH, py + HEIGHT, BG_COLOR);
         guiGraphics.renderOutline(px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
 
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, TITLE, px + WIDTH / 2, py + 6, TEXT_COLOR);
+        guiGraphics.centeredText(Minecraft.getInstance().font, TITLE, px + WIDTH / 2, py + 6, TEXT_COLOR);
 
         // Name field
         int fieldY = py + 18;
@@ -144,7 +144,7 @@ public class RouteEditPopup {
         renderButton(guiGraphics, mouseX, mouseY, BACK, x, y, BTN_W_FULL, BTN_H, false);
     }
 
-    private void renderButton(GuiGraphics guiGraphics, int mouseX, int mouseY, Component label,
+    private void renderButton(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, Component label,
                               int x, int y, int w, int h, boolean red) {
         boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         int bg =
@@ -153,7 +153,7 @@ public class RouteEditPopup {
                         : (hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
         guiGraphics.fill(x, y, x + w, y + h, bg);
         guiGraphics.renderOutline(x, y, w, h, OUTLINE_COLOR);
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
+        guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 
     public boolean mouseClicked(double mouseX, double mouseY) {

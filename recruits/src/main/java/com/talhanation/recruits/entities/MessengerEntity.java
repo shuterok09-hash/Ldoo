@@ -30,7 +30,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -121,27 +121,27 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         super.readAdditionalSaveData(nbt);
 
         if(nbt.contains("TargetPlayerInfo")){
-            this.setTargetPlayerInfo(RecruitsPlayerInfo.getFromNBT(nbt.getCompound("TargetPlayerInfo")));
+            this.setTargetPlayerInfo(RecruitsPlayerInfo.getFromNBT(nbt.getCompoundOrEmpty("TargetPlayerInfo")));
         }
 
-        this.setMessage(nbt.getString("Message"));
-        this.setTreatyDurationHours(nbt.getInt("TreatyDurationHours"));
-        this.setIsTreatyMessenger(nbt.getBoolean("IsTreatyMessenger"));
-        this.setOwnerName(nbt.getString("OwnerName"));
-        this.setWaitingTime(nbt.getInt("waitingTime"));
-        this.teleportWaitTimer = nbt.getInt("waitTimer");
-        this.arrivedWaitTimer = nbt.getInt("arrivedWaitTimer");
-        this.treatyNotAccepted = nbt.getBoolean("treatyNotAccepted");
-        this.targetPlayerOpened = nbt.getBoolean("targetPlayerOpened");
+        this.setMessage(nbt.getStringOr("Message", ""));
+        this.setTreatyDurationHours(nbt.getIntOr("TreatyDurationHours", 0));
+        this.setIsTreatyMessenger(nbt.getBooleanOr("IsTreatyMessenger", false));
+        this.setOwnerName(nbt.getStringOr("OwnerName", ""));
+        this.setWaitingTime(nbt.getIntOr("waitingTime", 0));
+        this.teleportWaitTimer = nbt.getIntOr("waitTimer", 0);
+        this.arrivedWaitTimer = nbt.getIntOr("arrivedWaitTimer", 0);
+        this.treatyNotAccepted = nbt.getBooleanOr("treatyNotAccepted", false);
+        this.targetPlayerOpened = nbt.getBooleanOr("targetPlayerOpened", false);
         if(nbt.contains("state")){
-            this.setMessengerState(MessengerState.fromIndex(nbt.getInt("state")));
+            this.setMessengerState(MessengerState.fromIndex(nbt.getIntOr("state", 0)));
         }
 
         if (nbt.contains("initialPosX")) {
             this.initialPos = new BlockPos(
-                    nbt.getInt("initialPosX"),
-                    nbt.getInt("initialPosY"),
-                    nbt.getInt("initialPosZ"));
+                    nbt.getIntOr("initialPosX", 0),
+                    nbt.getIntOr("initialPosY", 0),
+                    nbt.getIntOr("initialPosZ", 0));
         }
     }
 

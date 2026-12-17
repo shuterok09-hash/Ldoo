@@ -2,9 +2,9 @@ package com.talhanation.recruits.client.gui.widgets;
 
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 
 public abstract class ListScreenListBase<T extends ListScreenEntryBase<T>> extends ContainerObjectSelectionList<T> {
@@ -14,18 +14,18 @@ public abstract class ListScreenListBase<T extends ListScreenEntryBase<T>> exten
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int x, int y, float partialTicks) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
         super.renderWidget(guiGraphics, x, y, partialTicks);
     }
 
     // 1.20.1: setRenderBackground(false) - the screens draw their own background texture
     @Override
-    protected void renderListBackground(GuiGraphics guiGraphics) {
+    protected void renderListBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     // 1.20.1: setRenderTopAndBottom(false)
     @Override
-    protected void renderListSeparators(GuiGraphics guiGraphics) {
+    protected void renderListSeparators(GuiGraphicsExtractor guiGraphics) {
     }
 
 }

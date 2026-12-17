@@ -1,5 +1,7 @@
 package com.talhanation.recruits.items;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.RecruitEvents;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -40,9 +42,9 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
     public @NotNull EntityType<?> getType(ItemStack stack){
         CompoundTag compound = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
         if(compound != null && compound.contains("EntityTag", 10)) {
-            CompoundTag entityTag = compound.getCompound("EntityTag");
+            CompoundTag entityTag = compound.getCompoundOrEmpty("EntityTag");
             if(entityTag.contains("id", 8)) {
-                return EntityType.byString(entityTag.getString("id")).orElse(this.entityType.get());
+                return EntityType.byString(entityTag.getStringOr("id", "")).orElse(this.entityType.get());
             }
         }
         return this.entityType.get();
@@ -80,12 +82,12 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
     }
 
     public static void fillRecruit(AbstractRecruitEntity recruit, CompoundTag entityTag, BlockPos pos){
-        CompoundTag nbt = entityTag.getCompound("EntityTag");
+        CompoundTag nbt = entityTag.getCompoundOrEmpty("EntityTag");
 
         if(nbt.isEmpty()) return;
 
         if (nbt.contains("Team")) {
-            String s = nbt.getString("Team");
+            String s = nbt.getStringOr("Team", "");
 
             PlayerTeam playerteam = recruit.getCommandSenderWorld().getScoreboard().getPlayerTeam(s);
             boolean flag = playerteam != null && recruit.getCommandSenderWorld().getScoreboard().addPlayerToTeam(recruit.getStringUUID(), playerteam);
@@ -94,29 +96,29 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
                 Main.LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", (Object)s);
             }
         }
-        String name = nbt.getString("Name");
+        String name = nbt.getStringOr("Name", "");
         recruit.setCustomName(Component.literal(name));
 
-        recruit.setXpLevel(nbt.getInt("Level"));
-        recruit.setAggroState(nbt.getInt("AggroState"));
-        recruit.setFollowState(nbt.getInt("FollowState"));
-        recruit.setShouldFollow(nbt.getBoolean("ShouldFollow"));
-        recruit.setShouldMount(nbt.getBoolean("ShouldMount"));
-        recruit.setShouldBlock(nbt.getBoolean("ShouldBlock"));
-        recruit.setShouldProtect(nbt.getBoolean("ShouldProtect"));
-        recruit.setFleeing(nbt.getBoolean("Fleeing"));
+        recruit.setXpLevel(nbt.getIntOr("Level", 0));
+        recruit.setAggroState(nbt.getIntOr("AggroState", 0));
+        recruit.setFollowState(nbt.getIntOr("FollowState", 0));
+        recruit.setShouldFollow(nbt.getBooleanOr("ShouldFollow", false));
+        recruit.setShouldMount(nbt.getBooleanOr("ShouldMount", false));
+        recruit.setShouldBlock(nbt.getBooleanOr("ShouldBlock", false));
+        recruit.setShouldProtect(nbt.getBooleanOr("ShouldProtect", false));
+        recruit.setFleeing(nbt.getBooleanOr("Fleeing", false));
 
-        recruit.setListen(nbt.getBoolean("Listen"));
-        recruit.setIsFollowing(nbt.getBoolean("isFollowing"));
-        recruit.setXp(nbt.getInt("Xp"));
-        recruit.setKills(nbt.getInt("Kills"));
-        recruit.setVariant(nbt.getInt("Variant"));
-        recruit.setHunger(nbt.getFloat("Hunger"));
-        recruit.setMoral(nbt.getFloat("Moral"));
-        recruit.setIsOwned(nbt.getBoolean("isOwned"));
-        recruit.setCost(nbt.getInt("Cost"));
-        recruit.setMountTimer(nbt.getInt("mountTimer"));
-        recruit.setUpkeepTimer(nbt.getInt("UpkeepTimer"));
+        recruit.setListen(nbt.getBooleanOr("Listen", false));
+        recruit.setIsFollowing(nbt.getBooleanOr("isFollowing", false));
+        recruit.setXp(nbt.getIntOr("Xp", 0));
+        recruit.setKills(nbt.getIntOr("Kills", 0));
+        recruit.setVariant(nbt.getIntOr("Variant", 0));
+        recruit.setHunger(nbt.getFloatOr("Hunger", 0.0f));
+        recruit.setMoral(nbt.getFloatOr("Moral", 0.0f));
+        recruit.setIsOwned(nbt.getBooleanOr("isOwned", false));
+        recruit.setCost(nbt.getIntOr("Cost", 0));
+        recruit.setMountTimer(nbt.getIntOr("mountTimer", 0));
+        recruit.setUpkeepTimer(nbt.getIntOr("UpkeepTimer", 0));
         recruit.setColor(nbt.getByte("Color"));
         recruit.setBiome(nbt.getByte("Biome"));
 
@@ -124,11 +126,11 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
 
                 /*
                 if (nbt.contains("HoldPosX") && nbt.contains("HoldPosY") && nbt.contains("HoldPosZ")) {
-                    recruit.setShouldHoldPos(nbt.getBoolean("ShouldHoldPos"));
+                    recruit.setShouldHoldPos(nbt.getBooleanOr("ShouldHoldPos", false));
                     recruit.setHoldPos(new BlockPos (
-                            nbt.getInt("HoldPosX"),
-                            nbt.getInt("HoldPosY"),
-                            nbt.getInt("HoldPosZ")));
+                            nbt.getIntOr("HoldPosX", 0),
+                            nbt.getIntOr("HoldPosY", 0),
+                            nbt.getIntOr("HoldPosZ", 0)));
                 }
                 */
 
@@ -138,73 +140,73 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
             int type = tag.getId();
             if (type == Tag.TAG_INT) {
                 if(recruit.getOwner() != null){
-                    int oldGroupIndex = nbt.getInt("Group");
+                    int oldGroupIndex = nbt.getIntOr("Group", 0);
                     RecruitEvents.handleGroupBackwardCompatibility(recruit, oldGroupIndex);
                 }
                 else recruit.setGroupUUID(null);
             }
             else{
-                recruit.setGroupUUID(nbt.getUUID("Group"));
+                UUIDUtil.uuidFromIntArray(recruit.setGroupUUID(nbt.getIntArray("Group").orElse(new int[4])));
             }
         }
 
         if (nbt.contains("MovePosX") && nbt.contains("MovePosY") && nbt.contains("MovePosZ")) {
-            recruit.setShouldMovePos(nbt.getBoolean("ShouldMovePos"));
+            recruit.setShouldMovePos(nbt.getBooleanOr("ShouldMovePos", false));
             recruit.setMovePos(new BlockPos (
-                    nbt.getInt("MovePosX"),
-                    nbt.getInt("MovePosY"),
-                    nbt.getInt("MovePosZ")));
+                    nbt.getIntOr("MovePosX", 0),
+                    nbt.getIntOr("MovePosY", 0),
+                    nbt.getIntOr("MovePosZ", 0)));
         }
 
         if (nbt.contains("OwnerUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("OwnerUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("OwnerUUID").orElse(new int[4])));
             recruit.setOwnerUUID(uuid);
         }
 
         if (nbt.contains("ProtectUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("ProtectUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("ProtectUUID").orElse(new int[4])));
             recruit.setProtectUUID(uuid);
         }
 
         if (nbt.contains("MountUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("MountUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("MountUUID").orElse(new int[4])));
             recruit.setMountUUID(uuid);
         }
 
         if (nbt.contains("UpkeepUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("UpkeepUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("UpkeepUUID").orElse(new int[4])));
             recruit.setUpkeepUUID(uuid);
         }
 
         if (nbt.contains("UpkeepPosX") && nbt.contains("UpkeepPosY") && nbt.contains("UpkeepPosZ")) {
             recruit.setUpkeepPos(new BlockPos (
-                    nbt.getInt("UpkeepPosX"),
-                    nbt.getInt("UpkeepPosY"),
-                    nbt.getInt("UpkeepPosZ")));
+                    nbt.getIntOr("UpkeepPosX", 0),
+                    nbt.getIntOr("UpkeepPosY", 0),
+                    nbt.getIntOr("UpkeepPosZ", 0)));
         }
 
-        ListTag listnbt = nbt.getList("Items", 10);//muss 10 sein amk sonst nix save
+        ListTag listnbt = nbt.getListOrEmpty("Items");//muss 10 sein amk sonst nix save
         recruit.createInventory();
         recruit.setPersistenceRequired();
 
         for (int i = 0; i < listnbt.size(); ++i) {
-            CompoundTag compoundnbt = listnbt.getCompound(i);
+            CompoundTag compoundnbt = listnbt.getCompoundOrEmpty(i);
             int j = compoundnbt.getByte("Slot") & 255;
             if (j < recruit.inventory.getContainerSize()) {
                 recruit.inventory.setItem(j, ItemStack.parseOptional(recruit.registryAccess(), compoundnbt));
             }
         }
 
-        ListTag armorItems = nbt.getList("ArmorItems", 10);
+        ListTag armorItems = nbt.getListOrEmpty("ArmorItems");
         for (int i = 0; i < recruit.armorItems.size(); ++i) {
-            int index = recruit.getInventorySlotIndex(com.talhanation.recruits.entities.AbstractInventoryEntity.getEquipmentSlotForRecruit(ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompound(i))));
-            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompound(i)));
+            int index = recruit.getInventorySlotIndex(com.talhanation.recruits.entities.AbstractInventoryEntity.getEquipmentSlotForRecruit(ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i))));
+            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i)));
         }
 
-        ListTag handItems = nbt.getList("HandItems", 10);
+        ListTag handItems = nbt.getListOrEmpty("HandItems");
         for (int i = 0; i < recruit.handItems.size(); ++i) {
             int index = i == 0 ? 5 : 4; //5 = mainhand 4 = offhand
-            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), handItems.getCompound(i)));
+            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), handItems.getCompoundOrEmpty(i)));
         }
 
         recruit.setPos(pos.getX() + 0.5, pos.getY() + 1 , pos.getZ() + 0.5);

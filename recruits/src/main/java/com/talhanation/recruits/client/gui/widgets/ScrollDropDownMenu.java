@@ -2,7 +2,7 @@ package com.talhanation.recruits.client.gui.widgets;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         if(!visible) return;
 
         if (isMouseOverDisplay(mouseX, mouseY)) {
@@ -57,7 +57,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
             guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bgFillSelected);
         }
 
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, getSelectedText(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, displayColor);
+        guiGraphics.centeredText(Minecraft.getInstance().font, getSelectedText(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, displayColor);
 
         DropDownMenu.renderArrow(guiGraphics, this.getX() + this.width - 10, this.getY() + this.height / 2, isOpen, displayColor);
 
@@ -65,8 +65,8 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
             int dropdownHeight = maxVisibleOptions * optionHeight;
             guiGraphics.fill(this.getX(), this.getY() + this.height, this.getX() + this.width, this.getY() + this.height + dropdownHeight, bgFill);
 
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0, 0, 500); // Ensure the dropdown renders above other elements
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(0, 0); // Ensure the dropdown renders above other elements
             RenderSystem.enableScissor((int) (this.getX() * Minecraft.getInstance().getWindow().getGuiScale()),
                     (int) (Minecraft.getInstance().getWindow().getHeight() - (this.getY() + this.height + dropdownHeight) * Minecraft.getInstance().getWindow().getGuiScale()),
                     (int) (this.width * Minecraft.getInstance().getWindow().getGuiScale()),
@@ -82,7 +82,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
                 }
 
                 String text = optionTextGetter.apply(options.get(i));
-                guiGraphics.drawCenteredString(Minecraft.getInstance().font, text, this.getX() + this.width / 2, optionY + (optionHeight - 8) / 2, optionTextColor);
+                guiGraphics.centeredText(Minecraft.getInstance().font, text, this.getX() + this.width / 2, optionY + (optionHeight - 8) / 2, optionTextColor);
             }
 
             RenderSystem.disableScissor();
@@ -101,7 +101,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
                 guiGraphics.fill(scrollbarX, scrollbarY, scrollbarX + scrollbarWidth, scrollbarY + scrollbarHeight, scrollbarHandleColor);
             }
 
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
         }
     }
 

@@ -1,4 +1,6 @@
 package com.talhanation.recruits.entities;
+
+import net.minecraft.core.UUIDUtil;
 import de.maxhenkel.corelib.net.NetUtils;
 //ezgi&talha kantar
 
@@ -30,7 +32,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -53,7 +55,7 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -318,10 +320,10 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         return spawnData;
     }
     public void setRandomSpawnBonus(){
-        getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
 
@@ -420,7 +422,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         nbt.putBoolean("ShouldMount", this.getShouldMount());
         nbt.putBoolean("ShouldProtect", this.getShouldProtect());
         nbt.putBoolean("ShouldBlock", this.getShouldBlock());
-        if(this.getGroup() != null) nbt.putUUID("Group", this.getGroup());
+        if(this.getGroup() != null) nbt.putIntArray("Group", UUIDUtil.uuidToIntArray(this.getGroup()));
         nbt.putInt("Variant", this.getVariant());
         nbt.putBoolean("Listen", this.getListen());
         nbt.putBoolean("Fleeing", this.getFleeing());
@@ -459,19 +461,19 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         }
 
         if(this.getOwnerUUID() != null){
-            nbt.putUUID("OwnerUUID", this.getOwnerUUID());
+            nbt.putIntArray("OwnerUUID", UUIDUtil.uuidToIntArray(this.getOwnerUUID()));
         }
 
         if(this.getMountUUID() != null){
-            nbt.putUUID("MountUUID", this.getMountUUID());
+            nbt.putIntArray("MountUUID", UUIDUtil.uuidToIntArray(this.getMountUUID()));
         }
 
         if(this.getProtectUUID() != null){
-            nbt.putUUID("ProtectUUID", this.getProtectUUID());
+            nbt.putIntArray("ProtectUUID", UUIDUtil.uuidToIntArray(this.getProtectUUID()));
         }
 
         if(this.getUpkeepUUID() != null){
-            nbt.putUUID("UpkeepUUID", this.getUpkeepUUID());
+            nbt.putIntArray("UpkeepUUID", UUIDUtil.uuidToIntArray(this.getUpkeepUUID()));
         }
 
         if(this.getUpkeepPos() != null){
@@ -485,85 +487,85 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
 
-        if(nbt.contains("despawnTimer")) this.despawnTimer = nbt.getInt("despawnTimer");
+        if(nbt.contains("despawnTimer")) this.despawnTimer = nbt.getIntOr("despawnTimer", 0);
         else this.despawnTimer = -1;//fixes random recruits disappearing
 
-        this.setXpLevel(nbt.getInt("Level"));
-        this.setAggroState(nbt.getInt("AggroState"));
-        this.setFollowState(nbt.getInt("FollowState"));
-        this.setShouldFollow(nbt.getBoolean("ShouldFollow"));
-        this.setShouldMount(nbt.getBoolean("ShouldMount"));
-        this.setShouldBlock(nbt.getBoolean("ShouldBlock"));
-        this.setShouldProtect(nbt.getBoolean("ShouldProtect"));
-        this.setFleeing(nbt.getBoolean("Fleeing"));
+        this.setXpLevel(nbt.getIntOr("Level", 0));
+        this.setAggroState(nbt.getIntOr("AggroState", 0));
+        this.setFollowState(nbt.getIntOr("FollowState", 0));
+        this.setShouldFollow(nbt.getBooleanOr("ShouldFollow", false));
+        this.setShouldMount(nbt.getBooleanOr("ShouldMount", false));
+        this.setShouldBlock(nbt.getBooleanOr("ShouldBlock", false));
+        this.setShouldProtect(nbt.getBooleanOr("ShouldProtect", false));
+        this.setFleeing(nbt.getBooleanOr("Fleeing", false));
 
-        this.setListen(nbt.getBoolean("Listen"));
-        this.setIsFollowing(nbt.getBoolean("isFollowing"));
-        this.setXp(nbt.getInt("Xp"));
-        this.setKills(nbt.getInt("Kills"));
-        this.setVariant(nbt.getInt("Variant"));
-        this.setHunger(nbt.getFloat("Hunger"));
-        this.setMoral(nbt.getFloat("Moral"));
-        this.setIsOwned(nbt.getBoolean("isOwned"));
-        this.setCost(nbt.getInt("Cost"));
-        this.setMountTimer(nbt.getInt("mountTimer"));
-        this.setUpkeepTimer(nbt.getInt("UpkeepTimer"));
+        this.setListen(nbt.getBooleanOr("Listen", false));
+        this.setIsFollowing(nbt.getBooleanOr("isFollowing", false));
+        this.setXp(nbt.getIntOr("Xp", 0));
+        this.setKills(nbt.getIntOr("Kills", 0));
+        this.setVariant(nbt.getIntOr("Variant", 0));
+        this.setHunger(nbt.getFloatOr("Hunger", 0.0f));
+        this.setMoral(nbt.getFloatOr("Moral", 0.0f));
+        this.setIsOwned(nbt.getBooleanOr("isOwned", false));
+        this.setCost(nbt.getIntOr("Cost", 0));
+        this.setMountTimer(nbt.getIntOr("mountTimer", 0));
+        this.setUpkeepTimer(nbt.getIntOr("UpkeepTimer", 0));
         this.setColor(nbt.getByte("Color"));
 
-        this.setMaxFallDistance(nbt.getInt("MaxFallDistance"));
-        this.formationPos = (nbt.getInt("formationPos"));
-        this.setShouldRest(nbt.getBoolean("ShouldRest"));
-        this.isInFormation = nbt.getBoolean("isInFormation");
-        this.holdFormation = nbt.getBoolean("holdFormation");
+        this.setMaxFallDistance(nbt.getIntOr("MaxFallDistance", 0));
+        this.formationPos = (nbt.getIntOr("formationPos", 0));
+        this.setShouldRest(nbt.getBooleanOr("ShouldRest", false));
+        this.isInFormation = nbt.getBooleanOr("isInFormation", false);
+        this.holdFormation = nbt.getBooleanOr("holdFormation", false);
 
         if(nbt.contains("paymentTimer")){
-            this.paymentTimer = (nbt.getInt("paymentTimer"));
+            this.paymentTimer = (nbt.getIntOr("paymentTimer", 0));
         }
         else{
             resetPaymentTimer();
         }
 
         if (nbt.contains("HoldPosX") && nbt.contains("HoldPosY") && nbt.contains("HoldPosZ")) {
-            this.setShouldHoldPos(nbt.getBoolean("ShouldHoldPos"));
+            this.setShouldHoldPos(nbt.getBooleanOr("ShouldHoldPos", false));
             this.setHoldPos(new Vec3 (
-                    nbt.getDouble("HoldPosX"),
-                    nbt.getDouble("HoldPosY"),
-                    nbt.getDouble("HoldPosZ")));
+                    nbt.getDoubleOr("HoldPosX", 0.0),
+                    nbt.getDoubleOr("HoldPosY", 0.0),
+                    nbt.getDoubleOr("HoldPosZ", 0.0)));
         }
 
         if (nbt.contains("MovePosX") && nbt.contains("MovePosY") && nbt.contains("MovePosZ")) {
-            this.setShouldMovePos(nbt.getBoolean("ShouldMovePos"));
+            this.setShouldMovePos(nbt.getBooleanOr("ShouldMovePos", false));
             this.setMovePos(new BlockPos (
-                    nbt.getInt("MovePosX"),
-                    nbt.getInt("MovePosY"),
-                    nbt.getInt("MovePosZ")));
+                    nbt.getIntOr("MovePosX", 0),
+                    nbt.getIntOr("MovePosY", 0),
+                    nbt.getIntOr("MovePosZ", 0)));
         }
 
         if (nbt.contains("OwnerUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("OwnerUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("OwnerUUID").orElse(new int[4])));
             this.setOwnerUUID(uuid);
         }
 
         if (nbt.contains("ProtectUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("ProtectUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("ProtectUUID").orElse(new int[4])));
             this.setProtectUUID(uuid);
         }
 
         if (nbt.contains("MountUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("MountUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("MountUUID").orElse(new int[4])));
             this.setMountUUID(uuid);
         }
 
         if (nbt.contains("UpkeepUUID")){
-            Optional<UUID> uuid = Optional.of(nbt.getUUID("UpkeepUUID"));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("UpkeepUUID").orElse(new int[4])));
             this.setUpkeepUUID(uuid);
         }
 
         if (nbt.contains("UpkeepPosX") && nbt.contains("UpkeepPosY") && nbt.contains("UpkeepPosZ")) {
             this.setUpkeepPos(new BlockPos (
-                    nbt.getInt("UpkeepPosX"),
-                    nbt.getInt("UpkeepPosY"),
-                    nbt.getInt("UpkeepPosZ")));
+                    nbt.getIntOr("UpkeepPosX", 0),
+                    nbt.getIntOr("UpkeepPosY", 0),
+                    nbt.getIntOr("UpkeepPosZ", 0)));
         }
 
         if(nbt.contains("Biome"))this.setBiome(nbt.getByte("Biome"));
@@ -576,11 +578,11 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
             int type = tag.getId();
             if (type == Tag.TAG_INT) {
-                int oldGroupIndex = nbt.getInt("Group");
+                int oldGroupIndex = nbt.getIntOr("Group", 0);
                 RecruitEvents.handleGroupBackwardCompatibility(this, oldGroupIndex);
             }
             else{
-                this.setGroupUUID(nbt.getUUID("Group"));
+                UUIDUtil.uuidFromIntArray(this.setGroupUUID(nbt.getIntArray("Group").orElse(new int[4])));
             }
         }
     }
@@ -1062,22 +1064,22 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 String chestStr = equipmentSet.get(4);
                 String headStr = equipmentSet.get(5);
 
-                Optional<Holder.Reference<Item>> holderHead = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(headStr));
+                Optional<Holder.Reference<Item>> holderHead = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(headStr));
                 holderHead.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.HEAD, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderChest = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(chestStr));
+                Optional<Holder.Reference<Item>> holderChest = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(chestStr));
                 holderChest.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.CHEST, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderLegs = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(legsStr));
+                Optional<Holder.Reference<Item>> holderLegs = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(legsStr));
                 holderLegs.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.LEGS, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderFeet = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(feetStr));
+                Optional<Holder.Reference<Item>> holderFeet = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(feetStr));
                 holderFeet.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.FEET, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderMainHand = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(mainHandStr));
+                Optional<Holder.Reference<Item>> holderMainHand = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(mainHandStr));
                 holderMainHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.MAINHAND, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderOffHand = BuiltInRegistries.ITEM.getHolder(ResourceLocation.tryParse(offHandStr));
+                Optional<Holder.Reference<Item>> holderOffHand = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(offHandStr));
                 holderOffHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.OFFHAND, itemHolder.value().getDefaultInstance()));
             }
         }
@@ -1227,7 +1229,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         if(isPlayerTarget) return InteractionResult.PASS;
 
-        if (this.getCommandSenderWorld().isClientSide) {
+        if (this.getCommandSenderWorld().isClientSide()) {
             boolean flag = this.isOwnedBy(player) || !this.canBeHired();
             return flag ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {
@@ -1428,13 +1430,13 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public void addLevelBuffs(){
         int level = getXpLevel();
         if(level <= 10){
-            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));
         }
         if(level > 10){
-            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -1442,12 +1444,12 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         for(int i = 0; i < level; i++) {
             if (level <= 10) {
-                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
-                getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
-                getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
-                getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));}
+                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));}
             if (level > 10) {
-                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
             }
         }
     }
@@ -2290,7 +2292,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
 
     public boolean canEatItemStack(ItemStack stack){
-        ResourceLocation location = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier location = BuiltInRegistries.ITEM.getKey(stack.getItem());
 
         if(RecruitsServerConfig.FoodBlackList.get().contains(location.toString())){
             return false;

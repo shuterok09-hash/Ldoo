@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.ClaimEvents;
@@ -31,7 +31,7 @@ import java.util.Set;
 
 public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
     public static final CustomPacketPayload.Type<MessageUpdateClaim> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageupdateclaim"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageupdateclaim"));
     private static final int CLAIM_AREA_RANGE = 2;
     private static final int MAX_PLAYER_CLAIM_DISTANCE_CHUNKS = 4;
     private static final int BUFFER_ZONE_RADIUS = 3;

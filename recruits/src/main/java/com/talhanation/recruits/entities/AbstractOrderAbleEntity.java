@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -151,12 +151,12 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setIsInOrder(nbt.getBoolean("isInOrder"));
-        this.setXpLevel(nbt.getInt("Level"));
-        this.setFleeing(nbt.getBoolean("Fleeing"));
-        this.setIsEating(nbt.getBoolean("isEating"));
-        this.setXp(nbt.getInt("Xp"));
-        this.setKills(nbt.getInt("Kills"));
+        this.setIsInOrder(nbt.getBooleanOr("isInOrder", false));
+        this.setXpLevel(nbt.getIntOr("Level", 0));
+        this.setFleeing(nbt.getBooleanOr("Fleeing", false));
+        this.setIsEating(nbt.getBooleanOr("isEating", false));
+        this.setXp(nbt.getIntOr("Xp", 0));
+        this.setKills(nbt.getIntOr("Kills", 0));
     }
 
 
@@ -295,13 +295,13 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     public void addLevelBuffs(){
         int level = getXpLevel();
         if(level <= 10){
-            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 3D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.15D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.01D, AttributeModifier.Operation.ADD_VALUE));
-            getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.01D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 3D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.15D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.01D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.01D, AttributeModifier.Operation.ADD_VALUE));
         }
         if(level > 10){
-            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -416,7 +416,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         Item item = itemstack.getItem();
-        if (this.getCommandSenderWorld().isClientSide) {
+        if (this.getCommandSenderWorld().isClientSide()) {
             boolean flag = false; //this.isOwnedBy(player) || this.isOwned() || item == Items.BONE && !this.isOwned();
             return flag ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {

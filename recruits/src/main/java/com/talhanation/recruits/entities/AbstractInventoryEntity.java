@@ -83,29 +83,29 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
 
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        ListTag listnbt = nbt.getList("Items", 10);//muss 10 sein amk sonst nix save
+        ListTag listnbt = nbt.getListOrEmpty("Items");//muss 10 sein amk sonst nix save
         this.createInventory();
 
         for (int i = 0; i < listnbt.size(); ++i) {
-            CompoundTag compoundnbt = listnbt.getCompound(i);
+            CompoundTag compoundnbt = listnbt.getCompoundOrEmpty(i);
             int j = compoundnbt.getByte("Slot") & 255;
             if (j < this.inventory.getContainerSize()) {
                 this.inventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), compoundnbt));
             }
         }
 
-        ListTag armorItems = nbt.getList("ArmorItems", 10);
+        ListTag armorItems = nbt.getListOrEmpty("ArmorItems");
         for (int i = 0; i < this.armorItems.size(); ++i) {
-            int index = this.getInventorySlotIndex(getEquipmentSlotForRecruit(ItemStack.parseOptional(this.registryAccess(), armorItems.getCompound(i))));
-            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), armorItems.getCompound(i)));
+            int index = this.getInventorySlotIndex(getEquipmentSlotForRecruit(ItemStack.parseOptional(this.registryAccess(), armorItems.getCompoundOrEmpty(i))));
+            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), armorItems.getCompoundOrEmpty(i)));
         }
 
-        ListTag handItems = nbt.getList("HandItems", 10);
+        ListTag handItems = nbt.getListOrEmpty("HandItems");
         for (int i = 0; i < this.handItems.size(); ++i) {
             int index = i == 0 ? 5 : 4; //5 = mainhand 4 = offhand
-            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), handItems.getCompound(i)));
+            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), handItems.getCompoundOrEmpty(i)));
         }
-        int beforeItemSlot = nbt.getInt("BeforeItemSlot");
+        int beforeItemSlot = nbt.getIntOr("BeforeItemSlot", 0);
         this.setBeforeItemSlot(beforeItemSlot);
         if(getBeforeItemSlot() != -1) resetItemInHand();// fail-safe in case eating is interrupted
     }

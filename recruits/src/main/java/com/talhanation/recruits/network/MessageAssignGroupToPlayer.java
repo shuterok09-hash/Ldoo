@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -24,7 +24,7 @@ import java.util.UUID;
 public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToPlayer> {
 
     public static final CustomPacketPayload.Type<MessageAssignGroupToPlayer> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageassigngrouptoplayer"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageassigngrouptoplayer"));
     private UUID owner;
     private CompoundTag tag;
     private UUID groupUUID;

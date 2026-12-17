@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -79,14 +79,14 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
 
-        this.setChargingCrossbow(nbt.getBoolean("isChargingCrossbow"));
+        this.setChargingCrossbow(nbt.getBooleanOr("isChargingCrossbow", false));
 
         if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
             this.setStrategicFirePos(new BlockPos (
-                    nbt.getInt("StrategicFirePosX"),
-                    nbt.getInt("StrategicFirePosY"),
-                    nbt.getInt("StrategicFirePosZ")));
-            this.setShouldStrategicFire(nbt.getBoolean("ShouldStrategicFire"));
+                    nbt.getIntOr("StrategicFirePosX", 0),
+                    nbt.getIntOr("StrategicFirePosY", 0),
+                    nbt.getIntOr("StrategicFirePosZ", 0)));
+            this.setShouldStrategicFire(nbt.getBooleanOr("ShouldStrategicFire", false));
         }
     }
     @Override
@@ -135,7 +135,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
         if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get()){
             if(isMusketModLoaded && IWeapon.isMusketModWeapon(this.getMainHandItem())){
                 int i = this.getRandom().nextInt(32);
-                ItemStack arrows = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse("musketmod:cartridge")).getDefaultInstance();
+                ItemStack arrows = BuiltInRegistries.ITEM.get(Identifier.tryParse("musketmod:cartridge")).getDefaultInstance();
                 arrows.setCount(14 + i);
                 this.inventory.setItem(6, arrows);
             }

@@ -10,17 +10,17 @@ import com.talhanation.recruits.network.MessageHireFromNobleVillager;
 import com.talhanation.recruits.world.RecruitsGroup;
 import com.talhanation.recruits.world.RecruitsHireTrade;
 import com.talhanation.recruits.world.RecruitsHireTradesRegistry;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 import static com.talhanation.recruits.client.ClientManager.currency;
 
 public class NobleTradeScreen extends RecruitsScreenBase {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/noble_villager.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/noble_villager.png");
     private static final Component TITLE = Component.translatable("gui.recruits.villager_noble");
     private static final Component HIRE_BUTTON = Component.translatable("gui.recruits.villager_noble.hire");
     private static final Component TEXT_VILLAGERS = Component.translatable("gui.recruits.villager_noble.villagers");
@@ -172,7 +172,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         this.tradeList.clearEntries();
         List<RecruitsHireTrade> trades = copyTrades(villagerNoble.getTrades());
         for (RecruitsHireTrade serverSideTrade : trades) {
-            RecruitsHireTrade clientSideTrade = RecruitsHireTradesRegistry.getByResourceLocation(serverSideTrade.resourceLocation);
+            RecruitsHireTrade clientSideTrade = RecruitsHireTradesRegistry.getByIdentifier(serverSideTrade.resourceLocation);
             if(clientSideTrade == null) continue;
 
             serverSideTrade.title = clientSideTrade.title;
@@ -230,8 +230,8 @@ public class NobleTradeScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         if (groupSelectionDropDownMenu != null) {
             groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
@@ -239,7 +239,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -247,20 +247,20 @@ public class NobleTradeScreen extends RecruitsScreenBase {
     }
     int v = 0;
     @Override
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        guiGraphics.drawString(font, TITLE, guiLeft + 10, guiTop + 7, FONT_COLOR, false);
-        guiGraphics.drawString(font, Component.literal("Lvl: " + villagerNoble.getTraderLevel()), guiLeft + TRADE_TITLE_X, guiTop + 7, FONT_COLOR, false);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.text(font, TITLE, guiLeft + 10, guiTop + 7, FONT_COLOR, false);
+        guiGraphics.text(font, Component.literal("Lvl: " + villagerNoble.getTraderLevel()), guiLeft + TRADE_TITLE_X, guiTop + 7, FONT_COLOR, false);
 
         if(villagerList != null) v = villagerList.size();
         else v = 0;
 
         if(ClientManager.configValueNobleNeedsVillagers)
-            guiGraphics.drawString(font, Component.literal(TEXT_VILLAGERS.getString() + ": " + v), guiLeft + TRADE_TITLE_X, guiTop + 30, FONT_COLOR, false);
+            guiGraphics.text(font, Component.literal(TEXT_VILLAGERS.getString() + ": " + v), guiLeft + TRADE_TITLE_X, guiTop + 30, FONT_COLOR, false);
 
         if (selection != null) {
             int x = guiLeft + TRADE_TITLE_X ;
             int y = guiTop + TRADE_TITLE_Y;
-            guiGraphics.drawString(font, tradeTitle, x, y, FONT_COLOR, false);
+            guiGraphics.text(font, tradeTitle, x, y, FONT_COLOR, false);
         }
         int progress = (int) (villagerNoble.getTraderProgress() * 1.5);
         guiGraphics.fill(guiLeft + LEVEL_BAR_X, guiTop + LEVEL_BAR_Y, guiLeft + LEVEL_BAR_X + BAR_W,  guiTop + LEVEL_BAR_Y + BAR_H, 0xFF555555);
@@ -317,15 +317,15 @@ public class NobleTradeScreen extends RecruitsScreenBase {
 
         // 1.20.1: setRenderBackground(false), setRenderTopAndBottom(false), setRenderSelection(false)
         @Override
-        protected void renderListBackground(GuiGraphics guiGraphics) {
+        protected void renderListBackground(GuiGraphicsExtractor guiGraphics) {
         }
 
         @Override
-        protected void renderListSeparators(GuiGraphics guiGraphics) {
+        protected void renderListSeparators(GuiGraphicsExtractor guiGraphics) {
         }
 
         @Override
-        protected void renderSelection(GuiGraphics guiGraphics, int top, int width, int height, int outerColor, int innerColor) {
+        protected void renderSelection(GuiGraphicsExtractor guiGraphics, int top, int width, int height, int outerColor, int innerColor) {
         }
 
         @Override
@@ -366,7 +366,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int index, int top, int left, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+            public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float partialTicks) {
                 int rowLeft = TradeList.this.getRowLeft();
                 int rowWidth = TradeList.this.itemWidth;
                 int x = rowLeft + 4;
@@ -383,13 +383,13 @@ public class NobleTradeScreen extends RecruitsScreenBase {
                 guiGraphics.blitSprite(getButtonSprite(textureY), rowLeft, top, rowWidth, entryHeight);
                 guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-                guiGraphics.drawString(font, trade.title, x, y, -2039584, false);
-                guiGraphics.drawString(font, Component.literal("" + trade.uses), x, y + yOffset + 5, -2039584, false);
+                guiGraphics.text(font, trade.title, x, y, -2039584, false);
+                guiGraphics.text(font, Component.literal("" + trade.uses), x, y + yOffset + 5, -2039584, false);
 
                 if(currency != null){
                     currency.setCount(trade.cost);
                     guiGraphics.renderFakeItem(currency, x + xOffset, y + yOffset);
-                    guiGraphics.renderItemDecorations(font, currency, x + xOffset, y + yOffset);
+                    guiGraphics.itemDecorations(font, currency, x + xOffset, y + yOffset);
                 }
             }
 
@@ -405,10 +405,10 @@ public class NobleTradeScreen extends RecruitsScreenBase {
             public Component getNarration() {
                 return Component.empty();
             }
-            private net.minecraft.resources.ResourceLocation getButtonSprite(int textureY) {
-                if (textureY == 46) return net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_disabled");
-                if (textureY == 86) return net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-                return net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button");
+            private net.minecraft.resources.Identifier getButtonSprite(int textureY) {
+                if (textureY == 46) return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_disabled");
+                if (textureY == 86) return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_highlighted");
+                return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button");
             }
 
             private int getButtonTextureY(boolean hovered, boolean selected, boolean out) {

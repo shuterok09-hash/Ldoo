@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -13,7 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 public class MessageLeaveTeam implements Message<MessageLeaveTeam> {
 
     public static final CustomPacketPayload.Type<MessageLeaveTeam> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageleaveteam"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageleaveteam"));
     public MessageLeaveTeam(){
     }
 
@@ -23,7 +23,7 @@ public class MessageLeaveTeam implements Message<MessageLeaveTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = ((ServerPlayer) context.player());
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         FactionEvents.leaveTeam(false, player, null, level, false);
     }
 

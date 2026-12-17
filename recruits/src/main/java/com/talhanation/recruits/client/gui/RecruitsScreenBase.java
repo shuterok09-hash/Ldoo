@@ -1,6 +1,6 @@
 package com.talhanation.recruits.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,19 +37,19 @@ public abstract class RecruitsScreenBase extends Screen{
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        // 1.20.1 drew the dimmed background (renderBackground(GuiGraphics)) and then the screen texture.
-        // Since 1.20.2 Screen#render calls renderBackground(GuiGraphics, int, int, float) (the texture) itself.
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        // 1.20.1 drew the dimmed background (renderBackground(GuiGraphicsExtractor)) and then the screen texture.
+        // Since 1.20.2 Screen#render calls renderBackground(GuiGraphicsExtractor, int, int, float) (the texture) itself.
         renderTransparentBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, delta);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         renderForeground(guiGraphics, mouseX, mouseY, delta);
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 
     }
 
-    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 
     }
 

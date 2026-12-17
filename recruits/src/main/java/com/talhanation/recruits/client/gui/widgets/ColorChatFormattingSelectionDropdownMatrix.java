@@ -3,7 +3,7 @@ package com.talhanation.recruits.client.gui.widgets;
 import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -38,10 +38,10 @@ public class ColorChatFormattingSelectionDropdownMatrix extends AbstractWidget {
         this.rows = 4;
     }
 
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         int margin = 2;
         guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, BG_FILL_SELECTED);
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, name, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, 0xFFFFFF);
+        guiGraphics.centeredText(Minecraft.getInstance().font, name, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, 0xFFFFFF);
 
 
         int selectedColor = selectedOption.getColor() != null ? 0xFF000000 | selectedOption.getColor() : 0xFFFFFFFF; // Standard Weiß

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -14,12 +14,12 @@ import com.talhanation.recruits.world.RecruitsRoute;
 import com.talhanation.recruits.world.RecruitsRoute.Waypoint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import org.joml.Matrix4f;
 
@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class RouteRenderer {
-    private static final ResourceLocation MAP_ICONS = ResourceLocation.withDefaultNamespace("textures/map/decorations/player_off_map.png");
+    private static final Identifier MAP_ICONS = Identifier.withDefaultNamespace("textures/map/decorations/player_off_map.png");
 
     private static final int COLOR_NORMAL = 0xFFFFFFFF; // white
     private static final int COLOR_NOT_LOADED = 0xFFFF4444; // red
@@ -39,12 +39,12 @@ public class RouteRenderer {
     // -------------------------------------------------------------------------
 
     public static void renderRoute(
-            GuiGraphics guiGraphics, RecruitsRoute route, double offsetX, double offsetZ, double scale) {
+            GuiGraphicsExtractor guiGraphics, RecruitsRoute route, double offsetX, double offsetZ, double scale) {
         renderRoute(guiGraphics, route, offsetX, offsetZ, scale, null, -1);
     }
 
     public static void renderRoute(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             RecruitsRoute route,
             double offsetX,
             double offsetZ,
@@ -67,13 +67,13 @@ public class RouteRenderer {
     }
 
     public static void renderDragGhost(
-            GuiGraphics guiGraphics, Waypoint waypoint, int mouseX, int mouseY) {
+            GuiGraphicsExtractor guiGraphics, Waypoint waypoint, int mouseX, int mouseY) {
         if (waypoint == null) return;
         renderIconAt(guiGraphics, mouseX, mouseY, ICON_INDEX, COLOR_NORMAL, 0xFF);
         if (waypoint.getAction() != null) {
             String label = getActionLabel(waypoint.getAction());
             int textWidth = Minecraft.getInstance().font.width(label);
-            guiGraphics.drawString(
+            guiGraphics.text(
                     Minecraft.getInstance().font,
                     label,
                     mouseX - textWidth / 2,
@@ -86,7 +86,7 @@ public class RouteRenderer {
     // -------------------------------------------------------------------------
 
     private static void renderLines(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             List<Waypoint> waypoints,
             double offsetX,
             double offsetZ,
@@ -105,7 +105,7 @@ public class RouteRenderer {
     }
 
     private static void renderInsertionIndicator(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             List<Waypoint> waypoints,
             double offsetX,
             double offsetZ,
@@ -142,7 +142,7 @@ public class RouteRenderer {
     }
 
     private static void renderRouteLine(
-            GuiGraphics guiGraphics, double x1, double z1, double x2, double z2, int color) {
+            GuiGraphicsExtractor guiGraphics, double x1, double z1, double x2, double z2, int color) {
         if (Math.hypot(x2 - x1, z2 - z1) < 0.0001) return;
 
         guiGraphics.flush();
@@ -206,7 +206,7 @@ public class RouteRenderer {
     }
 
     private static void renderWaypointIcon(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Waypoint waypoint,
             int number,
             double offsetX,
@@ -251,13 +251,13 @@ public class RouteRenderer {
     }
 
     private static void renderCenteredTextAt(
-            GuiGraphics guiGraphics, String text, double centerX, double y, int color) {
+            GuiGraphicsExtractor guiGraphics, String text, double centerX, double y, int color) {
         Font font = Minecraft.getInstance().font;
         PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
-        pose.translate(centerX, y, 0.0);
-        guiGraphics.drawString(font, text, -font.width(text) / 2, 0, color, false);
-        pose.popPose();
+        pose.pushMatrix();
+        pose.translate(centerX, y);
+        guiGraphics.text(font, text, -font.width(text) / 2, 0, color, false);
+        pose.popMatrix();
     }
 
     private static boolean isChunkLoaded(Waypoint waypoint) {
@@ -271,11 +271,11 @@ public class RouteRenderer {
     }
 
     private static void renderIconAt(
-            GuiGraphics guiGraphics, double pixelX, double pixelZ, int iconIndex, int color, int alpha) {
+            GuiGraphicsExtractor guiGraphics, double pixelX, double pixelZ, int iconIndex, int color, int alpha) {
         PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
-        pose.translate(pixelX, pixelZ, 0);
-        pose.scale(3.0f, 3.0f, 3.0f);
+        pose.pushMatrix();
+        pose.translate(pixelX, pixelZ);
+        pose.scale(3.0f, 3.0f);
 
         // 1.21: the map_icons atlas was split into one texture per icon
         float u0 = 0f;
@@ -326,7 +326,7 @@ public class RouteRenderer {
                 ;
         guiGraphics.flush();
 
-        pose.popPose();
+        pose.popMatrix();
     }
 
     // -------------------------------------------------------------------------

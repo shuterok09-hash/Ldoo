@@ -12,7 +12,7 @@ import com.talhanation.recruits.inventory.RecruitInventoryMenu;
 import com.talhanation.recruits.network.*;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -20,7 +20,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,7 +32,7 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 
 @OnlyIn(Dist.CLIENT)
 public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/recruit_gui.png" );
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/recruit_gui.png" );
 
     private static final MutableComponent TEXT_HEALTH = Component.translatable("gui.recruits.inv.health");
     private static final MutableComponent TEXT_LEVEL = Component.translatable("gui.recruits.inv.level");
@@ -397,14 +397,14 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         return super.mouseScrolled(x, y, scrollX, d);
     }
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (groupSelectionDropDownMenu != null) {
             groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
         }
     }
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int hunger = Mth.ceil(recruit.getHunger());
@@ -417,11 +417,11 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
 
         //Titles
 
-        guiGraphics.drawString(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
-        guiGraphics.drawString(font, playerInventory.getDisplayName().getVisualOrderText(), 8, this.imageHeight - 96 + 2, fontColor, false);
+        guiGraphics.text(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
+        guiGraphics.text(font, playerInventory.getDisplayName().getVisualOrderText(), 8, this.imageHeight - 96 + 2, fontColor, false);
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(0.7F, 0.7F, 1F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().scale(0.7F, 0.7F);
 
 
         k = 112;//rechst links
@@ -430,19 +430,19 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         //Info
 
 
-        guiGraphics.drawString(font, "Health:", k, l, fontColor, false);
-        guiGraphics.drawString(font, "" + health, k + gap, l, fontColor, false);
-        guiGraphics.drawString(font, "Lvl.:", k, l + 10, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXpLevel(), k + gap, l + 10, fontColor, false);
-        guiGraphics.drawString(font, "Exp.:", k, l + 20, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXp(), k + gap, l + 20, fontColor, false);
-        guiGraphics.drawString(font, "Kills:", k, l + 30, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getKills(), k + gap, l + 30, fontColor, false);
-        guiGraphics.drawString(font, "Morale:", k, l + 40, fontColor, false);
-        guiGraphics.drawString(font, "" + moral, k + gap, l + 40, fontColor, false);
-        guiGraphics.drawString(font, "Hunger:", k, l + 50, fontColor, false);
-        guiGraphics.drawString(font, "" + hunger, k + gap, l + 50, fontColor, false);
-        guiGraphics.pose().popPose();
+        guiGraphics.text(font, "Health:", k, l, fontColor, false);
+        guiGraphics.text(font, "" + health, k + gap, l, fontColor, false);
+        guiGraphics.text(font, "Lvl.:", k, l + 10, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXpLevel(), k + gap, l + 10, fontColor, false);
+        guiGraphics.text(font, "Exp.:", k, l + 20, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXp(), k + gap, l + 20, fontColor, false);
+        guiGraphics.text(font, "Kills:", k, l + 30, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getKills(), k + gap, l + 30, fontColor, false);
+        guiGraphics.text(font, "Morale:", k, l + 40, fontColor, false);
+        guiGraphics.text(font, "" + moral, k + gap, l + 40, fontColor, false);
+        guiGraphics.text(font, "Hunger:", k, l + 50, fontColor, false);
+        guiGraphics.text(font, "" + hunger, k + gap, l + 50, fontColor, false);
+        guiGraphics.pose().popMatrix();
 
         /*
         font.draw(matrixStack, "Moral:", k, l + 30, fontColor);
@@ -459,7 +459,7 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
             case 6 -> TEXT_INFO_WORKING.getString();
             default -> throw new IllegalStateException("Unexpected value: " + this.follow);
         };
-        guiGraphics.drawString(font, follow, k + 15, l + 58 + 0, fontColor, false);
+        guiGraphics.text(font, follow, k + 15, l + 58 + 0, fontColor, false);
 
 
         String aggro = switch (this.aggro) {
@@ -471,14 +471,14 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         };
 
         int fnt = this.aggro == 3 ? 16733525 : fontColor;
-        guiGraphics.drawString(font, aggro, k + 15, l + 56 + 15, fnt, false);
+        guiGraphics.text(font, aggro, k + 15, l + 56 + 15, fnt, false);
 
         String listen;
         if (recruit.getListen()) listen = TEXT_INFO_LISTEN.getString();
         else listen = TEXT_INFO_IGNORE.getString();
 
         int fnt2 = recruit.getListen() ? fontColor : 16733525;
-        guiGraphics.drawString(font, listen, k + 15, l + 56 + 28, fnt2, false);
+        guiGraphics.text(font, listen, k + 15, l + 56 + 28, fnt2, false);
 
         ItemStack profItem1 = null;
         ItemStack profItem2 = null;
@@ -519,8 +519,8 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         else if(this.recruit instanceof RecruitEntity){
             profItem1 = Items.IRON_SWORD.getDefaultInstance();
         }
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(0.8F, 0.8F, 1F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().scale(0.8F, 0.8F);
 
         if(profItem2 != null){
             guiGraphics.renderFakeItem(profItem2, 90, 4);
@@ -529,10 +529,10 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         if(profItem1 != null){
             guiGraphics.renderFakeItem(profItem1, 80, 4);
         }
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
 
         RenderSystem.clearColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -544,7 +544,7 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
 
     // 1.21 replaced renderEntityInInventoryFollowsMouse(x, y, scale, relMouseX, relMouseY, entity) with a box based version,
     // this keeps the 1.20.1 behaviour: feet at (x, y), looking at the relative mouse position
-    private static void renderEntityInInventoryFollowsMouse(GuiGraphics guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity) {
+    private static void renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity) {
         int centerY = y - Math.round(scale * (entity.getBbHeight() / 2.0F + 0.0625F));
         InventoryScreen.renderEntityInInventoryFollowsAngle(guiGraphics, x - 2 * scale, centerY - 2 * scale, x + 2 * scale, centerY + 2 * scale, scale, 0.0625F, (float) Math.atan(mouseX / 40.0F), (float) Math.atan(mouseY / 40.0F), entity);
     }

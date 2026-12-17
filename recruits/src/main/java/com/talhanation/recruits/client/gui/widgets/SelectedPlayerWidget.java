@@ -1,10 +1,10 @@
 package com.talhanation.recruits.client.gui.widgets;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.util.GameProfileUtils;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -54,7 +54,7 @@ public class SelectedPlayerWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (playerUUID != null && playerName != null) {
             guiGraphics.fill(x, y, x + width, y + height, BACKGROUND_COLOR);
 
@@ -65,7 +65,7 @@ public class SelectedPlayerWidget extends AbstractWidget {
             guiGraphics.blit(GameProfileUtils.getSkin(playerUUID), x, y, 20, 20, 40, 8, 8, 8, 64, 64);
             RenderSystem.disableBlend();
 
-            guiGraphics.drawString(font, playerName, x + 25, y + 6, PLAYER_NAME_COLOR, false);
+            guiGraphics.text(font, playerName, x + 25, y + 6, PLAYER_NAME_COLOR, false);
 
             actionButton.render(guiGraphics, mouseX, mouseY, partialTick);
         }

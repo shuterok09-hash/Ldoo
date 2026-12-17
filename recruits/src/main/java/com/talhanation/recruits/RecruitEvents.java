@@ -212,7 +212,7 @@ public class RecruitEvents {
     public void onServerTickPost(LevelTickEvent.Post event){ onServerTick(event); }
 
     public void onServerTick(LevelTickEvent event) {
-        if (!event.getLevel().isClientSide && event.getLevel() instanceof ServerLevel serverWorld) {
+        if (!event.getLevel().isClientSide() && event.getLevel() instanceof ServerLevel serverWorld) {
             if (RecruitsServerConfig.ShouldRecruitPatrolsSpawn.get()) {
                 RECRUIT_PATROL.computeIfAbsent(serverWorld,
                         serverLevel -> new RecruitsPatrolSpawn(serverWorld));

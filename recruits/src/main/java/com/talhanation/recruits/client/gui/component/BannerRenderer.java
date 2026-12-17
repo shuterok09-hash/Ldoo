@@ -3,7 +3,7 @@ package com.talhanation.recruits.client.gui.component;
 import com.mojang.blaze3d.platform.Lighting;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -48,17 +48,17 @@ public class BannerRenderer {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public void renderBanner(GuiGraphics guiGraphics, int left, int top, int width, int height, int scale0) {
+    public void renderBanner(GuiGraphicsExtractor guiGraphics, int left, int top, int width, int height, int scale0) {
         if (bannerItem.isEmpty() || this.flag == null || this.resultBannerPatterns == null) return;
 
         Lighting.setupForFlatItems();
-        guiGraphics.pose().pushPose();
+        guiGraphics.pose().pushMatrix();
         try {
-            guiGraphics.pose().translate(left + 10, top + 20, 0.0D);
-            guiGraphics.pose().scale(scale0, -scale0, 1.0F);
+            guiGraphics.pose().translate(left + 10, top + 20);
+            guiGraphics.pose().scale(scale0, -scale0);
 
             float scale = 0.6666667F;
-            guiGraphics.pose().scale(scale, -scale, -scale);
+            guiGraphics.pose().scale(scale, -scale);
             this.flag.xRot = 0.0F;
             this.flag.y = -32.0F;
 
@@ -68,7 +68,7 @@ public class BannerRenderer {
                     this.flag, ModelBakery.BANNER_BASE, true, this.baseColor, this.resultBannerPatterns);
             bufferSource.endBatch();
         } finally {
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
             Lighting.setupFor3DItems();
         }
     }

@@ -1,11 +1,13 @@
 package com.talhanation.recruits.world;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.Main;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
@@ -15,28 +17,28 @@ import java.util.UUID;
 
 public class RecruitsGroup {
 
-    public static List<ResourceLocation> IMAGES = new ArrayList<>(
+    public static List<Identifier> IMAGES = new ArrayList<>(
         Arrays.asList(
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/sword.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/shield.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/bow.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/crossbow.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/arrow.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/horse.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/horse_arrow.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/house.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/tower.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/fort.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/tent.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/ship.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/ship2.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/catapult.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/axe.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/hoe.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/pickaxe.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/sword2.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/arrow2.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/3arrow.png")
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/sword.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/shield.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/bow.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/crossbow.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/arrow.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/horse.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/horse_arrow.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/house.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/tower.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/fort.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/tent.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/ship.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/ship2.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/catapult.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/axe.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/hoe.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/pickaxe.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/sword2.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/arrow2.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/image/group/3arrow.png")
         )
     );
     private UUID uuid;
@@ -164,20 +166,20 @@ public class RecruitsGroup {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putUUID("uuid", this.uuid);
+        tag.putIntArray("uuid", UUIDUtil.uuidToIntArray(this.uuid));
         tag.putString("name", this.name);
-        tag.putUUID("playerUUID", this.playerUUID);
+        tag.putIntArray("playerUUID", UUIDUtil.uuidToIntArray(this.playerUUID));
         tag.putString("playerName", this.playerName);
         tag.putInt("size", this.size);
         tag.putBoolean("disabled", this.disabled);
         tag.putBoolean("removed", this.removed);
         tag.putInt("image", this.image);
-        if(leaderUUID != null) tag.putUUID("leaderUUID", this.leaderUUID);
+        if(leaderUUID != null) tag.putIntArray("leaderUUID", UUIDUtil.uuidToIntArray(this.leaderUUID));
 
         ListTag uuidList = new ListTag();
         for (UUID id : members) {
             CompoundTag entry = new CompoundTag();
-            entry.putUUID("id", id);
+            entry.putIntArray("id", UUIDUtil.uuidToIntArray(id));
             uuidList.add(entry);
         }
         tag.put("members", uuidList);
@@ -188,16 +190,16 @@ public class RecruitsGroup {
     public static RecruitsGroup fromNBT(CompoundTag tag) {
         if(tag == null || tag.isEmpty()) return null;
 
-        UUID uuid = tag.getUUID("uuid");
-        String name = tag.getString("name");
-        String playerName = tag.getString("playerName");
+        UUID uuid = UUIDUtil.uuidFromIntArray(tag.getIntArray("uuid").orElse(new int[4]));
+        String name = tag.getStringOr("name", "");
+        String playerName = tag.getStringOr("playerName", "");
 
-        UUID playerUUID = tag.getUUID("playerUUID");
+        UUID playerUUID = UUIDUtil.uuidFromIntArray(tag.getIntArray("playerUUID").orElse(new int[4]));
 
-        int size = tag.getInt("size");
-        int image = tag.getInt("image");
+        int size = tag.getIntOr("size", 0);
+        int image = tag.getIntOr("image", 0);
 
-        boolean removed = tag.getBoolean("removed");
+        boolean removed = tag.getBooleanOr("removed", false);
         DisbandContext disbandContext = DisbandContext.fromNBT(tag);
 
         RecruitsGroup group = new RecruitsGroup(name, playerUUID, playerName, size, image, disbandContext);
@@ -205,7 +207,7 @@ public class RecruitsGroup {
         group.removed = removed;
 
         if(tag.contains("leaderUUID")){
-            group.leaderUUID = tag.getUUID("leaderUUID");
+            group.leaderUUID = UUIDUtil.uuidFromIntArray(tag.getIntArray("leaderUUID").orElse(new int[4]));
         }
 
         if (tag.contains("members", Tag.TAG_LIST)) {
@@ -213,7 +215,7 @@ public class RecruitsGroup {
 
             for (Tag entry : uuidList) {
                 CompoundTag uuidTag = (CompoundTag) entry;
-                UUID recruitID = uuidTag.getUUID("id");
+                UUID recruitID = UUIDUtil.uuidFromIntArray(uuidTag.getIntArray("id").orElse(new int[4]));
                 group.members.add(recruitID);
             }
         }
@@ -240,7 +242,7 @@ public class RecruitsGroup {
 
         ListTag list = compound.getList("Groups", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
+            CompoundTag entry = list.getCompoundOrEmpty(i);
             out.add(RecruitsGroup.fromNBT(entry));
         }
         return out;
@@ -253,7 +255,7 @@ public class RecruitsGroup {
         ListTag list = new ListTag();
         for (UUID uuid : uuids) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("UUID", uuid);
+            tag.putIntArray("UUID", UUIDUtil.uuidToIntArray(uuid));
             list.add(tag);
         }
         compound.put("UUIDs", list);
@@ -267,9 +269,9 @@ public class RecruitsGroup {
         }
         ListTag list = compound.getList("UUIDs", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
+            CompoundTag entry = list.getCompoundOrEmpty(i);
 
-            out.add(entry.getUUID("UUID"));
+            UUIDUtil.uuidFromIntArray(out.add(entry.getIntArray("UUID").orElse(new int[4])));
         }
         return out;
     }
@@ -296,9 +298,9 @@ public class RecruitsGroup {
             return tag;
         }
         public static DisbandContext fromNBT(CompoundTag tag) {
-            boolean disband = tag.getBoolean("disband");
-            boolean keepTeam =  tag.getBoolean("keepTeam");
-            boolean increaseCost = tag.getBoolean("increaseCost");
+            boolean disband = tag.getBooleanOr("disband", false);
+            boolean keepTeam =  tag.getBooleanOr("keepTeam", false);
+            boolean increaseCost = tag.getBooleanOr("increaseCost", false);
 
             return new DisbandContext(disband, keepTeam, increaseCost);
         }

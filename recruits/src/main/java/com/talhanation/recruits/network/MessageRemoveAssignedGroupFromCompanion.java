@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.Main;
@@ -22,7 +22,7 @@ import java.util.*;
 public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageRemoveAssignedGroupFromCompanion> {
 
     public static final CustomPacketPayload.Type<MessageRemoveAssignedGroupFromCompanion> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageremoveassignedgroupfromcompanion"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageremoveassignedgroupfromcompanion"));
     private UUID owner;
     private UUID companion;
 
@@ -40,7 +40,7 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = ((ServerPlayer) context.player());
-        serverPlayer.serverLevel().getEntitiesOfClass(AbstractLeaderEntity.class,
+        serverPlayer.level().getEntitiesOfClass(AbstractLeaderEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100D),
                 (leader) -> leader.getUUID().equals(this.companion)
         ).forEach((companionEntity) -> {

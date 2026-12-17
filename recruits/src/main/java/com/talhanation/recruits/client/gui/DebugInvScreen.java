@@ -7,11 +7,11 @@ import com.talhanation.recruits.inventory.DebugInvMenu;
 import com.talhanation.recruits.network.MessageDebugGui;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,7 +32,7 @@ import java.text.DecimalFormat;
 @OnlyIn(Dist.CLIENT)
 public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
 
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/debug_gui.png" );
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/debug_gui.png" );
 
     private static final int fontColor = 4210752;
     private EditBox textField;
@@ -263,7 +263,7 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int maxHealth = Mth.ceil(recruit.getMaxHealth());
@@ -341,85 +341,85 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
         };
 
         guiGraphics.pose();
-        guiGraphics.pose().scale(0.7F, 0.7F, 1F);
+        guiGraphics.pose().scale(0.7F, 0.7F);
 
         //Titles
-        guiGraphics.drawString(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
+        guiGraphics.text(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
 
         //Info
-        guiGraphics.drawString(font, "Hp:", k, l, fontColor, false);
-        guiGraphics.drawString(font, "" + health + "/" + maxHealth, k + 25, l, fontColor, false);
+        guiGraphics.text(font, "Hp:", k, l, fontColor, false);
+        guiGraphics.text(font, "" + health + "/" + maxHealth, k + 25, l, fontColor, false);
 
-        guiGraphics.drawString(font, "Lvl:", k, l + 10, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXpLevel(), k + 25, l + 10, fontColor, false);
+        guiGraphics.text(font, "Lvl:", k, l + 10, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXpLevel(), k + 25, l + 10, fontColor, false);
 
-        guiGraphics.drawString(font, "Exp:", k, l + 20, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXp(), k + 25, l + 20, fontColor, false);
+        guiGraphics.text(font, "Exp:", k, l + 20, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXp(), k + 25, l + 20, fontColor, false);
 
-        guiGraphics.drawString(font, "Kills:", k, l + 30, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getKills(), k + 25, l + 30, fontColor, false);
+        guiGraphics.text(font, "Kills:", k, l + 30, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getKills(), k + 25, l + 30, fontColor, false);
 
-        guiGraphics.drawString(font, "Morale:", k, l + 40, fontColor, false);
-        guiGraphics.drawString(font, "" + moral, k + 40, l + 40, fontColor, false);
+        guiGraphics.text(font, "Morale:", k, l + 40, fontColor, false);
+        guiGraphics.text(font, "" + moral, k + 40, l + 40, fontColor, false);
 
-        guiGraphics.drawString(font, "Hunger:", k, l + 50, fontColor, false);
-        guiGraphics.drawString(font, "" + decimalformat.format(hunger), k + 40, l + 50, fontColor, false);
+        guiGraphics.text(font, "Hunger:", k, l + 50, fontColor, false);
+        guiGraphics.text(font, "" + decimalformat.format(hunger), k + 40, l + 50, fontColor, false);
 
-        guiGraphics.drawString(font, "Upkeep Pos:", k, l + 60, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getUpkeepPos(), k + 43 + 20, l + 60, fontColor, false);
+        guiGraphics.text(font, "Upkeep Pos:", k, l + 60, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getUpkeepPos(), k + 43 + 20, l + 60, fontColor, false);
 
-        guiGraphics.drawString(font, "MaxHp:", k + 43 + 20, l, fontColor, false);
-        guiGraphics.drawString(font, "" + maxHealth, k + 77 + 20, l, fontColor, false);
+        guiGraphics.text(font, "MaxHp:", k + 43 + 20, l, fontColor, false);
+        guiGraphics.text(font, "" + maxHealth, k + 77 + 20, l, fontColor, false);
 /*
-        guiGraphics.drawString(font, "Attack:", k + 43 + 20, l + 10, fontColor, false);
-        guiGraphics.drawString(font, "" + A_damage, k + 77 + 20, l + 10, fontColor, false);
+        guiGraphics.text(font, "Attack:", k + 43 + 20, l + 10, fontColor, false);
+        guiGraphics.text(font, "" + A_damage, k + 77 + 20, l + 10, fontColor, false);
 
-        guiGraphics.drawString(font, "Speed:", k + 43 + 20, l + 20, fontColor, false);
-        guiGraphics.drawString(font, "" + decimalformat.format(speed), k + 77 + 20, l + 20, fontColor, false);
+        guiGraphics.text(font, "Speed:", k + 43 + 20, l + 20, fontColor, false);
+        guiGraphics.text(font, "" + decimalformat.format(speed), k + 77 + 20, l + 20, fontColor, false);
 */
-        guiGraphics.drawString(font, "Armor:", k + 43 + 20, l + 30, fontColor, false);
-        guiGraphics.drawString(font, "" + armor, k + 77 + 20, l + 30, fontColor, false);
+        guiGraphics.text(font, "Armor:", k + 43 + 20, l + 30, fontColor, false);
+        guiGraphics.text(font, "" + armor, k + 77 + 20, l + 30, fontColor, false);
 
-        guiGraphics.drawString(font, "Cost:", k + 43 + 20, l + 40, fontColor, false);
-        guiGraphics.drawString(font, "" + costs, k + 77 + 20, l + 40, fontColor, false);
+        guiGraphics.text(font, "Cost:", k + 43 + 20, l + 40, fontColor, false);
+        guiGraphics.text(font, "" + costs, k + 77 + 20, l + 40, fontColor, false);
 
-        guiGraphics.drawString(font, "Team:", k, l + 70, fontColor, false);
-        guiGraphics.drawString(font, ""+ team, k + 40, l + 70, fontColor, false);
+        guiGraphics.text(font, "Team:", k, l + 70, fontColor, false);
+        guiGraphics.text(font, ""+ team, k + 40, l + 70, fontColor, false);
 
 
-        guiGraphics.drawString(font, "A Dmg:", k + 43 + 80, l, fontColor, false);
-        guiGraphics.drawString(font, ""+ decimalformat.format(attackDamage), k + 90 + 80, l, fontColor, false);
+        guiGraphics.text(font, "A Dmg:", k + 43 + 80, l, fontColor, false);
+        guiGraphics.text(font, ""+ decimalformat.format(attackDamage), k + 90 + 80, l, fontColor, false);
 
-        guiGraphics.drawString(font, "A reach:", k + 43 + 80, l + 10, fontColor, false);
-        guiGraphics.drawString(font, ""+ decimalformat.format(attackReach), k + 90 + 80, l + 10, fontColor, false);
+        guiGraphics.text(font, "A reach:", k + 43 + 80, l + 10, fontColor, false);
+        guiGraphics.text(font, ""+ decimalformat.format(attackReach), k + 90 + 80, l + 10, fontColor, false);
 
-        guiGraphics.drawString(font, "A speed:", k + 43 + 80, l + 20, fontColor, false);
-        guiGraphics.drawString(font, ""+ decimalformat.format(attackSpeed), k + 90 + 80, l + 20, fontColor, false);
+        guiGraphics.text(font, "A speed:", k + 43 + 80, l + 20, fontColor, false);
+        guiGraphics.text(font, ""+ decimalformat.format(attackSpeed), k + 90 + 80, l + 20, fontColor, false);
 
-        guiGraphics.drawString(font, "Armor:", k + 43 + 80, l + 30, fontColor, false);
-        guiGraphics.drawString(font, ""+ armor, k + 90 + 80, l + 30, fontColor, false);
+        guiGraphics.text(font, "Armor:", k + 43 + 80, l + 30, fontColor, false);
+        guiGraphics.text(font, ""+ armor, k + 90 + 80, l + 30, fontColor, false);
 
-        guiGraphics.drawString(font, "Cost:", k + 43 + 80, l + 40, fontColor, false);
-        guiGraphics.drawString(font, ""+ costs, k + 90 + 80, l + 40, fontColor, false);
+        guiGraphics.text(font, "Cost:", k + 43 + 80, l + 40, fontColor, false);
+        guiGraphics.text(font, ""+ costs, k + 90 + 80, l + 40, fontColor, false);
 
-        guiGraphics.drawString(font, "Group:", k + 43 + 80, l + 50, fontColor, false);
-        guiGraphics.drawString(font, groupName, k + 90 + 80, l + 50, fontColor, false);
+        guiGraphics.text(font, "Group:", k + 43 + 80, l + 50, fontColor, false);
+        guiGraphics.text(font, groupName, k + 90 + 80, l + 50, fontColor, false);
 
-        guiGraphics.drawString(font, "Follow:", k + 43 + 80, l + 60, fontColor, false);
-        guiGraphics.drawString(font, ""+ follow, k + 90 + 80, l + 60, fontColor, false);
+        guiGraphics.text(font, "Follow:", k + 43 + 80, l + 60, fontColor, false);
+        guiGraphics.text(font, ""+ follow, k + 90 + 80, l + 60, fontColor, false);
 
-        guiGraphics.drawString(font, "Aggro:", k + 43 + 80, l + 70, fontColor, false);
-        guiGraphics.drawString(font, ""+ aggro, k + 90 + 80, l + 70, fontColor, false);
+        guiGraphics.text(font, "Aggro:", k + 43 + 80, l + 70, fontColor, false);
+        guiGraphics.text(font, ""+ aggro, k + 90 + 80, l + 70, fontColor, false);
 
-        guiGraphics.drawString(font, "Variant:", k + 43 + 80, l + 80, fontColor, false);
-        guiGraphics.drawString(font, ""+ recruit.getVariant(), k + 90 + 80, l + 80, fontColor, false);
+        guiGraphics.text(font, "Variant:", k + 43 + 80, l + 80, fontColor, false);
+        guiGraphics.text(font, ""+ recruit.getVariant(), k + 90 + 80, l + 80, fontColor, false);
 
-        guiGraphics.drawString(font, "Biome:", k + 43 + 80, l + 90, fontColor, false);
-        guiGraphics.drawString(font, ""+ biome, k + 90 + 80, l + 90, fontColor, false);
+        guiGraphics.text(font, "Biome:", k + 43 + 80, l + 90, fontColor, false);
+        guiGraphics.text(font, ""+ biome, k + 90 + 80, l + 90, fontColor, false);
 
-        guiGraphics.drawString(font, "tColor:", k + 43 + 80, l + 100, fontColor, false);
-        guiGraphics.drawString(font, ""+ tcolor, k + 90 + 80, l + 100, fontColor, false);
-        guiGraphics.pose().popPose();
+        guiGraphics.text(font, "tColor:", k + 43 + 80, l + 100, fontColor, false);
+        guiGraphics.text(font, ""+ tcolor, k + 90 + 80, l + 100, fontColor, false);
+        guiGraphics.pose().popMatrix();
     }
 
     private int calculateADamage() {

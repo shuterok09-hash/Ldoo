@@ -2,16 +2,16 @@ package com.talhanation.recruits.client.gui.worldmap.render;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.compat.smallships.SmallShips;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
 public final class WorldMapPlayerRenderer {
-    private static final ResourceLocation MAP_ICONS = ResourceLocation.withDefaultNamespace("textures/map/decorations/player.png");
+    private static final Identifier MAP_ICONS = Identifier.withDefaultNamespace("textures/map/decorations/player.png");
     private static final ItemStack BOAT_STACK = new ItemStack(Items.OAK_BOAT);
     private static final float PLAYER_ARROW_BASE_SCALE = 0.55F;
     private static final float PLAYER_ARROW_MIN_SCALE = 0.18F;
@@ -37,7 +37,7 @@ public final class WorldMapPlayerRenderer {
     private WorldMapPlayerRenderer() {}
 
     public static void render(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Font font,
             Player player,
             double offsetX,
@@ -52,22 +52,22 @@ public final class WorldMapPlayerRenderer {
         double pixelZ = offsetZ + playerWorldZ * scale;
 
         PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
-        pose.translate(pixelX, pixelZ, 0);
+        pose.pushMatrix();
+        pose.translate(pixelX, pixelZ);
         if (player.getVehicle() instanceof Boat) renderBoat(pose, guiGraphics, player);
         else renderIcon(pose, guiGraphics, player, scale, usePlayerArrow);
-        pose.popPose();
+        pose.popMatrix();
         renderNameTag(guiGraphics, font, player, pixelX, pixelZ, scale);
     }
 
-    private static void renderBoat(PoseStack pose, GuiGraphics guiGraphics, Player player) {
+    private static void renderBoat(PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player) {
         float yaw = player.getYRot() % 360f;
         if (yaw < -180f) yaw += 360f;
         if (yaw >= 180f) yaw -= 360f;
         boolean flipX = yaw > 0;
-        pose.pushPose();
-        if (flipX) pose.scale(-1f, 1f, 1f);
-        pose.scale(1.5f, 1.5f, 1.5f);
+        pose.pushMatrix();
+        if (flipX) pose.scale(-1f, 1f);
+        pose.scale(1.5f, 1.5f);
         Lighting.setupForFlatItems();
         ItemStack boat = BOAT_STACK;
         if (Main.isSmallShipsLoaded
@@ -76,13 +76,13 @@ public final class WorldMapPlayerRenderer {
             boat = SmallShips.getSmallShipsItem();
         }
         RenderSystem.disableCull();
-        guiGraphics.renderItem(boat, -8, -8);
+        guiGraphics.item(boat, -8, -8);
         RenderSystem.enableCull();
-        pose.popPose();
+        pose.popMatrix();
     }
 
     private static void renderIcon(
-            PoseStack pose, GuiGraphics guiGraphics, Player player, double scale, boolean usePlayerArrow) {
+            PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player, double scale, boolean usePlayerArrow) {
         if (usePlayerArrow) {
             renderPlayerArrowIcon(pose, guiGraphics, player, scale);
             return;
@@ -90,9 +90,9 @@ public final class WorldMapPlayerRenderer {
         renderVanillaIcon(pose, guiGraphics, player);
     }
 
-    private static void renderVanillaIcon(PoseStack pose, GuiGraphics guiGraphics, Player player) {
+    private static void renderVanillaIcon(PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player) {
         pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(5.0f, 5.0f, 5.0f);
+        pose.scale(5.0f, 5.0f);
         int iconIndex = 0;
         // 1.21: the map_icons atlas was split into one texture per icon
         float u0 = 0f;
@@ -139,21 +139,21 @@ public final class WorldMapPlayerRenderer {
     }
 
     private static void renderPlayerArrowIcon(
-            PoseStack pose, GuiGraphics guiGraphics, Player player, double mapScale) {
+            PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player, double mapScale) {
         float arrowScale = getPlayerArrowScale(mapScale);
 
-        pose.pushPose();
-        pose.translate(0, 2.0F * arrowScale, 0);
+        pose.pushMatrix();
+        pose.translate(0, 2.0F * arrowScale);
         pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(arrowScale, arrowScale, 1.0F);
+        pose.scale(arrowScale, arrowScale);
         renderPlayerArrowMask(guiGraphics, 0xE0000000);
-        pose.popPose();
+        pose.popMatrix();
 
-        pose.pushPose();
+        pose.pushMatrix();
         pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(arrowScale, arrowScale, 1.0F);
+        pose.scale(arrowScale, arrowScale);
         renderPlayerArrowMask(guiGraphics, 0xFF2BEA68);
-        pose.popPose();
+        pose.popMatrix();
         guiGraphics.flush();
     }
 
@@ -162,7 +162,7 @@ public final class WorldMapPlayerRenderer {
         return Math.max(PLAYER_ARROW_MIN_SCALE, Math.min(PLAYER_ARROW_MAX_SCALE, scale));
     }
 
-    private static void renderPlayerArrowMask(GuiGraphics guiGraphics, int color) {
+    private static void renderPlayerArrowMask(GuiGraphicsExtractor guiGraphics, int color) {
         for (int row = 0; row < PLAYER_ARROW_SPANS.length; row++) {
             int[] spans = PLAYER_ARROW_SPANS[row];
             drawPlayerArrowSpan(guiGraphics, spans[0], spans[1], row, color);
@@ -170,12 +170,12 @@ public final class WorldMapPlayerRenderer {
         }
     }
 
-    private static void drawPlayerArrowSpan(GuiGraphics guiGraphics, int startX, int endX, int row, int color) {
+    private static void drawPlayerArrowSpan(GuiGraphicsExtractor guiGraphics, int startX, int endX, int row, int color) {
         MapRenderUtil.fill(guiGraphics, startX - 13, row - 5, endX - 12, row - 4, color);
     }
 
     private static void renderNameTag(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Font font,
             Player player,
             double pixelX,
@@ -187,15 +187,15 @@ public final class WorldMapPlayerRenderer {
         float textScale = (float) Math.min(1.0, scale / 1.25);
         int textWidth = font.width(playerName);
         int textHeight = font.lineHeight;
-        guiGraphics.pose().pushPose();
+        guiGraphics.pose().pushMatrix();
         guiGraphics
                 .pose()
                 .translate(
                         pixelX - (textWidth * textScale) / 2.0,
                         pixelZ - (textHeight * textScale) / 2.0 - 10,
                         0);
-        guiGraphics.pose().scale(textScale, textScale, 1.0f);
-        guiGraphics.drawString(font, playerName, 0, 0, 0xFFFFFF, false);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().scale(textScale, textScale);
+        guiGraphics.text(font, playerName, 0, 0, 0xFFFFFF, false);
+        guiGraphics.pose().popMatrix();
     }
 }

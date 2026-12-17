@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.ClientManager;
@@ -16,7 +16,7 @@ import java.util.UUID;
 
 public class MessageToClientWorldMapIdentity implements Message<MessageToClientWorldMapIdentity> {
     public static final CustomPacketPayload.Type<MessageToClientWorldMapIdentity> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientworldmapidentity"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientworldmapidentity"));
     private UUID worldId;
 
     public MessageToClientWorldMapIdentity() {

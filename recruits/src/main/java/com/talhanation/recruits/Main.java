@@ -63,9 +63,9 @@ public class Main {
     public Main(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, RecruitsServerConfig.SERVER);
         // the client config is also read on the server side (like the manual loadConfig in 1.20.1)
-        modContainer.registerConfig(FMLEnvironment.dist.isClient() ? ModConfig.Type.CLIENT : ModConfig.Type.COMMON, RecruitsClientConfig.CLIENT, "recruits-client.toml");
+        modContainer.registerConfig(FMLEnvironment.getDist().isClient() ? ModConfig.Type.CLIENT : ModConfig.Type.COMMON, RecruitsClientConfig.CLIENT, "recruits-client.toml");
 
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
                     modEventBus.addListener(Main.this::clientSetup);
                     modEventBus.addListener(ModShortcuts::registerBindings);
                     modEventBus.addListener(ModScreens::registerMenus);

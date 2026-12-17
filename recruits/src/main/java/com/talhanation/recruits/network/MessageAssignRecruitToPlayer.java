@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -19,7 +19,7 @@ import java.util.UUID;
 public class MessageAssignRecruitToPlayer implements Message<MessageAssignRecruitToPlayer> {
 
     public static final CustomPacketPayload.Type<MessageAssignRecruitToPlayer> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageassignrecruittoplayer"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageassignrecruittoplayer"));
     private UUID recruit;
     private UUID newOwner;
     public MessageAssignRecruitToPlayer() {

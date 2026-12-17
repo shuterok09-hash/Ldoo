@@ -2,7 +2,7 @@ package com.talhanation.recruits.compat.siegeweapons;
 
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.SiegeEngineerEntity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -180,6 +180,6 @@ public abstract class SiegeWeapon {
 
     @Nullable
     public static ItemStack getSiegeWeaponItem() {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse("siegeweapons:catapult")).getDefaultInstance();
+        return BuiltInRegistries.ITEM.get(Identifier.tryParse("siegeweapons:catapult")).getDefaultInstance();
     }
 }

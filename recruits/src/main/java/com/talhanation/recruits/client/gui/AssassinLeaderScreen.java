@@ -1,6 +1,6 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AssassinLeaderEntity;
 import com.talhanation.recruits.inventory.AssassinLeaderMenu;
@@ -8,12 +8,12 @@ import com.talhanation.recruits.network.MessageAssassinCount;
 import com.talhanation.recruits.network.MessageAssassinate;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -24,7 +24,7 @@ import java.awt.*;
 
 @OnlyIn(Dist.CLIENT)
 public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/assassin_gui.png");
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/assassin_gui.png");
 
     private static final MutableComponent TEXT_HEALTH = Component.literal("gui.recruits.inv.health");
     private static final MutableComponent TEXT_LEVEL = Component.literal("gui.recruits.inv.level");
@@ -91,7 +91,7 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
         /*
         int k = 79;//rechst links
@@ -104,7 +104,7 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     }
 
 
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
 
     }

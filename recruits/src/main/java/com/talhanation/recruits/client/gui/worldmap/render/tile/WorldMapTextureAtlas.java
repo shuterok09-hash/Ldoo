@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -25,8 +25,8 @@ final class WorldMapTextureAtlas implements AutoCloseable {
     private static final AtomicLong ATLAS_SEQUENCE = new AtomicLong();
 
     private final PixelTexture texture = new PixelTexture();
-    private final ResourceLocation textureId =
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID, "worldmap/atlas_" + ATLAS_SEQUENCE.incrementAndGet());
+    private final Identifier textureId =
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "worldmap/atlas_" + ATLAS_SEQUENCE.incrementAndGet());
     private final BitSet usedSlots = new BitSet(CAPACITY);
 
     WorldMapTextureAtlas() {
@@ -81,7 +81,7 @@ final class WorldMapTextureAtlas implements AutoCloseable {
                 height);
     }
 
-    ResourceLocation textureId() {
+    Identifier textureId() {
         return textureId;
     }
 

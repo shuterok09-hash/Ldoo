@@ -1,14 +1,14 @@
 package com.talhanation.recruits.client.gui.overlay;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
 import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
 import com.talhanation.recruits.world.RecruitsClaim;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,11 +20,11 @@ public class ClaimOverlayRenderer {
     private static final int PANEL_HEIGHT_FULL = 45;
     private static final int PANEL_HEIGHT_COMPACT = 15;
     private static final int BACKGROUND_ALPHA = 0x0F;
-    private static final ResourceLocation SIEGE_ICON = ResourceLocation.parse("recruits:textures/gui/image/enemy.png");
+    private static final Identifier SIEGE_ICON = Identifier.parse("recruits:textures/gui/image/enemy.png");
 
     private boolean dataChanged = true;
 
-    public void render(GuiGraphics guiGraphics, Minecraft minecraft, RecruitsClaim claim, ClaimOverlayManager.OverlayState state, float alpha, int panelWidth) {
+    public void render(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, RecruitsClaim claim, ClaimOverlayManager.OverlayState state, float alpha, int panelWidth) {
         if (claim == null || state == ClaimOverlayManager.OverlayState.HIDDEN) return;
 
         Font font = minecraft.font;
@@ -54,7 +54,7 @@ public class ClaimOverlayRenderer {
         dataChanged = false;
     }
 
-    private void renderNormalFullContent(GuiGraphics guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha) {
+    private void renderNormalFullContent(GuiGraphicsExtractor guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha) {
         RecruitsFaction faction = claim.getOwnerFaction();
 
         int textAlpha = (int)(0xFF * alpha);
@@ -68,31 +68,31 @@ public class ClaimOverlayRenderer {
         }
 
         String claimName = truncateText(font, claim.getName(), width - 80);
-        guiGraphics.drawString(font, claimName, x + 60, y + 10, textColor, false);
+        guiGraphics.text(font, claimName, x + 60, y + 10, textColor, false);
 
 
         if (claim.getPlayerInfo() != null) {
             String claimOwner = truncateText(font, claim.getPlayerInfo().getName(), width - 80);
 
             PoseStack poseStack = guiGraphics.pose();
-            poseStack.pushPose();
+            poseStack.pushMatrix();
             try {
                 float scale = 0.5f;
                 int originalX = x + 60;
                 int originalY = y + 20;
-                poseStack.translate(originalX, originalY, 0);
-                poseStack.scale(scale, scale, 1.0f);
+                poseStack.translate(originalX, originalY);
+                poseStack.scale(scale, scale);
                 if (faction != null) {
-                    guiGraphics.drawString(font, faction.getTeamDisplayName(), 0, 0, 0xAAAAAA, false);
+                    guiGraphics.text(font, faction.getTeamDisplayName(), 0, 0, 0xAAAAAA, false);
                 }
-                guiGraphics.drawString(font, claimOwner, 0, 10, 0xAAAAAA, false);
+                guiGraphics.text(font, claimOwner, 0, 10, 0xAAAAAA, false);
             } finally {
-                poseStack.popPose();
+                poseStack.popMatrix();
             }
         }
     }
 
-    private void renderNormalCompactContent(GuiGraphics guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha) {
+    private void renderNormalCompactContent(GuiGraphicsExtractor guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha) {
         int textAlpha = (int)(0xFF * alpha);
         int textColor = (textAlpha << 24) | 0xFFFFFF;
 
@@ -102,17 +102,17 @@ public class ClaimOverlayRenderer {
         int textX = x + (width - textWidth) / 2;
         int textY = y + (height - 9) / 2;
 
-        guiGraphics.drawString(font, displayText, textX, textY, textColor, false);
+        guiGraphics.text(font, displayText, textX, textY, textColor, false);
     }
 
-    private void renderSiegeContent(GuiGraphics guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha, ClaimOverlayManager.OverlayState state) {
+    private void renderSiegeContent(GuiGraphicsExtractor guiGraphics, RecruitsClaim claim, int x, int y, int width, int height, Font font, float alpha, ClaimOverlayManager.OverlayState state) {
         int textAlpha = (int)(0xFF * alpha);
         int normalTextColor = (textAlpha << 24) | 0xFFFFFF;
 
         String name = truncateText(font, claim.getName(), width - 40);
         int nameWidth = font.width(name);
         int nameX = x + (width - nameWidth) / 2;
-        guiGraphics.drawString(font, name, nameX, y + 2, normalTextColor, false);
+        guiGraphics.text(font, name, nameX, y + 2, normalTextColor, false);
 
         int bannerSize = 48;
         int bannerY = y + 15;
@@ -124,7 +124,7 @@ public class ClaimOverlayRenderer {
 
         String ownerFactionName = truncateText(font, claim.getOwnerFaction().getTeamDisplayName(), 60);
         int ownerFactionNameWidth = font.width(ownerFactionName);
-        guiGraphics.drawString(font, ownerFactionName, x + 15 - ownerFactionNameWidth/2, y + 2, 0xAAAAAA, false);
+        guiGraphics.text(font, ownerFactionName, x + 15 - ownerFactionNameWidth/2, y + 2, 0xAAAAAA, false);
 
         if (!claim.attackingParties.isEmpty()) {
             BannerRenderer attackerBanner = getBannerRenderer(claim.attackingParties.get(0));
@@ -135,7 +135,7 @@ public class ClaimOverlayRenderer {
             int attackerNameWidth = font.width(name);
             int attackerNameX = x - 15 + width - attackerNameWidth/2;
 
-            guiGraphics.drawString(font, attackerName, attackerNameX, y + 2, 0xAAAAAA, false);
+            guiGraphics.text(font, attackerName, attackerNameX, y + 2, 0xAAAAAA, false);
         }
 
         int barWidth = 100;
@@ -177,7 +177,7 @@ public class ClaimOverlayRenderer {
     int offsetB = 39;
     int yOffset = -5;
     int miniBannerScale = 8;
-    private void renderPartyBannerRow(GuiGraphics guiGraphics, java.util.List<RecruitsFaction> factions, int anchorX, int rowY, int gap, boolean rightAligned, int width) {
+    private void renderPartyBannerRow(GuiGraphicsExtractor guiGraphics, java.util.List<RecruitsFaction> factions, int anchorX, int rowY, int gap, boolean rightAligned, int width) {
         if (factions == null || factions.isEmpty()) return;
 
         int maxPerSide = 3;
@@ -202,7 +202,7 @@ public class ClaimOverlayRenderer {
             int tx = rightAligned
                     ? anchorX - count * (12 + gap) - font.width(more)
                     : anchorX + count * (12 + gap);
-            guiGraphics.drawString(font, more, tx, textY, 0xFFAAAAAA, false);
+            guiGraphics.text(font, more, tx, textY, 0xFFAAAAAA, false);
         }
     }
 

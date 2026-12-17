@@ -1,8 +1,8 @@
 package com.talhanation.recruits.client.gui.widgets;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -39,7 +39,7 @@ public class DropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         // Render the main button
         if(isMouseOverDisplay(mouseX, mouseY)){
             guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bgFillHovered);
@@ -47,7 +47,7 @@ public class DropDownMenu<T> extends AbstractWidget {
         else
             guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bgFillSelected);
 
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, getSelectedText(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, displayColor);
+        guiGraphics.centeredText(Minecraft.getInstance().font, getSelectedText(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, displayColor);
 
         renderArrow(guiGraphics, this.getX() + this.width - 10, this.getY() + this.height / 2, isOpen, displayColor);
 
@@ -63,7 +63,7 @@ public class DropDownMenu<T> extends AbstractWidget {
                 }
 
                 String text = optionTextGetter.apply(option);
-                guiGraphics.drawCenteredString(Minecraft.getInstance().font, text, this.getX() + this.width / 2, optionY + (optionHeight - 8) / 2, optionTextColor);
+                guiGraphics.centeredText(Minecraft.getInstance().font, text, this.getX() + this.width / 2, optionY + (optionHeight - 8) / 2, optionTextColor);
             }
         }
     }
@@ -73,7 +73,7 @@ public class DropDownMenu<T> extends AbstractWidget {
         // Do not use
     }
 
-    public static void renderArrow(GuiGraphics guiGraphics, int cx, int cy, boolean pointingUp, int color) {
+    public static void renderArrow(GuiGraphicsExtractor guiGraphics, int cx, int cy, boolean pointingUp, int color) {
         int halfW = 3;     // half width of the triangle base (base = 7px)
         int rows = halfW + 1;
         int top = cy - 2;  // vertically center the ~4px tall glyph

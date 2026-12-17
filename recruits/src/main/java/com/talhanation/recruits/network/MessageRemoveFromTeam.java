@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
@@ -15,7 +15,7 @@ import java.util.Objects;
 public class MessageRemoveFromTeam implements Message<MessageRemoveFromTeam> {
 
     public static final CustomPacketPayload.Type<MessageRemoveFromTeam> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageremovefromteam"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageremovefromteam"));
     private String player;
 
     public MessageRemoveFromTeam() {
@@ -31,7 +31,7 @@ public class MessageRemoveFromTeam implements Message<MessageRemoveFromTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer sender = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel level = sender.serverLevel();
+        ServerLevel level = sender.level();
 
         boolean foundOnline = false;
         for (ServerPlayer serverPlayer : level.players()) {

@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -17,7 +17,7 @@ import java.util.UUID;
 public class MessageAssignNearbyRecruitsInGroup implements Message<MessageAssignNearbyRecruitsInGroup> {
 
     public static final CustomPacketPayload.Type<MessageAssignNearbyRecruitsInGroup> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageassignnearbyrecruitsingroup"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageassignnearbyrecruitsingroup"));
     private UUID groupUUID;
 
     public MessageAssignNearbyRecruitsInGroup() {
@@ -42,7 +42,7 @@ public class MessageAssignNearbyRecruitsInGroup implements Message<MessageAssign
                 (recruit) -> recruit.isEffectedByCommand(player.getUUID())
         ).forEach((recruit) -> this.setGroup(recruit, newGroup));
 
-        RecruitEvents.recruitsGroupsManager.addOrUpdateGroup(player.serverLevel(), player, newGroup);
+        RecruitEvents.recruitsGroupsManager.addOrUpdateGroup(player.level(), player, newGroup);
 
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
     }

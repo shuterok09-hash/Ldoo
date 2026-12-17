@@ -1,6 +1,6 @@
 package com.talhanation.recruits.client.gui.worldmap.claim;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
 import com.talhanation.recruits.client.gui.worldmap.claim.WorldMapClaimController.ClaimPreviewChunk;
@@ -10,7 +10,7 @@ import com.talhanation.recruits.world.RecruitsClaim;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.HashMap;
@@ -27,7 +27,7 @@ public class ClaimRenderer {
     }
 
     public static void renderClaimsOverlay(
-            GuiGraphics guiGraphics, RecruitsClaim selectedClaim, double offsetX, double offsetZ, double scale) {
+            GuiGraphicsExtractor guiGraphics, RecruitsClaim selectedClaim, double offsetX, double offsetZ, double scale) {
         if (ClientManager.recruitsClaims.isEmpty()) return;
 
         RenderBounds bounds = RenderBounds.fromScreen(offsetX, offsetZ, scale);
@@ -53,7 +53,7 @@ public class ClaimRenderer {
      * Outlines and selected outline are kept intact; only the fill becomes invisible.
      */
     public static void renderClaimsOverlayTransparent(
-            GuiGraphics guiGraphics, RecruitsClaim selectedClaim, double offsetX, double offsetZ, double scale) {
+            GuiGraphicsExtractor guiGraphics, RecruitsClaim selectedClaim, double offsetX, double offsetZ, double scale) {
         if (ClientManager.recruitsClaims.isEmpty()) return;
 
         RenderBounds bounds = RenderBounds.fromScreen(offsetX, offsetZ, scale);
@@ -90,7 +90,7 @@ public class ClaimRenderer {
     }
 
     private static void renderClaimFill(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             RecruitsClaim claim,
             double offsetX,
             double offsetZ,
@@ -119,7 +119,7 @@ public class ClaimRenderer {
     }
 
     private static void renderChunk(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             ChunkPos chunk,
             int color,
             double offsetX,
@@ -141,7 +141,7 @@ public class ClaimRenderer {
     }
 
     private static void renderClaimPassiveOutline(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             RecruitsClaim claim,
             double offsetX,
             double offsetZ,
@@ -205,7 +205,7 @@ public class ClaimRenderer {
     }
 
     private static void renderClaimSelectedOutline(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             RecruitsClaim claim,
             double offsetX,
             double offsetZ,
@@ -269,7 +269,7 @@ public class ClaimRenderer {
     }
 
     private static void renderConcaveBoundaryCornerCaps(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             List<ChunkPos> claimedChunks,
             LongOpenHashSet chunkSet,
             double offsetX,
@@ -348,7 +348,7 @@ public class ClaimRenderer {
     }
 
     private static void renderConcaveBoundaryCornerCap(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             LongOpenHashSet chunkSet,
             LongOpenHashSet renderedCorners,
             int gridX,
@@ -441,7 +441,7 @@ public class ClaimRenderer {
     }
 
     public static void renderClaimName(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             RecruitsClaim claim,
             double offsetX,
             double offsetZ,
@@ -471,16 +471,16 @@ public class ClaimRenderer {
         int textHeight = font.lineHeight;
 
         PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
+        pose.pushMatrix();
 
         pose.translate(
                 pixelX - (textWidth * textScale) / 2.0, pixelZ - (textHeight * textScale) / 2.0, 0);
 
-        pose.scale(textScale, textScale, 1.0f);
+        pose.scale(textScale, textScale);
 
-        guiGraphics.drawString(font, name, 0, 0, nameColor, false);
+        guiGraphics.text(font, name, 0, 0, nameColor, false);
 
-        pose.popPose();
+        pose.popMatrix();
     }
 
     public static int getClaimColor(RecruitsClaim claim) {
@@ -504,7 +504,7 @@ public class ClaimRenderer {
     }
 
     public static void renderBufferZone(
-            GuiGraphics guiGraphics, double offsetX, double offsetZ, double scale) {
+            GuiGraphicsExtractor guiGraphics, double offsetX, double offsetZ, double scale) {
         if (ClientManager.ownFaction == null) return;
         LongOpenHashSet renderedBufferChunks = new LongOpenHashSet();
         int bufferColor = 0x44FF4444;
@@ -561,7 +561,7 @@ public class ClaimRenderer {
     }
 
     public static void renderClaimPreview(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             List<ClaimPreviewChunk> previewChunks,
             double offsetX,
             double offsetZ,

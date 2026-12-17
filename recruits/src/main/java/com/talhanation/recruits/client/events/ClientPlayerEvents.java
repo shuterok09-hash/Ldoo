@@ -43,14 +43,14 @@ public class ClientPlayerEvents {
 
     @SubscribeEvent
     public void onChunkLoad(ChunkEvent.Load event) {
-        if (event.getLevel() instanceof Level level && level.isClientSide) {
+        if (event.getLevel() instanceof Level level && level.isClientSide()) {
             WorldMapCacheManager.getInstance().onChunkLoaded(level, event.getChunk().getPos());
         }
     }
 
     @SubscribeEvent
     public void onChunkUnload(ChunkEvent.Unload event) {
-        if (event.getLevel() instanceof Level level && level.isClientSide) {
+        if (event.getLevel() instanceof Level level && level.isClientSide()) {
             WorldMapCacheManager.getInstance().onChunkUnloaded(level, event.getChunk().getPos());
         }
     }

@@ -12,11 +12,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RecruitHumanCompanionLayer extends RenderLayer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_assassin_cloth.png");
+    private static final Identifier LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/human/human_assassin_cloth.png");
 
     public RecruitHumanCompanionLayer(LivingEntityRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> renderer) {
         super(renderer);

@@ -25,7 +25,7 @@ import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +44,7 @@ public class RecruitsAdminCommands {
     private static final List<String> RELATIONS = List.of("Ally", "Neutral", "Enemy");
 
     private static final SuggestionProvider<CommandSourceStack> RELATION_SUGGESTIONS =
-            SuggestionProviders.register(ResourceLocation.parse("recruits:relations"),
+            SuggestionProviders.register(Identifier.parse("recruits:relations"),
                     (context, builder) -> {
                         for (String relation : RELATIONS) {
                             builder.suggest(relation);
@@ -191,7 +191,7 @@ public class RecruitsAdminCommands {
                         .then(Commands.literal("delete")
                                 .then(Commands.argument("Faction", StringArgumentType.greedyString())
                                         .executes((context) -> {
-                                            String userInput = StringArgumentType.getString(context, "Faction");
+                                            String userInput = StringArgumentType.getStringOr(context, "Faction", "");
                                             RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(userInput);
 
                                             if(faction == null) {
@@ -624,15 +624,15 @@ public class RecruitsAdminCommands {
                 )
                 .then(Commands.literal("nobleVillagerManager")
                         .then(Commands.literal("addNobleTrade")
-                                .then(Commands.argument("Resource", ResourceLocationArgument.id())
+                                .then(Commands.argument("Resource", IdentifierArgument.id())
                                         .then(Commands.argument("MaxUses", IntegerArgumentType.integer())
                                                 .then(Commands.argument("VillagerNoble", EntityArgument.entity())
                                                         .executes((context) -> {
                                                             Entity entity = EntityArgument.getEntity(context, "VillagerNoble");
                                                             if(entity instanceof VillagerNobleEntity nobleVillager){
-                                                                ResourceLocation resourceLocation = ResourceLocationArgument.getId(context, "Resource");
+                                                                Identifier resourceLocation = IdentifierArgument.getId(context, "Resource");
 
-                                                                RecruitsHireTrade hireTrade = RecruitsHireTradesRegistry.getByResourceLocation(resourceLocation);
+                                                                RecruitsHireTrade hireTrade = RecruitsHireTradesRegistry.getByIdentifier(resourceLocation);
 
                                                                 if(hireTrade == null) {
                                                                     context.getSource().sendFailure(Component.literal("No Trade for " + resourceLocation + " found!"));
@@ -697,13 +697,13 @@ public class RecruitsAdminCommands {
                                 )
                         )
                         .then(Commands.literal("removeNobleTrade")
-                                .then(Commands.argument("Resource", ResourceLocationArgument.id())
+                                .then(Commands.argument("Resource", IdentifierArgument.id())
                                         .then(Commands.argument("VillagerNoble", EntityArgument.entity())
                                                 .executes((context) -> {
                                                     Entity entity = EntityArgument.getEntity(context, "VillagerNoble");
 
                                                     if(entity instanceof VillagerNobleEntity nobleVillager){
-                                                        ResourceLocation resourceLocation = ResourceLocationArgument.getId(context, "Resource");
+                                                        Identifier resourceLocation = IdentifierArgument.getId(context, "Resource");
 
                                                         if(nobleVillager.hasTrade(resourceLocation)){
                                                             nobleVillager.removeTrade(resourceLocation);

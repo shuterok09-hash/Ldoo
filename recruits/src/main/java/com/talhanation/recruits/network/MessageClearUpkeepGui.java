@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -15,7 +15,7 @@ import java.util.UUID;
 public class MessageClearUpkeepGui implements Message<MessageClearUpkeepGui> {
 
     public static final CustomPacketPayload.Type<MessageClearUpkeepGui> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageclearupkeepgui"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageclearupkeepgui"));
     private UUID uuid;
 
     public MessageClearUpkeepGui(){

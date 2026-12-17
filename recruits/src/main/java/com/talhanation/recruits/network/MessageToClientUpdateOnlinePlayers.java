@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.client.ClientManager;
@@ -15,7 +15,7 @@ import java.util.List;
 
 public class MessageToClientUpdateOnlinePlayers implements Message<MessageToClientUpdateOnlinePlayers> {
     public static final CustomPacketPayload.Type<MessageToClientUpdateOnlinePlayers> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagetoclientupdateonlineplayers"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagetoclientupdateonlineplayers"));
     private CompoundTag nbt;
 
     public MessageToClientUpdateOnlinePlayers() {

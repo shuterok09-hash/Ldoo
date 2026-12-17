@@ -28,9 +28,9 @@ public class RecruitsDiplomacySaveData extends SavedData {
     public static RecruitsDiplomacySaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitsDiplomacySaveData data = new RecruitsDiplomacySaveData();
 
-        CompoundTag teamsTag = nbt.getCompound("teams");
+        CompoundTag teamsTag = nbt.getCompoundOrEmpty("teams");
         for (String teamKey : teamsTag.getAllKeys()) {
-            CompoundTag relationsTag = teamsTag.getCompound(teamKey);
+            CompoundTag relationsTag = teamsTag.getCompoundOrEmpty(teamKey);
             Map<String, DiplomacyStatus> relations = new HashMap<>();
             for (String relationKey : relationsTag.getAllKeys()) {
                 byte relationStatusByte = relationsTag.getByte(relationKey);
@@ -39,9 +39,9 @@ public class RecruitsDiplomacySaveData extends SavedData {
             diplomacyMap.put(teamKey, relations);
         }
 
-        CompoundTag embargoesTag = nbt.getCompound("embargoes");
+        CompoundTag embargoesTag = nbt.getCompoundOrEmpty("embargoes");
         for (String uuidKey : embargoesTag.getAllKeys()) {
-            String csv = embargoesTag.getString(uuidKey);
+            String csv = embargoesTag.getStringOr(uuidKey, "");
             if (!csv.isEmpty()) {
                 embargoMap.put(UUID.fromString(uuidKey), csv);
             }

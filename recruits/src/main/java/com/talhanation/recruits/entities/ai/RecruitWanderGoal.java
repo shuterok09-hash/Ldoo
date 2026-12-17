@@ -100,12 +100,12 @@ public class RecruitWanderGoal extends Goal {
     @Nullable
     protected Vec3 getPosition() {
         if (this.recruit.isInWaterOrBubble()) {
-            this.recruit.restrictTo(initialPosition, 150);
+            this.recruit.setHomeTo(initialPosition, 150);
             Vec3 vec3 = LandRandomPos.getPos(this.recruit, 32, 16);
             return vec3 == null ? DefaultRandomPos.getPos(this.recruit, 32, 16) : vec3;
         }
         else {
-            this.recruit.restrictTo(initialPosition, 20);
+            this.recruit.setHomeTo(initialPosition, 20);
             return LandRandomPos.getPos(this.recruit, 10, 0);
         }
     }

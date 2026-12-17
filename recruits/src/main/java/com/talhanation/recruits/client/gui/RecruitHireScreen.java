@@ -9,12 +9,12 @@ import com.talhanation.recruits.inventory.RecruitHireMenu;
 import com.talhanation.recruits.network.MessageHire;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,7 +30,7 @@ import java.text.DecimalFormat;
 
 @OnlyIn(Dist.CLIENT)
 public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/hire_gui.png");
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/gui/hire_gui.png");
 
     private static final MutableComponent TEXT_HIRE = Component.translatable("gui.recruits.hire_gui.text.hire");
 
@@ -108,7 +108,7 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int maxHealth = Mth.ceil(recruit.getMaxHealth());
@@ -122,52 +122,52 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
         int k = 60;//rechst links
         int l = 19;//höhe
 
-        guiGraphics.drawString(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
-        guiGraphics.drawString(font, player.getInventory().getDisplayName().getVisualOrderText(), 8, this.imageHeight - 96 + 2, fontColor, false);
+        guiGraphics.text(font, recruit.getDisplayName().getVisualOrderText(), 8, 5, fontColor, false);
+        guiGraphics.text(font, player.getInventory().getDisplayName().getVisualOrderText(), 8, this.imageHeight - 96 + 2, fontColor, false);
 
-        guiGraphics.drawString(font, "Hp:", k, l, fontColor, false);
-        guiGraphics.drawString(font, "" + health, k + 25, l , fontColor, false);
+        guiGraphics.text(font, "Hp:", k, l, fontColor, false);
+        guiGraphics.text(font, "" + health, k + 25, l , fontColor, false);
 
-        guiGraphics.drawString(font, "Lvl:", k , l  + 10, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXpLevel(), k + 25 , l + 10, fontColor, false);
+        guiGraphics.text(font, "Lvl:", k , l  + 10, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXpLevel(), k + 25 , l + 10, fontColor, false);
 
-        guiGraphics.drawString(font, "Exp:", k, l + 20, fontColor, false);
-        guiGraphics.drawString(font, "" + recruit.getXp(), k + 25, l + 20, fontColor, false);
+        guiGraphics.text(font, "Exp:", k, l + 20, fontColor, false);
+        guiGraphics.text(font, "" + recruit.getXp(), k + 25, l + 20, fontColor, false);
 
-        guiGraphics.drawString(font, "Kills:", k, l + 30, fontColor, false);
-        guiGraphics.drawString(font, ""+ recruit.getKills(), k + 25, l + 30, fontColor, false);
+        guiGraphics.text(font, "Kills:", k, l + 30, fontColor, false);
+        guiGraphics.text(font, ""+ recruit.getKills(), k + 25, l + 30, fontColor, false);
 
-        guiGraphics.drawString(font, "Morale:", k, l + 40, fontColor, false);
-        guiGraphics.drawString(font, ""+ moral, k + 37, l + 40, fontColor, false);
+        guiGraphics.text(font, "Morale:", k, l + 40, fontColor, false);
+        guiGraphics.text(font, ""+ moral, k + 37, l + 40, fontColor, false);
 
-        guiGraphics.drawString(font, "MaxHp:", k + 55, l, fontColor, false);
-        guiGraphics.drawString(font, ""+ maxHealth, k + 90, l, fontColor, false);
+        guiGraphics.text(font, "MaxHp:", k + 55, l, fontColor, false);
+        guiGraphics.text(font, ""+ maxHealth, k + 90, l, fontColor, false);
 
-        guiGraphics.drawString(font, "Attack:", k + 55, l + 10, fontColor, false);
-        guiGraphics.drawString(font, ""+ A_damage, k + 90, l + 10, fontColor, false);
+        guiGraphics.text(font, "Attack:", k + 55, l + 10, fontColor, false);
+        guiGraphics.text(font, ""+ A_damage, k + 90, l + 10, fontColor, false);
 
-        guiGraphics.drawString(font, "Speed:", k + 55, l + 20, fontColor, false);
-        guiGraphics.drawString(font, ""+ decimalformat.format(speed), k + 90, l + 20, fontColor, false);
+        guiGraphics.text(font, "Speed:", k + 55, l + 20, fontColor, false);
+        guiGraphics.text(font, ""+ decimalformat.format(speed), k + 90, l + 20, fontColor, false);
 
-        guiGraphics.drawString(font, "Armor:", k + 55, l + 30, fontColor, false);
-        guiGraphics.drawString(font, ""+ armor, k + 90, l + 30, fontColor, false);
+        guiGraphics.text(font, "Armor:", k + 55, l + 30, fontColor, false);
+        guiGraphics.text(font, ""+ armor, k + 90, l + 30, fontColor, false);
 
         if(ClientManager.currency != null){
             guiGraphics.renderFakeItem(ClientManager.currency, 70, this.imageHeight - 122);
-            guiGraphics.renderItemDecorations(font, ClientManager.currency, 70, this.imageHeight - 122);
+            guiGraphics.itemDecorations(font, ClientManager.currency, 70, this.imageHeight - 122);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (groupSelectionDropDownMenu != null) {
             groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
         }
     }
 
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
 
         RenderSystem.clearColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -180,7 +180,7 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
 
     // 1.21 replaced renderEntityInInventoryFollowsMouse(x, y, scale, relMouseX, relMouseY, entity) with a box based version,
     // this keeps the 1.20.1 behaviour: feet at (x, y), looking at the relative mouse position
-    private static void renderEntityInInventoryFollowsMouse(GuiGraphics guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity) {
+    private static void renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity) {
         int centerY = y - Math.round(scale * (entity.getBbHeight() / 2.0F + 0.0625F));
         InventoryScreen.renderEntityInInventoryFollowsAngle(guiGraphics, x - 2 * scale, centerY - 2 * scale, x + 2 * scale, centerY + 2 * scale, scale, 0.0625F, (float) Math.atan(mouseX / 40.0F), (float) Math.atan(mouseY / 40.0F), entity);
     }

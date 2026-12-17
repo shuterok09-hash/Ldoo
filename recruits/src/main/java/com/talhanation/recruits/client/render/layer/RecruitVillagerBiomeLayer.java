@@ -9,20 +9,20 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 
 public class RecruitVillagerBiomeLayer extends RenderLayer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> {
 
-    private static final ResourceLocation[] BIOME_TEXTURE = {
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_desert.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_jungle.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_plains.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_savanna.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_snowy_tundra.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_swamp.png"),
-            ResourceLocation.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_taiga.png"),
+    private static final Identifier[] BIOME_TEXTURE = {
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_desert.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_jungle.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_plains.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_savanna.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_snowy_tundra.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_swamp.png"),
+            Identifier.fromNamespaceAndPath(Main.MOD_ID,"textures/entity/villager/biome/villager_taiga.png"),
     };
 
     public RecruitVillagerBiomeLayer(LivingEntityRenderer<AbstractRecruitEntity, HumanoidModel<AbstractRecruitEntity>> renderer) {

@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AbstractLeaderEntity;
@@ -16,7 +16,7 @@ import java.util.UUID;
 public class MessagePatrolLeaderSetCycle implements Message<MessagePatrolLeaderSetCycle> {
 
     public static final CustomPacketPayload.Type<MessagePatrolLeaderSetCycle> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagepatrolleadersetcycle"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleadersetcycle"));
     private UUID recruit;
     private boolean cycle;
 

@@ -1,9 +1,11 @@
 package com.talhanation.recruits.network;
+
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -26,7 +28,7 @@ import java.util.UUID;
 public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
 
     public static final CustomPacketPayload.Type<MessageWriteSpawnEgg> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagewritespawnegg"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagewritespawnegg"));
     public UUID recruit;
 
     public MessageWriteSpawnEgg() {
@@ -77,7 +79,7 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
         entityTag.putBoolean("ShouldMount", recruitEntity.getShouldMount());
         entityTag.putBoolean("ShouldProtect", recruitEntity.getShouldProtect());
         entityTag.putBoolean("ShouldBlock", recruitEntity.getShouldBlock());
-        if(recruitEntity.getGroup() != null) entityTag.putUUID("Group", recruitEntity.getGroup());
+        if(recruitEntity.getGroup() != null) entityTag.putIntArray("Group", UUIDUtil.uuidToIntArray(recruitEntity.getGroup()));
         entityTag.putInt("Variant", recruitEntity.getVariant());
         entityTag.putBoolean("Listen", recruitEntity.getListen());
         entityTag.putBoolean("Fleeing", recruitEntity.getFleeing());
@@ -109,19 +111,19 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
         }
 
         if (recruitEntity.getOwnerUUID() != null) {
-            entityTag.putUUID("OwnerUUID", recruitEntity.getOwnerUUID());
+            entityTag.putIntArray("OwnerUUID", UUIDUtil.uuidToIntArray(recruitEntity.getOwnerUUID()));
         }
 
         if (recruitEntity.getMountUUID() != null) {
-            entityTag.putUUID("MountUUID", recruitEntity.getMountUUID());
+            entityTag.putIntArray("MountUUID", UUIDUtil.uuidToIntArray(recruitEntity.getMountUUID()));
         }
 
         if (recruitEntity.getProtectUUID() != null) {
-            entityTag.putUUID("ProtectUUID", recruitEntity.getProtectUUID());
+            entityTag.putIntArray("ProtectUUID", UUIDUtil.uuidToIntArray(recruitEntity.getProtectUUID()));
         }
 
         if (recruitEntity.getUpkeepUUID() != null) {
-            entityTag.putUUID("UpkeepUUID", recruitEntity.getUpkeepUUID());
+            entityTag.putIntArray("UpkeepUUID", UUIDUtil.uuidToIntArray(recruitEntity.getUpkeepUUID()));
         }
 
         if (recruitEntity.getUpkeepPos() != null) {

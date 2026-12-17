@@ -1,7 +1,7 @@
 package com.talhanation.recruits.network;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -22,7 +22,7 @@ import java.util.UUID;
 public class MessageAssignGroupToCompanion implements Message<MessageAssignGroupToCompanion> {
 
     public static final CustomPacketPayload.Type<MessageAssignGroupToCompanion> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messageassigngrouptocompanion"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messageassigngrouptocompanion"));
     private UUID ownerUUID;
     private UUID companionUUID;
     public MessageAssignGroupToCompanion(){
@@ -39,7 +39,7 @@ public class MessageAssignGroupToCompanion implements Message<MessageAssignGroup
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer =  ((ServerPlayer) context.player());
-        ServerLevel serverLevel =  serverPlayer.serverLevel();
+        ServerLevel serverLevel =  serverPlayer.level();
 
         AbstractLeaderEntity companionEntity = null;
 

@@ -2,7 +2,7 @@ package com.talhanation.recruits.network;
 import de.maxhenkel.corelib.net.NetUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.Main;
@@ -27,7 +27,7 @@ import java.util.UUID;
 
 public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLeaderAddWayPoint> {
     public static final CustomPacketPayload.Type<MessagePatrolLeaderAddWayPoint> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("recruits", "messagepatrolleaderaddwaypoint"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleaderaddwaypoint"));
     private UUID worker;
     private int x;
     private int y;
