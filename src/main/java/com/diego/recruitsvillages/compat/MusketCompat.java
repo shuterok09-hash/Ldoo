@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 public final class MusketCompat {
     public static final String MOD_ID = "musketmod";
@@ -39,7 +39,7 @@ public final class MusketCompat {
             return null;
         }
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
-        return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+        return id == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(id);
     }
 
     public static boolean armsMuskets(String type) {
@@ -104,7 +104,7 @@ public final class MusketCompat {
     @Nullable
     private static Item resolve(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        return key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
+        return key == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(key);
     }
 
     private MusketCompat() {

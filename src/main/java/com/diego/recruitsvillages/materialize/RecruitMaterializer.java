@@ -40,7 +40,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 public final class RecruitMaterializer {
     public static Map<UUID, UUID> spawn(ServerLevel level, FactionData faction, int limit, List<Vec3> townHall, Deque<Vec3> houseQueue, Map<UUID, UUID> spawned) {
@@ -251,7 +251,7 @@ public final class RecruitMaterializer {
     private static EntityType<?> resolveType(String type) {
         EntityType found;
         Identifier id = Identifier.tryParse((String)type);
-        if (id != null && (found = (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
+        if (id != null && (found = (EntityType)NeoNeoForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
             return found;
         }
         return (EntityType)ModEntityTypes.RECRUIT.get();

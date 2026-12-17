@@ -65,7 +65,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 public final class WarManager {
     private static final List<War> WARS = new ArrayList<War>();
@@ -792,7 +792,7 @@ public final class WarManager {
     }
 
     private static String typeKeyOf(AbstractRecruitEntity recruit) {
-        Identifier key = NeoForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
+        Identifier key = NeoNeoForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
         return key == null ? "" : key.toString();
     }
 

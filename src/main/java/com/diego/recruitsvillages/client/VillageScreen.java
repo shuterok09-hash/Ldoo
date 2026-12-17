@@ -34,7 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -789,7 +789,7 @@ extends Screen {
 
     @Nullable
     private static Item itemOf(String id) {
-        return id.isEmpty() ? null : (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(id));
+        return id.isEmpty() ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(Identifier.parse(id));
     }
 
     private void gearIcon(GuiGraphics g, @Nullable Item item, int x, int y) {
@@ -1555,7 +1555,7 @@ extends Screen {
     private static String recruitName(String typeId) {
         EntityType type;
         Identifier id = Identifier.tryParse((String)typeId);
-        EntityType entityType = type = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType entityType = type = id == null ? null : (EntityType)NeoNeoForgeRegistries.ENTITY_TYPES.getValue(id);
         if (type != null) {
             return type.getDescription().getString();
         }
@@ -1601,7 +1601,7 @@ extends Screen {
     }
 
     private static ItemStack stackOf(String itemId) {
-        Item item = (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(itemId));
+        Item item = (Item)NeoNeoForgeRegistries.ITEMS.getValue(Identifier.parse(itemId));
         return item == null ? new ItemStack((ItemLike)Items.BREAD) : new ItemStack((ItemLike)item);
     }
 

@@ -11,17 +11,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 public final class Currency {
     public static Item item() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
-        Item item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+        Item item = id == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(id);
         return item == null || item == Items.AIR ? Items.EMERALD : item;
     }
 
     public static String id() {
-        Identifier id = NeoForgeRegistries.ITEMS.getKey((Object)Currency.item());
+        Identifier id = NeoNeoForgeRegistries.ITEMS.getKey((Object)Currency.item());
         return id == null ? "minecraft:emerald" : id.toString();
     }
 

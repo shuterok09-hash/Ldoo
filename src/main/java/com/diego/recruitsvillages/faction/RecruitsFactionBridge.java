@@ -38,7 +38,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
-import net.neoforged.neoforge.registries.NeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
 
 public final class RecruitsFactionBridge {
     private static final ChatFormatting[] DYE_TO_CHAT = new ChatFormatting[]{ChatFormatting.WHITE, ChatFormatting.GOLD, ChatFormatting.LIGHT_PURPLE, ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.DARK_GRAY, ChatFormatting.GRAY, ChatFormatting.DARK_AQUA, ChatFormatting.DARK_PURPLE, ChatFormatting.BLUE, ChatFormatting.GOLD, ChatFormatting.DARK_GREEN, ChatFormatting.RED, ChatFormatting.BLACK};
@@ -336,7 +336,7 @@ public final class RecruitsFactionBridge {
 
     private static CompoundTag generateBanner(FactionData faction, DyeColor base) {
         Random rng = new Random(faction.getId().getMostSignificantBits() ^ faction.getId().getLeastSignificantBits());
-        Item bannerItem = (Item)NeoForgeRegistries.ITEMS.getValue(new Identifier("minecraft", base.getName() + "_banner"));
+        Item bannerItem = (Item)NeoNeoForgeRegistries.ITEMS.getValue(new Identifier("minecraft", base.getName() + "_banner"));
         ItemStack stack = new ItemStack((ItemLike)(bannerItem != null ? bannerItem : Items.WHITE_BANNER));
         ListTag patterns = new ListTag();
         DyeColor prev = base;
