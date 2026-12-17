@@ -26,7 +26,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.armortrim.ArmorTrim;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
 
 public final class ArmourTrim {
     public static boolean active() {
@@ -43,7 +44,7 @@ public final class ArmourTrim {
         if (material == null || pattern == null) {
             return;
         }
-        ArmorTrim.setTrim((RegistryAccess)access, (ItemStack)armour, (ArmorTrim)new ArmorTrim(material, pattern));
+        armour.set(DataComponents.TRIM, new ArmorTrim(material, pattern));
     }
 
     public static void dress(ServerLevel level, FactionData faction, AbstractRecruitEntity recruit) {
