@@ -62,7 +62,7 @@ for path in ROOT.rglob("*.java"):
 for path in ROOT.rglob("*.java"):
     source = path.read_text(encoding="utf-8")
     converted = source.replace("ResourceLocation", "Identifier")
-    converted = re.sub(r"\\b(?:Neo)*ForgeRegistries\\b", "NeoForgeRegistries", converted)
+    converted = re.sub(r"\b(?:Neo)*ForgeRegistries\b", "NeoForgeRegistries", converted)
     converted = re.sub(r"\bnew Identifier\(([^,()]+),\s*([^()]+)\)",
                        r"Identifier.fromNamespaceAndPath(\1, \2)", converted)
     converted = re.sub(r"\bnew Identifier\(([^()]+)\)",
@@ -93,8 +93,8 @@ for name, (packet_id, direction) in payloads.items():
                                 f"public final class {name} implements CustomPacketPayload {{")
     # Always relocate these declarations immediately inside the outer class.
     fields = re.compile(
-        rf"(?ms)^\\s*public static final CustomPacketPayload\\.Type<{name}> TYPE\\s*=.*?;\\s*"
-        rf"public static final StreamCodec<RegistryFriendlyByteBuf, {name}> STREAM_CODEC\\s*=.*?;\\s*"
+        rf"(?ms)^\s*public static final CustomPacketPayload\.Type<{name}> TYPE\s*=.*?;\s*"
+        rf"public static final StreamCodec<RegistryFriendlyByteBuf, {name}> STREAM_CODEC\s*=.*?;\s*"
     )
     source = fields.sub("", source, count=1)
     decl = f'''
@@ -103,7 +103,7 @@ for name, (packet_id, direction) in payloads.items():
     public static final StreamCodec<RegistryFriendlyByteBuf, {name}> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), {name}::decode);
 '''
-    class_match = re.search(rf"public\\s+(?:final\\s+)?class\\s+{name}\\b[^{{]*{{", source)
+    class_match = re.search(rf"public\s+(?:final\s+)?class\s+{name}\b[^{{]*{{", source)
     if class_match is None:
         raise RuntimeError(f"Could not locate outer class declaration for {name}")
     source = source[:class_match.end()] + decl + source[class_match.end():]
