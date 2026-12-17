@@ -1622,6 +1622,7 @@ public final class RecruitsPacketUtils {
         banner_source = """package com.talhanation.recruits.client.gui.component;
 
 import com.talhanation.recruits.world.RecruitsFaction;
+import com.talhanation.recruits.util.ItemStackNbtUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.BannerItem;
@@ -1654,7 +1655,7 @@ public class BannerRenderer {
             return;
         }
 
-        ItemStack itemStack = ItemStack.parseOptional(
+        ItemStack itemStack = ItemStackNbtUtils.parseOptional(
                 Minecraft.getInstance().level.registryAccess(), faction.getBanner()
         );
         this.bannerItem = itemStack.getItem() instanceof BannerItem ? itemStack : ItemStack.EMPTY;
@@ -2470,8 +2471,82 @@ for java_file in ROOT.rglob("*.java"):
     before = source
 
     # Level accessors and CompoundTag key/list APIs.
+    # Entity / UI / NBT compatibility fixes which must survive every CI migration pass.
+    source = source.replace("ItemStack.parseOptional(", "ItemStackNbtUtils.parseOptional(")
+    if "ItemStackNbtUtils.parseOptional(" in source and "import com.talhanation.recruits.util.ItemStackNbtUtils;" not in source:
+        package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if package_match:
+            source = (source[:package_match.end()]
+                      + "\nimport com.talhanation.recruits.util.ItemStackNbtUtils;\n"
+                      + source[package_match.end():])
+
+    # The NBT optional-getter migration must not touch Brigadier argument parsing.
+    source = re.sub(
+        r'StringArgumentType\.getStringOr\(([^,]+),\s*("[^"]+"),\s*"[^"]*"\)',
+        r'StringArgumentType.getString(\1, \2)',
+        source
+    )
+
+    # Minecraft 26.2 moved current screen and toast access to Gui.
+    source = source.replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(")
+    source = source.replace("Minecraft.getInstance().screen", "Minecraft.getInstance().gui.screen()")
+    source = source.replace("minecraft.getToasts()", "minecraft.gui.toastManager()")
+    source = source.replace("minecraft.gui.getToastManager()", "minecraft.gui.toastManager()")
+    if "CustomData customData = handItem.get(DataComponents.ENTITY_DATA);" in source:
+        if "import net.minecraft.world.item.component.TypedEntityData;" not in source:
+            package_match = re.search(r"^package [^;]+;\\s*", source, flags=re.M)
+            if package_match:
+                source = (source[:package_match.end()]
+                          + "\\nimport net.minecraft.world.item.component.TypedEntityData;\\n"
+                          + source[package_match.end():])
+        source = source.replace(
+            "CustomData customData = handItem.get(DataComponents.ENTITY_DATA);",
+            "TypedEntityData<EntityType<?>> entityData = handItem.get(DataComponents.ENTITY_DATA);"
+        )
+        source = source.replace(
+            "CompoundTag entityTag = customData != null ? customData.copyTag() : new CompoundTag();",
+            "CompoundTag entityTag = entityData != null ? entityData.getUnsafe() : new CompoundTag();"
+        )
+
+    # ChunkPos is now an ordinary record with accessor methods.
+    source = source.replace(".chunkPosition().x", ".chunkPosition().x()")
+    source = source.replace(".chunkPosition().z", ".chunkPosition().z()")
+    chunk_pos_vars = set(re.findall(r"\bChunkPos\s+(\w+)", source))
+    for chunk_var in chunk_pos_vars:
+        source = re.sub(rf"\b{re.escape(chunk_var)}\.x\b", f"{chunk_var}.x()", source)
+        source = re.sub(rf"\b{re.escape(chunk_var)}\.z\b", f"{chunk_var}.z()", source)
+
+    source = source.replace("getSkyDarken(1.0F)", "getSkyDarken()")
+    source = source.replace("RenderSystem.isOnRenderThreadOrInit()", "RenderSystem.isOnRenderThread()")
+
+    # The command-source permission check is no longer an integer level.
+    if "hasPermissions(2)" in source and "import net.minecraft.server.permissions.Permissions;" not in source:
+        package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if package_match:
+            source = (source[:package_match.end()]
+                      + "\nimport net.minecraft.server.permissions.Permissions;\n"
+                      + source[package_match.end():])
+    source = source.replace(".hasPermissions(2)", ".permissions().hasPermission(Permissions.COMMANDS_MODERATOR)")
+
+    # GuiGraphicsExtractor no longer exposes renderOutline; emit a small local helper.
+    if "guiGraphics.renderOutline(" in source:
+        source = re.sub(r"guiGraphics\.renderOutline\(", "drawOutline(guiGraphics, ", source)
+    if "graphics.renderOutline(" in source:
+        source = re.sub(r"graphics\.renderOutline\(", "drawOutline(graphics, ", source)
+    if "drawOutline(" in source and "private static void drawOutline(" not in source:
+        helper = """
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
+    }
+"""
+        last_brace = source.rfind("}")
+        if last_brace >= 0:
+            source = source[:last_brace] + helper + source[last_brace:]
+
     source = source.replace(".getCommandSenderWorld()", ".level()")
-    source = source.replace(".serverLevel()", ".level()")
     source = source.replace(".getAllKeys()", ".keySet()")
     source = re.sub(r"\.contains\((\"[^\"]+\"),\s*Tag\.TAG_[A-Z_]+\)", r".contains(\1)", source)
     source = re.sub(r"\.getList\((\"[^\"]+\"),\s*Tag\.TAG_[A-Z_]+\)", r".getListOrEmpty(\1)", source)

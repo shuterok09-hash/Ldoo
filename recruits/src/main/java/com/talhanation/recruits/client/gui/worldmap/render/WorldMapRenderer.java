@@ -250,7 +250,7 @@ public final class WorldMapRenderer {
         }
 
         float ambient = Math.min(1.0F, 0.375F + level.dimensionType().ambientLight());
-        float sunBrightness = (level.getSkyDarken(1.0F) - 0.2F) / 0.8F;
+        float sunBrightness = (level.getSkyDarken() - 0.2F) / 0.8F;
         return ambient + (1.0F - ambient) * Mth.clamp(sunBrightness, 0.0F, 1.0F);
     }
 

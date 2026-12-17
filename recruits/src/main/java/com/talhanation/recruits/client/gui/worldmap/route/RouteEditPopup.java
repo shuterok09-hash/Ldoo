@@ -108,7 +108,7 @@ public class RouteEditPopup {
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageTransferRoute(playerInfo.getUUID(), route));
                     Minecraft.getInstance().gui.setScreen(parent);
                 });
-        Minecraft.getInstance().setScreen(transferScreen);
+        Minecraft.getInstance().gui.setScreen(transferScreen);
     }
 
     private void deleteRoute() {
@@ -137,7 +137,7 @@ public class RouteEditPopup {
         // Name field
         int fieldY = py + 18;
         guiGraphics.fill(x - 1, fieldY - 1, x + BTN_W_FULL + 1, fieldY + 15, 0x80303030);
-        guiGraphics.renderOutline(x - 1, fieldY - 1, BTN_W_FULL + 2, 16, OUTLINE_COLOR);
+        drawOutline(guiGraphics, x - 1, fieldY - 1, BTN_W_FULL + 2, 16, OUTLINE_COLOR);
         if (nameField != null) nameField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
 
         int y = fieldY + 18;

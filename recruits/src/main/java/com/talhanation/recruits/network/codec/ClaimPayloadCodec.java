@@ -144,8 +144,8 @@ final class ClaimPayloadCodec {
 
         for (ChunkPos chunk : chunks) {
             if (chunk == null) continue;
-            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.x - centerX));
-            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.z - centerZ));
+            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.x() - centerX));
+            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.z() - centerZ));
         }
     }
 

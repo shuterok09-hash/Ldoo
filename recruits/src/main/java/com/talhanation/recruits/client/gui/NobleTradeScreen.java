@@ -186,7 +186,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
             serverSideTrade.title = clientSideTrade.title;
             serverSideTrade.description = clientSideTrade.description;
 
-            this.tradeList.addEntry(this.tradeList.new TradeEntry(serverSideTrade));
+            this.tradeList.addTradeEntry(this.tradeList.new TradeEntry(serverSideTrade));
         }
     }
 
@@ -337,6 +337,10 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         @Override
         public int getRowWidth() {
             return LIST_W - 12;
+        }
+
+        public int addTradeEntry(TradeEntry entry) {
+            return this.addEntry(entry);
         }
 
         public void setSelected(@Nullable TradeEntry entry) {

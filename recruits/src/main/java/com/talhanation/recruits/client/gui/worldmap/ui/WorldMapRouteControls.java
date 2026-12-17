@@ -119,7 +119,7 @@ public final class WorldMapRouteControls {
         guiGraphics.renderOutline(ROUTE_UI_X, ROUTE_UI_Y, ROUTE_DROPDOWN_W, ROUTE_BTN_SIZE, 0x40FFFFFF);
 
         if (routeDropDown.isOpen()) {
-            routeDropDown.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+            routeDropDown.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         } else {
             guiGraphics.text(
                     font, cachedCollapsedLabel, cachedCollapsedLabelX, ROUTE_UI_Y + (ROUTE_BTN_SIZE - 8) / 2, 0xFFFFFF);

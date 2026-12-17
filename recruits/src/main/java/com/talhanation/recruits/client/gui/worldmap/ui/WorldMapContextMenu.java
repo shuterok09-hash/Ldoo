@@ -68,7 +68,7 @@ public class WorldMapContextMenu {
                         && this.worldMapScreen.selectedClaim().getOwnerFaction() != null
                         && !ClientManager.ownFaction.getStringID()
                                 .equals(this.worldMapScreen.selectedClaim().getOwnerFactionStringID()),
-                (screen) -> Minecraft.getInstance()
+                (screen) -> Minecraft.getInstance().gui
                         .setScreen(new DiplomacyEditScreen(screen, screen.selectedClaim().getOwnerFaction()))
         );
 
@@ -116,7 +116,7 @@ public class WorldMapContextMenu {
                                 this.worldMapScreen.selectedClaim().getOwnerFaction()))
                         || this.worldMapScreen.isPlayerClaimLeader(),
                 (screen) -> {
-                    screen.getMinecraft()
+                    screen.getMinecraft().gui
                             .setScreen(new ClaimEditScreen(screen, screen.selectedClaim(), screen.getPlayer()));
                     screen.clearSelectedClaim();
                 }
@@ -275,7 +275,7 @@ public class WorldMapContextMenu {
             guiGraphics.text(screen.getMinecraft().font, entry.text(), x + 8, entryY + 6, textColor);
 
             if (!entry.stack.isEmpty()) {
-                guiGraphics.renderFakeItem(entry.stack, x + width - 20, entryY + 1);
+                guiGraphics.fakeItem(entry.stack, x + width - 20, entryY + 1);
                 guiGraphics.itemDecorations(
                         screen.getMinecraft().font, entry.stack, x + width - 20, entryY + 1);
             }

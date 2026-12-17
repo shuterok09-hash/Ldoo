@@ -53,7 +53,7 @@ public final class WorldMapClaimController {
         if (pos == null) return area;
         for (int dx = -CLAIM_AREA_RANGE; dx <= CLAIM_AREA_RANGE; dx++) {
             for (int dz = -CLAIM_AREA_RANGE; dz <= CLAIM_AREA_RANGE; dz++) {
-                area.add(new ChunkPos(pos.x + dx, pos.z + dz));
+                area.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
             }
         }
         return area;
@@ -332,8 +332,8 @@ public final class WorldMapClaimController {
 
     private boolean isPlayerTooFar(ChunkPos pos) {
         if (player == null || pos == null) return true;
-        int diffX = Math.abs(player.chunkPosition().x - pos.x);
-        int diffZ = Math.abs(player.chunkPosition().z - pos.z);
+        int diffX = Math.abs(player.chunkPosition().x() - pos.x());
+        int diffZ = Math.abs(player.chunkPosition().z() - pos.z());
         return diffZ > MAX_PLAYER_CLAIM_DISTANCE_CHUNKS || diffX > MAX_PLAYER_CLAIM_DISTANCE_CHUNKS;
     }
 

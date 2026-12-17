@@ -3,6 +3,8 @@ package com.talhanation.recruits.network;
 
 
 
+
+import java.util.List;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.talhanation.recruits.util.ItemStackNbtUtils;
 import net.minecraft.world.item.component.TypedEntityData;
@@ -152,7 +154,7 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
         for (ItemStack itemstack : List.of(recruitEntity.getItemBySlot(EquipmentSlot.FEET), recruitEntity.getItemBySlot(EquipmentSlot.LEGS), recruitEntity.getItemBySlot(EquipmentSlot.CHEST), recruitEntity.getItemBySlot(EquipmentSlot.HEAD))) {
             CompoundTag compoundtag = new CompoundTag();
             if (!itemstack.isEmpty()) {
-                compoundtag = (CompoundTag) itemstack.save(recruitEntity.registryAccess(), compoundtag);
+                compoundtag = ItemStackNbtUtils.saveOptional(itemstack, recruitEntity.registryAccess());
             }
 
             listtag.add(compoundtag);

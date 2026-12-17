@@ -34,7 +34,7 @@ public class RecruitsGroupButton extends ExtendedButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         int k = !this.active ? 0 : (this.isHoveredOrFocused() ? 2 : 1);
         // 1.20.2+: widgets.png (rows 46/66/86) was replaced by the vanilla button sprites

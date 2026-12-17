@@ -2,6 +2,8 @@ package com.talhanation.recruits.commands;
 
 
 
+
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.CommandDispatcher;
@@ -195,7 +197,7 @@ public class RecruitsAdminCommands {
                         .then(Commands.literal("delete")
                                 .then(Commands.argument("Faction", StringArgumentType.greedyString())
                                         .executes((context) -> {
-                                            String userInput = StringArgumentType.getStringOr(context, "Faction", "");
+                                            String userInput = StringArgumentType.getString(context, "Faction");
                                             RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(userInput);
 
                                             if(faction == null) {
@@ -602,8 +604,8 @@ public class RecruitsAdminCommands {
 
                                                 for(int i = 0; i < amount; i++){
                                                     Entity entity = entitytype.create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
-                                                    CustomData customData = handItem.get(DataComponents.ENTITY_DATA);
-                                                    CompoundTag entityTag = customData != null ? customData.copyTag() : new CompoundTag();
+                                                    TypedEntityData<EntityType<?>> entityData = handItem.get(DataComponents.ENTITY_DATA);
+                                                    CompoundTag entityTag = entityData != null ? entityData.getUnsafe() : new CompoundTag();
 
                                                     if(entity instanceof AbstractRecruitEntity recruit && entityTag != null) {
                                                         RecruitsSpawnEgg.fillRecruit(recruit, entityTag, pos);

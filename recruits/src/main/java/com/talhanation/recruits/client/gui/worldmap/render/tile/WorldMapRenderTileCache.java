@@ -61,7 +61,7 @@ public final class WorldMapRenderTileCache {
     }
 
     public void prepareGpuResources() {
-        if (!RenderSystem.isOnRenderThreadOrInit()) return;
+        if (!RenderSystem.isOnRenderThread()) return;
 
         textureUploader.prepare();
         if (textureAtlases.isEmpty()) {

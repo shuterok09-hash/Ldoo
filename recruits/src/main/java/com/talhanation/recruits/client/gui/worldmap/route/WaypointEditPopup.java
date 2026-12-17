@@ -152,7 +152,7 @@ public class WaypointEditPopup {
             int fieldX = px + 66;
             int fieldW = 54;
             guiGraphics.fill(fieldX - 1, fieldY - 1, fieldX + fieldW + 1, fieldY + 13, 0x80303030);
-            guiGraphics.renderOutline(fieldX - 1, fieldY - 1, fieldW + 2, 14, OUTLINE_COLOR);
+            drawOutline(guiGraphics, fieldX - 1, fieldY - 1, fieldW + 2, 14, OUTLINE_COLOR);
             if (waitField != null) waitField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
         }
 

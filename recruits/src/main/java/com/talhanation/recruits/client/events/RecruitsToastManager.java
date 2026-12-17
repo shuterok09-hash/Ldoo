@@ -60,7 +60,7 @@ public class RecruitsToastManager {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.gui.getToastManager().addToast(toast);
+        minecraft.gui.toastManager().addToast(toast);
     }
     public static void setToastForPlayer(Images id, @Nullable Component title, @Nullable Component text){
         if(!RecruitsClientConfig.RecruitsToasts.get()) return;
@@ -93,7 +93,7 @@ public class RecruitsToastManager {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getToasts().addToast(toast);
+        minecraft.gui.toastManager().addToast(toast);
     }
 
     @OnlyIn(Dist.CLIENT)

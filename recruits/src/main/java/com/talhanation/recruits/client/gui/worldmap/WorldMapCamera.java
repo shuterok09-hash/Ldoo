@@ -64,8 +64,8 @@ public final class WorldMapCamera {
 
     public void centerOnClaim(ChunkPos center) {
         if (center == null) return;
-        setOffsetX(-(center.x * 16 * scale()) + screen.width / 2.0);
-        setOffsetZ(-(center.z * 16 * scale()) + screen.height / 2.0);
+        setOffsetX(-(center.x() * 16 * scale()) + screen.width / 2.0);
+        setOffsetZ(-(center.z() * 16 * scale()) + screen.height / 2.0);
         targetOffsetX = offsetX();
         targetOffsetZ = offsetZ();
         targetScale = scale();

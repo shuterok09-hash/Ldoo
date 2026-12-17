@@ -39,7 +39,7 @@ public class DropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         // Render the main button
         if(isMouseOverDisplay(mouseX, mouseY)){
             guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bgFillHovered);
@@ -68,7 +68,6 @@ public class DropDownMenu<T> extends AbstractWidget {
         }
     }
 
-    @Override
     public void onClick(double mouseX, double mouseY) {
         // Do not use
     }
