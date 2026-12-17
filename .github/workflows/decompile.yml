@@ -55,6 +55,39 @@ jobs:
               build/unpacked/META-INF/mods.toml \
               > src/main/resources/META-INF/mods.toml.recovered
 
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/Bownlux/Retromod/main/src/main/resources/retromod/srg-to-mojang.tsv \
+            --output build/srg-to-mojang.tsv
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          mapping = {}
+          for line in Path("build/srg-to-mojang.tsv").read_text(encoding="utf-8").splitlines():
+              if not line or line.startswith("#"):
+                  continue
+              parts = line.split("\\t")
+              if len(parts) == 3 and parts[0] in {"FIELD", "METHOD"}:
+                  mapping[parts[1]] = parts[2]
+
+          token = re.compile(r"\\b[fm]_\\d+_\\b")
+          replaced = missing = 0
+          for source in Path("src/main/java").rglob("*.java"):
+              text = source.read_text(encoding="utf-8")
+              def convert(match):
+                  global replaced, missing
+                  old = match.group(0)
+                  new = mapping.get(old)
+                  if new is None:
+                      missing += 1
+                      return old
+                  replaced += 1
+                  return new
+              source.write_text(token.sub(convert, text), encoding="utf-8")
+          print(f"Mapped {replaced} SRG names; {missing} unmatched references remain.")
+          PY
+
           echo "Recovered $(find src/main/java -name '*.java' | wc -l) Java source files."
           echo "Recovered resource files:"
           find src/main/resources -type f | sort
