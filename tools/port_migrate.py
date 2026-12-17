@@ -346,6 +346,12 @@ for path in ROOT.rglob("*.java"):
         source
     )
 
+    source = re.sub(
+        r"\\.getLongArray\\(([^)]+)\\)(?:\\.orElse\\(new long\\[\\d+\\]\\))+",
+        r".getLongArray(\\1).orElse(new long[0])",
+        source
+    )
+
     # Generic Object casts from CFR are not accepted by the new typed ListTag.
     source = source.replace(".add((Object)", ".add(")
     source = source.replace(".orElse(new int[0]).orElse(new int[4])", ".orElse(new int[4])")
