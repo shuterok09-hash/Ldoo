@@ -179,7 +179,7 @@ for path in ROOT.rglob("*.java"):
         continue
     before = source
     source = source.replace("net.minecraft.client.gui.GuiGraphics", "net.minecraft.client.gui.GuiGraphicsExtractor")
-    source = source.replace("GuiGraphics", "GuiGraphicsExtractor")
+    source = re.sub(r"\\bGuiGraphics\\b", "GuiGraphicsExtractor", source)
     source = source.replace("drawCenteredString(", "centeredText(")
     source = source.replace("drawString(", "text(")
     source = source.replace(".renderItemDecorations(", ".itemDecorations(")
@@ -187,31 +187,33 @@ for path in ROOT.rglob("*.java"):
 
     # Screen and Renderable now expose extractRenderState rather than render.
     source = re.sub(
-        r"public void render\\(GuiGraphicsExtractor (\\w+), int mouseX, int mouseY, float (\\w+)\\)",
-        r"public void extractRenderState(GuiGraphicsExtractor \\1, int mouseX, int mouseY, float \\2)",
+        r"public void render\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, float (\w+)\)",
+        r"public void extractRenderState(GuiGraphicsExtractor \1, int mouseX, int mouseY, float \2)",
         source
     )
     source = re.sub(
-        r"super\\.render\\((\\w+), mouseX, mouseY, (\\w+)\\)",
-        r"super.extractRenderState(\\1, mouseX, mouseY, \\2)",
+        r"super\.render\((\w+), mouseX, mouseY, (\w+)\)",
+        r"super.extractRenderState(\1, mouseX, mouseY, \2)",
         source
     )
     # Screen background extraction is separate in 26.2.
-    for partial_name in ("partialTick", "partial"):
-        source = source.replace(
-            "this.renderBackground(g);",
-            f"this.extractBackground(g, mouseX, mouseY, {partial_name});"
-        )
+    partial_name = "partialTick" if path.name == "GuideScreen.java" else "partial"
+    source = source.replace(
+        "this.renderBackground(g);",
+        f"this.extractBackground(g, mouseX, mouseY, {partial_name});"
+    )
 
     # Matrix stack is now a 2D Matrix3x2fStack.
     source = source.replace("import com.mojang.blaze3d.vertex.PoseStack;",
                             "import org.joml.Matrix3x2fStack;")
     source = source.replace("PoseStack pose = g.pose();", "Matrix3x2fStack pose = g.pose();")
     source = source.replace(".pushPose()", ".pushMatrix()").replace(".popPose()", ".popMatrix()")
-    source = re.sub(r"\\.translate\\(([^,()]+),\\s*([^,()]+),\\s*[^()]+\\)",
-                    r".translate(\\1, \\2)", source)
-    source = re.sub(r"\\.scale\\(([^,()]+),\\s*([^,()]+),\\s*[^()]+\\)",
-                    r".scale(\\1, \\2)", source)
+    source = source.replace(".translate(0.0f, 0.0f, 400.0f);",
+                            "g.nextStratum();\\n        g.pose().translate(0.0f, 0.0f);")
+    source = re.sub(r"\.translate\(([^,()]+),\s*([^,()]+),\s*[^()]+\)",
+                    r".translate(\1, \2)", source)
+    source = re.sub(r"\.scale\(([^,()]+),\s*([^,()]+),\s*[^()]+\)",
+                    r".scale(\1, \2)", source)
     if "this.extractBackground(g," in source and "public void extractRenderState" not in source:
         source = source.replace("this.extractBackground(g,", "this.extractBackground(g,")
 
@@ -223,15 +225,15 @@ for path in ROOT.rglob("*.java"):
 map_markers = ROOT / "com/diego/recruitsvillages/client/MapMarkers.java"
 if map_markers.exists():
     source = map_markers.read_text(encoding="utf-8")
-    source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\\n", "")
+    source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\n", "")
     if "import net.minecraft.client.renderer.RenderPipelines;" not in source:
         source = source.replace("import net.minecraft.client.gui.GuiGraphicsExtractor;",
-                                "import net.minecraft.client.gui.GuiGraphicsExtractor;\\nimport net.minecraft.client.renderer.RenderPipelines;")
+                                "import net.minecraft.client.gui.GuiGraphicsExtractor;\nimport net.minecraft.client.renderer.RenderPipelines;")
     source = source.replace("g.blit(icon,", "g.blit(RenderPipelines.GUI_TEXTURED, icon,")
-    source = source.replace("            RenderSystem.enableBlend();\\n", "")
-    source = source.replace("            RenderSystem.disableBlend();\\n", "")
+    source = source.replace("            RenderSystem.enableBlend();\n", "")
+    source = source.replace("            RenderSystem.disableBlend();\n", "")
     source = source.replace("            pose.translate(px, pz, 400.0);",
-                            "            g.nextStratum();\\n            pose.translate((float)px, (float)pz);")
+                            "            g.nextStratum();\n            pose.translate((float)px, (float)pz);")
     map_markers.write_text(source, encoding="utf-8")
 
 # Client screen access moved from Minecraft to Gui.
