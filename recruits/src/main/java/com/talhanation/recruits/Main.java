@@ -48,6 +48,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Mod(Main.MOD_ID)
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
 public class Main {
     public static final String MOD_ID = "recruits";
     public static final SimpleChannel SIMPLE_CHANNEL = new SimpleChannel();
