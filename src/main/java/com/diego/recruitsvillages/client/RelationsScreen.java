@@ -252,7 +252,8 @@ extends Screen {
         int rx = this.leftPos + (304 - rw) / 2;
         int ry = this.topPos + (222 - rh) / 2;
         g.pose().pushMatrix();
-        g.pose()g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);
+        g.nextStratum();
+            g.pose().translate(0.0f, 0.0f);
         g.fill(rx + 3, ry + 3, rx + rw + 3, ry + rh + 3, -16053484);
         g.fill(rx, ry, rx + rw, ry + rh, -15000786);
         RelationsScreen.outline(g, rx, ry, rw, rh, -12961195);

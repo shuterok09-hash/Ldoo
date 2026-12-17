@@ -89,8 +89,9 @@ public final class MapMarkers {
             Matrix3x2fStack pose = g.pose();
             pose.pushMatrix();
             float iconScale = (float)Math.min(1.5, Math.max(0.75, scale / 2.0)) / (float)scale;
-            g.nextStratum();\n            pose.translate((float)px, (float)pz);
-            pose.scale(iconScale * (float)scale, iconScale * (float)scale, 1.0f);
+            g.nextStratum();
+            pose.translate((float)px, (float)pz);
+            pose.scale(iconScale * (float)scale, iconScale * (float)scale);
             float numberTop = -25.400002f;
             int iconBottom = (int)numberTop - 2;
             g.blit(RenderPipelines.GUI_TEXTURED, icon, -iw / 2, iconBottom - ih, 0.0f, 0.0f, iw, ih, iw, ih);

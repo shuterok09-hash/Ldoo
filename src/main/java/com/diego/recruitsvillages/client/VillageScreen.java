@@ -282,7 +282,8 @@ extends Screen {
         }
         if (this.dropdownOpen || this.warDropdownOpen || this.groupDropdownOpen || this.confirmOpen || this.battleReportOpen || this.relationReportOpen) {
             g.pose().pushMatrix();
-            g.pose()g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);
+            g.nextStratum();
+            g.pose().translate(0.0f, 0.0f);
             if (this.dropdownOpen) {
                 this.renderDropdownList(g, mouseX, mouseY);
             }
