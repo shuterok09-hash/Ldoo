@@ -21,14 +21,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -107,7 +107,7 @@ public final class CorpseScavenging {
                     CorpseScavenging.takeFood(recruit, stack);
                     continue;
                 }
-                if (!CorpseScavenging.isGear(stack.getItem())) continue;
+                if (!CorpseScavenging.isGear(stack)) continue;
                 CorpseScavenging.takeGear(recruit, stack);
             }
         }
@@ -137,8 +137,11 @@ public final class CorpseScavenging {
         corpseStack.shrink(1);
     }
 
-    private static boolean isGear(Item item) {
-        return item instanceof ArmorItem || item instanceof SwordItem || item instanceof AxeItem || item instanceof ShieldItem;
+    private static boolean isGear(ItemStack stack) {
+        return stack.has(DataComponents.EQUIPPABLE)
+                || stack.is(ItemTags.SWORDS)
+                || stack.getItem() instanceof AxeItem
+                || stack.getItem() instanceof ShieldItem;
     }
 
     private static boolean isRanged(ItemStack stack) {
