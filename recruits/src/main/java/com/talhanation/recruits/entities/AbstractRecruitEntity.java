@@ -1796,7 +1796,8 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     @Override
-    protected void hurtCurrentlyUsedShield(float damage) {
+    protected void blockUsingItem(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity attacker, net.minecraft.world.damagesource.DamageSource source, float damage) {
+        super.blockUsingItem(level, attacker, source, damage);
         if(this.level().isClientSide()) return;
 
         this.getOffhandItem().hurtAndBreak(1, this, EquipmentSlot.OFFHAND);
