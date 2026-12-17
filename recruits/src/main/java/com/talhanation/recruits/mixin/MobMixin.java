@@ -21,7 +21,7 @@ public class MobMixin {
     @Inject(method = "createNavigation", at = @At(value = "HEAD", target = "Lnet/minecraft/world/entity/Mob;createNavigation(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/ai/navigation/PathNavigation;"), cancellable = true)
     private void createNavigation(Level world, CallbackInfoReturnable<PathNavigation> callback) {
         if(((Mob)(Object)this) instanceof AbstractHorse horse && horse.getFirstPassenger() instanceof AbstractRecruitEntity && !(((Mob)(Object)this) instanceof SkeletonHorse)){
-            callback.setReturnValue(new RecruitsHorsePathNavigation(horse, ((Mob)(Object)this).getCommandSenderWorld()));
+            callback.setReturnValue(new RecruitsHorsePathNavigation(horse, ((Mob)(Object)this).level()));
         }
     }
 

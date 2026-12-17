@@ -34,7 +34,7 @@ public class MessageSendJoinRequestTeam implements Message<MessageSendJoinReques
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = ((ServerPlayer) context.player());
-        ServerLevel level = (ServerLevel) player.getCommandSenderWorld();
+        ServerLevel level = (ServerLevel) player.level();
         if(player.getTeam() == null) FactionEvents.sendJoinRequest(level, player, stringID);
         player.sendSystemMessage(JOIN_REQUEST(stringID));
     }

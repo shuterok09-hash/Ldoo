@@ -37,7 +37,7 @@ public class MessageToClientOpenTakeOverScreen implements Message<MessageToClien
     @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
         Player player = Minecraft.getInstance().player;
-        player.getCommandSenderWorld().getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox()
+        player.level().getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox()
                         .inflate(16.0D), v -> v
                         .getUUID()
                         .equals(this.recruit))

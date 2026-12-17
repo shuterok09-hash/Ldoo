@@ -6,7 +6,8 @@ package com.diego.recruitsvillages.client;
 
 
 
-import net.neoforged.neoforge.network.ClientPacketDistributor;
+
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.OpenRelationsMessage;

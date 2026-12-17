@@ -58,7 +58,7 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
         if(!RecruitsServerConfig.AllowClaiming.get()) return;
         if(sender.level().dimension() != Level.OVERWORLD) return;
 
-        ServerLevel level = (ServerLevel) sender.getCommandSenderWorld();
+        ServerLevel level = (ServerLevel) sender.level();
         RecruitsClaim acceptedClaim = validateClaimUpdate(level, sender, updatedClaim);
         if (acceptedClaim == null) {
             resyncKnownClaim(sender, updatedClaim);

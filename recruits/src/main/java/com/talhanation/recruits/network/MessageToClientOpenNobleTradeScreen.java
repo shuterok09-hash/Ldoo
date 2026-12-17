@@ -38,7 +38,7 @@ public class MessageToClientOpenNobleTradeScreen implements Message<MessageToCli
     @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
         Player player = Minecraft.getInstance().player;
-        player.getCommandSenderWorld().getEntitiesOfClass(VillagerNobleEntity.class, player.getBoundingBox()
+        player.level().getEntitiesOfClass(VillagerNobleEntity.class, player.getBoundingBox()
                         .inflate(16.0D), v -> v
                         .getUUID()
                         .equals(this.recruit_uuid))

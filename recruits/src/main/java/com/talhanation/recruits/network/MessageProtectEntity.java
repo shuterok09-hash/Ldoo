@@ -38,7 +38,7 @@ public class MessageProtectEntity implements Message<MessageProtectEntity> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100)
         ).forEach((recruit) -> CommandEvents.onProtectButton(uuid, recruit, target, group));

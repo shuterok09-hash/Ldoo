@@ -38,7 +38,7 @@ public class MessageDeleteClaim implements Message<MessageDeleteClaim> {
         if (((ServerPlayer) context.player()).level().dimension() != Level.OVERWORLD) return;
 
         ClaimEvents.recruitsClaimManager.removeClaim(
-                (ServerLevel) ((ServerPlayer) context.player()).getCommandSenderWorld(),
+                (ServerLevel) ((ServerPlayer) context.player()).level(),
                 this.claimId);
     }
     public MessageDeleteClaim fromBytes(RegistryFriendlyByteBuf buf) {

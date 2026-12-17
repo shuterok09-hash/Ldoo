@@ -204,8 +204,8 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
     @Nullable
     public ServerPlayer getTargetPlayer(){
-        if(this.getTargetPlayerInfo() != null && !this.getCommandSenderWorld().isClientSide()){
-            ServerLevel serverLevel = (ServerLevel) this.getCommandSenderWorld();
+        if(this.getTargetPlayerInfo() != null && !this.level().isClientSide()){
+            ServerLevel serverLevel = (ServerLevel) this.level();
             return serverLevel.getServer().getPlayerList().getPlayer(this.getTargetPlayerInfo().getUUID());
         }
         return null;
@@ -308,7 +308,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     public void start(){
-        if(!this.getCommandSenderWorld().isClientSide()){
+        if(!this.level().isClientSide()){
             this.initialPos = this.getOnPos();
             ServerLevel serverLevel = (ServerLevel) getCommandSenderWorld();
 
@@ -332,7 +332,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     @Override
     public void tick() {
         super.tick();
-        if(this.getCommandSenderWorld().isClientSide()) return;
+        if(this.level().isClientSide()) return;
 
         MessengerState state = getMessengerState();
         if(state != null){
@@ -455,9 +455,9 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
                 player.getInventory().add(deliverItem.copy());
             }
             else{
-                ItemEntity itementity = new ItemEntity(this.getCommandSenderWorld(), this.getX() + this.getLookAngle().x, this.getY() + 2.0D, this.getZ() + this.getLookAngle().z, deliverItem);
+                ItemEntity itementity = new ItemEntity(this.level(), this.getX() + this.getLookAngle().x, this.getY() + 2.0D, this.getZ() + this.getLookAngle().z, deliverItem);
                 this.getInventory().setChanged();
-                this.getCommandSenderWorld().addFreshEntity(itementity);
+                this.level().addFreshEntity(itementity);
             }
 
             this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -465,10 +465,10 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         }
     }
     private void teleportNearOwner() {
-        if(!this.getCommandSenderWorld().isClientSide()){
+        if(!this.level().isClientSide()){
             if(getOwner() != null ){
                 BlockPos targetPos = getOwner().getOnPos();
-                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(targetPos, 10, new Random(), (ServerLevel) this.getCommandSenderWorld());
+                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(targetPos, 10, new Random(), (ServerLevel) this.level());
                 if(tpPos == null) tpPos = targetPos;
 
                 if(this.getVehicle() instanceof AbstractHorse horse) horse.teleportTo(tpPos.getX(), tpPos.getY(), tpPos.getZ());
@@ -477,7 +477,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
                 this.setFollowState(1);
             }
             else {
-                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(initialPos, 10, new Random(), (ServerLevel) this.getCommandSenderWorld());
+                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(initialPos, 10, new Random(), (ServerLevel) this.level());
 
                 if(tpPos == null) tpPos = initialPos;
 
@@ -490,10 +490,10 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         }
     }
     private void teleportNearTargetPlayer(Player player) {
-        if (!this.getCommandSenderWorld().isClientSide()){
+        if (!this.level().isClientSide()){
             if (player != null) {
                 BlockPos targetPos = player.getOnPos();
-                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(targetPos, 20, new Random(), (ServerLevel) this.getCommandSenderWorld());
+                BlockPos tpPos = RecruitsPatrolSpawn.func_221244_a(targetPos, 20, new Random(), (ServerLevel) this.level());
 
                 if (tpPos == null) tpPos = targetPos;
 
@@ -505,7 +505,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     public void playHornSound() {
-        this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 20F, 0.8F + 0.4F * this.getCommandSenderWorld().random.nextFloat());
+        this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 20F, 0.8F + 0.4F * this.level().random.nextFloat());
     }
 
     public void arriveAtTargetPlayer(ServerPlayer target){

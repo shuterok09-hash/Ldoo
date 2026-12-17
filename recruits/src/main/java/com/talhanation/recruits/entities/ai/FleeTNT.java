@@ -25,7 +25,7 @@ public class FleeTNT extends Goal {
 
     @Override
     public void tick() {
-        List<PrimedTnt> tntEntities = entity.getCommandSenderWorld().getEntitiesOfClass(
+        List<PrimedTnt> tntEntities = entity.level().getEntitiesOfClass(
                 PrimedTnt.class,
                 entity.getBoundingBox().inflate(10D)
         );

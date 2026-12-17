@@ -38,7 +38,7 @@ public class PillagerMeleeAttackGoal extends Goal {
     }
 
     public boolean canUse() {
-        long i = this.mob.getCommandSenderWorld().getGameTime();
+        long i = this.mob.level().getGameTime();
         ItemStack itemInHand = mob.getItemInHand(InteractionHand.MAIN_HAND);
 
         if (!itemInHand.is(ItemTags.SWORDS) && !itemInHand.is(ItemTags.AXES)){

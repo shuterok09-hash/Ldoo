@@ -31,7 +31,7 @@ public class FleeTarget extends Goal {
 
         AtomicBoolean notEmpty = new AtomicBoolean(false);
 
-        entity.getCommandSenderWorld().getEntitiesOfClass(
+        entity.level().getEntitiesOfClass(
                 LivingEntity.class,
                 entity.getBoundingBox().inflate(32D),
                 (living) -> living.equals(this.entity.getTarget())

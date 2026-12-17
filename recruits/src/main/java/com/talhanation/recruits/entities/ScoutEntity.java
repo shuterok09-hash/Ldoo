@@ -218,19 +218,19 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
     List<AbstractRecruitEntity> potentialRecruitTargets;
     public void findNonFriendlyEntities() {
         if (getOwner() == null) return;
-        if (this.getCommandSenderWorld().isClientSide()) return;
+        if (this.level().isClientSide()) return;
 
         potentialPlayerTargets = new ArrayList<>();
         potentialRecruitTargets = new ArrayList<>();
 
-        if (!this.getCommandSenderWorld().isClientSide()) {
-            potentialPlayerTargets = this.getCommandSenderWorld().getEntitiesOfClass(
+        if (!this.level().isClientSide()) {
+            potentialPlayerTargets = this.level().getEntitiesOfClass(
                     ServerPlayer.class,
                     this.getBoundingBox().inflate(SEARCH_RADIUS),
                     (target) -> shouldAttack(target) && this.hasLineOfSight(target)
             );
 
-            potentialRecruitTargets = this.getCommandSenderWorld().getEntitiesOfClass(
+            potentialRecruitTargets = this.level().getEntitiesOfClass(
                     AbstractRecruitEntity.class,
                     this.getBoundingBox().inflate(SEARCH_RADIUS),
                     (target) -> shouldAttack(target) && this.hasLineOfSight(target)
@@ -258,7 +258,7 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
                 for (Map.Entry<String, List<LivingEntity>> entry : teamedRecruitsMap.entrySet()) {
                     String teamName = entry.getKey();
                     int recruitCount = entry.getValue().size();
-                    Vec3 vec = FormationUtils.getCenterOfPositions(entry.getValue(), (ServerLevel) this.getCommandSenderWorld());
+                    Vec3 vec = FormationUtils.getCenterOfPositions(entry.getValue(), (ServerLevel) this.level());
                     int distance = (int) Math.sqrt(this.blockPosition().distSqr(new BlockPos((int) vec.x, (int) vec.y, (int) vec.z)));
                     String direction = getHorizontalDirection(this.blockPosition(), new BlockPos((int) vec.x, (int) vec.y, (int) vec.z));
 

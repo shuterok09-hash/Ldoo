@@ -58,7 +58,7 @@ public class RecruitMountEntityGoal extends Goal {
     }
 
     private void findMount(){
-        recruit.getCommandSenderWorld().getEntitiesOfClass(
+        recruit.level().getEntitiesOfClass(
                 Entity.class,
                 recruit.getBoundingBox().inflate(32D),
                 (mount) ->

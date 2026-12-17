@@ -531,8 +531,8 @@ public class ClaimEvents {
 
         if(claim.isBlockInteractionAllowed()) return;
 
-        BlockState selectedBlock = player.getCommandSenderWorld().getBlockState(pos);
-        BlockEntity blockEntity = player.getCommandSenderWorld().getBlockEntity(pos);
+        BlockState selectedBlock = player.level().getBlockState(pos);
+        BlockEntity blockEntity = player.level().getBlockEntity(pos);
 
         if (selectedBlock.is(BlockTags.BUTTONS)
                 || selectedBlock.is(BlockTags.DOORS)

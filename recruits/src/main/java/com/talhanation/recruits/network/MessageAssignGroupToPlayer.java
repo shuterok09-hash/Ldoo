@@ -46,13 +46,13 @@ public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToP
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
         RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-        ServerLevel serverLevel = (ServerLevel) player.getCommandSenderWorld();
+        ServerLevel serverLevel = (ServerLevel) player.level();
         if(group == null) return;
 
         RecruitsPlayerInfo newOwner = RecruitsPlayerInfo.getFromNBT(tag);
         group.setPlayer(newOwner);
 
-        List<AbstractRecruitEntity> list = player.getCommandSenderWorld().getEntitiesOfClass(
+        List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100D)
         );
@@ -66,7 +66,7 @@ public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToP
 
         RecruitEvents.recruitsGroupsManager.save(serverLevel);
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
-        RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer((ServerLevel) player.getCommandSenderWorld(), newOwner.getUUID());
+        RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer((ServerLevel) player.level(), newOwner.getUUID());
 
         FactionEvents.notifyPlayer(serverLevel, newOwner, 2, group.getName());
     }

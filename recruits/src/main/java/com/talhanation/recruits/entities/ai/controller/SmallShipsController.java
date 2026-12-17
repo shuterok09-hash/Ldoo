@@ -208,7 +208,7 @@ public class SmallShipsController {
 
             if(path != null && DEBUG){
                 for(Node node : this.path.nodes) {
-                    captain.getCommandSenderWorld().setBlock(new BlockPos(node.x, (int) (captain.getY() + 4), node.z), Blocks.ICE.defaultBlockState(), 3);
+                    captain.level().setBlock(new BlockPos(node.x, (int) (captain.getY() + 4), node.z), Blocks.ICE.defaultBlockState(), 3);
                 }
             }
 
@@ -224,7 +224,7 @@ public class SmallShipsController {
             }
         }
         else{
-            this.waterObstacleScanner = new WaterObstacleScanner(captain.getCommandSenderWorld(), ship.getBoat());
+            this.waterObstacleScanner = new WaterObstacleScanner(captain.level(), ship.getBoat());
         }
     }
     public Entity target;

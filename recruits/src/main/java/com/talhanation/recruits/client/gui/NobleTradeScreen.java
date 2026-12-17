@@ -199,7 +199,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         return copy;
     }
     private void findVillagers() {
-        this.villagerList = this.player.getCommandSenderWorld()
+        this.villagerList = this.player.level()
                 .getEntitiesOfClass(Villager.class, this.player.getBoundingBox().inflate(32))
                 .stream()
                 .filter(v -> v.getVillagerData().getProfession().equals(VillagerProfession.NONE) && !v.isBaby())

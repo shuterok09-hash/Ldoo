@@ -1,5 +1,7 @@
 package com.talhanation.recruits;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.client.gui.overlay.ClaimOverlayManager;
 import com.talhanation.recruits.client.events.CommandCategoryManager;
 import com.talhanation.recruits.client.events.KeyEvents;

@@ -459,7 +459,7 @@ public class SmallShips {
     }
 
     public void repairShip(CaptainEntity captain) {
-        int amount = (10 + captain.getCommandSenderWorld().random.nextInt(5));
+        int amount = (10 + captain.level().random.nextInt(5));
         try{
             if (Main.isSmallShipsLoaded && Main.isSmallShipsCompatible && boat.getEncodeId().contains("smallships")) {
                 Class<?> shipClass = Class.forName("com.talhanation.smallships.world.entity.ship.Ship");

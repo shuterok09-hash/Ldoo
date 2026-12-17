@@ -263,7 +263,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
         else siegeController.setTargetPos(null);
 
 
-        List<Entity> targets = new ArrayList<>(this.getCommandSenderWorld().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(200D)).stream()
+        List<Entity> targets = new ArrayList<>(this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(200D)).stream()
                 .filter((target) -> shouldAttack(target) && this.hasLineOfSight(target) && !target.isUnderWater())
                 .toList());
 
@@ -340,7 +340,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
         }
 
         // Also check nearby siege weapons that have passengers
-        List<Entity> allEntities = this.getCommandSenderWorld().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(200D)).stream()
+        List<Entity> allEntities = this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(200D)).stream()
                 .filter(e -> SiegeWeapon.isSiegeWeapon(e) && !e.getPassengers().isEmpty())
                 .sorted(Comparator.comparing(this::enemyDistanceToThis))
                 .toList();
@@ -357,7 +357,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
         }
 
         // Also check nearby ships that have passengers
-        List<Entity> ships = this.getCommandSenderWorld().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(200D)).stream()
+        List<Entity> ships = this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(200D)).stream()
                 .filter(e -> SmallShips.isSmallShip(e) && !e.getPassengers().isEmpty())
                 .sorted(Comparator.comparing(this::enemyDistanceToThis))
                 .toList();

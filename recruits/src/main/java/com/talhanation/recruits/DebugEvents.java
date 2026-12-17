@@ -71,7 +71,7 @@ public class DebugEvents {
                 }
             }
             case 23 -> {
-                FactionEvents.removeRecruitFromTeam(recruits, recruits.getTeam(), (ServerLevel) recruits.getCommandSenderWorld());}
+                FactionEvents.removeRecruitFromTeam(recruits, recruits.getTeam(), (ServerLevel) recruits.level());}
 
             case 24 -> {
                 int current =  recruits.getColor();

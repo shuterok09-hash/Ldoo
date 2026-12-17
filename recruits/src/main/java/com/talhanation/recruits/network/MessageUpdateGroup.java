@@ -36,7 +36,7 @@ public class MessageUpdateGroup implements Message<MessageUpdateGroup> {
         RecruitsGroup updatedGroup = RecruitsGroup.fromNBT(this.groupNBT);
         ServerPlayer serverPLayer = ((ServerPlayer) context.player());
 
-        RecruitEvents.recruitsGroupsManager.addOrUpdateGroup((ServerLevel) serverPLayer.getCommandSenderWorld(), serverPLayer, updatedGroup);
+        RecruitEvents.recruitsGroupsManager.addOrUpdateGroup((ServerLevel) serverPLayer.level(), serverPLayer, updatedGroup);
     }
     public MessageUpdateGroup fromBytes(RegistryFriendlyByteBuf buf) {
         this.groupNBT = buf.readNbt();

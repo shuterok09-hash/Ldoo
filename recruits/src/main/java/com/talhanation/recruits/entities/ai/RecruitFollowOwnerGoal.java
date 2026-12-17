@@ -25,7 +25,7 @@ public class RecruitFollowOwnerGoal extends Goal {
     }
 
     public boolean canUse() {
-        long i = this.recruit.getCommandSenderWorld().getGameTime();
+        long i = this.recruit.level().getGameTime();
         if (i - this.lastCanUseCheck >= 10L) {
             this.lastCanUseCheck = i;
             LivingEntity livingentity = this.recruit.getOwner();

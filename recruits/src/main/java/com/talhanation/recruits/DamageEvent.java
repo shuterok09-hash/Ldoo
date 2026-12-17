@@ -16,7 +16,7 @@ public class DamageEvent {
     public static void onPlayerAttack(AttackEntityEvent event) {
         if (!event.isCanceled()) {
             Player player = event.getEntity();
-            if (player.getCommandSenderWorld().isClientSide()) {
+            if (player.level().isClientSide()) {
                 return;
             }
             float str = player.getAttackStrengthScale(0);
@@ -50,7 +50,7 @@ public class DamageEvent {
 
             LivingEntity target = event.getEntity();
 
-            if (target.getCommandSenderWorld().isClientSide()) {
+            if (target.level().isClientSide()) {
                 return;
             }
 
@@ -59,7 +59,7 @@ public class DamageEvent {
 
             if(!RecruitsServerConfig.NoDamageImmunity.get()) return;
 
-            if (target.getCommandSenderWorld().isClientSide()) {
+            if (target.level().isClientSide()) {
                 return;
             }
 

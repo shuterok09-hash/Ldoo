@@ -208,7 +208,7 @@ public class RecruitsFactionManager {
 
         if (faction != null) {
             // Update online status for all members
-            Set<String> onlineNames = serverPlayer.serverLevel().getServer().getPlayerList().getPlayers()
+            Set<String> onlineNames = serverPlayer.level().getServer().getPlayerList().getPlayers()
                     .stream().map(p -> p.getName().getString()).collect(Collectors.toSet());
             faction.getMembers().forEach(member -> member.setOnline(onlineNames.contains(member.getName())));
         }

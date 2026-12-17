@@ -32,7 +32,7 @@ public class MessageScoutTask implements Message<MessageScoutTask> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        List<ScoutEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).getCommandSenderWorld().getEntitiesOfClass(ScoutEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(16D));
+        List<ScoutEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(ScoutEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(16D));
         for (ScoutEntity scoutEntity : list){
 
             if (scoutEntity.getUUID().equals(this.recruit)){

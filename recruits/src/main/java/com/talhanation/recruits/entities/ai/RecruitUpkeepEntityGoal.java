@@ -33,7 +33,7 @@ public class RecruitUpkeepEntityGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        long i = this.recruit.getCommandSenderWorld().getGameTime();
+        long i = this.recruit.level().getGameTime();
         if (i - this.lastCanUseCheck >= 20L) {
             this.lastCanUseCheck = i;
 
@@ -184,7 +184,7 @@ public class RecruitUpkeepEntityGoal extends Goal {
     private Optional<Entity> findEntity() {
         if (this.recruit.getUpkeepUUID() == null) return Optional.empty();
 
-        List<Entity> entities = recruit.getCommandSenderWorld().getEntitiesOfClass(
+        List<Entity> entities = recruit.level().getEntitiesOfClass(
                 Entity.class,
                 recruit.getBoundingBox().inflate(100.0D),
                 (entity) -> entity.getUUID().equals(recruit.getUpkeepUUID())

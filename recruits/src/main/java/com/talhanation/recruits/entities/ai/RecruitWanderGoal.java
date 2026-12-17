@@ -42,7 +42,7 @@ public class RecruitWanderGoal extends Goal {
         return state && target && rest && move && protect && follow && fleeing && needFood && mount;
     }
     public boolean canUse() {
-        long i = this.recruit.getCommandSenderWorld().getGameTime();
+        long i = this.recruit.level().getGameTime();
         if (i - this.lastCanUseCheck >= 20L) {
             this.lastCanUseCheck = i;
             
@@ -72,7 +72,7 @@ public class RecruitWanderGoal extends Goal {
 
         if (--this.timeToRecalcPath <= 0) {
             if(this.recruit instanceof CaptainEntity captain && captain.getVehicle() instanceof Boat boat && SmallShips.isSmallShip(boat)){
-                Vec3 vec3 = Kalkuel.SailPointCalculator.getRandomSailPoint(captain.getCommandSenderWorld(), initialPosition.getCenter(), 100);
+                Vec3 vec3 = Kalkuel.SailPointCalculator.getRandomSailPoint(captain.level(), initialPosition.getCenter(), 100);
 
                 captain.setSailPos(new BlockPos((int) vec3.x, (int) captain.getY(), (int) vec3.z));
                 captain.smallShipsController.calculatePath();

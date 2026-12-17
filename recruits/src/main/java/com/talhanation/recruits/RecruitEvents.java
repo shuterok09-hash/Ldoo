@@ -1,5 +1,7 @@
 package com.talhanation.recruits;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.compat.musketmod.IWeapon;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.pathfinding.AsyncPathProcessor;
@@ -77,7 +79,7 @@ public class RecruitEvents {
         if (promoteEvent.isCanceled()) return;
 
         EntityType<? extends AbstractRecruitEntity> companionType = entitiesByProfession.get(profession);
-        AbstractRecruitEntity abstractRecruit = companionType.create(recruit.getCommandSenderWorld());
+        AbstractRecruitEntity abstractRecruit = companionType.create(recruit.level());
         if (abstractRecruit instanceof ICompanion companion) {
             abstractRecruit.setCustomName(Component.literal(name));
             abstractRecruit.copyPosition(recruit);
@@ -87,10 +89,10 @@ public class RecruitEvents {
             UUID groupUUID = recruit.getGroup();
 
             recruit.discard();
-            abstractRecruit.getCommandSenderWorld().addFreshEntity(abstractRecruit);
+            abstractRecruit.level().addFreshEntity(abstractRecruit);
 
-            if (groupUUID != null && !recruit.getCommandSenderWorld().isClientSide()) {
-                ServerLevel serverLevel = (ServerLevel) abstractRecruit.getCommandSenderWorld();
+            if (groupUUID != null && !recruit.level().isClientSide()) {
+                ServerLevel serverLevel = (ServerLevel) abstractRecruit.level();
                 recruitsGroupsManager.addMember(groupUUID, abstractRecruit.getUUID(), serverLevel);
                 recruitsGroupsManager.removeMember(groupUUID, recruit.getUUID(), serverLevel);
 
@@ -121,7 +123,7 @@ public class RecruitEvents {
     }
 
     public static void handleGroupBackwardCompatibility(AbstractRecruitEntity recruit, int oldGroupNumber) {
-        if(recruit.getCommandSenderWorld().isClientSide()) return;
+        if(recruit.level().isClientSide()) return;
         if(recruit.getOwner() != null){
             ServerPlayer serverPlayer = (ServerPlayer) recruit.getOwner();
             String name = "Group " + oldGroupNumber;
@@ -194,7 +196,7 @@ public class RecruitEvents {
             double targetZ = event.getTargetZ();
             UUID player_uuid = player.getUUID();
 
-            List<AbstractRecruitEntity> recruits = player.getCommandSenderWorld().getEntitiesOfClass(
+            List<AbstractRecruitEntity> recruits = player.level().getEntitiesOfClass(
                     AbstractRecruitEntity.class,
                     player.getBoundingBox()
                             .inflate(64, 32, 64),
@@ -358,7 +360,7 @@ public class RecruitEvents {
                 return;
             }
 
-            player.getCommandSenderWorld().getEntitiesOfClass(
+            player.level().getEntitiesOfClass(
                     AbstractRecruitEntity.class,
                     player.getBoundingBox().inflate(64F),
                     (recruit) -> !recruit.isOwned() &&
@@ -370,7 +372,7 @@ public class RecruitEvents {
 
     @SubscribeEvent
     public void onLivingHurt(LivingIncomingDamageEvent event) {
-        if(event.getEntity().getCommandSenderWorld().isClientSide()) return;
+        if(event.getEntity().level().isClientSide()) return;
 
         if (Main.isMusketModLoaded) {
             Entity sourceEntity = event.getSource().getEntity();
@@ -393,7 +395,7 @@ public class RecruitEvents {
         if (source instanceof LivingEntity sourceEntity) {
             if (target.getTeam() == null) return;
 
-            target.getCommandSenderWorld().getEntitiesOfClass(
+            target.level().getEntitiesOfClass(
                     AbstractRecruitEntity.class,
                     target.getBoundingBox().inflate(32D),
                     (recruit) -> recruit.getTarget() == null &&
@@ -407,17 +409,17 @@ public class RecruitEvents {
 
     @SubscribeEvent
     public void onLivingAttack(LivingIncomingDamageEvent event) {
-        if(event.getEntity().getCommandSenderWorld().isClientSide()) return;
+        if(event.getEntity().level().isClientSide()) return;
 
         Entity target = event.getEntity();
         Entity source = event.getSource().getEntity();
 
-        if (!target.getCommandSenderWorld().isClientSide() && target instanceof LivingEntity livingTarget && source instanceof LivingEntity livingSource) {
+        if (!target.level().isClientSide() && target instanceof LivingEntity livingTarget && source instanceof LivingEntity livingSource) {
             if (!canAttack(livingSource, livingTarget)){
                 event.setCanceled(true);
             }
             else{
-                handleSignificantDamage(livingSource, livingTarget, event.getAmount(), (ServerLevel) livingTarget.getCommandSenderWorld());
+                handleSignificantDamage(livingSource, livingTarget, event.getAmount(), (ServerLevel) livingTarget.level());
             }
         }
     }
@@ -606,7 +608,7 @@ public class RecruitEvents {
 
             //Morale loss when recruits teammate die
             UUID owner = recruit.getOwnerUUID();
-            recruit.getCommandSenderWorld().getEntitiesOfClass(
+            recruit.level().getEntitiesOfClass(
                     AbstractRecruitEntity.class,
                     recruit.getBoundingBox().inflate(64.0D),
                     (entity) -> entity.getOwnerUUID() != null && entity.getOwnerUUID().equals(owner)

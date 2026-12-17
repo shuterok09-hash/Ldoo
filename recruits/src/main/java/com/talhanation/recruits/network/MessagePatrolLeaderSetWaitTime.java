@@ -34,7 +34,7 @@ public class MessagePatrolLeaderSetWaitTime implements Message<MessagePatrolLead
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
                 (leader) -> leader.getUUID().equals(this.recruit)

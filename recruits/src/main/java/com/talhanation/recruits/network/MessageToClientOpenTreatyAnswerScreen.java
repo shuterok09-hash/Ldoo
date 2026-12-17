@@ -43,7 +43,7 @@ public class MessageToClientOpenTreatyAnswerScreen implements Message<MessageToC
     @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
         Player player = Minecraft.getInstance().player;
-        player.getCommandSenderWorld().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox()
+        player.level().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox()
                         .inflate(16.0D), v -> v.getUUID().equals(this.recruitUUID))
                 .stream()
                 .filter(Entity::isAlive)

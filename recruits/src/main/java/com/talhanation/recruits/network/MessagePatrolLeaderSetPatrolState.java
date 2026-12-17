@@ -32,7 +32,7 @@ public class MessagePatrolLeaderSetPatrolState implements Message<MessagePatrolL
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(64.0D),
                 v -> v.getUUID().equals(this.recruit) && v.isAlive()

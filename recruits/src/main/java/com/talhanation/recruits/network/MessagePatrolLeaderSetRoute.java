@@ -56,7 +56,7 @@ public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderS
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(64.0D),
                 leader -> leader.getUUID().equals(this.recruit) && leader.isAlive()

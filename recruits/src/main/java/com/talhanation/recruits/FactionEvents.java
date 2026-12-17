@@ -564,7 +564,7 @@ public class FactionEvents {
     }
 
     public static void assignToTeamMate(ServerPlayer oldOwner, UUID newOwnerUUID, AbstractRecruitEntity recruit) {
-        ServerLevel level = oldOwner.serverLevel();
+        ServerLevel level = oldOwner.level();
 
         Team team = oldOwner.getTeam();
 

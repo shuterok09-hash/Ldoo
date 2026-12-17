@@ -1,5 +1,7 @@
 package com.talhanation.recruits.world;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.init.ModEntityTypes;
 import net.minecraft.network.chat.Component;

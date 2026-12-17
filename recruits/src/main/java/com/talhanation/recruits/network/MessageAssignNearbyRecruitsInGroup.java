@@ -36,7 +36,7 @@ public class MessageAssignNearbyRecruitsInGroup implements Message<MessageAssign
         RecruitsGroup newGroup = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
         if(newGroup == null) return;
 
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100),
                 (recruit) -> recruit.isEffectedByCommand(player.getUUID())

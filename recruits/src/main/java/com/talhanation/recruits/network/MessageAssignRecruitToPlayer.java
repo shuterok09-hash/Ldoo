@@ -36,8 +36,8 @@ public class MessageAssignRecruitToPlayer implements Message<MessageAssignRecrui
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = ((ServerPlayer) context.player());
-        List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).getCommandSenderWorld().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(64.0D));
-        ServerLevel serverLevel = (ServerLevel) serverPlayer.getCommandSenderWorld();
+        List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(64.0D));
+        ServerLevel serverLevel = (ServerLevel) serverPlayer.level();
 
         for (AbstractRecruitEntity recruit : list) {
             if(recruit.getUUID().equals(this.recruit)){

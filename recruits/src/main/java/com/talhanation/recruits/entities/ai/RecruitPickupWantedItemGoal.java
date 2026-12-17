@@ -45,7 +45,7 @@ public class RecruitPickupWantedItemGoal extends Goal {
     public void tick() {
         switch (state) {
             case SEARCH -> {
-                recruit.getCommandSenderWorld().getEntitiesOfClass(
+                recruit.level().getEntitiesOfClass(
                         ItemEntity.class,
                         recruit.getBoundingBox().inflate(16.0D, 3.0D, 16.0D),
                         (item) -> recruit.getAllowedItems().test(item) &&

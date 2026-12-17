@@ -47,7 +47,7 @@ public class MessageSendMessenger implements Message<MessageSendMessenger> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 MessengerEntity.class,
                 player.getBoundingBox().inflate(16D),
                 (messenger) -> messenger.getUUID().equals(this.recruit)

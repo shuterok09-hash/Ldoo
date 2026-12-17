@@ -36,7 +36,7 @@ public class MessageAttack implements Message<MessageAttack> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = Objects.requireNonNull(((ServerPlayer) context.player()));
-        List<AbstractRecruitEntity> list = serverPlayer.getCommandSenderWorld().getEntitiesOfClass(
+        List<AbstractRecruitEntity> list = serverPlayer.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 serverPlayer.getBoundingBox().inflate(100)
         );

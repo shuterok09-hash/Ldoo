@@ -92,7 +92,7 @@ public class PistolWeapon implements IWeapon {
             Class<?> bulletClass = Class.forName("ewewukek.musketmod.BulletEntity");
             Class<?>[] constructorParamTypes = { Level.class };
             Constructor<?> bulletConstructor = bulletClass.getConstructor(constructorParamTypes);
-            Level level = shooter.getCommandSenderWorld();
+            Level level = shooter.level();
             Object bulletInstance = bulletConstructor.newInstance(level);
 
             if(bulletInstance instanceof AbstractHurtingProjectile bullet){
@@ -118,7 +118,7 @@ public class PistolWeapon implements IWeapon {
     @Override
     @Nullable
     public AbstractHurtingProjectile shoot(LivingEntity shooter, AbstractHurtingProjectile projectile, double x, double y, double z) {
-        if(!shooter.getCommandSenderWorld().isClientSide()){
+        if(!shooter.level().isClientSide()){
             double d3 = Mth.sqrt((float) (x * x + z * z));
             Vec3 vec3 = (new Vec3(x, y + d3 * (double) 0.065, z)).normalize().scale(10F);
             try {
@@ -158,7 +158,7 @@ public class PistolWeapon implements IWeapon {
             try{
                 Class<?> musketModClass = Class.forName("ewewukek.musketmod.MusketMod");
                 Method sendSmokeEffectMethod = musketModClass.getMethod("sendSmokeEffect", ServerLevel.class, Vec3.class, Vec3.class);
-                sendSmokeEffectMethod.invoke(musketModClass, (ServerLevel) shooter.getCommandSenderWorld(), origin, forward);
+                sendSmokeEffectMethod.invoke(musketModClass, (ServerLevel) shooter.level(), origin, forward);
 
             } catch (ClassNotFoundException e) {
                 Main.LOGGER.error("MusketMod.class was not found (ClassNotFoundException)");
@@ -245,7 +245,7 @@ public class PistolWeapon implements IWeapon {
         this.shoot(shooter, projectileEntity, d0, d1, d2);
 
         shooter.playSound(this.getShootSound(), 1.0F, 1.0F / (shooter.getRandom().nextFloat() * 0.4F + 0.8F));
-        shooter.getCommandSenderWorld().addFreshEntity(projectileEntity);
+        shooter.level().addFreshEntity(projectileEntity);
 
         shooter.damageMainHandItem();
     }

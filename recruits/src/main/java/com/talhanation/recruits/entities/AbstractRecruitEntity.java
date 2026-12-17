@@ -1,4 +1,6 @@
 package com.talhanation.recruits.entities;
+
+import net.minecraft.world.item.DyeColor;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 import com.mojang.serialization.Codec;
 

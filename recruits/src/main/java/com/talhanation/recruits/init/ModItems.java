@@ -1,5 +1,7 @@
 package com.talhanation.recruits.init;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Lists;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.items.RecruitsSpawnEgg;

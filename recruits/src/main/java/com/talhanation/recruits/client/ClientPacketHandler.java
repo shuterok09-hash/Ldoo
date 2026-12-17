@@ -29,7 +29,7 @@ public class ClientPacketHandler {
     public static void openMessengerAnswerScreen(UUID messengerUUID, String message, CompoundTag playerInfo) {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
-        player.getCommandSenderWorld().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(messengerUUID))
+        player.level().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(messengerUUID))
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
@@ -39,7 +39,7 @@ public class ClientPacketHandler {
     public static void openTreatyAnswerScreen(UUID messengerUUID, int durationHours, CompoundTag playerInfo) {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
-        player.getCommandSenderWorld().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(messengerUUID))
+        player.level().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(messengerUUID))
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
@@ -49,7 +49,7 @@ public class ClientPacketHandler {
     public static void openNobleTradeScreen(UUID nobleUUID) {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
-        player.getCommandSenderWorld().getEntitiesOfClass(VillagerNobleEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(nobleUUID))
+        player.level().getEntitiesOfClass(VillagerNobleEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(nobleUUID))
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
@@ -59,7 +59,7 @@ public class ClientPacketHandler {
     public static void openTakeOverScreen(UUID recruitUUID) {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
-        player.getCommandSenderWorld().getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(recruitUUID))
+        player.level().getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox().inflate(16.0D), v -> v.getUUID().equals(recruitUUID))
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()

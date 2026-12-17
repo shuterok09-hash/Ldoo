@@ -35,7 +35,7 @@ public class MessageDismount implements Message<MessageDismount> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100)
         ).forEach((recruit) -> CommandEvents.onDismountButton(uuid, recruit, group));

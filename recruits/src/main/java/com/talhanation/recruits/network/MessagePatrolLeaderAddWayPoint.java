@@ -48,7 +48,7 @@ public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLead
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
                 v -> v.getUUID().equals(this.worker) && v.isAlive()
@@ -56,10 +56,10 @@ public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLead
     }
 
     private void addWayPoint(BlockPos pos, Player player, AbstractLeaderEntity leaderEntity) {
-        BlockState state = leaderEntity.getCommandSenderWorld().getBlockState(pos);
+        BlockState state = leaderEntity.level().getBlockState(pos);
         while (state.isAir()) {
             pos = pos.below();
-            state = leaderEntity.getCommandSenderWorld().getBlockState(pos);
+            state = leaderEntity.level().getBlockState(pos);
         }
 
         if (leaderEntity instanceof CaptainEntity captain && !state.is(Blocks.WATER)) {

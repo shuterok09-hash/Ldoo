@@ -206,7 +206,7 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
         this.addTraderProgress(20);
     }
     public void setupTrades() {
-        if(this.getCommandSenderWorld().isClientSide()) return;
+        if(this.level().isClientSide()) return;
         List<RecruitsHireTrade> possibleTrades = RecruitsHireTradesRegistry.getTrades(this.getTraderType(), this.getTraderLevel());
         if (possibleTrades == null || possibleTrades.isEmpty()) return;
 

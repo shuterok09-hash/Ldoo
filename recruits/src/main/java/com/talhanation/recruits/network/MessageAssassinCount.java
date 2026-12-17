@@ -34,7 +34,7 @@ public class MessageAssassinCount implements Message<MessageAssassinCount> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AssassinLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
                 (leader) -> leader.getUUID().equals(this.uuid)

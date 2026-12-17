@@ -34,7 +34,7 @@ public class MessageDismountGui implements Message<MessageDismountGui> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = Objects.requireNonNull(((ServerPlayer) context.player()));
-        serverPlayer.getCommandSenderWorld().getEntitiesOfClass(
+        serverPlayer.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 serverPlayer.getBoundingBox().inflate(16.0D),
                 (recruit) -> recruit.getUUID().equals(this.uuid)

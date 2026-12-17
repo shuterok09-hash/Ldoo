@@ -1,5 +1,7 @@
 package com.talhanation.recruits;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.*;
@@ -104,7 +106,7 @@ public class VillagerEvents {
         if (entity instanceof IronGolem ironGolemEntity) {
 
             if (!ironGolemEntity.isPlayerCreated() && RecruitsServerConfig.OverrideIronGolemSpawn.get()){
-                List<AbstractRecruitEntity> list1 = entity.getCommandSenderWorld().getEntitiesOfClass(
+                List<AbstractRecruitEntity> list1 = entity.level().getEntitiesOfClass(
                         AbstractRecruitEntity.class,
                         ironGolemEntity.getBoundingBox().inflate(32)
                 );
@@ -163,7 +165,7 @@ public class VillagerEvents {
     }
 
     private static void createRecruit(Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.getCommandSenderWorld());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level());
         if (abstractRecruit != null) {
             abstractRecruit.copyPosition(villager);
 
@@ -180,7 +182,7 @@ public class VillagerEvents {
                 }
             }
 
-            villager.getCommandSenderWorld().addFreshEntity(abstractRecruit);
+            villager.level().addFreshEntity(abstractRecruit);
             Component name = villager.getCustomName();
             if(name  != null) abstractRecruit.setCustomName(name);
 
@@ -192,7 +194,7 @@ public class VillagerEvents {
     }
 
     public static void createNobleVillager(Villager villager){
-        Level level = villager.getCommandSenderWorld();
+        Level level = villager.level();
         VillagerNobleEntity nobleEntity = ModEntityTypes.VILLAGER_NOBLE.get().create(level);
 
         if (nobleEntity != null && !level.isClientSide()){
@@ -222,7 +224,7 @@ public class VillagerEvents {
 
             }
 
-            villager.getCommandSenderWorld().addFreshEntity(nobleEntity);
+            villager.level().addFreshEntity(nobleEntity);
             if(RecruitsServerConfig.RecruitTablesPOIReleasing.get()) villager.releasePoi(MemoryModuleType.JOB_SITE);
             villager.releasePoi(MemoryModuleType.HOME);
             villager.releasePoi(MemoryModuleType.MEETING_POINT);
@@ -231,7 +233,7 @@ public class VillagerEvents {
     }
 
     public static void createHiredRecruitFromVillager(ServerLevel serverLevel, Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.getCommandSenderWorld());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level());
         if(abstractRecruit == null) return;
 
         abstractRecruit.initSpawn();
@@ -252,7 +254,7 @@ public class VillagerEvents {
 
             abstractRecruit.setGroupUUID(group.getUUID());
 
-            villager.getCommandSenderWorld().addFreshEntity(abstractRecruit);
+            villager.level().addFreshEntity(abstractRecruit);
 
             if(abstractRecruit instanceof ICompanion companion){
                 for(int i = 0; i < 4; i++){
@@ -269,7 +271,7 @@ public class VillagerEvents {
     }
 
     public static void spawnHiredRecruit(ServerLevel serverLevel, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(player.getCommandSenderWorld());
+        AbstractRecruitEntity abstractRecruit = recruitType.create(player.level());
         if(abstractRecruit == null) return;
 
         abstractRecruit.initSpawn();
@@ -280,7 +282,7 @@ public class VillagerEvents {
             abstractRecruit.setFollowState(1);
             abstractRecruit.setGroupUUID(group.getUUID());
 
-            player.getCommandSenderWorld().addFreshEntity(abstractRecruit);
+            player.level().addFreshEntity(abstractRecruit);
 
             if(abstractRecruit instanceof ICompanion companion){
                 for(int i = 0; i < 4; i++){
@@ -293,7 +295,7 @@ public class VillagerEvents {
 
 
     private static void createRecruitIronGolem(LivingEntity entity){
-        RecruitEntity recruit = ModEntityTypes.RECRUIT.get().create(entity.getCommandSenderWorld());
+        RecruitEntity recruit = ModEntityTypes.RECRUIT.get().create(entity.level());
         IronGolem villager = (IronGolem) entity;
         recruit.copyPosition(villager);
 
@@ -302,11 +304,11 @@ public class VillagerEvents {
         villager.remove(Entity.RemovalReason.DISCARDED);
         recruit.getInventory().setItem(8, Items.BREAD.getDefaultInstance());
         villager.remove(Entity.RemovalReason.DISCARDED);
-        villager.getCommandSenderWorld().addFreshEntity(recruit);
+        villager.level().addFreshEntity(recruit);
     }
 
     private void createRecruitShieldmanIronGolem(LivingEntity entity){
-        RecruitShieldmanEntity recruitShieldman = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(entity.getCommandSenderWorld());
+        RecruitShieldmanEntity recruitShieldman = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(entity.level());
         IronGolem villager = (IronGolem) entity;
         recruitShieldman.copyPosition(villager);
 
@@ -314,11 +316,11 @@ public class VillagerEvents {
 
         recruitShieldman.getInventory().setItem(8, Items.BREAD.getDefaultInstance());
         villager.remove(Entity.RemovalReason.DISCARDED);
-        villager.getCommandSenderWorld().addFreshEntity(recruitShieldman);
+        villager.level().addFreshEntity(recruitShieldman);
     }
 
     private static void createBowmanIronGolem(LivingEntity entity){
-        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(entity.getCommandSenderWorld());
+        BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(entity.level());
         IronGolem villager = (IronGolem) entity;
         bowman.copyPosition(villager);
 
@@ -326,11 +328,11 @@ public class VillagerEvents {
 
         bowman.getInventory().setItem(8, Items.BREAD.getDefaultInstance());
         villager.remove(Entity.RemovalReason.DISCARDED);
-        villager.getCommandSenderWorld().addFreshEntity(bowman);
+        villager.level().addFreshEntity(bowman);
     }
 
     private static void createCrossbowmanIronGolem(LivingEntity entity){
-        CrossBowmanEntity crossBowmanEntity = ModEntityTypes.CROSSBOWMAN.get().create(entity.getCommandSenderWorld());
+        CrossBowmanEntity crossBowmanEntity = ModEntityTypes.CROSSBOWMAN.get().create(entity.level());
         IronGolem villager = (IronGolem) entity;
         crossBowmanEntity.copyPosition(villager);
 
@@ -338,7 +340,7 @@ public class VillagerEvents {
 
         crossBowmanEntity.getInventory().setItem(8, Items.BREAD.getDefaultInstance());
         villager.remove(Entity.RemovalReason.DISCARDED);
-        villager.getCommandSenderWorld().addFreshEntity(crossBowmanEntity);
+        villager.level().addFreshEntity(crossBowmanEntity);
     }
 
     private static void spawnSmallGuardRecruits(BlockPos upPos, ServerLevel world, Random random) {

@@ -42,7 +42,7 @@ public class MessageAnswerTreaty implements Message<MessageAnswerTreaty> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel level = (ServerLevel) player.getCommandSenderWorld();
+        ServerLevel level = (ServerLevel) player.level();
 
         List<MessengerEntity> list = level.getEntitiesOfClass(
                 MessengerEntity.class,

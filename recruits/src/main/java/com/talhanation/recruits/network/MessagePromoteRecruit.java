@@ -35,7 +35,7 @@ public class MessagePromoteRecruit implements Message<MessagePromoteRecruit> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        Objects.requireNonNull(((ServerPlayer) context.player())).getCommandSenderWorld().getEntitiesOfClass(
+        Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(16D),
                 livingEntity -> livingEntity.getUUID().equals(this.recruit)

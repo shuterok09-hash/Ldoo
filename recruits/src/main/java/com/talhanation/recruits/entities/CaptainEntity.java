@@ -71,7 +71,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     @NotNull
     public PathNavigation getNavigation() {
         if (this.getVehicle() instanceof Boat) {
-            return new SailorPathNavigation(this, this.getCommandSenderWorld());
+            return new SailorPathNavigation(this, this.level());
         }
         else
             return super.getNavigation();
@@ -93,7 +93,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
 
     public void setHoldPos(Vec3 holdPos){
         if(SmallShips.isSmallShip(this.getVehicle())){
-            if(!WaterObstacleScanner.isWaterBlockPos(this.getCommandSenderWorld(), new BlockPos((int) holdPos.x, (int) holdPos.y, (int) holdPos.z))){
+            if(!WaterObstacleScanner.isWaterBlockPos(this.level(), new BlockPos((int) holdPos.x, (int) holdPos.y, (int) holdPos.z))){
                 super.setHoldPos(holdPos);
             }
         }

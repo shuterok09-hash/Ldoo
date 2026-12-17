@@ -42,7 +42,7 @@ public class MessageAssassinGui implements Message<MessageAssassinGui> {
             return;
         }
 
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AssassinLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
                 v -> v.getUUID().equals(this.recruit) && v.isAlive()

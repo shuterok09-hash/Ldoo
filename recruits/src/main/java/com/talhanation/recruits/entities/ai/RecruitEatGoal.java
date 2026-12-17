@@ -21,9 +21,9 @@ public class RecruitEatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if(!this.recruit.getCommandSenderWorld().isClientSide() && !RecruitsServerConfig.RecruitsUpdateHungerAndMorale.get()) return false;
+        if(!this.recruit.level().isClientSide() && !RecruitsServerConfig.RecruitsUpdateHungerAndMorale.get()) return false;
 
-        long i = this.recruit.getCommandSenderWorld().getGameTime();
+        long i = this.recruit.level().getGameTime();
         if(i - this.lastCanUseCheckMorale >= 1200L){
             this.lastCanUseCheckMorale = i;
             this.recruit.updateMorale();

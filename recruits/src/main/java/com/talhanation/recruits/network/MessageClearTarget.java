@@ -35,7 +35,7 @@ public class MessageClearTarget implements Message<MessageClearTarget> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        List<AbstractRecruitEntity> list = player.getCommandSenderWorld().getEntitiesOfClass(
+        List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100));
         for (AbstractRecruitEntity recruits : list) {

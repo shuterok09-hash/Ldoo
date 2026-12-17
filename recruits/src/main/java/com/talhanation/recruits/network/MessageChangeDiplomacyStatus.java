@@ -35,7 +35,7 @@ public class MessageChangeDiplomacyStatus implements Message<MessageChangeDiplom
     public void executeServerSide(IPayloadContext context){
         RecruitsDiplomacyManager.DiplomacyStatus status = RecruitsDiplomacyManager.DiplomacyStatus.fromByte(this.status);
 
-        FactionEvents.recruitsDiplomacyManager.setRelation(ownTeam, otherTeam, status, (ServerLevel) ((ServerPlayer) context.player()).getCommandSenderWorld());
+        FactionEvents.recruitsDiplomacyManager.setRelation(ownTeam, otherTeam, status, (ServerLevel) ((ServerPlayer) context.player()).level());
 
     }
     public MessageChangeDiplomacyStatus fromBytes(RegistryFriendlyByteBuf buf) {

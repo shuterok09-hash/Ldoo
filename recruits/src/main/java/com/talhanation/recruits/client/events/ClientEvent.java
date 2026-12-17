@@ -1,6 +1,8 @@
 package com.talhanation.recruits.client.events;
 
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.models.RecruitVillagerModel;
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;

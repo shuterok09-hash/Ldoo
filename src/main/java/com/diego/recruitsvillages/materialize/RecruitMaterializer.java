@@ -6,6 +6,8 @@ package com.diego.recruitsvillages.materialize;
 
 
 
+
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.registries.BuiltInRegistries;

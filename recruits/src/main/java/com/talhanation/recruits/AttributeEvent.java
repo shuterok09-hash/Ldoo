@@ -1,5 +1,7 @@
 package com.talhanation.recruits;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.entities.*;
 import com.talhanation.recruits.init.ModEntityTypes;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;

@@ -62,7 +62,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
         ServerLevel serverLevel = player.level();
-        VillagerNobleEntity villagerNoble = player.getCommandSenderWorld().getEntitiesOfClass(
+        VillagerNobleEntity villagerNoble = player.level().getEntitiesOfClass(
                 VillagerNobleEntity.class,
                 player.getBoundingBox().inflate(32.0D),
                 noble -> noble.getUUID().equals(this.nobleUUID) && noble.isAlive()
@@ -76,7 +76,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
         RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
 
         if(this.needsVillager){
-            player.getCommandSenderWorld().getEntitiesOfClass(
+            player.level().getEntitiesOfClass(
                     Villager.class,
                     player.getBoundingBox().inflate(32.0D),
                     villager -> villager.getUUID().equals(this.villagerUUID) && villager.isAlive()

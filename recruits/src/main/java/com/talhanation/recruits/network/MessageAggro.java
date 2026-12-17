@@ -51,7 +51,7 @@ public class MessageAggro implements Message<MessageAggro> {
         }
 
 
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(boundBoxInflateModifier)
         ).forEach((recruit) -> {

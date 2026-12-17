@@ -56,7 +56,7 @@ public class RecruitsTeamSaveData extends SavedData {
             for (int j = 0; j < requests.size(); ++j) {
                 faction.getJoinRequests().add(requests.getStringOr(j, ""));
             }
-            faction.setUnitColor(nbt.getByte("Color").orElse((byte) 0));
+            faction.setUnitColor(nbt.getByte("Color"));
             faction.setTeamColor(nbt.getIntOr("TeamColor", 0));
             faction.setMaxNPCsPerPlayer(nbt.getIntOr("maxNpcsPerPlayer", 0));
             loadedTeams.put(faction.getStringID(), faction);

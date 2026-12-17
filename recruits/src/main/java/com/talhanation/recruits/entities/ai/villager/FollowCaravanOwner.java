@@ -33,7 +33,7 @@ public class FollowCaravanOwner extends Goal {
 
     @Nullable
     private RecruitEntity getPatrolOwner() {
-        List<RecruitEntity> recruits = villager.getCommandSenderWorld().getEntitiesOfClass(
+        List<RecruitEntity> recruits = villager.level().getEntitiesOfClass(
                 RecruitEntity.class,
                 villager.getBoundingBox().inflate(16D),
                 (recruit) -> recruit.getUUID().equals(uuid)

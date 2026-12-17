@@ -30,7 +30,7 @@ public class MessageAnswerMessenger implements Message<MessageAnswerMessenger> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = ((ServerPlayer) context.player());
-        List<MessengerEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).getCommandSenderWorld().getEntitiesOfClass(
+        List<MessengerEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(
                 MessengerEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(16D)
         );

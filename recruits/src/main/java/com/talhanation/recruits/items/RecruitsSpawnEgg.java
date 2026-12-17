@@ -89,8 +89,8 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         if (nbt.contains("Team")) {
             String s = nbt.getStringOr("Team", "");
 
-            PlayerTeam playerteam = recruit.getCommandSenderWorld().getScoreboard().getPlayerTeam(s);
-            boolean flag = playerteam != null && recruit.getCommandSenderWorld().getScoreboard().addPlayerToTeam(recruit.getStringUUID(), playerteam);
+            PlayerTeam playerteam = recruit.level().getScoreboard().getPlayerTeam(s);
+            boolean flag = playerteam != null && recruit.level().getScoreboard().addPlayerToTeam(recruit.getStringUUID(), playerteam);
 
             if (!flag) {
                 Main.LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", (Object)s);
@@ -212,7 +212,7 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         recruit.setPos(pos.getX() + 0.5, pos.getY() + 1 , pos.getZ() + 0.5);
 
         if(recruit.getGroup() != null){
-            RecruitEvents.recruitsGroupsManager.addMember(recruit.getGroup(), recruit.getUUID(), (ServerLevel) recruit.getCommandSenderWorld());
+            RecruitEvents.recruitsGroupsManager.addMember(recruit.getGroup(), recruit.getUUID(), (ServerLevel) recruit.level());
         }
     }
 }

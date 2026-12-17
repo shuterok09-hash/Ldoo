@@ -45,7 +45,7 @@ public class MessageMountEntityGui implements Message<MessageMountEntityGui> {
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
 
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(32.0D),
                 v -> v.getUUID().equals(this.recruit) && v.isAlive()
@@ -57,7 +57,7 @@ public class MessageMountEntityGui implements Message<MessageMountEntityGui> {
         if (this.back && recruit.getMountUUID() != null) {
             recruit.shouldMount(true, recruit.getMountUUID());
         } else if (recruit.getVehicle() == null) {
-            List<Entity> list = recruit.getCommandSenderWorld().getEntitiesOfClass(
+            List<Entity> list = recruit.level().getEntitiesOfClass(
                     Entity.class,
                     recruit.getBoundingBox().inflate(8),
                     (mount) -> recruit.canMountEntity(mount)

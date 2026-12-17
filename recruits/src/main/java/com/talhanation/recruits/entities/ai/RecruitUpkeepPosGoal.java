@@ -59,10 +59,10 @@ public class RecruitUpkeepPosGoal extends Goal {
         this.chestPos = recruit.getUpkeepPos();
 
         if(chestPos != null) {
-            BlockEntity entity = recruit.getCommandSenderWorld().getBlockEntity(chestPos);
-            BlockState blockState = recruit.getCommandSenderWorld().getBlockState(chestPos);
+            BlockEntity entity = recruit.level().getBlockEntity(chestPos);
+            BlockState blockState = recruit.level().getBlockState(chestPos);
             if (blockState.getBlock() instanceof ChestBlock chestBlock) {
-                this.container = ChestBlock.getContainer(chestBlock, blockState, recruit.getCommandSenderWorld(), chestPos, false);
+                this.container = ChestBlock.getContainer(chestBlock, blockState, recruit.level(), chestPos, false);
             } else if (entity instanceof Container containerEntity) {
                 this.container = containerEntity;
             } else {
@@ -202,7 +202,7 @@ public class RecruitUpkeepPosGoal extends Goal {
                 for (int y = -range; y < range; y++) {
                     for (int z = -range; z < range; z++) {
                         chestPos = recruit.getUpkeepPos().offset(x, y, z);
-                        BlockEntity block = recruit.getCommandSenderWorld().getBlockEntity(chestPos);
+                        BlockEntity block = recruit.level().getBlockEntity(chestPos);
                         if (block instanceof Container blockContainer){
                             if(isFoodInContainer(blockContainer)) return chestPos;
                             else list.add(chestPos);
@@ -247,11 +247,11 @@ public class RecruitUpkeepPosGoal extends Goal {
 
     public void interactChest(Container container, boolean open) {
         if(this.chestPos != null && (container instanceof CompoundContainer || container instanceof ChestBlockEntity)){
-            BlockState state = this.recruit.getCommandSenderWorld().getBlockState(this.chestPos);
+            BlockState state = this.recruit.level().getBlockState(this.chestPos);
             Block block = state.getBlock();
             boolean isOpened = false;
             CompoundTag compoundTag = new CompoundTag();
-            if(recruit.getCommandSenderWorld().getBlockEntity(chestPos) instanceof ChestBlockEntity chestBlockEntity){
+            if(recruit.level().getBlockEntity(chestPos) instanceof ChestBlockEntity chestBlockEntity){
                 compoundTag = chestBlockEntity.getPersistentData();
                 if(compoundTag.contains("isOpened"))
                     isOpened = compoundTag.getBooleanOr("isOpened", false);
@@ -261,20 +261,20 @@ public class RecruitUpkeepPosGoal extends Goal {
 
             if (open) {
                 if(!isOpened){
-                    this.recruit.getCommandSenderWorld().blockEvent(this.chestPos, block, 1, 1);
-                    this.recruit.getCommandSenderWorld().playSound(null, chestPos, SoundEvents.CHEST_OPEN, recruit.getSoundSource(), 0.7F, 0.8F + 0.4F * recruit.getRandom().nextFloat());
+                    this.recruit.level().blockEvent(this.chestPos, block, 1, 1);
+                    this.recruit.level().playSound(null, chestPos, SoundEvents.CHEST_OPEN, recruit.getSoundSource(), 0.7F, 0.8F + 0.4F * recruit.getRandom().nextFloat());
                     compoundTag.putBoolean("isOpened", true);
                 }
             }
             else {
                 if(isOpened){
-                    this.recruit.getCommandSenderWorld().blockEvent(this.chestPos, block, 1, 0);
-                    this.recruit.getCommandSenderWorld().playSound(null, chestPos, SoundEvents.CHEST_CLOSE, recruit.getSoundSource(), 0.7F, 0.8F + 0.4F * recruit.getRandom().nextFloat());
+                    this.recruit.level().blockEvent(this.chestPos, block, 1, 0);
+                    this.recruit.level().playSound(null, chestPos, SoundEvents.CHEST_CLOSE, recruit.getSoundSource(), 0.7F, 0.8F + 0.4F * recruit.getRandom().nextFloat());
                     compoundTag.putBoolean("isOpened", false);
                 }
 
             }
-            this.recruit.getCommandSenderWorld().gameEvent(this.recruit, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, chestPos);
+            this.recruit.level().gameEvent(this.recruit, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, chestPos);
         }
     }
 

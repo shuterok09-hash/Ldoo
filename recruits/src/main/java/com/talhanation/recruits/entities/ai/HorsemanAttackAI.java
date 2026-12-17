@@ -123,9 +123,9 @@ public class HorsemanAttackAI extends Goal {
     }
 
     private void removeLeaves() {
-        BlockState state = this.horseman.getCommandSenderWorld().getBlockState(horseman.getOnPos().above(1));
+        BlockState state = this.horseman.level().getBlockState(horseman.getOnPos().above(1));
         if (state.getBlock() instanceof LeavesBlock)
-            this.horseman.getCommandSenderWorld().destroyBlock(horseman.getOnPos().above(1), true);
+            this.horseman.level().destroyBlock(horseman.getOnPos().above(1), true);
     }
 
     private boolean isStuck() {
@@ -133,12 +133,12 @@ public class HorsemanAttackAI extends Goal {
     }
 
     private boolean isFreeSpotAbove(BlockPos pos) {
-        BlockState state = this.horseman.getCommandSenderWorld().getBlockState(pos.above(1));
+        BlockState state = this.horseman.level().getBlockState(pos.above(1));
         return state.isAir();
     }
 
     private void knockback() {
-        horseman.getCommandSenderWorld().getEntitiesOfClass(
+        horseman.level().getEntitiesOfClass(
                 LivingEntity.class,
                 horseman.getBoundingBox().inflate(8D),
                 (entity) -> horseman.distanceToSqr(entity) < 3.75F && horseman.canAttack(entity) && !entity.equals(horseman) && entity.getVehicle() == null

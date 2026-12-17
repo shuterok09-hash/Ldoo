@@ -36,7 +36,7 @@ public class MessageApplyNoGroup implements Message<MessageApplyNoGroup> {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
         List<AbstractRecruitEntity> recruitList = new ArrayList<>();
 
-        ServerLevel serverLevel = (ServerLevel) player.getCommandSenderWorld();
+        ServerLevel serverLevel = (ServerLevel) player.level();
 
         for(Entity entity : serverLevel.getEntities().getAll()){
             if(entity instanceof AbstractRecruitEntity recruit && recruit.getGroup() != null && recruit.getGroup().equals(groupID))

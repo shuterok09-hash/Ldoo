@@ -37,15 +37,15 @@ public class VillagerBecomeNobleGoal extends Goal {
     @Override
     public void tick() {
         super.tick();
-        if(this.villager.getCommandSenderWorld().isClientSide()) return;
+        if(this.villager.level().isClientSide()) return;
         if(timer > 0) timer--;
     }
 
     @Override
     public void stop() {
         super.stop();
-        if(this.villager.getCommandSenderWorld().isClientSide()) return;
-        List<LivingEntity> list = this.villager.getCommandSenderWorld().getEntitiesOfClass(LivingEntity.class, this.villager.getBoundingBox().inflate(100))
+        if(this.villager.level().isClientSide()) return;
+        List<LivingEntity> list = this.villager.level().getEntitiesOfClass(LivingEntity.class, this.villager.getBoundingBox().inflate(100))
                 .stream()
                 .toList();
 

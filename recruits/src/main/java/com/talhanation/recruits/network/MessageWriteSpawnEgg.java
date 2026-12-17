@@ -44,7 +44,7 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        player.getCommandSenderWorld().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(64.0D),
+        player.level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(64.0D),
                 (recruit) -> recruit.getUUID().equals(this.recruit)
         ).forEach((recruitEntity) -> {
             EntityType<?> type = recruitEntity.getType();

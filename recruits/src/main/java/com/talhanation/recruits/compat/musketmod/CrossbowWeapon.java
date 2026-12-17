@@ -57,7 +57,7 @@ public class CrossbowWeapon implements IWeapon {
     public AbstractArrow getProjectileArrow(LivingEntity shooter) {
         // 1.21: passing the weapon lets the arrow pick up the piercing level of the crossbow (formerly set manually below).
         ItemStack weapon = shooter.getMainHandItem();
-        return new Arrow(shooter.getCommandSenderWorld(), shooter, new ItemStack(net.minecraft.world.item.Items.ARROW), weapon.isEmpty() ? null : weapon);
+        return new Arrow(shooter.level(), shooter, new ItemStack(net.minecraft.world.item.Items.ARROW), weapon.isEmpty() ? null : weapon);
     }
 
     public boolean isLoaded(ItemStack itemStack) {
@@ -142,7 +142,7 @@ public class CrossbowWeapon implements IWeapon {
         this.shootArrow(shooter, projectileEntity, x, y, z);
 
         shooter.playSound(this.getShootSound(), 1.0F, 1.0F / (shooter.getRandom().nextFloat() * 0.4F + 0.8F));
-        shooter.getCommandSenderWorld().addFreshEntity(projectileEntity);
+        shooter.level().addFreshEntity(projectileEntity);
 
         if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get()){
             shooter.consumeArrow();

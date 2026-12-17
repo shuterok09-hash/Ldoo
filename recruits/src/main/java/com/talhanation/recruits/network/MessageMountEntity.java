@@ -41,7 +41,7 @@ public class MessageMountEntity implements Message<MessageMountEntity> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        List<Entity> entityList = player.getCommandSenderWorld().getEntitiesOfClass(
+        List<Entity> entityList = player.level().getEntitiesOfClass(
                 Entity.class,
                 player.getBoundingBox().inflate(100),
                 (mount) -> mount.getUUID().equals(target) && RecruitsServerConfig.MountWhiteList.get().contains(mount.getEncodeId())
@@ -50,7 +50,7 @@ public class MessageMountEntity implements Message<MessageMountEntity> {
         );
         if (entityList.isEmpty()) return;
 
-        player.getCommandSenderWorld().getEntitiesOfClass(
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100),
                 (recruit) -> recruit.isEffectedByCommand(uuid, group)

@@ -45,7 +45,7 @@ public class MessageDisbandGroup implements Message<MessageDisbandGroup> {
 
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
 
-        List<AbstractRecruitEntity> list = player.getCommandSenderWorld().getEntitiesOfClass(
+        List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100D)
         );
