@@ -62,6 +62,7 @@ for path in ROOT.rglob("*.java"):
 for path in ROOT.rglob("*.java"):
     source = path.read_text(encoding="utf-8")
     converted = source.replace("ResourceLocation", "Identifier")
+    converted = converted.replace("ForgeRegistries", "NeoForgeRegistries")
     converted = re.sub(r"\bnew Identifier\(([^,()]+),\s*([^()]+)\)",
                        r"Identifier.fromNamespaceAndPath(\1, \2)", converted)
     converted = re.sub(r"\bnew Identifier\(([^()]+)\)",
