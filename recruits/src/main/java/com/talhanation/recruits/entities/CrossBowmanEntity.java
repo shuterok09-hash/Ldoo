@@ -53,7 +53,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     }
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
 
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -150,7 +150,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
 
     @Override
     public boolean canHoldItem(ItemStack itemStack){
-        return !(itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof ShieldItem) || itemStack.getItem() instanceof CrossbowItem;
+        return !(itemStack.is(ItemTags.SWORDS) || itemStack.getItem() instanceof ShieldItem) || itemStack.getItem() instanceof CrossbowItem;
     }
     public void performRangedAttack(@NotNull LivingEntity target, float v) {
 
