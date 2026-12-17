@@ -355,7 +355,7 @@ public final class RecruitsFactionBridge {
         CompoundTag layer = new CompoundTag();
         layer.putInt("Color", color.getId());
         layer.putString("Pattern", hashname);
-        patterns.add((Object)layer);
+        patterns.add(layer);
         return color;
     }
 

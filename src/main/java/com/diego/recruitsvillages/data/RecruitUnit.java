@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.data;
 
+
+import net.minecraft.core.UUIDUtil;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -149,7 +151,7 @@ public final class RecruitUnit {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putUUID("Id", this.id);
+        tag.putIntArray("Id", UUIDUtil.uuidToIntArray(this.id));
         tag.putString("Type", this.type);
         tag.putInt("Level", this.level);
         tag.putInt("ArmourTier", this.armourTier);
@@ -161,7 +163,7 @@ public final class RecruitUnit {
         tag.putInt("Party", this.party);
         tag.putInt("Xp", this.xp);
         if (this.bodyId != null) {
-            tag.putUUID("BodyId", this.bodyId);
+            tag.putIntArray("BodyId", UUIDUtil.uuidToIntArray(this.bodyId));
             if (this.bodyPos != null) {
                 tag.putInt("BodyX", this.bodyPos.getX());
                 tag.putInt("BodyY", this.bodyPos.getY());
@@ -173,25 +175,25 @@ public final class RecruitUnit {
 
     public static RecruitUnit fromNBT(CompoundTag tag) {
         RecruitUnit unit;
-        UUID id = tag.hasUUID("Id") ? tag.getUUID("Id") : UUID.randomUUID();
-        String type = tag.getString("Type");
-        int level = tag.getInt("Level");
+        UUID id = tag.getIntArray("Id").orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[0]).orElse(new int[4])) : UUID.randomUUID();
+        String type = tag.getStringOr("Type", "");
+        int level = tag.getIntOr("Level", 0);
         if (!tag.contains("ArmourTier")) {
-            int old = tag.getInt("GearTier");
+            int old = tag.getIntOr("GearTier", 0);
             unit = new RecruitUnit(id, type, level, Math.min(4, old), Math.max(1, Math.min(5, old)));
         } else {
-            unit = new RecruitUnit(id, type, level, tag.getInt("ArmourTier"), tag.getInt("WeaponTier"));
+            unit = new RecruitUnit(id, type, level, tag.getIntOr("ArmourTier", 0), tag.getIntOr("WeaponTier", 0));
         }
         if (tag.contains("Inventory")) {
-            unit.inventoryTag = tag.getCompound("Inventory");
+            unit.inventoryTag = tag.getCompoundOrEmpty("Inventory");
         }
-        unit.role = tag.getInt("Role");
-        unit.party = tag.contains("Party") ? tag.getInt("Party") : -1;
-        unit.xp = tag.getInt("Xp");
-        if (tag.hasUUID("BodyId")) {
-            unit.bodyId = tag.getUUID("BodyId");
+        unit.role = tag.getIntOr("Role", 0);
+        unit.party = tag.contains("Party") ? tag.getIntOr("Party", 0) : -1;
+        unit.xp = tag.getIntOr("Xp", 0);
+        if (tag.getIntArray("BodyId").orElse(new int[0]).isPresent()) {
+            unit.bodyId = UUIDUtil.uuidFromIntArray(tag.getIntArray("BodyId").orElse(new int[0]).orElse(new int[4]));
             if (tag.contains("BodyX")) {
-                unit.bodyPos = new BlockPos(tag.getInt("BodyX"), tag.getInt("BodyY"), tag.getInt("BodyZ"));
+                unit.bodyPos = new BlockPos(tag.getIntOr("BodyX", 0), tag.getIntOr("BodyY", 0), tag.getIntOr("BodyZ", 0));
             }
         }
         return unit;

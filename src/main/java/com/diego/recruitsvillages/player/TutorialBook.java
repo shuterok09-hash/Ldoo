@@ -42,7 +42,7 @@ public final class TutorialBook {
         }
         ServerPlayer player2 = (ServerPlayer)player;
         CompoundTag persisted = player2.getPersistentData().getCompound("PlayerPersisted");
-        if (persisted.getBoolean(GIVEN_FLAG)) {
+        if (persisted.getBooleanOr(GIVEN_FLAG, false)) {
             return;
         }
         persisted.putBoolean(GIVEN_FLAG, true);
@@ -64,9 +64,9 @@ public final class TutorialBook {
 
     private static void addLore(ItemStack stack, String ... lines) {
         CompoundTag display = stack.getOrCreateTagElement("display");
-        ListTag lore = display.getList("Lore", 8);
+        ListTag lore = display.getListOrEmpty("Lore");
         for (String line : lines) {
-            lore.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)line).withStyle(ChatFormatting.GRAY).withStyle(s -> s.withItalic(Boolean.valueOf(false))))));
+            lore.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)line).withStyle(ChatFormatting.GRAY).withStyle(s -> s.withItalic(Boolean.valueOf(false))))));
         }
         display.put("Lore", (Tag)lore);
     }

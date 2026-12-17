@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.data;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.diego.recruitsvillages.data.RecruitUnit;
 import com.diego.recruitsvillages.data.StructureSlot;
 import java.util.ArrayList;
@@ -282,18 +284,18 @@ public final class FactionData {
             CompoundTag entry = new CompoundTag();
             entry.putString("Item", e.getKey());
             entry.putInt("Count", e.getValue().intValue());
-            list.add((Object)entry);
+            list.add(entry);
         }
         return list;
     }
 
     private static void readStock(CompoundTag tag, String key, Map<String, Integer> into) {
-        ListTag list = tag.getList(key, 10);
+        ListTag list = tag.getListOrEmpty(key);
         for (int i = 0; i < list.size(); ++i) {
-            CompoundTag entry = list.getCompound(i);
-            int count = entry.getInt("Count");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            int count = entry.getIntOr("Count", 0);
             if (count <= 0) continue;
-            into.put(entry.getString("Item"), count);
+            into.put(entry.getStringOr("Item", ""), count);
         }
     }
 
@@ -429,7 +431,7 @@ public final class FactionData {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putUUID("Id", this.id);
+        tag.putIntArray("Id", UUIDUtil.uuidToIntArray(this.id));
         tag.putString("Name", this.name);
         tag.putString("StringID", this.stringID);
         tag.putString("TrimPattern", this.trimPattern);
@@ -437,13 +439,13 @@ public final class FactionData {
             tag.put("Banner", (Tag)this.bannerData);
         }
         if (this.leaderRef != null) {
-            tag.putUUID("LeaderRef", this.leaderRef);
+            tag.putIntArray("LeaderRef", UUIDUtil.uuidToIntArray(this.leaderRef));
         }
         if (this.capitalId != null) {
-            tag.putUUID("CapitalId", this.capitalId);
+            tag.putIntArray("CapitalId", UUIDUtil.uuidToIntArray(this.capitalId));
         }
         if (this.ownerUuid != null) {
-            tag.putUUID("OwnerUuid", this.ownerUuid);
+            tag.putIntArray("OwnerUuid", UUIDUtil.uuidToIntArray(this.ownerUuid));
         }
         if (this.ledgerPos != null) {
             tag.putInt("LedgerX", this.ledgerPos.getX());
@@ -457,16 +459,16 @@ public final class FactionData {
         ListTag bodies = new ListTag();
         for (Map.Entry<UUID, BlockPos> entry : this.civilianBodies.entrySet()) {
             CompoundTag compoundTag = new CompoundTag();
-            compoundTag.putUUID("Id", entry.getKey());
+            compoundTag.putIntArray("Id", UUIDUtil.uuidToIntArray(entry.getKey()));
             compoundTag.putInt("X", entry.getValue().getX());
             compoundTag.putInt("Y", entry.getValue().getY());
             compoundTag.putInt("Z", entry.getValue().getZ());
-            bodies.add((Object)compoundTag);
+            bodies.add(compoundTag);
         }
         tag.put("CivilianBodies", (Tag)bodies);
         ListTag rosterTag = new ListTag();
         for (RecruitUnit recruitUnit : this.roster) {
-            rosterTag.add((Object)recruitUnit.toNBT());
+            rosterTag.add(recruitUnit.toNBT());
         }
         tag.put("Roster", (Tag)rosterTag);
         tag.putInt("Emeralds", this.emeralds);
@@ -479,12 +481,12 @@ public final class FactionData {
             CompoundTag entry2 = new CompoundTag();
             entry2.putString("Item", entry.getKey());
             entry2.putInt("Count", entry.getValue().intValue());
-            listTag.add((Object)entry2);
+            listTag.add(entry2);
         }
         tag.put("PendingFood", (Tag)listTag);
         ListTag listTag2 = new ListTag();
         for (StructureSlot s : this.structures) {
-            listTag2.add((Object)s.toNBT());
+            listTag2.add(s.toNBT());
         }
         tag.put("Structures", (Tag)listTag2);
         tag.putInt("CivilianProgress", this.civilianProgress);
@@ -505,74 +507,74 @@ public final class FactionData {
     }
 
     public static FactionData fromNBT(CompoundTag tag) {
-        FactionData f = new FactionData(tag.getUUID("Id"), tag.getString("Name"));
-        f.stringID = tag.getString("StringID");
-        f.trimPattern = tag.getString("TrimPattern");
+        FactionData f = new FactionData(UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[0]).orElse(new int[4])), tag.getStringOr("Name", ""));
+        f.stringID = tag.getStringOr("StringID", "");
+        f.trimPattern = tag.getStringOr("TrimPattern", "");
         if (tag.contains("Banner")) {
-            f.bannerData = tag.getCompound("Banner");
+            f.bannerData = tag.getCompoundOrEmpty("Banner");
         }
-        if (tag.hasUUID("LeaderRef")) {
-            f.leaderRef = tag.getUUID("LeaderRef");
+        if (tag.getIntArray("LeaderRef").orElse(new int[0]).isPresent()) {
+            f.leaderRef = UUIDUtil.uuidFromIntArray(tag.getIntArray("LeaderRef").orElse(new int[0]).orElse(new int[4]));
         }
-        if (tag.hasUUID("CapitalId")) {
-            f.capitalId = tag.getUUID("CapitalId");
+        if (tag.getIntArray("CapitalId").orElse(new int[0]).isPresent()) {
+            f.capitalId = UUIDUtil.uuidFromIntArray(tag.getIntArray("CapitalId").orElse(new int[0]).orElse(new int[4]));
         }
-        if (tag.hasUUID("OwnerUuid")) {
-            f.ownerUuid = tag.getUUID("OwnerUuid");
+        if (tag.getIntArray("OwnerUuid").orElse(new int[0]).isPresent()) {
+            f.ownerUuid = UUIDUtil.uuidFromIntArray(tag.getIntArray("OwnerUuid").orElse(new int[0]).orElse(new int[4]));
         }
         if (tag.contains("LedgerX")) {
-            f.ledgerPos = new BlockPos(tag.getInt("LedgerX"), tag.getInt("LedgerY"), tag.getInt("LedgerZ"));
+            f.ledgerPos = new BlockPos(tag.getIntOr("LedgerX", 0), tag.getIntOr("LedgerY", 0), tag.getIntOr("LedgerZ", 0));
         }
-        f.centerPos = new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
-        f.civilianCount = tag.getInt("Civilians");
-        ListTag savedBodies = tag.getList("CivilianBodies", 10);
+        f.centerPos = new BlockPos(tag.getIntOr("CenterX", 0), tag.getIntOr("CenterY", 0), tag.getIntOr("CenterZ", 0));
+        f.civilianCount = tag.getIntOr("Civilians", 0);
+        ListTag savedBodies = tag.getListOrEmpty("CivilianBodies");
         for (int i = 0; i < savedBodies.size(); ++i) {
-            CompoundTag b = savedBodies.getCompound(i);
-            if (!b.hasUUID("Id")) continue;
-            f.civilianBodies.put(b.getUUID("Id"), new BlockPos(b.getInt("X"), b.getInt("Y"), b.getInt("Z")));
+            CompoundTag b = savedBodies.getCompoundOrEmpty(i);
+            if (!b.getIntArray("Id").orElse(new int[0]).isPresent()) continue;
+            f.civilianBodies.put(UUIDUtil.uuidFromIntArray(b.getIntArray("Id").orElse(new int[0]).orElse(new int[4])), new BlockPos(b.getIntOr("X", 0), b.getIntOr("Y", 0), b.getIntOr("Z", 0)));
         }
-        f.foodStepProgress = tag.getInt("FoodStepProgress");
-        f.taxStepProgress = tag.getInt("TaxStepProgress");
-        f.mineStepProgress = tag.getInt("MineStepProgress");
-        f.simStep = tag.getInt("SimStep");
-        f.populationStepProgress = tag.getInt("PopulationStepProgress");
-        ListTag rosterTag = tag.getList("Roster", 10);
+        f.foodStepProgress = tag.getIntOr("FoodStepProgress", 0);
+        f.taxStepProgress = tag.getIntOr("TaxStepProgress", 0);
+        f.mineStepProgress = tag.getIntOr("MineStepProgress", 0);
+        f.simStep = tag.getIntOr("SimStep", 0);
+        f.populationStepProgress = tag.getIntOr("PopulationStepProgress", 0);
+        ListTag rosterTag = tag.getListOrEmpty("Roster");
         for (int i = 0; i < rosterTag.size(); ++i) {
-            f.roster.add(RecruitUnit.fromNBT(rosterTag.getCompound(i)));
+            f.roster.add(RecruitUnit.fromNBT(rosterTag.getCompoundOrEmpty(i)));
         }
-        f.emeralds = tag.getInt("Emeralds");
-        f.food = tag.getInt("Food");
+        f.emeralds = tag.getIntOr("Emeralds", 0);
+        f.food = tag.getIntOr("Food", 0);
         FactionData.readStock(tag, "ArmourStock", f.armourStock);
         FactionData.readStock(tag, "WeaponStock", f.weaponStock);
         FactionData.readStock(tag, "SplitCycle", f.splitCycle);
         if (tag.contains("Leather")) {
-            f.addLeather(tag.getInt("Leather"));
+            f.addLeather(tag.getIntOr("Leather", 0));
         }
-        ListTag pendingTag = tag.getList("PendingFood", 10);
+        ListTag pendingTag = tag.getListOrEmpty("PendingFood");
         for (int i = 0; i < pendingTag.size(); ++i) {
-            CompoundTag entry = pendingTag.getCompound(i);
-            f.addPendingFood(entry.getString("Item"), entry.getInt("Count"));
+            CompoundTag entry = pendingTag.getCompoundOrEmpty(i);
+            f.addPendingFood(entry.getStringOr("Item", ""), entry.getIntOr("Count", 0));
         }
-        ListTag structTag = tag.getList("Structures", 10);
+        ListTag structTag = tag.getListOrEmpty("Structures");
         for (int i = 0; i < structTag.size(); ++i) {
-            f.structures.add(StructureSlot.fromNBT(structTag.getCompound(i)));
+            f.structures.add(StructureSlot.fromNBT(structTag.getCompoundOrEmpty(i)));
         }
-        f.houseLimit = tag.contains("HouseLimit") ? tag.getInt("HouseLimit") : -1;
-        f.constructedBuildings = tag.getInt("ConstructedBuildings");
+        f.houseLimit = tag.contains("HouseLimit") ? tag.getIntOr("HouseLimit", 0) : -1;
+        f.constructedBuildings = tag.getIntOr("ConstructedBuildings", 0);
         if (tag.contains("WarStage")) {
             try {
-                f.warStage = WarStage.valueOf(tag.getString("WarStage"));
+                f.warStage = WarStage.valueOf(tag.getStringOr("WarStage", ""));
             }
             catch (IllegalArgumentException illegalArgumentException) {
                 // empty catch block
             }
         }
-        f.civilianProgress = tag.getInt("CivilianProgress");
-        f.recruitProgress = tag.getInt("RecruitProgress");
-        f.structureProgress = tag.getInt("StructureProgress");
-        f.levelUpProgress = tag.getInt("LevelUpProgress");
-        f.plotPrepared = tag.getBoolean("PlotPrepared");
-        f.terrainFit = tag.getBoolean("TerrainFit");
+        f.civilianProgress = tag.getIntOr("CivilianProgress", 0);
+        f.recruitProgress = tag.getIntOr("RecruitProgress", 0);
+        f.structureProgress = tag.getIntOr("StructureProgress", 0);
+        f.levelUpProgress = tag.getIntOr("LevelUpProgress", 0);
+        f.plotPrepared = tag.getBooleanOr("PlotPrepared", false);
+        f.terrainFit = tag.getBooleanOr("TerrainFit", false);
         return f;
     }
 

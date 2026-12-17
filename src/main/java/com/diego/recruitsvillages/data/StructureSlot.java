@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.data;
 
+
+import net.minecraft.core.UUIDUtil;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -295,7 +297,7 @@ public final class StructureSlot {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putUUID("Id", this.id);
+        tag.putIntArray("Id", UUIDUtil.uuidToIntArray(this.id));
         tag.putString("Type", this.type);
         tag.putInt("BuildProgress", this.buildProgress);
         tag.putBoolean("Built", this.built);
@@ -312,7 +314,7 @@ public final class StructureSlot {
         }
         tag.putBoolean("WorkerAssigned", this.workerAssigned);
         if (this.workerEntityId != null) {
-            tag.putUUID("WorkerEntityId", this.workerEntityId);
+            tag.putIntArray("WorkerEntityId", UUIDUtil.uuidToIntArray(this.workerEntityId));
         }
         tag.putDouble("WorkerXp", this.workerXp);
         if (this.hasFacing()) {
@@ -336,41 +338,41 @@ public final class StructureSlot {
             tag.putInt("SmithTier", this.smithTier);
             tag.putString("SmithFor", this.smithFor);
             if (this.smithRecipient != null) {
-                tag.putUUID("SmithRecipient", this.smithRecipient);
+                tag.putIntArray("SmithRecipient", UUIDUtil.uuidToIntArray(this.smithRecipient));
             }
         }
         return tag;
     }
 
     public static StructureSlot fromNBT(CompoundTag tag) {
-        StructureSlot slot = new StructureSlot(tag.getString("Type"), tag.getInt("BuildProgress"), tag.getBoolean("Built"));
-        if (tag.hasUUID("Id")) {
-            slot.id = tag.getUUID("Id");
+        StructureSlot slot = new StructureSlot(tag.getStringOr("Type", ""), tag.getIntOr("BuildProgress", 0), tag.getBooleanOr("Built", false));
+        if (tag.getIntArray("Id").orElse(new int[0]).isPresent()) {
+            slot.id = UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[0]).orElse(new int[4]));
         }
-        slot.constructionPaid = tag.contains("ConstructionPaid") ? tag.getBoolean("ConstructionPaid") : slot.built;
-        slot.landCost = tag.getInt("LandCost");
-        slot.placed = tag.getBoolean("Placed");
-        slot.pendingSteps = tag.getInt("PendingSteps");
+        slot.constructionPaid = tag.contains("ConstructionPaid") ? tag.getBooleanOr("ConstructionPaid", false) : slot.built;
+        slot.landCost = tag.getIntOr("LandCost", 0);
+        slot.placed = tag.getBooleanOr("Placed", false);
+        slot.pendingSteps = tag.getIntOr("PendingSteps", 0);
         if (tag.contains("PlacedY")) {
-            slot.placedX = tag.getInt("PlacedX");
-            slot.placedY = tag.getInt("PlacedY");
-            slot.placedZ = tag.getInt("PlacedZ");
+            slot.placedX = tag.getIntOr("PlacedX", 0);
+            slot.placedY = tag.getIntOr("PlacedY", 0);
+            slot.placedZ = tag.getIntOr("PlacedZ", 0);
         }
-        slot.workerAssigned = tag.getBoolean("WorkerAssigned");
-        slot.workerEntityId = tag.hasUUID("WorkerEntityId") ? tag.getUUID("WorkerEntityId") : null;
-        slot.workerXp = tag.getDouble("WorkerXp");
-        slot.facing = tag.contains("Facing") ? tag.getInt("Facing") : -1;
-        slot.variant = tag.contains("Variant") ? tag.getInt("Variant") : -1;
-        slot.tier = tag.getInt("Tier");
-        slot.upgradeProgress = tag.contains("UpgradeProgress") ? tag.getInt("UpgradeProgress") : -1;
-        slot.upgradePaid = tag.getBoolean("UpgradePaid");
-        slot.smithTicks = tag.getInt("SmithTicks");
-        slot.smithStepTicks = tag.getInt("SmithStepTicks");
-        slot.smithActive = tag.getBoolean("SmithActive");
-        slot.smithMaterial = tag.contains("SmithMaterial") ? tag.getString("SmithMaterial") : (slot.smithActive ? "minecraft:leather" : "");
-        slot.smithTier = tag.getInt("SmithTier");
-        slot.smithFor = tag.getString("SmithFor");
-        slot.smithRecipient = tag.hasUUID("SmithRecipient") ? tag.getUUID("SmithRecipient") : null;
+        slot.workerAssigned = tag.getBooleanOr("WorkerAssigned", false);
+        slot.workerEntityId = tag.getIntArray("WorkerEntityId").orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("WorkerEntityId").orElse(new int[0]).orElse(new int[4])) : null;
+        slot.workerXp = tag.getDoubleOr("WorkerXp", 0.0);
+        slot.facing = tag.contains("Facing") ? tag.getIntOr("Facing", 0) : -1;
+        slot.variant = tag.contains("Variant") ? tag.getIntOr("Variant", 0) : -1;
+        slot.tier = tag.getIntOr("Tier", 0);
+        slot.upgradeProgress = tag.contains("UpgradeProgress") ? tag.getIntOr("UpgradeProgress", 0) : -1;
+        slot.upgradePaid = tag.getBooleanOr("UpgradePaid", false);
+        slot.smithTicks = tag.getIntOr("SmithTicks", 0);
+        slot.smithStepTicks = tag.getIntOr("SmithStepTicks", 0);
+        slot.smithActive = tag.getBooleanOr("SmithActive", false);
+        slot.smithMaterial = tag.contains("SmithMaterial") ? tag.getStringOr("SmithMaterial", "") : (slot.smithActive ? "minecraft:leather" : "");
+        slot.smithTier = tag.getIntOr("SmithTier", 0);
+        slot.smithFor = tag.getStringOr("SmithFor", "");
+        slot.smithRecipient = tag.getIntArray("SmithRecipient").orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("SmithRecipient").orElse(new int[0]).orElse(new int[4])) : null;
         return slot;
     }
 }

@@ -4,6 +4,8 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+import net.minecraft.core.UUIDUtil;
 import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -65,7 +67,7 @@ public final class FactionLedger {
         tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
         tag.putString("author", faction.getName());
         ListTag pages = new ListTag();
-        pages.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nRight-click this lectern to command your faction.")))));
+        pages.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nRight-click this lectern to command your faction.")))));
         tag.put("pages", (Tag)pages);
         tag.putBoolean("resolved", true);
         LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)pos, (BlockState)state, (ItemStack)book);
@@ -77,7 +79,7 @@ public final class FactionLedger {
             return null;
         }
         CompoundTag tag = stack.getTag();
-        return tag != null && tag.hasUUID(MARKER) ? tag.getUUID(MARKER) : null;
+        return tag != null && tag.getIntArray(MARKER).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[0]).orElse(new int[4])) : null;
     }
 
     @SubscribeEvent

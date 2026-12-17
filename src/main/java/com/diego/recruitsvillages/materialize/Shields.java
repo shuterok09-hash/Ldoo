@@ -71,16 +71,16 @@ public final class Shields {
         }
         CompoundTag arms = new CompoundTag();
         arms.putInt("Base", Shields.baseColour(banner).getId());
-        CompoundTag tag = banner.getCompound("tag");
+        CompoundTag tag = banner.getCompoundOrEmpty("tag");
         if (tag.contains("BlockEntityTag")) {
-            ListTag patterns = tag.getCompound("BlockEntityTag").getList("Patterns", 10);
+            ListTag patterns = tag.getCompoundOrEmpty("BlockEntityTag").getList("Patterns", 10);
             arms.put("Patterns", (Tag)patterns.copy());
         }
         shield.getOrCreateTag().put("BlockEntityTag", (Tag)arms);
     }
 
     public static DyeColor baseColour(CompoundTag banner) {
-        String id = banner.getString("id");
+        String id = banner.getStringOr("id", "");
         int slash = id.indexOf(58);
         String path = slash < 0 ? id : id.substring(slash + 1);
         String name = path.endsWith("_banner") ? path.substring(0, path.length() - "_banner".length()) : path;

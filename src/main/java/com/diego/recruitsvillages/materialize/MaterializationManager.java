@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.compat.MusketCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -78,10 +80,10 @@ public final class MaterializationManager {
     @Nullable
     private static UUID taggedUnitOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        if (!d.hasUUID(UNIT_FACTION_TAG) || !factionId.equals(d.getUUID(UNIT_FACTION_TAG))) {
+        if (!d.getIntArray(UNIT_FACTION_TAG).orElse(new int[0]).isPresent() || !factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_FACTION_TAG).orElse(new int[0]).orElse(new int[4])))) {
             return null;
         }
-        return d.hasUUID(UNIT_ID_TAG) ? d.getUUID(UNIT_ID_TAG) : null;
+        return d.getIntArray(UNIT_ID_TAG).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_ID_TAG).orElse(new int[0]).orElse(new int[4])) : null;
     }
 
     public static void tagVillager(Entity entity, UUID factionId) {
@@ -95,13 +97,13 @@ public final class MaterializationManager {
 
     private static boolean isTaggedVillagerOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        return d.hasUUID(VILLAGER_FACTION_TAG) && factionId.equals(d.getUUID(VILLAGER_FACTION_TAG));
+        return d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[0]).isPresent() && factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[0]).orElse(new int[4])));
     }
 
     @Nullable
     private static UUID workerSlotOf(Entity entity) {
         CompoundTag d = entity.getPersistentData();
-        return d.hasUUID(WORKER_SLOT_TAG) ? d.getUUID(WORKER_SLOT_TAG) : null;
+        return d.getIntArray(WORKER_SLOT_TAG).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(WORKER_SLOT_TAG).orElse(new int[0]).orElse(new int[4])) : null;
     }
 
     public static AABB villageBox(FactionData faction) {

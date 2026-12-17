@@ -199,7 +199,7 @@ public final class RecruitMaterializer {
             CompoundTag slot = new CompoundTag();
             slot.putByte("Slot", (byte)i);
             stack.save(slot);
-            items.add((Object)slot);
+            items.add(slot);
         }
         CompoundTag tag = new CompoundTag();
         tag.put("Items", (Tag)items);
@@ -210,9 +210,9 @@ public final class RecruitMaterializer {
     private static void restoreState(AbstractRecruitEntity recruit, CompoundTag tag) {
         SimpleContainer inv = recruit.getInventory();
         inv.clearContent();
-        ListTag items = tag.getList("Items", 10);
+        ListTag items = tag.getListOrEmpty("Items");
         for (int i = 0; i < items.size(); ++i) {
-            CompoundTag slot = items.getCompound(i);
+            CompoundTag slot = items.getCompoundOrEmpty(i);
             int idx = slot.getByte("Slot") & 0xFF;
             if (idx >= inv.getContainerSize()) continue;
             inv.setItem(idx, ItemStack.of((CompoundTag)slot));
@@ -223,7 +223,7 @@ public final class RecruitMaterializer {
             recruit.setItemSlot(es, inv.getItem(idx));
         }
         recruit.onInventoryChanged();
-        recruit.setHunger(tag.getFloat("Hunger"));
+        recruit.setHunger(tag.getFloatOr("Hunger", 0.0f));
     }
 
     public static void forbidSleep(AbstractRecruitEntity recruit) {

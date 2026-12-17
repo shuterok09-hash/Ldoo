@@ -165,7 +165,7 @@ public final class TownHallLectern {
         tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
         tag.putString("author", "Village Steward");
         ListTag pages = new ListTag();
-        pages.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nThis lectern is the village terminal \u2014 right-click it to review the village.")))));
+        pages.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nThis lectern is the village terminal \u2014 right-click it to review the village.")))));
         tag.put("pages", (Tag)pages);
         tag.putBoolean("resolved", true);
         return book;

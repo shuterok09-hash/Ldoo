@@ -125,7 +125,7 @@ public final class WorkerMaterializer {
         while (added < 2 && !pool.isEmpty()) {
             MerchantOffer offer = ((VillagerTrades.ItemListing)pool.remove(random.nextInt(pool.size()))).getOffer((Entity)worker, random);
             if (offer == null) continue;
-            offers.add((Object)WorkerMaterializer.noProgress(offer));
+            offers.add(WorkerMaterializer.noProgress(offer));
             ++added;
         }
     }
