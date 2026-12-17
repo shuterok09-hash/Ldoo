@@ -13,7 +13,7 @@ import com.talhanation.recruits.util.FormationUtils;
 import com.talhanation.recruits.util.NPCArmy;
 import com.talhanation.recruits.util.RecruitCommanderUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -352,7 +352,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
 
     private void checkForPotentialEnemies() {
         if(!level().isClientSide()){
-            List<LivingEntity> targets = this.getCommandSenderWorld().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(100D)).stream()
+            List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(100D)).stream()
                     .filter((target) -> shouldAttack(target) && this.hasLineOfSight(target) && !target.isUnderWater())
                     .toList();
 
@@ -429,7 +429,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
         this.waitingTime = 0;
         RecruitCommanderUtil.setRecruitsClearTargets(army.getAllRecruitUnits());
 
-        Vec3 forward = this.position().normalize().vectorTo(this.currentWaypoint.getCenter().normalize());
+        Vec3 forward = this.position().normalize().vectorTo(Vec3.atCenterOf(this.currentWaypoint).normalize());
         FormationUtils.squareFormation(forward, army.getAllRecruitUnits(), this.position().normalize(), 1.25);
 
         RecruitCommanderUtil.setRecruitsShields(army.getAllRecruitUnits(),false);
@@ -441,7 +441,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     protected void moveToCurrentWaypoint() {
         if(this.tickCount % 20 == 0){
             this.getNavigation().moveTo(currentWaypoint.getX(), currentWaypoint.getY(), currentWaypoint.getZ(), PatrolSpeed.fromIndex(getPatrolSpeed()).toSpeed());
-            Vec3 forward = this.position().vectorTo(this.currentWaypoint.getCenter());
+            Vec3 forward = this.position().vectorTo(Vec3.atCenterOf(this.currentWaypoint));
 
             if(army != null){
                 FormationUtils.lineFormation(forward.normalize(), army.getAllRecruitUnits(), this.position(), 4, 1.75);
@@ -657,10 +657,10 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
      * surface block so ship navigation receives an accurate water level.
      */
     private BlockPos resolveServerY(BlockPos pos) {
-        net.minecraft.world.level.Level level = getCommandSenderWorld();
+        net.minecraft.world.level.Level level = level();
         int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
                 pos.getX(), pos.getZ()) - 1;
-        int y = Math.max(surfaceY, level.getMinBuildHeight());
+        int y = Math.max(surfaceY, level.getMinY());
         return new BlockPos(pos.getX(), y, pos.getZ());
     }
 
@@ -721,7 +721,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     }
 
     public ItemStack getItemStackToRender(BlockPos pos){
-        BlockState state = this.getCommandSenderWorld().getBlockState(pos);
+        BlockState state = this.level().getBlockState(pos);
         ItemStack itemStack;
         if (state.is(Blocks.WATER) || state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT)){
             if(this instanceof CaptainEntity){

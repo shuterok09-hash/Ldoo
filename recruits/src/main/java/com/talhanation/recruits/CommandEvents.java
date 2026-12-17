@@ -549,7 +549,7 @@ public class CommandEvents {
         List<UUID> result = new ArrayList<>();
         if (!persisted.contains(key)) return result;
 
-        ListTag list = persisted.getList(key).orElseGet(ListTag::new);
+        ListTag list = persisted.getList(key).orElseGet(ListTag::new).orElseGet(ListTag::new);
         for (Tag t : list) {
             CompoundTag tag = (CompoundTag) t;
             if (tag.getIntArray("UUID").isPresent()) {

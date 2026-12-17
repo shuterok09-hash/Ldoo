@@ -211,7 +211,7 @@ public class RecruitsGroup {
         }
 
         if (tag.contains("members")) {
-            ListTag uuidList = tag.getList("members").orElseGet(ListTag::new);
+            ListTag uuidList = tag.getList("members").orElseGet(ListTag::new).orElseGet(ListTag::new);
 
             for (Tag entry : uuidList) {
                 CompoundTag uuidTag = (CompoundTag) entry;
@@ -240,7 +240,7 @@ public class RecruitsGroup {
             return out;
         }
 
-        ListTag list = compound.getList("Groups").orElseGet(ListTag::new);
+        ListTag list = compound.getList("Groups").orElseGet(ListTag::new).orElseGet(ListTag::new);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
             out.add(RecruitsGroup.fromNBT(entry));
@@ -267,7 +267,7 @@ public class RecruitsGroup {
         if (compound == null || !compound.contains("UUIDs")) {
             return out;
         }
-        ListTag list = compound.getList("UUIDs").orElseGet(ListTag::new);
+        ListTag list = compound.getList("UUIDs").orElseGet(ListTag::new).orElseGet(ListTag::new);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
 
