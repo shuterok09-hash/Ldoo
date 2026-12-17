@@ -15,6 +15,11 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class AsyncGroundPathNavigation extends AsyncPathNavigation {
+    @Override
+    protected boolean canNavigateGround() {
+        return true;
+    }
+
     // petal start — Generator ist statisch/final: er enthält keinen Zustand und kann geteilt werden
     private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {
         NodeEvaluator nodeEvaluator = new WalkNodeEvaluator();
@@ -48,13 +53,13 @@ public class AsyncGroundPathNavigation extends AsyncPathNavigation {
     public Path createPath(BlockPos p_26475_, int p_26476_) {
         if (this.level.getBlockState(p_26475_).isAir()) {
             BlockPos blockpos;
-            for(blockpos = p_26475_.below(); blockpos.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockpos).isAir(); blockpos = blockpos.below()) {}
+            for(blockpos = p_26475_.below(); blockpos.getY() > this.level.getMinY() && this.level.getBlockState(blockpos).isAir(); blockpos = blockpos.below()) {}
 
-            if (blockpos.getY() > this.level.getMinBuildHeight()) {
+            if (blockpos.getY() > this.level.getMinY()) {
                 return super.createPath(blockpos.above(), p_26476_);
             }
 
-            while(blockpos.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos).isAir()) {
+            while(blockpos.getY() < this.level.getMaxY() && this.level.getBlockState(blockpos).isAir()) {
                 blockpos = blockpos.above();
             }
 
@@ -65,7 +70,7 @@ public class AsyncGroundPathNavigation extends AsyncPathNavigation {
             return super.createPath(p_26475_, p_26476_);
         } else {
             BlockPos blockpos1;
-            for(blockpos1 = p_26475_.above(); blockpos1.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos1).isSolid(); blockpos1 = blockpos1.above()) {
+            for(blockpos1 = p_26475_.above(); blockpos1.getY() < this.level.getMaxY() && this.level.getBlockState(blockpos1).isSolid(); blockpos1 = blockpos1.above()) {
             }
 
             return super.createPath(blockpos1, p_26476_);

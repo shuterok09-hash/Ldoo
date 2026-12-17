@@ -81,7 +81,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
     @Nullable
     protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
-        if (positions.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
+        if (positions.isEmpty() || this.mob.getY() < this.level.getMinY() || !this.canUpdatePath()) {
             return null;
         }
         BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
@@ -115,7 +115,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
     @Override
     public boolean moveTo(@NotNull Entity p_26532_, double p_26533_) {
-        if(Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER) return false;
+        if (this.level.isClientSide()) return false;
         long currentTick = this.level.getGameTime();
         // Paper start - Pathfinding optimizations
         if (this.pathfindFailures > 10 && this.path == null && currentTick < this.lastFailure + 40) {

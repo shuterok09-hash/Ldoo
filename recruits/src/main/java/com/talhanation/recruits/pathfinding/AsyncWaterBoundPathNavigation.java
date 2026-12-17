@@ -1,5 +1,7 @@
 package com.talhanation.recruits.pathfinding;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
@@ -13,6 +15,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public class AsyncWaterBoundPathNavigation extends AsyncPathNavigation {
+    @Override
+    protected boolean canNavigateGround() {
+        return false;
+    }
+
     private boolean allowBreaching;
 
     private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {
@@ -26,7 +33,7 @@ public class AsyncWaterBoundPathNavigation extends AsyncPathNavigation {
     }
 
     protected @NotNull PathFinder createPathFinder(int p_26598_) {
-        this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
+        this.allowBreaching = this.mob.getType() == EntityTypes.DOLPHIN;
         this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
         if (RecruitsServerConfig.UseAsyncPathfinding.get()) {
             return new AsyncPathfinder(this.nodeEvaluator, p_26598_, nodeEvaluatorGenerator, this.level);
@@ -51,7 +58,7 @@ public class AsyncWaterBoundPathNavigation extends AsyncPathNavigation {
     }
 
     public boolean isStableDestination(@NotNull BlockPos p_26608_) {
-        return !this.level.getBlockState(p_26608_).isSolidRender(this.level, p_26608_);
+        return !this.level.getBlockState(p_26608_).isSolidRender();
     }
 
     public void setCanFloat(boolean p_26612_) {

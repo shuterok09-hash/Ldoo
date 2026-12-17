@@ -288,7 +288,7 @@ public class SmallShipsController {
         switch (movementState) {
             case 0 -> { // Wander
                 BlockPos movePos = captain.getMovePos();
-                return captain.getShouldMovePos() && movePos != null && movePos.getCenter().distanceToSqr(boatPos) > (followRange * 0.5F);
+                return captain.getShouldMovePos() && movePos != null && net.minecraft.world.phys.Vec3.atCenterOf(movePos).distanceToSqr(boatPos) > (followRange * 0.5F);
             }
             case 1 -> { // Follow
                 LivingEntity owner = captain.getOwner();

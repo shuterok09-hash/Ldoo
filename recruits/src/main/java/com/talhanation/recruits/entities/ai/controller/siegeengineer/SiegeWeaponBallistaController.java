@@ -154,7 +154,7 @@ public class SiegeWeaponBallistaController implements ISiegeController {
             if(DEBUG && siegeEngineer.getOwner() != null)
                 this.siegeEngineer.getOwner().sendSystemMessage(Component.literal(siegeEngineer.getName().getString() + ": CREATING PATH"));
 
-            if(path != null && (!(path instanceof AsyncPath ap) || ap.isProcessed())){
+            if(path != null){
                 try {
                     this.currentNode = path.getNextNode();
                 }
@@ -169,7 +169,7 @@ public class SiegeWeaponBallistaController implements ISiegeController {
 
             if (distanceToNode < REACH) {
                 path.advance();
-                if (!(path instanceof AsyncPath ap2) || ap2.isProcessed()) {
+                {
                     try {
                         this.currentNode = path.getNextNode();
                     }
@@ -389,7 +389,7 @@ public class SiegeWeaponBallistaController implements ISiegeController {
         if(siegeEngineer.tickCount % 20 != 0) return;
 
         if(siegeEngineer.getShouldStrategicFire()){
-            this.setTargetPos(siegeEngineer.getStrategicFirePos().getCenter());
+            this.setTargetPos(net.minecraft.world.phys.Vec3.atCenterOf(siegeEngineer.getStrategicFirePos()));
         }
         else {
             this.siegeEngineer.checkForPotentialEnemies();
@@ -448,7 +448,7 @@ public class SiegeWeaponBallistaController implements ISiegeController {
         switch (movementState) {
             case 0 -> {
                 if(siegeEngineer.getShouldMovePos() && siegeEngineer.getMovePos() != null){
-                    movementPos = siegeEngineer.getMovePos().getCenter();
+                    movementPos = net.minecraft.world.phys.Vec3.atCenterOf(siegeEngineer.getMovePos());
                 }
             }
             case 1 -> {

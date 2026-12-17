@@ -48,13 +48,13 @@ public class NomadEntity extends BowmanEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putBoolean("hadHorse", this.getHadHorse());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setHadHorse(nbt.getBooleanOr("hadHorse", false));
         //this.reassessWeaponGoal();
@@ -154,13 +154,12 @@ public class NomadEntity extends BowmanEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        this.level().getProfiler().push("looting");
         if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
             this.level().getEntitiesOfClass(
                     ItemEntity.class,
                     this.getBoundingBox().inflate(2.5D, 2.5D, 2.5D),
                     (itemEntity) -> !itemEntity.isRemoved() && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(serverLevel, itemEntity.getItem())
-            ).forEach((this::pickUpItem));
+            ).forEach(itemEntity -> this.pickUpItem(serverLevel, itemEntity));
         }
 
         if (this.getVehicle() instanceof AbstractHorse abstractHorse) {

@@ -115,7 +115,7 @@ public abstract class SiegeWeapon {
 
 
     public void repairSiegeWeapon(SiegeEngineerEntity siegeEngineer) {
-        int amount = (10 + siegeEngineer.level().random.nextInt(5));
+        int amount = (10 + siegeEngineer.getRandom().nextInt(5));
         try{
             if (Main.isSiegeWeaponsLoaded && entity.getEncodeId().contains("siegeweapons")) {
                 Class<?> siegeweaponClass = Class.forName("com.talhanation.siegeweapons.entities.AbstractVehicleEntity");

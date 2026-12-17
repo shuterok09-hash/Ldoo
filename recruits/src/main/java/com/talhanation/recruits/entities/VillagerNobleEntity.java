@@ -1,4 +1,14 @@
 package com.talhanation.recruits.entities;
+
+
+
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.server.level.ServerLevel;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.nbt.TagParser;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 
@@ -43,12 +53,12 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTradeEmbargo {
-    private static final EntityDataAccessor<CompoundTag> TRADES = SynchedEntityData.defineId(VillagerNobleEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<String> TRADES = SynchedEntityData.defineId(VillagerNobleEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> TRADER_PROGRESS = SynchedEntityData.defineId(VillagerNobleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TRADER_LEVEL = SynchedEntityData.defineId(VillagerNobleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(VillagerNobleEntity.class, EntityDataSerializers.STRING);
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
     private int restoreTimer;
     public boolean isTrading;
     public boolean needsNewTrades;
@@ -61,7 +71,7 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(TRADES, new CompoundTag());
+        builder.define(TRADES, "");
         builder.define(TRADER_PROGRESS, 0);
         builder.define(TRADER_LEVEL, 1);
         builder.define(TYPE, "");
@@ -106,18 +116,18 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
-        nbt.put("Trades", RecruitsHireTrade.listToNbt(getTrades()));
+        nbt.store("Trades", CompoundTag.CODEC, RecruitsHireTrade.listToNbt(getTrades()));
         nbt.putInt("TraderProgress", this.getTraderProgress());
         nbt.putInt("TraderLevel", this.getTraderLevel());
         nbt.putString("Type", this.getTraderType());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setTrades(RecruitsHireTrade.listFromNbt(nbt.getCompoundOrEmpty("Trades")));
+        nbt.read("Trades", CompoundTag.CODEC).ifPresent(tag -> this.setTrades(RecruitsHireTrade.listFromNbt(tag)));
         this.setTraderProgress(nbt.getIntOr("TraderProgress", 0));
         this.setTraderLevel(nbt.getIntOr("TraderLevel", 0));
         this.setTraderType(nbt.getStringOr("Type", ""));
@@ -171,12 +181,12 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         if((itemStack.getItem() instanceof SwordItem && this.getMainHandItem().isEmpty()) ||
           (itemStack.getItem() instanceof ShieldItem) && this.getOffhandItem().isEmpty())
             return !hasSameTypeOfItem(itemStack);
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){
@@ -315,11 +325,15 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
     }
 
     public List<RecruitsHireTrade> getTrades() {
-        return RecruitsHireTrade.listFromNbt(this.entityData.get(TRADES));
+        try {
+            return RecruitsHireTrade.listFromNbt(TagParser.parseCompoundFully(this.entityData.get(TRADES)));
+        } catch (CommandSyntaxException exception) {
+            return new ArrayList<>();
+        }
     }
 
     public void setTrades(List<RecruitsHireTrade> list) {
-        this.entityData.set(TRADES, RecruitsHireTrade.listToNbt(list));
+        this.entityData.set(TRADES, RecruitsHireTrade.listToNbt(list).toString());
     }
 
     public void doTrade(Identifier resourceLocation){

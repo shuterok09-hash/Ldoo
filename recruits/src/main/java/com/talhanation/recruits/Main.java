@@ -244,7 +244,7 @@ public class Main {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder : ModEntityTypes.ENTITY_TYPES.getEntries()) {
-            event.registerEntity(Capabilities.Item.ENTITY, (EntityType) holder.get(), (entity, context) -> ((AbstractInventoryEntity) entity).getItemHandler());
+            event.registerEntity(Capabilities.ItemHandler.ENTITY, (EntityType) holder.get(), (entity, context) -> ((AbstractInventoryEntity) entity).getItemHandler());
         }
     }
 

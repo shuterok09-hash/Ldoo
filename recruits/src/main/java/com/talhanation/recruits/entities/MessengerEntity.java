@@ -1,4 +1,12 @@
 package com.talhanation.recruits.entities;
+
+
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.nbt.TagParser;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 
@@ -57,7 +65,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     private static final EntityDataAccessor<String> OWNER_NAME = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> MESSENGER_STATE = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WAITING_TIME = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<CompoundTag> TARGETPLAYER = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<String> TARGETPLAYER = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> MESSAGE = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> TREATY_DURATION_HOURS = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> IS_TREATY_MESSENGER = SynchedEntityData.defineId(MessengerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -70,7 +78,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     public boolean treatyNotAccepted;
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
 
     public MessengerEntity(EntityType<? extends AbstractChunkLoaderEntity> entityType, Level world) {
         super(entityType, world);
@@ -81,7 +89,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         builder.define(OWNER_NAME, "");
         builder.define(MESSENGER_STATE, 0);
         builder.define(WAITING_TIME, 0);
-        builder.define(TARGETPLAYER, new CompoundTag());
+        builder.define(TARGETPLAYER, "");
         builder.define(MESSAGE, "");
         builder.define(TREATY_DURATION_HOURS, 0);
         builder.define(IS_TREATY_MESSENGER, false);
@@ -93,7 +101,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         this.goalSelector.addGoal(2, new UseShield(this));
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putString("Message", this.getMessage());
         nbt.putInt("TreatyDurationHours", this.getTreatyDurationHours());
@@ -101,7 +109,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         nbt.putBoolean("targetPlayerOpened", targetPlayerOpened);
         nbt.putBoolean("treatyNotAccepted", treatyNotAccepted);
 
-        if(this.getTargetPlayerInfo() != null) nbt.put("TargetPlayerInfo", this.getTargetPlayerInfo().toNBT());
+        if (this.getTargetPlayerInfo() != null) nbt.store("TargetPlayerInfo", CompoundTag.CODEC, this.getTargetPlayerInfo().toNBT());
 
 
         nbt.putString("OwnerName", this.getOwnerName());
@@ -117,12 +125,10 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
-        if(nbt.contains("TargetPlayerInfo")){
-            this.setTargetPlayerInfo(RecruitsPlayerInfo.getFromNBT(nbt.getCompoundOrEmpty("TargetPlayerInfo")));
-        }
+        nbt.read("TargetPlayerInfo", CompoundTag.CODEC).ifPresent(tag -> this.setTargetPlayerInfo(RecruitsPlayerInfo.getFromNBT(tag)));
 
         this.setMessage(nbt.getStringOr("Message", ""));
         this.setTreatyDurationHours(nbt.getIntOr("TreatyDurationHours", 0));
@@ -180,13 +186,13 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){
@@ -284,11 +290,17 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     public RecruitsPlayerInfo getTargetPlayerInfo() {
-        return RecruitsPlayerInfo.getFromNBT(this.entityData.get(TARGETPLAYER));
+        String tagData = this.entityData.get(TARGETPLAYER);
+        if (tagData == null || tagData.isEmpty()) return null;
+        try {
+            return RecruitsPlayerInfo.getFromNBT(TagParser.parseCompoundFully(tagData));
+        } catch (CommandSyntaxException exception) {
+            return null;
+        }
     }
 
     public void setTargetPlayerInfo(RecruitsPlayerInfo info) {
-        this.entityData.set(TARGETPLAYER, info.toNBT());
+        this.entityData.set(TARGETPLAYER, info == null ? "" : info.toNBT().toString());
     }
 
     public void setWaitingTime(int x){
@@ -505,7 +517,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     public void playHornSound() {
-        this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 20F, 0.8F + 0.4F * this.level().random.nextFloat());
+        this.playSound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 20F, 0.8F + 0.4F * this.getRandom().nextFloat());
     }
 
     public void arriveAtTargetPlayer(ServerPlayer target){
@@ -609,10 +621,10 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource dmg, float amt) {
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource dmg, float amt) {
         MessengerState state = getMessengerState();
         if(state == null || state == MessengerState.IDLE){
-            return super.hurt(dmg, amt);
+            return super.hurtServer(level, dmg, amt);
         }
         else return false;
     }

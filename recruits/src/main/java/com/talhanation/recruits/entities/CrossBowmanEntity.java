@@ -63,7 +63,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
 
         nbt.putBoolean("isChargingCrossbow", this.getChargingCrossbow());
@@ -78,7 +78,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
         this.setChargingCrossbow(nbt.getBooleanOr("isChargingCrossbow", false));
@@ -138,7 +138,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
         if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get()){
             if(isMusketModLoaded && IWeapon.isMusketModWeapon(this.getMainHandItem())){
                 int i = this.getRandom().nextInt(32);
-                ItemStack arrows = BuiltInRegistries.ITEM.get(Identifier.tryParse("musketmod:cartridge")).getDefaultInstance();
+                ItemStack arrows = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse("musketmod:cartridge")).orElse(Items.ARROW).getDefaultInstance();
                 arrows.setCount(14 + i);
                 this.inventory.setItem(6, arrows);
             }

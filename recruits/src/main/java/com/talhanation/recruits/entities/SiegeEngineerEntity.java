@@ -1,5 +1,9 @@
 package com.talhanation.recruits.entities;
 
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.talhanation.recruits.compat.siegeweapons.Ballista;
 import com.talhanation.recruits.compat.siegeweapons.Catapult;
 import com.talhanation.recruits.compat.siegeweapons.SiegeWeapon;
@@ -64,7 +68,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
         this.goalSelector.addGoal(2, new UseShield(this));
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putString("OwnerName", this.getOwnerName());
         if(this.getStrategicFirePos() != null){
@@ -77,11 +81,11 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
         nbt.putInt("TargetPriority", this.getTargetPriority());
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setOwnerName(nbt.getStringOr("OwnerName", ""));
 
-        if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
+        if (nbt.getInt("StrategicFirePosX").isPresent() && nbt.getInt("StrategicFirePosY").isPresent() && nbt.getInt("StrategicFirePosZ").isPresent()) {
             this.setStrategicFirePos(new BlockPos (
                     nbt.getIntOr("StrategicFirePosX", 0),
                     nbt.getIntOr("StrategicFirePosY", 0),
@@ -187,12 +191,12 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
     }
 
     @Override
-    public boolean startRiding(Entity entity) {
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
         this.selectController(entity);
 
         if(this.siegeController != null)  siegeController.tryMount(entity);
 
-        return super.startRiding(entity);
+        return super.startRiding(entity, force, sendEventAndTriggers);
     }
 
     @Override
@@ -305,7 +309,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
 
         if(this.siegeController != null){
             if(target instanceof LivingEntity living) this.setTarget(living);
-            siegeController.setTargetPos(target.getOnPos().above(2).getCenter());
+            siegeController.setTargetPos(Vec3.atCenterOf(target.getOnPos().above(2)));
         }
     }
 

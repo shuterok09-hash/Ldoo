@@ -1,5 +1,11 @@
 package com.talhanation.recruits.entities;
 
+
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.server.level.ServerLevel;
 import com.talhanation.recruits.compat.smallships.SmallShips;
 import com.talhanation.recruits.entities.ai.UseShield;
 import com.talhanation.recruits.entities.ai.controller.SmallShipsController;
@@ -43,7 +49,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     private static final EntityDataAccessor<Boolean> SHOULD_STRATEGIC_FIRE = SynchedEntityData.defineId(CaptainEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
     public CaptainEntity(EntityType<? extends AbstractLeaderEntity> entityType, Level world) {
         super(entityType, world);
         this.attackController = new CaptainPrepareShipAttackController(this);
@@ -100,7 +106,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
         super.setHoldPos(holdPos);
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         if(this.getSailPos() != null){
             nbt.putInt("SailPosX", this.getSailPos().getX());
@@ -117,16 +123,16 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
-        if (nbt.contains("SailPosX") && nbt.contains("SailPosY") && nbt.contains("SailPosZ")) {
+        if (nbt.getInt("SailPosX").isPresent() && nbt.getInt("SailPosY").isPresent() && nbt.getInt("SailPosZ").isPresent()) {
             this.setSailPos(new BlockPos (
                     nbt.getIntOr("SailPosX", 0),
                     nbt.getIntOr("SailPosY", 0),
                     nbt.getIntOr("SailPosZ", 0)));
         }
 
-        if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
+        if (nbt.getInt("StrategicFirePosX").isPresent() && nbt.getInt("StrategicFirePosY").isPresent() && nbt.getInt("StrategicFirePosZ").isPresent()) {
             this.setStrategicFirePos(new BlockPos (
                     nbt.getIntOr("StrategicFirePosX", 0),
                     nbt.getIntOr("StrategicFirePosY", 0),
@@ -166,9 +172,9 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     }
 
     @Override
-    public boolean startRiding(Entity entity) {
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
         smallShipsController.tryMountShip(entity);
-        return super.startRiding(entity);
+        return super.startRiding(entity, force, sendEventAndTriggers);
     }
 
     @Override
@@ -178,15 +184,15 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {//TODO: add ranged combat
-        if(itemStack.getDescriptionId().contains("smallships")) return true;
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {//TODO: add ranged combat
+        if(itemStack.getItem().getDescriptionId().contains("smallships")) return true;
 
         if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){
@@ -243,10 +249,10 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     protected void moveToCurrentWaypoint() {
         if(this.getVehicle() != null && this.getVehicle() instanceof Boat){
             // Correct Y to actual water surface so SailorPathNavigation finds a valid target.
-            int surfaceY = getCommandSenderWorld().getHeight(
+            int surfaceY = this.level().getHeight(
                     net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
                     this.currentWaypoint.getX(), this.currentWaypoint.getZ()) - 1;
-            int y = Math.max(surfaceY, getCommandSenderWorld().getMinBuildHeight());
+            int y = Math.max(surfaceY, this.level().getMinY());
             this.setSailPos(new BlockPos(this.currentWaypoint.getX(), y, this.currentWaypoint.getZ()));
         }
         else super.moveToCurrentWaypoint();
@@ -417,9 +423,9 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource dmg, float amt) {
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource dmg, float amt) {
         this.commandCooldown = 0;
-        return super.hurt(dmg, amt);
+        return super.hurtServer(level, dmg, amt);
     }
 }
 

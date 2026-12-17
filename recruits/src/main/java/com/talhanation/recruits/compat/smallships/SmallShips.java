@@ -167,8 +167,7 @@ public class SmallShips {
                         rotationSpeed = Math.max(rotationSpeed - rotAcceleration / 8, -maxRotSp);
                     }
                 }
-                boat.deltaRotation = rotationSpeed;
-                boat.setYRot(boat.getYRot() + boat.deltaRotation);
+                boat.setYRot(boat.getYRot() + rotationSpeed);
                 setRotSpeed.invoke(ship, rotationSpeed);
             }
         } catch (Exception e) {
@@ -308,8 +307,7 @@ public class SmallShips {
 
                 //ship.setRotSpeed(rotationSpeed);
 
-                boat.deltaRotation = rotationSpeed;
-                boat.setYRot(boat.getYRot() + boat.deltaRotation);
+                boat.setYRot(boat.getYRot() + rotationSpeed);
 
                 shipClassSetRotSpeed.invoke(ship, rotationSpeed);
 
@@ -455,11 +453,11 @@ public class SmallShips {
 
     @Nullable
     public static ItemStack getSmallShipsItem() {
-        return BuiltInRegistries.ITEM.get(Identifier.tryParse("smallships:oak_cog")).getDefaultInstance();
+        return BuiltInRegistries.ITEM.getOptional(Identifier.tryParse("smallships:oak_cog")).orElse(Items.AIR).getDefaultInstance();
     }
 
     public void repairShip(CaptainEntity captain) {
-        int amount = (10 + captain.level().random.nextInt(5));
+        int amount = (10 + captain.getRandom().nextInt(5));
         try{
             if (Main.isSmallShipsLoaded && Main.isSmallShipsCompatible && boat.getEncodeId().contains("smallships")) {
                 Class<?> shipClass = Class.forName("com.talhanation.smallships.world.entity.ship.Ship");

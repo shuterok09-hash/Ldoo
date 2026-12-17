@@ -48,11 +48,11 @@ public class CommanderEntity extends AbstractLeaderEntity {
         this.goalSelector.addGoal(2, new UseShield(this));
     }
 
-    protected void addAdditionalSaveData(ValueOutput nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
     }
 
-    protected void readAdditionalSaveData(ValueInput nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
     }
 

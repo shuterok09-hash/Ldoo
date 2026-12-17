@@ -1,5 +1,11 @@
 package com.talhanation.recruits.entities;
 
+
+
+
+import net.minecraft.world.scores.TeamColor;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.entities.ai.UseShield;
 import com.talhanation.recruits.util.FormationUtils;
@@ -41,7 +47,7 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
     private static final EntityDataAccessor<Byte> TASK_STATE = SynchedEntityData.defineId(ScoutEntity.class, EntityDataSerializers.BYTE);
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
     private State state = State.IDLE;
     private final int SEARCH_RADIUS = 200;
     public int timerScouting;
@@ -59,14 +65,14 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
         this.goalSelector.addGoal(2, new UseShield(this));
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putString("OwnerName", this.getOwnerName());
         nbt.putInt("taskState", this.state.getIndex());
         nbt.putInt("timerScouting", this.timerScouting);
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setOwnerName(nbt.getStringOr("OwnerName", ""));
 
@@ -109,13 +115,13 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){
@@ -328,7 +334,7 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
 
                 //Scout: I'm Seeing talhanation (YellowTeam) and 12 units, 125 blocks South from me.
                 if (playerInfo.getFaction() != null) {
-                    playerName = Component.literal(playerInfo.getName()).withStyle(ChatFormatting.getById(playerInfo.getFaction().getTeamColor()));
+                    playerName = Component.literal(playerInfo.getName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())));
                     Component teamName = Component.literal(playerInfo.getFaction().getTeamDisplayName()).withStyle(ChatFormatting.getById(playerInfo.getFaction().getTeamColor()));
                     scout.sendMessageToOwner(Component.literal("")
                             .append(playerName).append(" (")
