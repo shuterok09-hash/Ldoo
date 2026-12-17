@@ -19,6 +19,14 @@ def transform(text: str) -> str:
         "net.minecraftforge.event.": "net.neoforged.neoforge.event.",
         "net.minecraftforge.registries.ForgeRegistries": "net.neoforged.neoforge.registries.NeoForgeRegistries",
         "net.minecraftforge.network.PacketDistributor": "net.neoforged.neoforge.network.PacketDistributor",
+        "net.minecraft.world.entity.MobSpawnType": "net.minecraft.world.entity.EntitySpawnReason",
+        "net.minecraft.world.entity.npc.Villager;": "net.minecraft.world.entity.npc.villager.Villager;",
+        "net.minecraft.world.entity.npc.VillagerData;": "net.minecraft.world.entity.npc.villager.VillagerData;",
+        "net.minecraft.world.entity.npc.VillagerProfession;": "net.minecraft.world.entity.npc.villager.VillagerProfession;",
+        "net.minecraft.world.entity.npc.VillagerTrades;": "net.minecraft.world.item.trading.VillagerTrades;",
+        "net.minecraft.world.level.block.FarmBlock": "net.minecraft.world.level.block.FarmlandBlock",
+        "net.minecraft.world.item.armortrim.ArmorTrim": "net.minecraft.world.item.equipment.trim.ArmorTrim",
+        "net.neoforged.neoforge.event.entity.living.LivingAttackEvent": "net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent"
     }
     for old, new in replacements.items():
         text = text.replace(old, new)
