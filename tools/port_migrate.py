@@ -1066,7 +1066,7 @@ patch_java_file("com/diego/recruitsvillages/materialize/LiveEffects.java", lambd
 # Modern book contents replace legacy JSON-in-NBT pages.
 def replace_ledger_book(source: str, method_name: str, marker_name: str = "") -> str:
     method_match = re.search(
-        r"    (?:public|private|protected) static ItemStack " + re.escape(method_name) + r"\\(",
+        r"\\b(?:public|private|protected)\\s+static\\s+\\w+\\s+" + re.escape(method_name) + r"\\s*\\(",
         source
     )
     if not method_match:
