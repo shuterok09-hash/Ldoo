@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.faction;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.client.ClientManager;
@@ -27,7 +26,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -281,7 +279,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             Button selectPlayerButton = addRenderableWidget(new ExtendedButton(guiLeft + widgetsX, guiTop + imageHeight - widgetsY + (20 + gap ) * 1, 110, 20, SelectPlayerScreen.TITLE,
                 button -> {
                     Screen parent = ownFaction == null ? new FactionMainScreen(player) : new FactionInspectionScreen(new FactionMainScreen(player), player);
-                    minecraft.setScreen(new SelectPlayerScreen(parent, player, SelectPlayerScreen.TITLE, SelectPlayerScreen.BUTTON_SELECT, SelectPlayerScreen.BUTTON_SELECT_TOOLTIP, false, PlayersList.FilterType.SAME_TEAM,
+                    minecraft.gui.setScreen(new SelectPlayerScreen(parent, player, SelectPlayerScreen.TITLE, SelectPlayerScreen.BUTTON_SELECT, SelectPlayerScreen.BUTTON_SELECT_TOOLTIP, false, PlayersList.FilterType.SAME_TEAM,
                         (playerInfo) -> {
                             leaderInfo = playerInfo;
                             FactionEvents.openTeamEditScreen(player);
@@ -308,7 +306,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
         addRenderableWidget(new ExtendedButton(guiLeft + widgetsX + 20, guiTop + imageHeight - widgetsY + (20 + gap ) * 4, 20, 20,Component.literal("-"),
             (button)-> {
-                if(hasShiftDown()){
+                if(minecraft.options.keyShift.isDown()){
                     maxRecruitsPerPlayer -= 5;
                 }
                 else
@@ -321,7 +319,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
         addRenderableWidget(new ExtendedButton(guiLeft + widgetsX + 90, guiTop + imageHeight - widgetsY + (20 + gap ) * 4, 20, 20,Component.literal("+"),
         (button)-> {
-            if(hasShiftDown()){
+            if(minecraft.options.keyShift.isDown()){
                 maxRecruitsPerPlayer += 5;
             }
             else
@@ -339,7 +337,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
                     String text = textFieldTeamName.getValue().strip();
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageCreateTeam(this.getCorrectFormatStringID(text), this.getCorrectFormatName(text), banner, teamColor, unitColors.indexOf(unitColor)));
                     leaderInfo = null;
-                    minecraft.setScreen(new FactionInspectionScreen(new FactionMainScreen(player), player));
+                    minecraft.gui.setScreen(new FactionInspectionScreen(new FactionMainScreen(player), player));
                 }
             );
 
@@ -350,7 +348,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             addRenderableWidget(new ExtendedButton(guiLeft + 117, guiTop + imageHeight - 102, 75, 20, BACK,
                 btn -> {
                     leaderInfo = null;
-                    minecraft.setScreen(parent);
+                    minecraft.gui.setScreen(parent);
                 }
             ));
 
@@ -359,16 +357,16 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
                     ownFaction.setTeamLeaderID(leaderInfo.getUUID());
                     ownFaction.setTeamLeaderName(leaderInfo.getName());
                     ownFaction.setTeamDisplayName(textFieldTeamName.getValue());
-                    ownFaction.setTeamColor(teamColor.getId());
+                    ownFaction.setTeamColor(teamColors.indexOf(teamColor));
                     if(banner != null && !banner.isEmpty()){
-                        ownFaction.setBanner((net.minecraft.nbt.CompoundTag) banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()));
+                        ownFaction.setBanner((net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()));
                     }
                     ownFaction.setUnitColor((byte) unitColors.indexOf(unitColor));
                     ownFaction.setMaxNPCsPerPlayer(maxRecruitsPerPlayer);
 
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageSaveTeamSettings(ownFaction, totalCost));
 
-                    minecraft.setScreen(new FactionInspectionScreen(new FactionMainScreen(player), player));
+                    minecraft.gui.setScreen(new FactionInspectionScreen(new FactionMainScreen(player), player));
                 }
             );
 
@@ -391,7 +389,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             hasChanges = false;
             totalCost = 0;
 
-            if (teamColor != null && ownFaction.getTeamColor() != teamColor.getId()) {
+            if (teamColor != null && ownFaction.getTeamColor() != teamColors.indexOf(teamColor)) {
                 totalCost += factionCreationPrice;
                 hasChanges = true;
             }
@@ -416,7 +414,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
                 hasChanges = true;
             }
 
-            if(banner != null && !banner.isEmpty() && !ownFaction.getBanner().equals((net.minecraft.nbt.CompoundTag) banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()))){
+            if(banner != null && !banner.isEmpty() && !ownFaction.getBanner().equals((net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()))){
                 totalCost += factionCreationPrice;
                 hasChanges = true;
             }
@@ -502,7 +500,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
     }
 
     public int getSelectedTeamColorNameIndex() {
-        return teamColor.getId();
+        return teamColors.indexOf(teamColor);
     }
 
     private static final Pattern VALID_FACTION_NAME = Pattern.compile("[^\\p{L}\\p{N} ]+");
@@ -525,7 +523,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
         boolean nameLength = this.textFieldTeamName != null && this.textFieldTeamName.getValue().length() >= 3 && this.textFieldTeamName.getValue().length() <= 32;
         boolean sufficientEmeralds = player.isCreative() || getPlayerCurrencyAmount() >= factionCreationPrice;
         boolean bannerNotEmpty = this.banner != null && !this.banner.isEmpty() && !RecruitsFactionManager.isBannerBlank(this.banner);
-        boolean bannerNotInUse = this.banner != null && !RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) this.banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions);
+        boolean bannerNotInUse = this.banner != null && !RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) this.ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions);
         boolean factionNameOK = !RecruitsFactionManager.isNameInUse(this.textFieldTeamName.getValue(), factions);
 
         return bannerNotInUse && bannerNotEmpty && factionNameOK && nameLength && leaderInfo != null && sufficientEmeralds;
@@ -542,12 +540,12 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             if(RecruitsFactionManager.isBannerBlank(banner)) {
                 bannerNotEmpty = false;
             }
-            else if (!ItemStack.isSameItemSameComponents(banner, ItemStack.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner())) && RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
+            else if (!ItemStack.isSameItemSameComponents(banner, ItemStackNbtUtils.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner())) && RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
                 bannerNotEmpty = false;
             }
         }
 
-        boolean bannerNotInUse = this.banner != null && !RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) this.banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions);
+        boolean bannerNotInUse = this.banner != null && !RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) this.ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions);
 
         return bannerNotInUse && bannerNotEmpty && nameLength && leaderInfo != null && sufficientEmeralds && hasChanges && displayNameOK;
     }
@@ -571,7 +569,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
     public void onBannerPlaced(){
         if(menu.getBanner() != null && bannerRenderer != null){
             if(menu.getBanner().isEmpty()){
-                if(ownFaction != null) bannerRenderer.setBannerItem(ItemStack.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner()));
+                if(ownFaction != null) bannerRenderer.setBannerItem(ItemStackNbtUtils.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner()));
                 this.banner = null;
             }
             else{
@@ -641,7 +639,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
         if (banner == null || banner.isEmpty() || RecruitsFactionManager.isBannerBlank(banner)) {
             errors.add(FactionCreationError.BANNER_EMPTY);
         }
-        else if (RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
+        else if (RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
             errors.add(FactionCreationError.BANNER_IN_USE);
         }
 
@@ -676,7 +674,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
             if(RecruitsFactionManager.isBannerBlank(banner)) {
                 errors.add(FactionCreationError.BANNER_EMPTY);
             }
-            else if (!ItemStack.isSameItemSameComponents(banner, ItemStack.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner())) && RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) banner.saveOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
+            else if (!ItemStack.isSameItemSameComponents(banner, ItemStackNbtUtils.parseOptional(net.minecraft.client.Minecraft.getInstance().level.registryAccess(), ownFaction.getBanner())) && RecruitsFactionManager.isBannerInUse((net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, net.minecraft.client.Minecraft.getInstance().level.registryAccess()), factions)) {
                 errors.add(FactionCreationError.BANNER_IN_USE);
             }
         }
