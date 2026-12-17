@@ -1,0 +1,127 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'com.gradleup.shadow' version '9.6.1'
+    id 'idea'
+}
+
+version = '1.15.2+26.2'
+group = 'com.talhanation.recruits'
+
+base {
+    archivesName = 'recruits'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'henkelmax.public'
+        url = 'https://maven.maxhenkel.de/repository/public'
+    }
+    maven {
+        url = 'https://www.cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+}
+
+configurations {
+    // CoreLib's API is bundled into Recruits and relocated, matching the upstream build.
+    shade
+    compileOnly.extendsFrom shade
+}
+
+neoForge {
+    version = '26.2.0.95'
+    accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'recruits'
+        }
+
+        client {
+            client()
+            gameDirectory = project.file('run')
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run')
+            programArgument '--nogui'
+        }
+
+        data {
+            clientData()
+            gameDirectory = project.file('run-data')
+            programArguments.addAll '--mod', 'recruits', '--all',
+                '--output', file('src/generated/resources/').getAbsolutePath(),
+                '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        recruits {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    shade 'de.maxhenkel.corelib:corelib:2.1.12+26.2:api'
+    runtimeOnly 'de.maxhenkel.corelib:corelib:2.1.12+26.2'
+    runtimeOnly 'de.maxhenkel.corelib:corelib:2.1.12+26.2:javadoc'
+
+    // Optional integration: compile against its 26.2 API without bundling it.
+    compileOnly 'curse.maven:corpse-316582:9289335'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+        minecraft_version       : '26.2',
+        minecraft_version_range : '[26.2]',
+        neo_version             : '26.2.0.95',
+        neo_version_range       : '[26.2.0.95,)',
+        loader_version_range    : '[4,)',
+        mod_id                  : 'recruits',
+        mod_name                : 'Villager Recruits Mod',
+        mod_license             : 'All Rights Reserved',
+        mod_version             : project.version,
+        mod_authors             : 'talhanation, messire, kaiserroman; 26.2 port: Sosiska',
+        mod_description         : 'This Mod adds hire-able Villager Recruits with different Ranks like in M&B-Bannerlord into Minecraft. Adds Ability to claim und siege.'
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveClassifier = 'slim'
+}
+
+shadowJar {
+    archiveClassifier = ''
+    configurations = [project.configurations.shade]
+    relocate 'de.maxhenkel.corelib', 'de.maxhenkel.recruits.corelib'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/MANIFEST.MF'
+    manifest {
+        from jar.manifest
+    }
+}
+
+assemble.dependsOn shadowJar

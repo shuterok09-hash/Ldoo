@@ -1,4 +1,4 @@
-name: Build Living:Settlements (Minecraft 26.2)
+name: Build Living:Settlements + Recruits (Minecraft 26.2)
 
 on:
   push:
@@ -41,15 +41,17 @@ jobs:
             git push origin HEAD:port/26.2-neoforge
           fi
 
-      - name: Compile Java sources
-        run: gradle --no-daemon --stacktrace compileJava
+      - name: Compile Living:Settlements and Recruits
+        run: gradle --no-daemon --stacktrace compileJava :recruits:compileJava
 
-      - name: Build mod jar
-        run: gradle --no-daemon build
+      - name: Build both mod jars
+        run: gradle --no-daemon --stacktrace build :recruits:build
 
-      - name: Upload mod artifact
+      - name: Upload mod artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Living-Settlements-26.2-NeoForge
-          path: build/libs/*.jar
+          name: Living-Settlements-and-Recruits-26.2-NeoForge
+          path: |
+            build/libs/*.jar
+            recruits/build/libs/recruits-1.15.2+26.2.jar
           if-no-files-found: error

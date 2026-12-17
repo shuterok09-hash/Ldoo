@@ -57,10 +57,10 @@ neoForge {
 }
 
 dependencies {
-    // Latest official Recruits is NeoForge 1.21.1 only. Compile-time bridge while 26.2 port is unavailable.
-    compileOnly 'curse.maven:recruits-523860:9436841'
-    // Corpse compatibility is optional; compile only against the known 1.21.1 NeoForge API for now.
-    compileOnly 'curse.maven:corpse-316582:7018307'
+    // Compile against the Recruits 26.2 subproject; do not bundle a 1.21.1 jar.
+    compileOnly project(':recruits')
+    // Optional compatibility API for the target Minecraft/NeoForge version.
+    compileOnly 'curse.maven:corpse-316582:9289335'
 }
 
 tasks.withType(JavaCompile).configureEach {
