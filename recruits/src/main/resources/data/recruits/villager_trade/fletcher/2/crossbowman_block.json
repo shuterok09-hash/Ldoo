@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 20
+  },
+  "gives": {
+    "id": "recruits:crossbowman_block",
+    "count": 1
+  },
+  "max_uses": 2,
+  "reputation_discount": 0.05,
+  "xp": 20
+}

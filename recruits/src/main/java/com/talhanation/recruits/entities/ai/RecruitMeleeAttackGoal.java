@@ -4,14 +4,13 @@ import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.entities.BowmanEntity;
 import com.talhanation.recruits.entities.CrossBowmanEntity;
 import com.talhanation.recruits.util.AttackUtil;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -79,7 +78,7 @@ public class RecruitMeleeAttackGoal extends Goal {
         this.recruit.setAggressive(true);
         this.pathingCooldown = 0;
 
-        this.recruit.switchMainHandItem(itemStack -> itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof AxeItem);
+        this.recruit.switchMainHandItem(itemStack -> itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES));
     }
 
     public void stop() {

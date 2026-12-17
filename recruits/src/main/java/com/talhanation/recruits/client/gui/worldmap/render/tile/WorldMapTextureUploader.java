@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.worldmap.render.tile;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -82,10 +81,6 @@ final class WorldMapTextureUploader implements AutoCloseable {
             GL15.glBufferSubData(GL21.GL_PIXEL_UNPACK_BUFFER, 0L, stagingBuffer);
 
             RenderSystem.bindTexture(textureId);
-            GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
-            GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
-            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
-            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
             GL11.glTexSubImage2D(
                     GL11.GL_TEXTURE_2D,
                     0,

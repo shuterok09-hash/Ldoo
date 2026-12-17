@@ -1,22 +1,15 @@
 package com.talhanation.recruits.client.gui.worldmap.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.talhanation.recruits.client.gui.worldmap.render.tile.WorldMapRenderTileCache;
 import com.talhanation.recruits.client.gui.worldmap.render.tile.WorldMapRenderTileKey;
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
 import com.talhanation.recruits.config.RecruitsClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -89,34 +82,15 @@ public final class WorldMapRenderer {
                                     double scale, float brightness) {
         int level = selectTextureLevel(scale);
         List<VisibleTile> visible = collectVisibleTiles(
-                level,
-                frame.leftWorld(),
-                frame.rightWorld(),
-                frame.topWorld(),
-                frame.bottomWorld()
-        );
+                level, frame.leftWorld(), frame.rightWorld(), frame.topWorld(), frame.bottomWorld());
         boolean allowParentFallback = true;
         renderTileCache.prepareVisible(preparedTileKeys, allowParentFallback);
-
         RenderBudget budget = new RenderBudget(MAX_TILE_DRAWS_PER_FRAME);
         clearDrawBatches();
-
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        try {
-            for (VisibleTile visibleTile : visible) {
-                renderBestAvailable(visibleTile.key(), budget, allowParentFallback);
-            }
-            drawBatches(guiGraphics, frame);
-        } finally {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
+        for (VisibleTile visibleTile : visible) {
+            renderBestAvailable(visibleTile.key(), budget, allowParentFallback);
         }
+        drawBatches(guiGraphics, frame);
     }
 
     private boolean renderBestAvailable(
@@ -235,41 +209,35 @@ public final class WorldMapRenderer {
     }
 
     private void drawBatches(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame) {
-        Matrix4f matrix = guiGraphics.pose().last().pose();
-        BufferBuilder buffer;
-        Iterator<DrawBatch> iterator = drawBatches.values().iterator();
-        while (iterator.hasNext()) {
-            DrawBatch drawBatch = iterator.next();
-            if (drawBatch.tiles.isEmpty()) {
-                iterator.remove();
-                continue;
+        for (DrawBatch batch : drawBatches.values()) {
+            for (DrawTile drawTile : batch.tiles) {
+                WorldMapRenderTileKey key = drawTile.key;
+                WorldMapRenderTileCache.TileView tile = drawTile.tile;
+                double x = (frame.renderOffsetX() + key.worldMinX() * frame.fboScale()
+                        - frame.secondaryOffsetX()) * frame.secondaryScale();
+                double y = (frame.renderOffsetZ() + key.worldMinZ() * frame.fboScale()
+                        - frame.secondaryOffsetZ()) * frame.secondaryScale();
+                double size = key.worldSize() * frame.fboScale() * frame.secondaryScale();
+                if (size < 0.75) continue;
+                guiGraphics.blit(
+                        RenderPipelines.GUI_TEXTURED,
+                        batch.textureId,
+                        (int) Math.floor(x),
+                        (int) Math.floor(y),
+                        tile.u1() * 1024.0F,
+                        tile.v1() * 1024.0F,
+                        Math.max(1, (int) Math.ceil(size)),
+                        Math.max(1, (int) Math.ceil(size)),
+                        WorldMapRenderTileKey.PIXEL_SIZE,
+                        WorldMapRenderTileKey.PIXEL_SIZE,
+                        1024,
+                        1024
+                );
             }
-
-            RenderSystem.setShaderTexture(0, drawBatch.textureId);
-            buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            for (DrawTile drawTile : drawBatch.tiles) {
-                appendWorldTile(buffer, matrix, drawTile, frame);
-            }
-            BufferUploader.drawWithShader(buffer.buildOrThrow());
         }
     }
 
-    private static void appendWorldTile(
-            BufferBuilder buffer, Matrix4f matrix, DrawTile drawTile, MapFramebufferPass.Frame frame) {
-        WorldMapRenderTileKey key = drawTile.key;
-        WorldMapRenderTileCache.TileView tile = drawTile.tile;
-        double screenX = frame.renderOffsetX() + key.worldMinX() * frame.fboScale();
-        double screenZ = frame.renderOffsetZ() + key.worldMinZ() * frame.fboScale();
-        double screenSize = key.worldSize() * frame.fboScale();
-        if (screenSize < 0.75) return;
 
-        double x1 = screenX;
-        double z1 = screenZ;
-        double x2 = screenX + screenSize;
-        double z2 = screenZ + screenSize;
-
-        appendQuad(buffer, matrix, x1, z1, x2, z2, tile.u1(), tile.v1(), tile.u2(), tile.v2());
-    }
 
     private static void appendQuad(
             BufferBuilder buffer,

@@ -1,9 +1,7 @@
 package com.talhanation.recruits.entities.ai.navigation;
 
-import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
-import com.talhanation.recruits.pathfinding.AsyncPathfinder;
 import com.talhanation.recruits.pathfinding.NodeEvaluatorGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -16,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.BiFunction;
 
 public class RecruitPathNavigation extends AsyncGroundPathNavigation {
-    private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (p_26453_, nodeEvaluator) -> new PathFinder(nodeEvaluator, p_26453_);
+    private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = PathFinder::new;
     AbstractRecruitEntity recruit;
 
     private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {
@@ -32,9 +30,6 @@ public class RecruitPathNavigation extends AsyncGroundPathNavigation {
     public RecruitPathNavigation(AbstractRecruitEntity recruit, Level world) {
         super(recruit, world);
         this.recruit = recruit;
-        if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
-            pathfinderSupplier = (p_26453_, nodeEvaluator) -> new AsyncPathfinder(nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
-        }
     }
 
     @Override

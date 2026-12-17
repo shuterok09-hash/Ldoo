@@ -1,8 +1,6 @@
 package com.talhanation.recruits.client.models;
 
 import com.google.common.collect.ImmutableList;
-import com.talhanation.recruits.entities.AbstractInventoryEntity;
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,7 +9,7 @@ import net.minecraft.client.model.geom.builders.*;
 import java.util.List;
 import java.util.Random;
 
-public class RecruitVillagerModel extends HumanoidModel<AbstractRecruitEntity> {
+public class RecruitVillagerModel extends HumanoidModel<com.talhanation.recruits.client.render.RecruitRenderState> {
     private final List<ModelPart> parts;
     public RecruitVillagerModel(ModelPart part) {
         super(part);
@@ -42,8 +40,8 @@ public class RecruitVillagerModel extends HumanoidModel<AbstractRecruitEntity> {
     }
 
     @Override
-    public void setupAnim(AbstractRecruitEntity p_102866_, float p_102867_, float p_102868_, float p_102869_, float p_102870_, float p_102871_) {
-        super.setupAnim(p_102866_, p_102867_, p_102868_, p_102869_, p_102870_, p_102871_);
+    public void setupAnim(com.talhanation.recruits.client.render.RecruitRenderState state) {
+        super.setupAnim(state);
     }
 
     public ModelPart getRandomModelPart(Random p_103407_) {

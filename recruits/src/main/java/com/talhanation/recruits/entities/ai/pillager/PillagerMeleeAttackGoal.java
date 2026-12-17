@@ -1,15 +1,15 @@
 package com.talhanation.recruits.entities.ai.pillager;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.sensing.Sensing;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
@@ -39,9 +39,9 @@ public class PillagerMeleeAttackGoal extends Goal {
 
     public boolean canUse() {
         long i = this.mob.getCommandSenderWorld().getGameTime();
-        Item itemInHand = mob.getItemInHand(InteractionHand.MAIN_HAND).getItem();
+        ItemStack itemInHand = mob.getItemInHand(InteractionHand.MAIN_HAND);
 
-        if (!(itemInHand instanceof SwordItem) && !(itemInHand instanceof AxeItem)){
+        if (!itemInHand.is(ItemTags.SWORDS) && !itemInHand.is(ItemTags.AXES)){
             return false;
         }
 

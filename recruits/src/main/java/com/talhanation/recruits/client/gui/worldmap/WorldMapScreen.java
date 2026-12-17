@@ -260,9 +260,6 @@ public class WorldMapScreen extends Screen {
             GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, MapFramebufferPass.Frame frame) {
         PoseStack pose = guiGraphics.pose();
         pose.pushMatrix();
-        double inverseSecondaryScale = 1.0 / frame.secondaryScale();
-        pose.translate(frame.secondaryOffsetX(), frame.secondaryOffsetZ(), 0.0);
-        pose.scale((float) inverseSecondaryScale, (float) inverseSecondaryScale, 1.0F);
         try {
             if (RecruitsClientConfig.WorldMapClaimFill.get()) {
                 ClaimRenderer.renderClaimsOverlay(

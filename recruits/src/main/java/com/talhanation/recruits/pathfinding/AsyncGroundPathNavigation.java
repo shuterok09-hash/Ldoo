@@ -1,6 +1,5 @@
 package com.talhanation.recruits.pathfinding;
 
-import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -31,14 +30,11 @@ public class AsyncGroundPathNavigation extends AsyncPathNavigation {
         super(p_26448_, p_26449_);
     }
 
-    protected @NotNull PathFinder createPathFinder(int p_26453_) {
+    protected @NotNull PathFinder createPathFinder(int range) {
         this.nodeEvaluator = new WalkNodeEvaluator();
         this.nodeEvaluator.setCanPassDoors(true);
-
-        if (RecruitsServerConfig.UseAsyncPathfinding.get()) {
-            return new AsyncPathfinder(this.nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
-        }
-        return new PathFinder(this.nodeEvaluator, p_26453_);
+        this.nodeEvaluator.setCanFloat(true);
+        return new PathFinder(this.nodeEvaluator, range);
     }
 
     protected boolean canUpdatePath() {

@@ -2,7 +2,7 @@ package com.talhanation.recruits.entities.ai.villager;
 
 import com.talhanation.recruits.entities.RecruitEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 
 import javax.annotation.Nullable;

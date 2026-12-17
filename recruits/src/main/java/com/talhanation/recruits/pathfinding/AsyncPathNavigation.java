@@ -1,7 +1,6 @@
 package com.talhanation.recruits.pathfinding;
 
 import com.google.common.collect.ImmutableSet;
-import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
@@ -15,11 +14,9 @@ import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.*;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -38,9 +35,6 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     }
 
     protected @NotNull PathFinder createPathFinder(int p_26531_) {
-        if (RecruitsServerConfig.UseAsyncPathfinding.get()) {
-            return new AsyncPathfinder(this.nodeEvaluator, p_26531_, this.level);
-        }
         return new PathFinder(this.nodeEvaluator, p_26531_);
     }
 
@@ -86,44 +80,26 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
 
     @Nullable
-    protected Path createPath(Set<BlockPos> p_148223_, int p_148224_, boolean p_148225_, int p_148226_, float p_148227_) {
-        if(Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER) return null;
-        if (p_148223_.isEmpty()) {
+    protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
+        if (positions.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
             return null;
-        } else if (this.mob.getY() < (double) this.level.getMinBuildHeight()) {
-            return null;
-        } else if (!this.canUpdatePath()) {
-            return null;
-        } else if (this.path != null && (path instanceof AsyncPath asyncPath && !asyncPath.isProcessed() && asyncPath.hasSameProcessingPositions(p_148223_))) { // petal start - catch early if it's still processing these positions let it keep processing
-            return this.path;
-        } else if (this.path != null && !this.path.isDone() && p_148223_.contains(this.targetPos)) {
-            return this.path;
-        } else {
-            BlockPos blockpos = p_148225_ ? this.mob.blockPosition().above() : this.mob.blockPosition();
-            int i = (int)(p_148227_ + (float)p_148224_);
-            PathNavigationRegion pathnavigationregion = new PathNavigationRegion(this.level, blockpos.offset(-i, -i, -i), blockpos.offset(i, i, i));
-            float maxVisitedNodesMultiplier = 1.0F;
-            Path path = this.pathFinder.findPath(pathnavigationregion, this.mob, p_148223_, p_148227_, p_148226_, maxVisitedNodesMultiplier);
-
-            if (!p_148223_.isEmpty())
-                this.targetPos = p_148223_.iterator().next(); // petal - assign early a target position. most calls will only have 1 position
-
-            // petal start - async
-            if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
-                AsyncPathProcessor.awaitProcessing(path, this.level.getServer(), processedPath -> {
-                    if (processedPath != this.path){
-                        return; // petal - check that processing didn't take so long that we calculated a new path
-                    }
-
-                    if (processedPath != null) {
-                        this.targetPos = processedPath.getTarget();
-                        this.reachRange = p_148226_;
-                        this.resetStuckTimeout();
-                    }
-                });
-            }
-            return path;
         }
+        BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        int margin = (int) (followRange + regionPadding);
+        PathNavigationRegion region = new PathNavigationRegion(
+                this.level,
+                start.offset(-margin, -margin, -margin),
+                start.offset(margin, margin, margin)
+        );
+        Path path = this.pathFinder.findPath(region, this.mob, positions, followRange, reachRange, 1.0F);
+        if (!positions.isEmpty()) {
+            this.targetPos = positions.iterator().next();
+        }
+        if (path != null) {
+            this.reachRange = reachRange;
+            this.resetStuckTimeout();
+        }
+        return path;
     }
 
     @Override
@@ -161,32 +137,25 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     }
 
     @Override
-    public boolean moveTo(@Nullable Path p_26537_, double p_26538_) {
-        if(Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER) return false;
-        if (p_26537_ == null) {
+    public boolean moveTo(@Nullable Path path, double speed) {
+        if (path == null) {
             this.path = null;
             return false;
         }
-        if (!p_26537_.sameAs(this.path)) {
-            this.path = p_26537_;
+        if (!path.sameAs(this.path)) {
+            this.path = path;
         }
-
         if (this.isDone()) {
             return false;
         }
-
-        boolean isProcessed = (this.path instanceof AsyncPath asyncPath && asyncPath.isProcessed()) || (!(this.path instanceof AsyncPath asyncPath));
-
-        if (isProcessed) {
-            this.trimPath();
-            if(this.path.getNodeCount() <= 0) return false;
+        this.trimPath();
+        if (this.path.getNodeCount() <= 0) {
+            return false;
         }
-
-        this.speedModifier = p_26538_;
-        Vec3 vec3 = this.getTempMobPos();
+        this.speedModifier = speed;
+        Vec3 position = this.getTempMobPos();
         this.lastStuckCheck = this.tick;
-        this.lastStuckCheckPos = vec3;
-
+        this.lastStuckCheckPos = position;
         return true;
     }
 
@@ -214,7 +183,6 @@ public abstract class AsyncPathNavigation extends PathNavigation {
             this.recomputePath();
         }
 
-        if (this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed()) return;
 
         if (!this.isDone()) {
             if (this.canUpdatePath()) {
@@ -235,7 +203,6 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     }
 
     protected void followThePath() {
-        if ((this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed())) return;
         Vec3 vec3 = this.getTempMobPos();
         this.maxDistanceToWaypoint = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
         Vec3i vec3i = this.path.getNextNodePos();
