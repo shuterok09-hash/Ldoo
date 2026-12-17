@@ -69,7 +69,7 @@ public final class WorkerMaterializer {
         worker.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null, null);
         worker.setPersistenceRequired();
         worker.setCanPickUpLoot(false);
-        WorkerMaterializer.applyRank(worker, profession, slot);
+        WorkerMaterializer.applyRank(level, worker, profession, slot);
         WorkerMaterializer.stockAllEarnedTiers(level, worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
         level.addFreshEntity((Entity)worker);
