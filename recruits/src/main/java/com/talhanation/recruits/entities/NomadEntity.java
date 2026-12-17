@@ -14,6 +14,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -123,25 +125,25 @@ public class NomadEntity extends BowmanEntity {
                 boolean spawnCamel = isDesert && this.getRandom().nextInt(3) == 0;
 
                 if (spawnCamel) {
-                    Camel camel = new Camel(EntityType.CAMEL, this.getCommandSenderWorld());
+                    Camel camel = new Camel(EntityTypes.CAMEL, this.level());
                     camel.setPos(this.getX(), this.getY(), this.getZ());
                     camel.setTamed(true);
-                    camel.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+                    camel.setItemSlot(EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
                     this.startRiding(camel);
-                    this.getCommandSenderWorld().addFreshEntity(camel);
+                    this.level().addFreshEntity(camel);
                     this.setHadHorse(true);
                     this.setMountUUID(Optional.of(camel.getUUID()));
                 } else {
-                    Horse horse = new Horse(EntityType.HORSE, this.getCommandSenderWorld());
+                    Horse horse = new Horse(EntityTypes.HORSE, this.level());
                     horse.setPos(this.getX(), this.getY(), this.getZ());
                     horse.setTamed(true);
-                    horse.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+                    horse.setItemSlot(EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
 
                     Variant variant = Util.getRandom(Variant.values(), this.getRandom());
                     horse.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, new Horse.HorseGroupData(variant));
 
                     this.startRiding(horse);
-                    this.getCommandSenderWorld().addFreshEntity(horse);
+                    this.level().addFreshEntity(horse);
                     this.setHadHorse(true);
                     this.setMountUUID(Optional.of(horse.getUUID()));
                 }
@@ -152,9 +154,9 @@ public class NomadEntity extends BowmanEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        this.getCommandSenderWorld().getProfiler().push("looting");
-        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.getCommandSenderWorld(), this)) {
-            this.getCommandSenderWorld().getEntitiesOfClass(
+        this.level().getProfiler().push("looting");
+        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
+            this.level().getEntitiesOfClass(
                     ItemEntity.class,
                     this.getBoundingBox().inflate(2.5D, 2.5D, 2.5D),
                     (itemEntity) -> !itemEntity.isRemoved() && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(serverLevel, itemEntity.getItem())
