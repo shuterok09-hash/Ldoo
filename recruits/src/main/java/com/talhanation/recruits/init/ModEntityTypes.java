@@ -3,6 +3,8 @@ package com.talhanation.recruits.init;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.*;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -21,7 +23,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RecruitShieldmanEntity>> RECRUIT_SHIELDMAN = ENTITY_TYPES.register("recruit_shieldman",
             () -> EntityType.Builder.of(RecruitShieldmanEntity::new, MobCategory.CREATURE)
@@ -30,7 +32,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit_shield").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit_shield")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BowmanEntity>> BOWMAN = ENTITY_TYPES.register("bowman",
             () -> EntityType.Builder.of(BowmanEntity::new, MobCategory.CREATURE)
@@ -39,7 +41,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "bowman").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "bowman")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CrossBowmanEntity>> CROSSBOWMAN = ENTITY_TYPES.register("crossbowman",
             () -> EntityType.Builder.of(CrossBowmanEntity::new, MobCategory.CREATURE)
@@ -48,7 +50,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "crossbowman").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "crossbowman")));
     public static final DeferredHolder<EntityType<?>, EntityType<NomadEntity>> NOMAD = ENTITY_TYPES.register("nomad",
             () -> EntityType.Builder.of(NomadEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F)
@@ -56,7 +58,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "nomad").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "nomad")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<HorsemanEntity>> HORSEMAN = ENTITY_TYPES.register("horseman",
             () -> EntityType.Builder.of(HorsemanEntity::new, MobCategory.CREATURE)
@@ -65,7 +67,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "horseman").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "horseman")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MessengerEntity>> MESSENGER = ENTITY_TYPES.register("messenger",
             () -> EntityType.Builder.of(MessengerEntity::new, MobCategory.CREATURE)
@@ -74,7 +76,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "messenger").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "messenger")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ScoutEntity>> SCOUT = ENTITY_TYPES.register("scout",
             () -> EntityType.Builder.of(ScoutEntity::new, MobCategory.CREATURE)
@@ -83,7 +85,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "scout").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "scout")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CommanderEntity>> PATROL_LEADER = ENTITY_TYPES.register("patrol_leader",
             () -> EntityType.Builder.of(CommanderEntity::new, MobCategory.CREATURE)
@@ -92,7 +94,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "patrol_leader").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "patrol_leader")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CaptainEntity>> CAPTAIN = ENTITY_TYPES.register("captain",
             () -> EntityType.Builder.of(CaptainEntity::new, MobCategory.CREATURE)
@@ -101,7 +103,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "captain").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "captain")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<VillagerNobleEntity>> VILLAGER_NOBLE = ENTITY_TYPES.register("villager_noble",
             () -> EntityType.Builder.of(VillagerNobleEntity::new, MobCategory.CREATURE)
@@ -110,7 +112,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "villager_noble").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "villager_noble")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SiegeEngineerEntity>> SIEGE_ENGINEER = ENTITY_TYPES.register("siege_engineer",
             () -> EntityType.Builder.of(SiegeEngineerEntity::new, MobCategory.CREATURE)
@@ -119,7 +121,7 @@ public class ModEntityTypes {
                     .vehicleAttachment(net.minecraft.world.entity.player.Player.DEFAULT_VEHICLE_ATTACHMENT)
                     .clientTrackingRange(10)
                     .canSpawnFarFromPlayer()
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "siege_engineer").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "siege_engineer")));
 
 
     /*
@@ -131,7 +133,7 @@ public class ModEntityTypes {
                     .canSpawnFarFromPlayer()
                     .setTrackingRange(32)
                     .setShouldReceiveVelocityUpdates(true)
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "assassin").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "assassin")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AssassinLeaderEntity>> ASSASSIN_LEADER = ENTITY_TYPES.register("assassin_leader",
             () -> EntityType.Builder.of(AssassinLeaderEntity::new, MobCategory.CREATURE)
@@ -141,7 +143,7 @@ public class ModEntityTypes {
                     .canSpawnFarFromPlayer()
                     .setTrackingRange(32)
                     .setShouldReceiveVelocityUpdates(true)
-                    .build(Identifier.fromNamespaceAndPath(Main.MOD_ID, "assassin_leader").toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Main.MOD_ID, "assassin_leader")));
 
      */
 
