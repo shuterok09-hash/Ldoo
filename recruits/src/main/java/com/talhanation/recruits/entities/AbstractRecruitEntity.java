@@ -161,7 +161,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         super(entityType, world);
         this.xpReward = 6;
         this.navigation = this.createNavigation(world);
-        this.targetingConditions = TargetingConditions.forCombat().ignoreInvisibilityTesting().ignoreLineOfSight().selector(this::shouldAttack);
+        this.targetingConditions = TargetingConditions.forCombat().ignoreInvisibilityTesting().ignoreLineOfSight().selector((target, serverLevel) -> this.shouldAttack(target));
         this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1F);
         this.setMaxFallDistance(1);
     }
@@ -192,13 +192,13 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     ///////////////////////////////////TICK/////////////////////////////////////////
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
+    protected float tickHeadTurn(float yBodyRot) {
         if(this.rotateTicks > 0 && this.getNavigation().isDone()) {
             this.yBodyRot = this.ownerRot;
             this.yHeadRot = this.ownerRot;
             return 0;
         }
-        return super.tickHeadTurn(yRot, animStep);
+        return super.tickHeadTurn(yBodyRot);
     }
 
     // @Override
@@ -296,7 +296,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         List<LivingEntity> nearby = serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
                 searchBox,
-                potTarget -> potTarget != this && targetingConditions.test(this, potTarget)
+                potTarget -> potTarget != this && targetingConditions.test(serverLevel, this, potTarget)
         );
 
         if (nearby.isEmpty()) return;
@@ -732,12 +732,12 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     public SoundEvent getHurtSound(@NotNull DamageSource ds) {
         if (this.isBlocking())
-            return SoundEvents.SHIELD_BLOCK;
-        return RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT;
+            return SoundEvents.SHIELD_BLOCK.value();
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT).value();
     }
 
     protected SoundEvent getDeathSound() {
-        return RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH;
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH).value();
     }
 
     protected float getSoundVolume() {
@@ -1069,22 +1069,22 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 String chestStr = equipmentSet.get(4);
                 String headStr = equipmentSet.get(5);
 
-                Optional<Holder.Reference<Item>> holderHead = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(headStr));
+                Optional<Holder.Reference<Item>> holderHead = BuiltInRegistries.ITEM.get(Identifier.tryParse(headStr));
                 holderHead.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.HEAD, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderChest = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(chestStr));
+                Optional<Holder.Reference<Item>> holderChest = BuiltInRegistries.ITEM.get(Identifier.tryParse(chestStr));
                 holderChest.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.CHEST, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderLegs = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(legsStr));
+                Optional<Holder.Reference<Item>> holderLegs = BuiltInRegistries.ITEM.get(Identifier.tryParse(legsStr));
                 holderLegs.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.LEGS, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderFeet = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(feetStr));
+                Optional<Holder.Reference<Item>> holderFeet = BuiltInRegistries.ITEM.get(Identifier.tryParse(feetStr));
                 holderFeet.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.FEET, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderMainHand = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(mainHandStr));
+                Optional<Holder.Reference<Item>> holderMainHand = BuiltInRegistries.ITEM.get(Identifier.tryParse(mainHandStr));
                 holderMainHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.MAINHAND, itemHolder.value().getDefaultInstance()));
 
-                Optional<Holder.Reference<Item>> holderOffHand = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(offHandStr));
+                Optional<Holder.Reference<Item>> holderOffHand = BuiltInRegistries.ITEM.get(Identifier.tryParse(offHandStr));
                 holderOffHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.OFFHAND, itemHolder.value().getDefaultInstance()));
             }
         }
@@ -1165,31 +1165,31 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
      * would otherwise sample whatever biome the recruit happens to stand in).
      */
     public static void applyVariantFromVillager(AbstractRecruitEntity recruit, Villager villager){
-        VillagerType type = villager.getVillagerData().getType();
+        Holder<VillagerType> type = villager.getVillagerData().type();
         byte biomeByte;
         int variant;
 
-        if(type == VillagerType.DESERT){
+        if(type.is(VillagerType.DESERT)){
             biomeByte = 0;
             variant = recruit.random.nextInt(15, 19);
         }
-        else if(type == VillagerType.JUNGLE){
+        else if(type.is(VillagerType.JUNGLE)){
             biomeByte = 1;
             variant = recruit.random.nextInt(15, 19);
         }
-        else if(type == VillagerType.SAVANNA){
+        else if(type.is(VillagerType.SAVANNA)){
             biomeByte = 3;
             variant = recruit.random.nextInt(15, 19);
         }
-        else if(type == VillagerType.SNOW){
+        else if(type.is(VillagerType.SNOW)){
             biomeByte = 4;
             variant = recruit.random.nextInt(5, 10);
         }
-        else if(type == VillagerType.SWAMP){
+        else if(type.is(VillagerType.SWAMP)){
             biomeByte = 5;
             variant = recruit.random.nextInt(5, 14);
         }
-        else if(type == VillagerType.TAIGA){
+        else if(type.is(VillagerType.TAIGA)){
             biomeByte = 6;
             variant = recruit.random.nextInt(5, 14);
         }
@@ -1368,8 +1368,9 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     ////////////////////////////////////ATTACK FUNCTIONS////////////////////////////////////
 
-    public boolean hurt(@NotNull DamageSource dmg, float amt) {
-        if (this.isInvulnerableTo(dmg)) {
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource dmg, float amt) {
+        if (this.isInvulnerableTo(serverLevel, dmg)) {
             return false;
         } else {
             Entity entity = dmg.getEntity();
@@ -1404,24 +1405,19 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                     patrolLeader.setTarget(living);
                 }
             }
-            return super.hurt(dmg, amt);
+            return super.hurtServer(serverLevel, dmg, amt);
         }
     }
 
     public boolean doHurtTarget(@NotNull Entity entity) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return false;
         net.minecraft.world.damagesource.DamageSource damageSource = this.damageSources().mobAttack(this);
-        float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        // 1.21: enchantments are data driven. modifyDamage replaces EnchantmentHelper.getDamageBonus,
-        // fire aspect and the other on-hit effects are applied by doPostAttackEffects (former doEnchantDamageEffects).
-        if (this.level() instanceof ServerLevel serverLevel) {
-            f = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damageSource, f);
-        }
+        float f = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        f = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damageSource, f);
 
-        boolean flag = entity.hurt(damageSource, f);
+        boolean flag = entity.hurtServer(serverLevel, damageSource, f);
         if (flag) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
-            }
+            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
             this.setLastHurtMob(entity);
         }
         this.addXp(1);
@@ -1486,7 +1482,9 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.dead) {
             if (this.level().isClientSide()) return;
 
-            if (this.level().getGameRules().get(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayer) {
+            if (this.level() instanceof ServerLevel serverLevel
+                    && serverLevel.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)
+                    && this.getOwner() instanceof ServerPlayer) {
                 this.getOwner().sendSystemMessage(deathMessage);
             }
 
@@ -1542,24 +1540,24 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (confused) {
             if (!this.hasEffect(MobEffects.WEAKNESS))
                 this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 3, false, false, true));
-            if (!this.hasEffect(MobEffects.MOVEMENT_SLOWDOWN))
-                this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2, false, false, true));
-            if (!this.hasEffect(MobEffects.CONFUSION))
-                this.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 1, false, false, true));
+            if (!this.hasEffect(MobEffects.SLOWNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 2, false, false, true));
+            if (!this.hasEffect(MobEffects.NAUSEA))
+                this.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 1, false, false, true));
         }
 
         if (lowMoral) {
             if (!this.hasEffect(MobEffects.WEAKNESS))
                 this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, false, true));
-            if (!this.hasEffect(MobEffects.MOVEMENT_SLOWDOWN))
-                this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false, true));
+            if (!this.hasEffect(MobEffects.SLOWNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, false, true));
         }
 
         if (highMoral) {
-            if (!this.hasEffect(MobEffects.DAMAGE_BOOST))
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0, false, false, true));
-            if (!this.hasEffect(MobEffects.DAMAGE_RESISTANCE))
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 0, false, false, true));
+            if (!this.hasEffect(MobEffects.STRENGTH))
+                this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 0, false, false, true));
+            if (!this.hasEffect(MobEffects.RESISTANCE))
+                this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0, false, false, true));
         }
     }
 
@@ -1685,13 +1683,19 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         return entityData.get(COST);
     }
 
+    private static boolean isResistantArmor(ItemStack stack, DamageSource source) {
+        net.minecraft.world.item.component.DamageResistant resistant =
+                stack.get(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT);
+        return resistant != null && resistant.isResistantTo(source);
+    }
+
     protected void hurtArmor(@NotNull DamageSource damageSource, float damage) {
         if(this.level().isClientSide()) return;
 
         ItemStack headArmor = this.getItemBySlot(EquipmentSlot.HEAD);
         boolean hasHeadArmor = !headArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !headArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && headArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(headArmor, damageSource)) && headArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             headArmor.hurtAndBreak(1, this, EquipmentSlot.HEAD);
         }
@@ -1705,7 +1709,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         ItemStack chestArmor = this.getItemBySlot(EquipmentSlot.CHEST);
         boolean hasChestArmor = !chestArmor.isEmpty();
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !chestArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && chestArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(chestArmor, damageSource)) && chestArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             chestArmor.hurtAndBreak(1, this, EquipmentSlot.CHEST);
         }
@@ -1719,7 +1723,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         ItemStack legsArmor = this.getItemBySlot(EquipmentSlot.LEGS);
         boolean hasLegsArmor = !legsArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !legsArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && legsArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(legsArmor, damageSource)) && legsArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             legsArmor.hurtAndBreak(1, this, EquipmentSlot.LEGS);
         }
@@ -1734,7 +1738,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         ItemStack feetArmor = this.getItemBySlot(EquipmentSlot.FEET);
         boolean hasFeetArmor = !feetArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !feetArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && feetArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(feetArmor, damageSource)) && feetArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             feetArmor.hurtAndBreak(1, this, EquipmentSlot.FEET);
 

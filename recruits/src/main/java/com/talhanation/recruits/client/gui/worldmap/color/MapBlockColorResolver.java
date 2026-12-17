@@ -4,7 +4,7 @@ import com.talhanation.recruits.client.gui.worldmap.pipeline.ChunkSamplingContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.MapColor;
 
 public final class MapBlockColorResolver {

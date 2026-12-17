@@ -72,18 +72,15 @@ public class ClientEvent {
         }
     }
 
-    @SubscribeEvent
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ClientEvent.RECRUIT, RecruitVillagerModel::createLayerDefinition);
 
     }
 
-    @SubscribeEvent
     public static void modelBakingCompleted(ModelEvent.BakingCompleted event) {
         WorldMapCacheManager.getInstance().onClientModelsReloaded();
     }
 
-    @SubscribeEvent
     public static void textureStitchCompleted(net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent event) {
         if (net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(event.getAtlas().location())) {
             WorldMapCacheManager.getInstance().onClientBlockAtlasStitched();
