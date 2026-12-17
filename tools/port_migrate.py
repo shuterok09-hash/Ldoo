@@ -250,4 +250,27 @@ if client_hooks.exists():
     source = source.replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(")
     client_hooks.write_text(source, encoding="utf-8")
 
+
+# Normalize GUI layer replacements from an earlier migration pass (literal escaped newline).
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    before = source
+    source = source.replace(
+        r"g.pose()g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);",
+        "g.nextStratum();\n            g.pose().translate(0.0f, 0.0f);"
+    )
+    source = source.replace(
+        r"g.nextStratum();\n            pose.translate((float)px, (float)pz);",
+        "g.nextStratum();\n            pose.translate((float)px, (float)pz);"
+    )
+    source = source.replace(
+        "pose.scale(iconScale * (float)scale, iconScale * (float)scale, 1.0f);",
+        "pose.scale(iconScale * (float)scale, iconScale * (float)scale);"
+    )
+    source = source.replace("pose.scale(1.6f, 1.6f, 1.0f);",
+                            "pose.scale(1.6f, 1.6f);")
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
+
 print(f"NeoForge package migration updated {changes} Java source files.")
