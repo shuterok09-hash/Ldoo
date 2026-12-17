@@ -27,7 +27,7 @@ import java.util.function.Predicate;
 public class RecruitEntity extends AbstractRecruitEntity {
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && (item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem())));
 
     public RecruitEntity(EntityType<? extends AbstractRecruitEntity> entityType, Level world) {
         super(entityType, world);
@@ -78,12 +78,12 @@ public class RecruitEntity extends AbstractRecruitEntity {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        if((itemStack.getItem() instanceof SwordItem && this.getMainHandItem().isEmpty()) ||
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
+        if((itemStack.is(ItemTags.SWORDS) && this.getMainHandItem().isEmpty()) ||
           (itemStack.getItem() instanceof ShieldItem) && this.getOffhandItem().isEmpty())
             return !hasSameTypeOfItem(itemStack);
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){

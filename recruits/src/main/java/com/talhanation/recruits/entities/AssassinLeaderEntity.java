@@ -6,6 +6,9 @@ import com.talhanation.recruits.inventory.AssassinLeaderMenu;
 import com.talhanation.recruits.network.MessageAssassinGui;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -33,7 +36,7 @@ public class AssassinLeaderEntity extends AbstractOrderAbleEntity {
     private static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(AssassinLeaderEntity.class, EntityDataSerializers.INT);
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && (item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem())));
 
     public AssassinLeaderEntity(EntityType<? extends AbstractOrderAbleEntity> entityType, Level world) {
         super(entityType, world);
@@ -132,7 +135,7 @@ public class AssassinLeaderEntity extends AbstractOrderAbleEntity {
 
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         return false;
     }
 
@@ -148,13 +151,13 @@ public class AssassinLeaderEntity extends AbstractOrderAbleEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt("Count", this.getCount());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setCount(nbt.getIntOr("Count", 0));
     }

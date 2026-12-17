@@ -3,6 +3,8 @@ import com.talhanation.recruits.Main;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -34,8 +36,8 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
     }
 
     public void updateChunkLoading(){
-        if (!this.getCommandSenderWorld().isClientSide() && RecruitsServerConfig.RecruitsChunkLoading.get()) {
-            RecruitsChunk currentChunk = new RecruitsChunk(this.chunkPosition().x, this.chunkPosition().z);
+        if (!this.level().isClientSide() && RecruitsServerConfig.RecruitsChunkLoading.get()) {
+            RecruitsChunk currentChunk = new RecruitsChunk(this.chunkPosition().x(), this.chunkPosition().z());
             if (loadedChunk.isEmpty()) {
                 this.setForceChunk(currentChunk, true);
                 loadedChunk = Optional.of(currentChunk);
@@ -60,7 +62,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
 
     ////////////////////////////////////DATA////////////////////////////////////
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         if(loadedChunk.isPresent()) {
             nbt.putInt("chunkX", loadedChunk.get().x);
@@ -68,7 +70,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         if (nbt.contains("chunkX")) {
             int x = nbt.getIntOr("chunkX", 0);
@@ -113,7 +115,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
         int z;
 
         public RecruitsChunk(ChunkPos chunkPosition){
-            this(chunkPosition.x, chunkPosition.z);
+            this(chunkPosition.x(), chunkPosition.z());
         }
 
         public RecruitsChunk(int x, int z){

@@ -8,6 +8,9 @@ import com.talhanation.recruits.util.AttackUtil;
 import com.talhanation.recruits.world.RecruitsPatrolSpawn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -42,7 +45,7 @@ import java.util.function.Predicate;
 public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecruit, IStrategicFire {
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && (item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem())));
 
     private static final EntityDataAccessor<Optional<BlockPos>> STRATEGIC_FIRE_POS = SynchedEntityData.defineId(BowmanEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Boolean> SHOULD_STRATEGIC_FIRE = SynchedEntityData.defineId(BowmanEntity.class, EntityDataSerializers.BOOLEAN);
@@ -57,7 +60,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
 
         if(this.StrategicFirePos() != null){
@@ -70,7 +73,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
         if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
@@ -135,7 +138,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
 
     @Override
     public boolean canHoldItem(ItemStack itemStack){
-        return !(itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof ShieldItem || itemStack.getItem() instanceof CrossbowItem);
+        return !(itemStack.is(ItemTags.SWORDS) || itemStack.getItem() instanceof ShieldItem || itemStack.getItem() instanceof CrossbowItem);
     }
 
     @Override
@@ -155,7 +158,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
             arrow = ((net.minecraft.world.item.BowItem) this.getMainHandItem().getItem()).customArrow(arrow, itemstack, this.getMainHandItem());
 
             int powerLevel = enchLevel(Enchantments.POWER, itemstack);
-            arrow.setBaseDamage(arrow.getBaseDamage() + (double) powerLevel * 0.5D + 0.5D + this.arrowDamageModifier());
+            arrow.setBaseDamage(2.0D + (double) powerLevel * 0.5D + 0.5D + this.arrowDamageModifier());
 
             int punchLevel = enchLevel(Enchantments.PUNCH, itemstack);
             int fireLevel = enchLevel(Enchantments.FLAME, itemstack);
@@ -185,9 +188,9 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
                 }
             }
 
-            this.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+            this.playSound(SoundEvents.ARROW_SHOOT.value(), 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
 
-            this.getCommandSenderWorld().addFreshEntity(arrow);
+            this.level().addFreshEntity(arrow);
 
             this.damageMainHandItem();
         }
@@ -212,7 +215,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
             arrow = ((net.minecraft.world.item.BowItem) this.getMainHandItem().getItem()).customArrow(arrow, itemstack, this.getMainHandItem());
 
             int powerLevel = enchLevel(Enchantments.POWER, itemstack);
-            if (powerLevel > 0) arrow.setBaseDamage(arrow.getBaseDamage() + (double) powerLevel * 0.5D + 0.5D + this.arrowDamageModifier());
+            if (powerLevel > 0) arrow.setBaseDamage(2.0D + (double) powerLevel * 0.5D + 0.5D + this.arrowDamageModifier());
 
             int punchLevel = enchLevel(Enchantments.PUNCH, itemstack);
             int fireLevel = enchLevel(Enchantments.FLAME, itemstack);
@@ -272,7 +275,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         if ((itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || itemStack.getItem() instanceof SwordItem) && this.getMainHandItem().isEmpty()){
             return !hasSameTypeOfItem(itemStack);
         }
@@ -280,7 +283,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
             return true;
 
         else
-            return super.wantsToPickUp(itemStack);
+            return super.wantsToPickUp(level, itemStack);
     }
 
     @Override
