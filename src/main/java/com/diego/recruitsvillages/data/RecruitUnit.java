@@ -175,7 +175,7 @@ public final class RecruitUnit {
 
     public static RecruitUnit fromNBT(CompoundTag tag) {
         RecruitUnit unit;
-        UUID id = tag.getIntArray("Id").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[4])) : UUID.randomUUID();
+        UUID id = tag.getIntArray("Id").isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[4])) : UUID.randomUUID();
         String type = tag.getStringOr("Type", "");
         int level = tag.getIntOr("Level", 0);
         if (!tag.contains("ArmourTier")) {
@@ -190,7 +190,7 @@ public final class RecruitUnit {
         unit.role = tag.getIntOr("Role", 0);
         unit.party = tag.contains("Party") ? tag.getIntOr("Party", 0) : -1;
         unit.xp = tag.getIntOr("Xp", 0);
-        if (tag.getIntArray("BodyId").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
+        if (tag.getIntArray("BodyId").isPresent()) {
             unit.bodyId = UUIDUtil.uuidFromIntArray(tag.getIntArray("BodyId").orElse(new int[4]));
             if (tag.contains("BodyX")) {
                 unit.bodyPos = new BlockPos(tag.getIntOr("BodyX", 0), tag.getIntOr("BodyY", 0), tag.getIntOr("BodyZ", 0));

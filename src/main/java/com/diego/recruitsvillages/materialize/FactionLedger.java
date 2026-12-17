@@ -52,7 +52,7 @@ public final class FactionLedger {
     public static ItemStack ledgerItem(FactionData faction) {
         ItemStack stack = new ItemStack((ItemLike)Items.LECTERN);
         stack.setHoverName((Component)Component.literal((String)(faction.getName() + " Ledger")).withStyle(ChatFormatting.GOLD));
-        stack.getOrCreateTag().putUUID(MARKER, faction.getId());
+        stack.getOrCreateTag().putIntArray(MARKER, UUIDUtil.uuidToIntArray(faction.getId()));
         return stack;
     }
 
@@ -79,7 +79,7 @@ public final class FactionLedger {
             return null;
         }
         CompoundTag tag = stack.getTag();
-        return tag != null && tag.getIntArray(MARKER).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[4])) : null;
+        return tag != null && tag.getIntArray(MARKER).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[4])) : null;
     }
 
     @SubscribeEvent

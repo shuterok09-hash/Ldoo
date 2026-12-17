@@ -235,9 +235,9 @@ public final class FoodVisuals {
             live.add(slot.getId());
         }
         int removed = 0;
-        for (Animal a : level.getEntitiesOfClass(Animal.class, MaterializationManager.villageBox(faction), x -> x.getPersistentData().hasUUID(PADDOCK_FACTION_TAG) && id.equals(x.getPersistentData().getUUID(PADDOCK_FACTION_TAG)))) {
+        for (Animal a : level.getEntitiesOfClass(Animal.class, MaterializationManager.villageBox(faction), x -> x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).isPresent() && UUIDUtil.uuidFromIntArray(id.equals(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4]))))) {
             UUID slotId;
-            UUID uUID = slotId = a.getPersistentData().hasUUID(PADDOCK_SLOT_TAG) ? a.getPersistentData().getUUID(PADDOCK_SLOT_TAG) : null;
+            UUID uUID = slotId = a.getPersistentData().getIntArray(PADDOCK_SLOT_TAG).isPresent() ? UUIDUtil.uuidFromIntArray(a.getPersistentData().getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])) : null;
             if (slotId != null && live.contains(slotId)) continue;
             a.discard();
             ++removed;
@@ -249,19 +249,19 @@ public final class FoodVisuals {
     }
 
     private static void tagPaddockAnimal(Animal animal, UUID factionId, UUID slotId) {
-        animal.getPersistentData().putUUID(PADDOCK_FACTION_TAG, factionId);
-        animal.getPersistentData().putUUID(PADDOCK_SLOT_TAG, slotId);
+        animal.getPersistentData().putIntArray(PADDOCK_FACTION_TAG, UUIDUtil.uuidToIntArray(factionId));
+        animal.getPersistentData().putIntArray(PADDOCK_SLOT_TAG, UUIDUtil.uuidToIntArray(slotId));
         animal.setPersistenceRequired();
     }
 
     private static boolean isPaddockAnimalOf(Animal animal, UUID slotId) {
         CompoundTag d = animal.getPersistentData();
-        return d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && slotId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])));
+        return d.getIntArray(PADDOCK_SLOT_TAG).isPresent() && slotId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])));
     }
 
     private static void slayOne(ServerLevel level, List<BlockPos> pens, EntityType<?> type) {
         AABB box = FoodVisuals.paddockBox(pens);
-        Iterator iterator = level.getEntitiesOfClass(Animal.class, box, x -> x.getType() == type && x.getPersistentData().hasUUID(PADDOCK_SLOT_TAG)).iterator();
+        Iterator iterator = level.getEntitiesOfClass(Animal.class, box, x -> x.getType() == type && x.getPersistentData().getIntArray(PADDOCK_SLOT_TAG).isPresent()).iterator();
         if (iterator.hasNext()) {
             Animal a = (Animal)iterator.next();
             level.playSound(null, a.getX(), a.getY(), a.getZ(), FoodVisuals.deathSound(type), SoundSource.NEUTRAL, 1.0f, 1.0f);

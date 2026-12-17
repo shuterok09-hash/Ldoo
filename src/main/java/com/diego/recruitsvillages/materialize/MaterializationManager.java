@@ -73,37 +73,37 @@ public final class MaterializationManager {
     private static final long REHIRE_WARN_TICKS = 200L;
 
     public static void tagUnit(Entity entity, UUID factionId, UUID unitId) {
-        entity.getPersistentData().putUUID(UNIT_FACTION_TAG, factionId);
-        entity.getPersistentData().putUUID(UNIT_ID_TAG, unitId);
+        entity.getPersistentData().putIntArray(UNIT_FACTION_TAG, UUIDUtil.uuidToIntArray(factionId));
+        entity.getPersistentData().putIntArray(UNIT_ID_TAG, UUIDUtil.uuidToIntArray(unitId));
     }
 
     @Nullable
     private static UUID taggedUnitOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        if (!d.getIntArray(UNIT_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() || !factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_FACTION_TAG).orElse(new int[4])))) {
+        if (!d.getIntArray(UNIT_FACTION_TAG).isPresent() || !factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_FACTION_TAG).orElse(new int[4])))) {
             return null;
         }
-        return d.getIntArray(UNIT_ID_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_ID_TAG).orElse(new int[4])) : null;
+        return d.getIntArray(UNIT_ID_TAG).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_ID_TAG).orElse(new int[4])) : null;
     }
 
     public static void tagVillager(Entity entity, UUID factionId) {
-        entity.getPersistentData().putUUID(VILLAGER_FACTION_TAG, factionId);
+        entity.getPersistentData().putIntArray(VILLAGER_FACTION_TAG, UUIDUtil.uuidToIntArray(factionId));
     }
 
     public static void tagWorker(Entity entity, UUID factionId, UUID slotId) {
         MaterializationManager.tagVillager(entity, factionId);
-        entity.getPersistentData().putUUID(WORKER_SLOT_TAG, slotId);
+        entity.getPersistentData().putIntArray(WORKER_SLOT_TAG, UUIDUtil.uuidToIntArray(slotId));
     }
 
     private static boolean isTaggedVillagerOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        return d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[4])));
+        return d.getIntArray(VILLAGER_FACTION_TAG).isPresent() && factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[4])));
     }
 
     @Nullable
     private static UUID workerSlotOf(Entity entity) {
         CompoundTag d = entity.getPersistentData();
-        return d.getIntArray(WORKER_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(WORKER_SLOT_TAG).orElse(new int[4])) : null;
+        return d.getIntArray(WORKER_SLOT_TAG).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(WORKER_SLOT_TAG).orElse(new int[4])) : null;
     }
 
     public static AABB villageBox(FactionData faction) {
@@ -640,7 +640,7 @@ public final class MaterializationManager {
             return;
         }
         UUID id = faction.getId();
-        List strays = level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && !e.getPersistentData().hasUUID(VILLAGER_FACTION_TAG) && e.getCustomName() == null);
+        List strays = level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && !e.getPersistentData().getIntArray(VILLAGER_FACTION_TAG).isPresent() && e.getCustomName() == null);
         if (strays.isEmpty()) {
             return;
         }
@@ -756,7 +756,7 @@ public final class MaterializationManager {
                 ours.add(m);
                 continue;
             }
-            if (m.getPersistentData().hasUUID(VILLAGER_FACTION_TAG)) continue;
+            if (m.getPersistentData().getIntArray(VILLAGER_FACTION_TAG).isPresent()) continue;
             unowned.add(m);
         }
         for (Mob stray : unowned) {
