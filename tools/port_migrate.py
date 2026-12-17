@@ -374,22 +374,37 @@ for path in ROOT.rglob("*.java"):
                     r".getListOrEmpty(\1)", source)
     source = re.sub(r"\.getCompound\(([^)]+)\)",
                     r".getCompoundOrEmpty(\1)", source)
-    source = re.sub(r"\b(\w+)\.getInt\(([^)]+)\)",
-                    r"\1.getIntOr(\2, 0)", source)
-    source = re.sub(r"\b(\w+)\.getLong\(([^)]+)\)",
-                    r"\1.getLongOr(\2, 0L)", source)
-    source = re.sub(r"\b(\w+)\.getString\(([^)]+)\)",
-                    r'\1.getStringOr(\2, "")', source)
-    source = re.sub(r"\b(\w+)\.getBoolean\(([^)]+)\)",
-                    r"\1.getBooleanOr(\2, false)", source)
-    source = re.sub(r"\b(\w+)\.getDouble\(([^)]+)\)",
-                    r"\1.getDoubleOr(\2, 0.0)", source)
-    source = re.sub(r"\b(\w+)\.getFloat\(([^)]+)\)",
-                    r"\1.getFloatOr(\2, 0.0f)", source)
-    source = re.sub(r"\.getLongArray\(([^)]+)\)(?!\.orElse)",
-                    r".getLongArray(\1).orElse(new long[0])", source)
-    source = re.sub(r"\.getIntArray\(([^)]+)\)(?!\.orElse|\.isPresent)",
-                    r".getIntArray(\1).orElse(new int[0])", source)
+    # Only migrate CompoundTag variables. ValueInput has the same getter names but
+    # intentionally returns Optional<T>; changing those calls to *Or breaks presence checks.
+    value_input_vars = set(re.findall(r"\bValueInput\s+(\w+)", source))
+    typed_getters = (
+        ("getInt", "getIntOr", "0"),
+        ("getLong", "getLongOr", "0L"),
+        ("getString", "getStringOr", '""'),
+        ("getBoolean", "getBooleanOr", "false"),
+        ("getDouble", "getDoubleOr", "0.0"),
+        ("getFloat", "getFloatOr", "0.0f"),
+    )
+    for getter, fallback_getter, fallback in typed_getters:
+        source = re.sub(
+            rf"\b(\w+)\.{getter}\(([^)]+)\)",
+            lambda match, getter=fallback_getter, fallback=fallback:
+                match.group(0) if match.group(1) in value_input_vars
+                else f"{match.group(1)}.{getter}({match.group(2)}, {fallback})",
+            source,
+        )
+    source = re.sub(
+        r"\b(\w+)\.getLongArray\(([^)]+)\)(?!\.orElse|\.isPresent|\.ifPresent)",
+        lambda match: match.group(0) if match.group(1) in value_input_vars
+        else f"{match.group(1)}.getLongArray({match.group(2)}).orElse(new long[0])",
+        source,
+    )
+    source = re.sub(
+        r"\b(\w+)\.getIntArray\(([^)]+)\)(?!\.orElse|\.isPresent|\.ifPresent)",
+        lambda match: match.group(0) if match.group(1) in value_input_vars
+        else f"{match.group(1)}.getIntArray({match.group(2)}).orElse(new int[0])",
+        source,
+    )
 
     # ListTag#getCompound also returns Optional in 26.2.
     source = re.sub(r"\b(\w+)\.getCompound\((\w+)\)",
@@ -1485,7 +1500,8 @@ def migrate_recruits_26_2() -> None:
         )
 
         # Illager classes moved out of the general monster package.
-        if "import net.minecraft.world.entity.monster.*;" in source:
+        if "import net.minecraft.world.entity.monster.*;" in source and \
+                "import net.minecraft.world.entity.monster.illager.*;" not in source:
             source = source.replace(
                 "import net.minecraft.world.entity.monster.*;",
                 "import net.minecraft.world.entity.monster.*;\nimport net.minecraft.world.entity.monster.illager.*;",
@@ -2442,3 +2458,22 @@ public final class MapFramebufferPass implements AutoCloseable {
 
 
 migrate_recruits_26_2_followup()
+
+# Older migration passes insert imports by literal replacement. Remove duplicates so
+# repeated CI runs are deterministic and don't grow the source files indefinitely.
+for java_file in ROOT.rglob("*.java"):
+    lines = java_file.read_text(encoding="utf-8").splitlines(keepends=True)
+    seen_imports = set()
+    normalized = []
+    for line in lines:
+        if re.match(r"^\s*import\s+(?:static\s+)?[\w.*]+\s*;", line):
+            import_line = line.strip()
+            if import_line in seen_imports:
+                continue
+            seen_imports.add(import_line)
+        normalized.append(line)
+    deduplicated = "".join(normalized)
+    old = java_file.read_text(encoding="utf-8")
+    if deduplicated != old:
+        java_file.write_text(deduplicated, encoding="utf-8")
+        changes += 1
