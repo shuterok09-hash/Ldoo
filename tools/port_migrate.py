@@ -1434,6 +1434,7 @@ def write_if_changed(path: Path, content: str) -> None:
 
 
 def migrate_recruits_26_2() -> None:
+    global changes
     if not (ROOT / "com/talhanation/recruits/Main.java").exists():
         return
 
