@@ -2,6 +2,10 @@ package com.talhanation.recruits.entities;
 
 
 
+
+
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.talhanation.recruits.compat.siegeweapons.Ballista;
@@ -48,7 +52,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
     private static final EntityDataAccessor<Integer> TARGET_PRIORITY = SynchedEntityData.defineId(SiegeEngineerEntity.class, EntityDataSerializers.INT);
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
     public SiegeEngineerEntity(EntityType<? extends AbstractRecruitEntity> entityType, Level world) {
         super(entityType, world);
         this.catapultController = new SiegeWeaponCatapultController(this, world);
@@ -93,7 +97,7 @@ public class SiegeEngineerEntity extends AbstractRecruitEntity implements ICompa
 
         }
         this.setShouldStrategicFire(nbt.getBooleanOr("ShouldStrategicFire", false));
-        if(nbt.contains("TargetPriority")) this.setTargetPriority(TargetPriority.fromIndex(nbt.getIntOr("TargetPriority", 0)));
+        if(nbt.getInt("TargetPriority").isPresent()) this.setTargetPriority(TargetPriority.fromIndex(nbt.getIntOr("TargetPriority", 0)));
 
     }
 

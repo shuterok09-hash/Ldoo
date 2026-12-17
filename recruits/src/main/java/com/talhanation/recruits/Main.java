@@ -1,6 +1,8 @@
 package com.talhanation.recruits;
 
 
+
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.client.gui.overlay.ClaimOverlayManager;
 import com.talhanation.recruits.client.events.CommandCategoryManager;
@@ -244,7 +246,7 @@ public class Main {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder : ModEntityTypes.ENTITY_TYPES.getEntries()) {
-            event.registerEntity(Capabilities.ItemHandler.ENTITY, (EntityType) holder.get(), (entity, context) -> ((AbstractInventoryEntity) entity).getItemHandler());
+            event.registerEntity(Capabilities.Item.ENTITY, (EntityType) holder.get(), (entity, context) -> VanillaContainerWrapper.of(((AbstractInventoryEntity) entity).getInventory()));
         }
     }
 

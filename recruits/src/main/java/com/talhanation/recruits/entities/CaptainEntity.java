@@ -187,7 +187,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {//TODO: add ranged combat
         if(itemStack.getItem().getDescriptionId().contains("smallships")) return true;
 
-        if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
+        if((itemStack.is(ItemTags.SWORDS) && this.getMatchingItem(item -> item.is(ItemTags.SWORDS)) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
@@ -381,13 +381,13 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     }
 
     public void refillCannonBalls() {
-        if(this.getInventory().hasAnyMatching(itemStack -> itemStack.getDescriptionId().contains("cannon_ball"))){
+        if(this.getInventory().hasAnyMatching(itemStack -> itemStack.getItem().getDescriptionId().contains("cannon_ball"))){
             if(this.getVehicle() instanceof Container container){
 
                 for(int i = 0; i < this.getInventory().getContainerSize(); i++){
                     ItemStack stack = this.getInventory().getItem(i);
 
-                    if(stack.getDescriptionId().contains("cannon_ball")){
+                    if(stack.getItem().getDescriptionId().contains("cannon_ball")){
                         ItemStack cannonball = stack.copy();
                         for(int k = 0; k < container.getContainerSize(); k++){
                             if(container.getItem(k).isEmpty()) {
@@ -410,7 +410,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
         for(int i = 0; i < container.getContainerSize(); i++){
             ItemStack stack = container.getItem(i);
 
-            if(stack.getDescriptionId().contains("cannon_ball")){
+            if(stack.getItem().getDescriptionId().contains("cannon_ball")){
                     count += stack.getCount();
             }
         }

@@ -1,5 +1,7 @@
 package com.talhanation.recruits.commands;
 
+
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.talhanation.recruits.world.PillagerPatrolSpawn;
@@ -12,7 +14,7 @@ import net.minecraft.world.entity.monster.illager.Pillager;
 public class PatrolSpawnCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires((source) -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR));
 
         literalBuilder.then(Commands.literal("spawn")
                         .then(Commands.literal("pillagerPatrol")

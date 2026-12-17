@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class AsyncWaterBoundPathNavigation extends AsyncPathNavigation {
     @Override
-    protected boolean canNavigateGround() {
+    public boolean canNavigateGround() {
         return false;
     }
 

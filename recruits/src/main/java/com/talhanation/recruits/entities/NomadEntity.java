@@ -154,7 +154,7 @@ public class NomadEntity extends BowmanEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
+        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(serverLevel, this)) {
             this.level().getEntitiesOfClass(
                     ItemEntity.class,
                     this.getBoundingBox().inflate(2.5D, 2.5D, 2.5D),

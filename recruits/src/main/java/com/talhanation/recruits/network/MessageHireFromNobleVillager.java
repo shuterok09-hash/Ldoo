@@ -1,4 +1,6 @@
 package com.talhanation.recruits.network;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -84,7 +86,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
         }
         else{
             String string = resource.toString();
-            Optional<EntityType<?>> optionalType = EntityType.byString(string);
+            Optional<EntityType<?>> optionalType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(string));
             optionalType.ifPresent(type -> VillagerEvents.spawnHiredRecruit(serverLevel, (EntityType<? extends AbstractRecruitEntity>) type, player, group));
 
             villagerNoble.doTrade(resource);

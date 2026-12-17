@@ -1,6 +1,14 @@
 package com.talhanation.recruits.items;
 
 
+
+
+
+
+import com.talhanation.recruits.util.ItemStackNbtUtils;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.RecruitEvents;
@@ -40,11 +48,12 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         this.entityType = entityType;
     }
     private EntityType<?> getRecruitType(ItemStack stack){
-        CompoundTag compound = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
-        if(compound != null && compound.contains("EntityTag", 10)) {
+        CustomData customData = stack.get(DataComponents.ENTITY_DATA);
+        CompoundTag compound = customData != null ? customData.copyTag() : new CompoundTag();
+        if(compound != null && compound.contains("EntityTag")) {
             CompoundTag entityTag = compound.getCompoundOrEmpty("EntityTag");
-            if(entityTag.contains("id", 8)) {
-                return EntityType.byString(entityTag.getStringOr("id", "")).orElse(this.entityType.get());
+            if(entityTag.contains("id")) {
+                return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(entityTag.getStringOr("id", ""))).orElse(this.entityType.get());
             }
         }
         return this.entityType.get();
@@ -60,10 +69,11 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
             ItemStack stack = context.getItemInHand();
             BlockPos pos = context.getClickedPos();
             EntityType<?> entitytype = this.getRecruitType(stack);
-            Entity entity = entitytype.create(world);
+            Entity entity = entitytype.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
 
 
-            CompoundTag entityTag = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
+            CustomData customData = stack.get(DataComponents.ENTITY_DATA);
+            CompoundTag entityTag = customData != null ? customData.copyTag() : new CompoundTag();
             if(entity instanceof AbstractRecruitEntity recruit && entityTag != null && !entityTag.isEmpty()) {
 
                 fillRecruit(recruit, entityTag, pos);
@@ -119,8 +129,8 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         recruit.setCost(nbt.getIntOr("Cost", 0));
         recruit.setMountTimer(nbt.getIntOr("mountTimer", 0));
         recruit.setUpkeepTimer(nbt.getIntOr("UpkeepTimer", 0));
-        recruit.setColor(nbt.getByte("Color"));
-        recruit.setBiome(nbt.getByte("Biome"));
+        recruit.setColor(nbt.getByteOr("Color", (byte) 0));
+        recruit.setBiome(nbt.getByteOr("Biome", (byte) 0));
 
         recruit.setHoldPos(Vec3.atCenterOf(pos));
 
@@ -146,7 +156,7 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
                 else recruit.setGroupUUID(null);
             }
             else{
-                UUIDUtil.uuidFromIntArray(recruit.setGroupUUID(nbt.getIntArray("Group").orElse(new int[4])));
+                recruit.setGroupUUID(UUIDUtil.uuidFromIntArray(nbt.getIntArray("Group").orElse(new int[4])));
             }
         }
 
@@ -159,22 +169,22 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         }
 
         if (nbt.contains("OwnerUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("OwnerUUID").orElse(new int[4])));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(nbt.getIntArray("OwnerUUID").orElse(new int[4])));
             recruit.setOwnerUUID(uuid);
         }
 
         if (nbt.contains("ProtectUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("ProtectUUID").orElse(new int[4])));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(nbt.getIntArray("ProtectUUID").orElse(new int[4])));
             recruit.setProtectUUID(uuid);
         }
 
         if (nbt.contains("MountUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("MountUUID").orElse(new int[4])));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(nbt.getIntArray("MountUUID").orElse(new int[4])));
             recruit.setMountUUID(uuid);
         }
 
         if (nbt.contains("UpkeepUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("UpkeepUUID").orElse(new int[4])));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(nbt.getIntArray("UpkeepUUID").orElse(new int[4])));
             recruit.setUpkeepUUID(uuid);
         }
 
@@ -186,27 +196,26 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         }
 
         ListTag listnbt = nbt.getListOrEmpty("Items");//muss 10 sein amk sonst nix save
-        recruit.createInventory();
         recruit.setPersistenceRequired();
 
         for (int i = 0; i < listnbt.size(); ++i) {
             CompoundTag compoundnbt = listnbt.getCompoundOrEmpty(i);
-            int j = compoundnbt.getByte("Slot") & 255;
+            int j = Byte.toUnsignedInt(compoundnbt.getByteOr("Slot", (byte) 0));
             if (j < recruit.inventory.getContainerSize()) {
-                recruit.inventory.setItem(j, ItemStack.parseOptional(recruit.registryAccess(), compoundnbt));
+                recruit.inventory.setItem(j, ItemStackNbtUtils.parseOptional(recruit.registryAccess(), compoundnbt));
             }
         }
 
         ListTag armorItems = nbt.getListOrEmpty("ArmorItems");
-        for (int i = 0; i < recruit.armorItems.size(); ++i) {
-            int index = recruit.getInventorySlotIndex(com.talhanation.recruits.entities.AbstractInventoryEntity.getEquipmentSlotForRecruit(ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i))));
-            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i)));
+        for (int i = 0; i < armorItems.size(); ++i) {
+            int index = recruit.getInventorySlotIndex(com.talhanation.recruits.entities.AbstractInventoryEntity.getEquipmentSlotForRecruit(ItemStackNbtUtils.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i))));
+            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStackNbtUtils.parseOptional(recruit.registryAccess(), armorItems.getCompoundOrEmpty(i)));
         }
 
         ListTag handItems = nbt.getListOrEmpty("HandItems");
-        for (int i = 0; i < recruit.handItems.size(); ++i) {
+        for (int i = 0; i < handItems.size(); ++i) {
             int index = i == 0 ? 5 : 4; //5 = mainhand 4 = offhand
-            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStack.parseOptional(recruit.registryAccess(), handItems.getCompoundOrEmpty(i)));
+            recruit.setItemSlot(recruit.getEquipmentSlotIndex(index), ItemStackNbtUtils.parseOptional(recruit.registryAccess(), handItems.getCompoundOrEmpty(i)));
         }
 
         recruit.setPos(pos.getX() + 0.5, pos.getY() + 1 , pos.getZ() + 0.5);

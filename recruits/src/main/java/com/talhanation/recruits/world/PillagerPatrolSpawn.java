@@ -57,7 +57,7 @@ public class PillagerPatrolSpawn {
             return true;
         }
         else{
-            if(!player.level().dimensionType().hasRaids()){
+            if(!player.level().dimensionType().monsterSettings().hasRaids()){
                 player = this.world.getRandomPlayer();
             }
             BlockPos blockpos = player.getOnPos();
@@ -114,7 +114,7 @@ public class PillagerPatrolSpawn {
     }
 
     public static Pillager createPillager(BlockPos upPos, BlockPos targetPos, ServerLevel world){
-        Pillager pillager = EntityTypes.PILLAGER.create(world);
+        Pillager pillager = EntityTypes.PILLAGER.create(world, EntitySpawnReason.PATROL);
         pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
@@ -125,7 +125,7 @@ public class PillagerPatrolSpawn {
     }
 
     public static Witch createWitch(BlockPos upPos, BlockPos targetPos, ServerLevel world) {
-        Witch pillager = EntityTypes.WITCH.create(world);
+        Witch pillager = EntityTypes.WITCH.create(world, EntitySpawnReason.PATROL);
         pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
@@ -135,7 +135,7 @@ public class PillagerPatrolSpawn {
     }
 
     public static Vindicator createVindicator(BlockPos upPos, BlockPos targetPos, ServerLevel world){
-        Vindicator pillager = EntityTypes.VINDICATOR.create(world);
+        Vindicator pillager = EntityTypes.VINDICATOR.create(world, EntitySpawnReason.PATROL);
         pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();

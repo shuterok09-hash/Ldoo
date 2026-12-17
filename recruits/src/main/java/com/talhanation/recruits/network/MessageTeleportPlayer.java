@@ -1,4 +1,6 @@
 package com.talhanation.recruits.network;
+
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -33,7 +35,7 @@ public class MessageTeleportPlayer implements Message<MessageTeleportPlayer> {
         ServerPlayer player = ((ServerPlayer) context.player());
 
         if (player == null || this.pos == null) return;
-        if (!player.isCreative() || !player.hasPermissions(2)) return;
+        if (!player.isCreative() || !player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
 
         ServerLevel level = player.level();
         BlockPos corrected = resolveTeleportPos(level, this.pos);
@@ -43,7 +45,7 @@ public class MessageTeleportPlayer implements Message<MessageTeleportPlayer> {
     private static BlockPos resolveTeleportPos(ServerLevel level, BlockPos pos) {
         level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
-        y = Math.max(y, level.getMinBuildHeight());
+        y = Math.max(y, level.getMinY());
         return new BlockPos(pos.getX(), y, pos.getZ());
     }
 

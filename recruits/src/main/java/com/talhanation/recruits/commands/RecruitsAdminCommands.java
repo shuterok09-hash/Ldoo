@@ -1,5 +1,9 @@
 package com.talhanation.recruits.commands;
 
+
+
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -52,7 +56,7 @@ public class RecruitsAdminCommands {
                         return builder.buildFuture();
                     });
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires((source) -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR));
         //TeamCommand
         literalBuilder.then(Commands.literal("admin")
                 .then(Commands.literal("tpRecruitsToOwner")
@@ -191,7 +195,7 @@ public class RecruitsAdminCommands {
                         .then(Commands.literal("delete")
                                 .then(Commands.argument("Faction", StringArgumentType.greedyString())
                                         .executes((context) -> {
-                                            String userInput = StringArgumentType.getStringOr(context, "Faction", "");
+                                            String userInput = StringArgumentType.getString(context, "Faction");
                                             RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(userInput);
 
                                             if(faction == null) {
@@ -597,8 +601,9 @@ public class RecruitsAdminCommands {
                                                 List<AbstractRecruitEntity> recruitEntities = new ArrayList<>();
 
                                                 for(int i = 0; i < amount; i++){
-                                                    Entity entity = entitytype.create(serverLevel);
-                                                    CompoundTag entityTag = handItem.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
+                                                    Entity entity = entitytype.create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
+                                                    CustomData customData = handItem.get(DataComponents.ENTITY_DATA);
+                                                    CompoundTag entityTag = customData != null ? customData.copyTag() : new CompoundTag();
 
                                                     if(entity instanceof AbstractRecruitEntity recruit && entityTag != null) {
                                                         RecruitsSpawnEgg.fillRecruit(recruit, entityTag, pos);

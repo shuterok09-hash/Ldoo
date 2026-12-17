@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
@@ -79,7 +80,7 @@ public class RecruitEvents {
         if (promoteEvent.isCanceled()) return;
 
         EntityType<? extends AbstractRecruitEntity> companionType = entitiesByProfession.get(profession);
-        AbstractRecruitEntity abstractRecruit = companionType.create(recruit.level());
+        AbstractRecruitEntity abstractRecruit = companionType.create(recruit.level(), EntitySpawnReason.CONVERSION);
         if (abstractRecruit instanceof ICompanion companion) {
             abstractRecruit.setCustomName(Component.literal(name));
             abstractRecruit.copyPosition(recruit);
@@ -190,7 +191,7 @@ public class RecruitEvents {
 
     @SubscribeEvent
     public void onTeleportEvent(EntityTeleportEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !(event instanceof EntityTeleportEvent.EnderPearl) && !(event instanceof EntityTeleportEvent.ChorusFruit) && !(event instanceof EntityTeleportEvent.EnderEntity)) {
+        if (event.getEntity() instanceof ServerPlayer player && !(event instanceof EntityTeleportEvent.EnderPearl) && !(event instanceof EntityTeleportEvent.EnderEntity)) {
             double targetX = event.getTargetX();
             double targetY = event.getTargetY();
             double targetZ = event.getTargetZ();
@@ -641,7 +642,7 @@ public class RecruitEvents {
         Iterator<AbstractArrow> iterator = trackedArrows.iterator();
         while (iterator.hasNext()) {
             AbstractArrow arrow = iterator.next();
-            if (arrow.pickup == AbstractArrow.Pickup.DISALLOWED && arrow.inGroundTime > 300) {
+            if (arrow.pickup == AbstractArrow.Pickup.DISALLOWED && arrow.isInGround() && arrow.tickCount > 300) {
                 arrow.discard();
                 iterator.remove();
             }

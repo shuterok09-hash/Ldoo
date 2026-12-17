@@ -1,6 +1,14 @@
 package com.talhanation.recruits;
 
 
+
+
+
+
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -158,7 +166,7 @@ public class PillagerEvents {
             Level level = itemEntity.level();
             if (itemStack.getItem() instanceof BannerItem) {
 
-                if (itemEntity.isOnFire() && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN)))) {
+                if (itemEntity.isOnFire() && ItemStack.matches(itemStack, Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN)))) {
                     Player player = level.getNearestPlayer(itemEntity, 16D);
                     if (player != null) {
                         MobEffectInstance effectinstance1 = player.getEffect(MobEffects.BAD_OMEN);
@@ -171,7 +179,7 @@ public class PillagerEvents {
                         }
                         i = Mth.clamp(i, 0, 4);
                         MobEffectInstance effectinstance = new MobEffectInstance(MobEffects.BAD_OMEN, 120000, i, false, false, true);
-                        if (!player.level().getGameRules().get(GameRules.RULE_DISABLE_RAIDS)) {
+                        if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.RAIDS)) {
                             player.addEffect(effectinstance);
                             level.explode(itemEntity, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), 0.5F, Level.ExplosionInteraction.BLOCK);
 
@@ -199,15 +207,19 @@ class FindTargetGoal extends Goal {
 
     public boolean canUse() {
         LivingEntity livingentity = this.mob.getLastHurtByMob();
-        return this.mob.getCurrentRaid() == null && this.mob.getTarget() != null && !this.mob.isAggressive() && (livingentity == null || livingentity.getType() != EntityType.PLAYER);
+        return this.mob.getCurrentRaid() == null && this.mob.getTarget() != null && !this.mob.isAggressive() && (livingentity == null || livingentity.getType() != EntityTypes.PLAYER);
     }
 
     public void start() {
         super.start();
         this.mob.getNavigation().stop();
 
-        for(Raider abstractRaiderEntity : this.mob.level().getNearbyEntities(Raider.class, this.shoutTargeting, this.mob, this.mob.getBoundingBox().inflate(8.0D, 8.0D, 8.0D))) {
-            abstractRaiderEntity.setTarget(this.mob.getTarget());
+        if (this.mob.level() instanceof ServerLevel serverLevel) {
+            for (Raider raider : serverLevel.getEntitiesOfClass(Raider.class,
+                    this.mob.getBoundingBox().inflate(8.0D, 8.0D, 8.0D),
+                    candidate -> candidate != this.mob && this.shoutTargeting.test(serverLevel, this.mob, candidate))) {
+                raider.setTarget(this.mob.getTarget());
+            }
         }
 
     }
@@ -216,9 +228,13 @@ class FindTargetGoal extends Goal {
         super.stop();
         LivingEntity livingentity = this.mob.getTarget();
         if (livingentity != null) {
-            for(Raider abstractRaiderEntity : this.mob.level().getNearbyEntities(Raider.class, this.shoutTargeting, this.mob, this.mob.getBoundingBox().inflate(8.0D, 8.0D, 8.0D))) {
-                abstractRaiderEntity.setTarget(livingentity);
-                abstractRaiderEntity.setAggressive(true);
+            if (this.mob.level() instanceof ServerLevel serverLevel) {
+                for (Raider raider : serverLevel.getEntitiesOfClass(Raider.class,
+                        this.mob.getBoundingBox().inflate(8.0D, 8.0D, 8.0D),
+                        candidate -> candidate != this.mob && this.shoutTargeting.test(serverLevel, this.mob, candidate))) {
+                    raider.setTarget(livingentity);
+                    raider.setAggressive(true);
+                }
             }
 
             this.mob.setAggressive(true);

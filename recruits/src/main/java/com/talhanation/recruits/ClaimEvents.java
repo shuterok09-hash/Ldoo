@@ -1,4 +1,6 @@
 package com.talhanation.recruits;
+
+import net.minecraft.server.permissions.Permissions;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -86,7 +88,7 @@ public class ClaimEvents {
         if(event.getLevel().isClientSide()) return;
 
         if(event.getEntity() instanceof ServerPlayer player){
-            ServerLevel overworld = player.getServer().overworld();
+            ServerLevel overworld = player.serverLevel().getServer().overworld();
             RecruitsPacketUtils.sendTo(player, new MessageToClientWorldMapIdentity(RecruitsWorldSaveData.get(overworld).getWorldId()));
             recruitsClaimManager.sendClaimsTo(player);
         }
@@ -428,7 +430,7 @@ public class ClaimEvents {
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
         Player player = event.getPlayer();
 
-        if(player.isCreative() && player.hasPermissions(2)){
+        if(player.isCreative() && player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)){
             return;
         }
 

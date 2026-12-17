@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public class AsyncGroundPathNavigation extends AsyncPathNavigation {
     @Override
-    protected boolean canNavigateGround() {
+    public boolean canNavigateGround() {
         return true;
     }
 

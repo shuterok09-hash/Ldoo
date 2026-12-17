@@ -45,7 +45,7 @@ public class MessageToClientOpenNobleTradeScreen implements Message<MessageToCli
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(nobleVillager -> Minecraft.getInstance().setScreen(new NobleTradeScreen(nobleVillager, player)));
+                .ifPresent(nobleVillager -> Minecraft.getInstance().gui.setScreen(new NobleTradeScreen(nobleVillager, player)));
     }
 
     @Override

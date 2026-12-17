@@ -1,4 +1,6 @@
 package com.talhanation.recruits.network;
+
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -275,7 +277,7 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
     }
 
     private static boolean isAdminCreative(ServerPlayer sender) {
-        return sender.isCreative() && sender.hasPermissions(2);
+        return sender.isCreative() && sender.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
     }
 
     @Nullable
@@ -326,7 +328,7 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
 
         for (int dx = -CLAIM_AREA_RANGE; dx <= CLAIM_AREA_RANGE; dx++) {
             for (int dz = -CLAIM_AREA_RANGE; dz <= CLAIM_AREA_RANGE; dz++) {
-                if (!chunks.contains(new ChunkPos(center.x + dx, center.z + dz))) {
+                if (!chunks.contains(new ChunkPos(center.x() + dx, center.z() + dz))) {
                     return false;
                 }
             }
@@ -336,8 +338,8 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
 
     private static boolean isNearPlayer(ServerPlayer sender, ChunkPos chunk, int maxDistance) {
         ChunkPos playerChunk = sender.chunkPosition();
-        return Math.abs(playerChunk.x - chunk.x) <= maxDistance
-                && Math.abs(playerChunk.z - chunk.z) <= maxDistance;
+        return Math.abs(playerChunk.x() - chunk.x()) <= maxDistance
+                && Math.abs(playerChunk.z() - chunk.z()) <= maxDistance;
     }
 
     private static boolean isInBufferZone(ChunkPos chunk, @Nullable RecruitsFaction ownFaction) {
@@ -349,8 +351,8 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
 
             for (ChunkPos claimChunk : claim.getClaimedChunks()) {
                 if (claimChunk == null) continue;
-                int dx = Math.abs(chunk.x - claimChunk.x);
-                int dz = Math.abs(chunk.z - claimChunk.z);
+                int dx = Math.abs(chunk.x() - claimChunk.x());
+                int dz = Math.abs(chunk.z() - claimChunk.z());
                 if (dx <= BUFFER_ZONE_RADIUS && dz <= BUFFER_ZONE_RADIUS && !(dx == 0 && dz == 0)) {
                     return true;
                 }
@@ -360,18 +362,18 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
     }
 
     private static boolean hasCardinalNeighbor(ChunkPos chunk, Set<ChunkPos> chunks) {
-        return chunks.contains(new ChunkPos(chunk.x + 1, chunk.z))
-                || chunks.contains(new ChunkPos(chunk.x - 1, chunk.z))
-                || chunks.contains(new ChunkPos(chunk.x, chunk.z + 1))
-                || chunks.contains(new ChunkPos(chunk.x, chunk.z - 1));
+        return chunks.contains(new ChunkPos(chunk.x() + 1, chunk.z()))
+                || chunks.contains(new ChunkPos(chunk.x() - 1, chunk.z()))
+                || chunks.contains(new ChunkPos(chunk.x(), chunk.z() + 1))
+                || chunks.contains(new ChunkPos(chunk.x(), chunk.z() - 1));
     }
 
     private static boolean canRemoveChunk(ChunkPos chunk, Set<ChunkPos> chunks) {
         int openSides = 0;
-        if (!chunks.contains(new ChunkPos(chunk.x + 1, chunk.z))) openSides++;
-        if (!chunks.contains(new ChunkPos(chunk.x - 1, chunk.z))) openSides++;
-        if (!chunks.contains(new ChunkPos(chunk.x, chunk.z + 1))) openSides++;
-        if (!chunks.contains(new ChunkPos(chunk.x, chunk.z - 1))) openSides++;
+        if (!chunks.contains(new ChunkPos(chunk.x() + 1, chunk.z()))) openSides++;
+        if (!chunks.contains(new ChunkPos(chunk.x() - 1, chunk.z()))) openSides++;
+        if (!chunks.contains(new ChunkPos(chunk.x(), chunk.z() + 1))) openSides++;
+        if (!chunks.contains(new ChunkPos(chunk.x(), chunk.z() - 1))) openSides++;
         return openSides >= 2;
     }
 
@@ -394,10 +396,10 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
         int minZ = Integer.MAX_VALUE;
         int maxZ = Integer.MIN_VALUE;
         for (ChunkPos chunk : chunks) {
-            minX = Math.min(minX, chunk.x);
-            maxX = Math.max(maxX, chunk.x);
-            minZ = Math.min(minZ, chunk.z);
-            maxZ = Math.max(maxZ, chunk.z);
+            minX = Math.min(minX, chunk.x());
+            maxX = Math.max(maxX, chunk.x());
+            minZ = Math.min(minZ, chunk.z());
+            maxZ = Math.max(maxZ, chunk.z());
         }
         return new ChunkPos((minX + maxX) / 2, (minZ + maxZ) / 2);
     }

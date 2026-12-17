@@ -180,6 +180,6 @@ public abstract class SiegeWeapon {
 
     @Nullable
     public static ItemStack getSiegeWeaponItem() {
-        return BuiltInRegistries.ITEM.get(Identifier.tryParse("siegeweapons:catapult")).getDefaultInstance();
+        return BuiltInRegistries.ITEM.getOptional(Identifier.tryParse("siegeweapons:catapult")).map(item -> item.getDefaultInstance()).orElse(ItemStack.EMPTY);
     }
 }

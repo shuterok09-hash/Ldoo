@@ -3,6 +3,8 @@ package com.talhanation.recruits.entities;
 
 
 
+
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.scores.TeamColor;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -116,7 +118,7 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
 
     @Override
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
-        if((itemStack.getItem() instanceof SwordItem && this.getMatchingItem(item -> item.getItem() instanceof SwordItem) == null) ||
+        if((itemStack.is(ItemTags.SWORDS) && this.getMatchingItem(item -> item.is(ItemTags.SWORDS)) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getMatchingItem(item -> item.getItem() instanceof ShieldItem) == null)
             return true;
@@ -334,8 +336,8 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
 
                 //Scout: I'm Seeing talhanation (YellowTeam) and 12 units, 125 blocks South from me.
                 if (playerInfo.getFaction() != null) {
-                    playerName = Component.literal(playerInfo.getName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())));
-                    Component teamName = Component.literal(playerInfo.getFaction().getTeamDisplayName()).withStyle(ChatFormatting.getById(playerInfo.getFaction().getTeamColor()));
+                    playerName = Component.literal(playerInfo.getName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor());
+                    Component teamName = Component.literal(playerInfo.getFaction().getTeamDisplayName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor());
                     scout.sendMessageToOwner(Component.literal("")
                             .append(playerName).append(" (")
                             .append(teamName).append("), with ")

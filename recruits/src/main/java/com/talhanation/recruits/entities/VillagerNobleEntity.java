@@ -4,6 +4,8 @@ package com.talhanation.recruits.entities;
 
 
 
+
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
@@ -182,7 +184,7 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
 
     @Override
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
-        if((itemStack.getItem() instanceof SwordItem && this.getMainHandItem().isEmpty()) ||
+        if((itemStack.is(ItemTags.SWORDS) && this.getMainHandItem().isEmpty()) ||
           (itemStack.getItem() instanceof ShieldItem) && this.getOffhandItem().isEmpty())
             return !hasSameTypeOfItem(itemStack);
 
