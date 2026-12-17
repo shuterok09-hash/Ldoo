@@ -1319,3 +1319,45 @@ patch_java_file("com/diego/recruitsvillages/materialize/StructurePlacer.java", l
      .replace("(List)RecruitsVillagesConfig.MINE_VARIANTS.get()", "(List<String>)RecruitsVillagesConfig.MINE_VARIANTS.get()")
      .replace("(List)RecruitsVillagesConfig.TEMPLATE_FACING.get()", "(List<String>)RecruitsVillagesConfig.TEMPLATE_FACING.get()"))
 
+
+
+# Repair a CFR-damaged equipment-slot switch as a complete method, not a partial regex match.
+def fix_epic_knights_piece(source: str) -> str:
+    token = "public Item piece(EquipmentSlot slot)"
+    position = source.find(token)
+    if position < 0:
+        return source
+    method_start = source.rfind("\n", 0, position) + 1
+    body_start = source.find("{", position + len(token))
+    if body_start < 0:
+        return source
+    depth = 0
+    method_end = -1
+    for index in range(body_start, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                method_end = index + 1
+                break
+    if method_end < 0:
+        return source
+    method = """        @Nullable
+        public Item piece(EquipmentSlot slot) {
+            int index = switch (slot) {
+                case HEAD -> 0;
+                case CHEST -> 1;
+                case LEGS -> 2;
+                case FEET -> 3;
+                default -> -1;
+            };
+            if (index < 0 || index >= this.pieces.size()) {
+                return null;
+            }
+            return EpicKnightsCompat.resolve(this.pieces.get(index));
+        }"""
+    return source[:method_start] + method + source[method_end:]
+
+patch_java_file("com/diego/recruitsvillages/compat/EpicKnightsCompat.java", fix_epic_knights_piece)
+
