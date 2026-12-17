@@ -21,6 +21,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -31,7 +33,6 @@ import com.diego.recruitsvillages.mixin.AbstractVillagerTradeInvoker;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
 public final class WorkerMaterializer {
@@ -56,7 +57,7 @@ public final class WorkerMaterializer {
             return null;
         }
         Vec3 pos = StructurePlacer.doorstepOf(level, faction, slot);
-        Entity entity = CivilianMaterializer.civilianType().create((Level)level);
+        Entity entity = CivilianMaterializer.civilianType().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (!(entity instanceof Villager)) {
             if (entity != null) {
                 entity.discard();
@@ -66,7 +67,7 @@ public final class WorkerMaterializer {
         }
         Villager worker = (Villager)entity;
         worker.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
-        worker.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null, null);
+        EventHooks.finalizeMobSpawn(worker, level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null);
         worker.setPersistenceRequired();
         worker.setCanPickUpLoot(false);
         WorkerMaterializer.applyRank(level, worker, profession, slot);
