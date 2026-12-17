@@ -229,7 +229,7 @@ public class RecruitsFaction {
         else
             team.setTeamDisplayName(nbt.getStringOr("teamDisplayName", ""));
 
-        UUIDUtil.uuidFromIntArray(team.setTeamLeaderID(nbt.getIntArray("teamLeaderID").orElse(new int[4])));
+        team.setTeamLeaderID(UUIDUtil.uuidFromIntArray(nbt.getIntArray("teamLeaderID").orElse(new int[4])));
         team.setTeamLeaderName(nbt.getStringOr("teamLeaderName", ""));
         team.setBanner(nbt.getCompoundOrEmpty("banner"));
 
@@ -250,7 +250,7 @@ public class RecruitsFaction {
         team.setNPCs(nbt.getIntOr("npcs", 0));
         team.setMaxPlayers(nbt.getIntOr("maxPlayers", 0));
         team.setMaxNPCs(nbt.getIntOr("maxNpcs", 0));
-        team.setUnitColor(nbt.getByte("unitColor"));
+        team.setUnitColor(nbt.getByteOr("unitColor", (byte) 0));
         team.setTeamColor(nbt.getIntOr("teamColor", 0));
         team.biome = nbt.getIntOr("biome", 0);
         team.setMaxNPCsPerPlayer(nbt.getIntOr("maxNPCsPerPlayer", 0));

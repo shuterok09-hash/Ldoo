@@ -7,6 +7,8 @@ import com.talhanation.recruits.entities.ai.FleeTarget;
 import com.talhanation.recruits.entities.ai.UseShield;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -137,7 +139,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
 
     }
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putBoolean("isInOrder", this.getIsInOrder());
         nbt.putBoolean("Fleeing", this.getFleeing());
@@ -149,7 +151,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setIsInOrder(nbt.getBooleanOr("isInOrder", false));
         this.setXpLevel(nbt.getIntOr("Level", 0));
@@ -265,8 +267,8 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
 
     ////////////////////////////////////ATTACK FUNCTIONS////////////////////////////////////
 
-    public boolean hurt(DamageSource dmg, float amt) {
-        if (this.isInvulnerableTo(dmg)) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource dmg, float amt) {
+        if (this.isInvulnerableTo(serverLevel, dmg)) {
             return false;
         } else {
             Entity entity = dmg.getEntity();
@@ -276,14 +278,14 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
             this.addXp(1);
             this.checkLevel();
 
-            return super.hurt(dmg, amt);
+            return super.hurtServer(serverLevel, dmg, amt);
         }
     }
 
     public boolean doHurtTarget(Entity entity) {
         net.minecraft.world.damagesource.DamageSource damageSource = this.damageSources().mobAttack(this);
-        boolean flag = entity.hurt(damageSource, (float)((int)this.getAttributeValue(Attributes.ATTACK_DAMAGE)));
-        if (flag && this.getCommandSenderWorld() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+        boolean flag = this.level() instanceof ServerLevel serverLevel && entity.hurtServer(serverLevel, damageSource, (float) ((int) this.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+        if (flag && this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
         }
         this.addXp(2);
@@ -354,6 +356,12 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
 
 
 
+    private static boolean isNotResistantArmor(ItemStack stack, DamageSource source) {
+        net.minecraft.world.item.component.DamageResistant resistant =
+                stack.get(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT);
+        return resistant == null || !resistant.isResistantTo(source);
+    }
+
     protected void hurtArmor(DamageSource damageSource, float damage) {
         if (damage >= 0.0F) {
             damage = damage / 4.0F;
@@ -362,7 +370,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
             }
             for (int i = 11; i < 15; ++i) {//11,12,13,14 = armor
                 ItemStack itemstack = this.inventory.getItem(i);
-                if ((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !itemstack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && itemstack.has(net.minecraft.core.component.DataComponents.EQUIPPABLE)) {
+                if ((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || isNotResistantArmor(itemstack, damageSource)) && itemstack.has(net.minecraft.core.component.DataComponents.EQUIPPABLE)) {
                     itemstack.setDamageValue((int) damage);
                 }
             }
@@ -377,10 +385,10 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
     @Override
-    public boolean killedEntity(ServerLevel p_241847_1_, LivingEntity p_241847_2_) {
+    public boolean killedEntity(ServerLevel p_241847_1_, LivingEntity p_241847_2_, DamageSource source) {
         this.addXp(2);
         this.setKills(this.getKills() + 1);
-        return super.killedEntity(p_241847_1_, p_241847_2_);
+        return super.killedEntity(p_241847_1_, p_241847_2_, source);
     }
 
     @Override
@@ -400,7 +408,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
                 this.useItem = ItemStack.EMPTY;
                 this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                 this.getSlot(10).set(ItemStack.EMPTY);
-                this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+                this.playSound(SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
             }
 
             ItemStack itemstack = this.inventory.getItem(10);// 10 = hoffhand slot

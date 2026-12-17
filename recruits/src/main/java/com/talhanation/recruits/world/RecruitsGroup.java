@@ -210,8 +210,8 @@ public class RecruitsGroup {
             group.leaderUUID = UUIDUtil.uuidFromIntArray(tag.getIntArray("leaderUUID").orElse(new int[4]));
         }
 
-        if (tag.contains("members", Tag.TAG_LIST)) {
-            ListTag uuidList = tag.getList("members", Tag.TAG_COMPOUND);
+        if (tag.contains("members")) {
+            ListTag uuidList = tag.getList("members");
 
             for (Tag entry : uuidList) {
                 CompoundTag uuidTag = (CompoundTag) entry;
@@ -236,11 +236,11 @@ public class RecruitsGroup {
 
     public static List<RecruitsGroup> listFromNbt(CompoundTag compound) {
         List<RecruitsGroup> out = new ArrayList<>();
-        if (compound == null || !compound.contains("Groups", Tag.TAG_LIST)) {
+        if (compound == null || !compound.contains("Groups")) {
             return out;
         }
 
-        ListTag list = compound.getList("Groups", Tag.TAG_COMPOUND);
+        ListTag list = compound.getList("Groups");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
             out.add(RecruitsGroup.fromNBT(entry));
@@ -264,14 +264,14 @@ public class RecruitsGroup {
 
     public static List<UUID> uuidListFromNbt(CompoundTag compound){
         List<UUID> out = new ArrayList<>();
-        if (compound == null || !compound.contains("UUIDs", Tag.TAG_LIST)) {
+        if (compound == null || !compound.contains("UUIDs")) {
             return out;
         }
-        ListTag list = compound.getList("UUIDs", Tag.TAG_COMPOUND);
+        ListTag list = compound.getList("UUIDs");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
 
-            UUIDUtil.uuidFromIntArray(out.add(entry.getIntArray("UUID").orElse(new int[4])));
+            out.add(UUIDUtil.uuidFromIntArray(entry.getIntArray("UUID").orElse(new int[4])));
         }
         return out;
     }
