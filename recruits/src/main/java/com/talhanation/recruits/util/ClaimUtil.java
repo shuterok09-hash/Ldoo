@@ -25,7 +25,7 @@ public class ClaimUtil {
         int maxX = chunkPos.getMaxBlockX();
         int maxZ = chunkPos.getMaxBlockZ();
         int minY = -64;
-        int maxY = level.getMaxBuildHeight();
+        int maxY = level.getMaxY();
         AABB box = new AABB(minX, minY, minZ, maxX + 1, maxY, maxZ + 1);
         return level.getEntitiesOfClass(LivingEntity.class, box, filter);
     }

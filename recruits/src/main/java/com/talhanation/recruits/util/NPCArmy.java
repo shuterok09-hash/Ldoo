@@ -244,11 +244,11 @@ public class NPCArmy {
 
     public static NPCArmy load(ServerLevel serverLevel, CompoundTag nbt) {
         // Load recruit UUIDs
-        ListTag recruitsTag = nbt.getList("Recruits", Tag.TAG_COMPOUND);
+        ListTag recruitsTag = nbt.getList("Recruits");
         List<UUID> uuids = new ArrayList<>();
         for (int i = 0; i < recruitsTag.size(); i++) {
             CompoundTag recruitTag = recruitsTag.getCompoundOrEmpty(i);
-            UUIDUtil.uuidFromIntArray(uuids.add(recruitTag.getIntArray("Recruit").orElse(new int[4])));
+            uuids.add(UUIDUtil.uuidFromIntArray(recruitTag.getIntArray("Recruit").orElse(new int[4])));
         }
 
         return new NPCArmy(serverLevel, null, uuids);

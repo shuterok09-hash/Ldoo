@@ -58,7 +58,7 @@ public class CommandEvents {
 
             switch (movementState){
                case 2 -> {//hold your position
-                   targetPos = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.getCommandSenderWorld());
+                   targetPos = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.level());
                }
 
                case 4 -> {//hold my position
@@ -72,11 +72,11 @@ public class CommandEvents {
 
                case 7 -> {//forward
                    Vec3 center = getSavedFormationCenter(player);
-                   if(center == null) center = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.getCommandSenderWorld());
+                   if(center == null) center = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.level());
                    Vec3 forward = player.getForward();
                    Vec3 pos = center.add(forward.scale(getForwardScale(recruits)));
                    BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                           player.getCommandSenderWorld(),
+                           player.level(),
                            new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                    );
 
@@ -85,11 +85,11 @@ public class CommandEvents {
 
                case 8 -> {//backward
                    Vec3 center = getSavedFormationCenter(player);
-                   if(center == null) center = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.getCommandSenderWorld());
+                   if(center == null) center = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.level());
                    Vec3 forward = player.getForward();
                    Vec3 pos = center.add(forward.scale(-getForwardScale(recruits)));
                    BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                           player.getCommandSenderWorld(),
+                           player.level(),
                            new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                    );
 
@@ -148,7 +148,7 @@ public class CommandEvents {
                         Vec3 forward = player.getForward();
                         Vec3 pos = recruit.position().add(forward.scale(getForwardScale(recruit)));
                         BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                                player.getCommandSenderWorld(),
+                                player.level(),
                                 new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                         );
 
@@ -163,7 +163,7 @@ public class CommandEvents {
                         Vec3 forward = player.getForward();
                         Vec3 pos = recruit.position().add(forward.scale(-getForwardScale(recruit)));
                         BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                                player.getCommandSenderWorld(),
+                                player.level(),
                                 new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                         );
 
@@ -242,7 +242,7 @@ public class CommandEvents {
 
         if(formation != 0) {
             Vec3 targetPos = getSavedFormationCenter(player);
-            if(targetPos == null) targetPos = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.getCommandSenderWorld());
+            if(targetPos == null) targetPos = FormationUtils.getGeometricMedian(recruits, (ServerLevel) player.level());
             applyFormation(formation, recruits, player, targetPos, tight, hold);
         } else {
             // Without formation: hold current position
@@ -366,7 +366,7 @@ public class CommandEvents {
 
         list.removeIf(recruit -> !recruit.isEffectedByCommand(player_uuid, group));
 
-        List<LivingEntity> validTargets = player.getCommandSenderWorld()
+        List<LivingEntity> validTargets = player.level()
                 .getEntitiesOfClass(LivingEntity.class, aabb);
 
         if (list.isEmpty() || validTargets.isEmpty()) return;
@@ -477,7 +477,7 @@ public class CommandEvents {
 
                 if(targetPosition.distanceToSqr(oldPos) > 50){
 
-                    List<AbstractRecruitEntity> recruits = Objects.requireNonNull(serverPlayer).getCommandSenderWorld().getEntitiesOfClass(
+                    List<AbstractRecruitEntity> recruits = Objects.requireNonNull(serverPlayer).level().getEntitiesOfClass(
                                     AbstractRecruitEntity.class,
                                     serverPlayer.getBoundingBox().inflate(200)
                             );
@@ -547,13 +547,13 @@ public class CommandEvents {
         CompoundTag persisted = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
         List<UUID> result = new ArrayList<>();
-        if (!persisted.contains(key, Tag.TAG_LIST)) return result;
+        if (!persisted.contains(key)) return result;
 
-        ListTag list = persisted.getList(key, Tag.TAG_COMPOUND);
+        ListTag list = persisted.getList(key);
         for (Tag t : list) {
             CompoundTag tag = (CompoundTag) t;
             if (tag.getIntArray("UUID").isPresent()) {
-                UUIDUtil.uuidFromIntArray(result.add(tag.getIntArray("UUID").orElse(new int[4])));
+                result.add(UUIDUtil.uuidFromIntArray(tag.getIntArray("UUID").orElse(new int[4])));
             }
         }
 
@@ -606,7 +606,7 @@ public class CommandEvents {
         int playerEmeralds = 0;
 
         String str = RecruitsServerConfig.RecruitCurrency.get();
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(str));
+        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.get(Identifier.tryParse(str));
 
         ItemStack currencyItemStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance()).orElseGet(Items.EMERALD::getDefaultInstance);
 
@@ -648,7 +648,7 @@ public class CommandEvents {
 
 
                 if(player.getTeam() != null){
-                    if(player.getCommandSenderWorld().isClientSide()){
+                    if(player.level().isClientSide()){
                         Main.SIMPLE_CHANNEL.sendToServer(new MessageAddRecruitToTeam(player.getTeam().getName(), 1));
                     }
                     else {
@@ -694,7 +694,7 @@ public class CommandEvents {
         if (recruit.isEffectedByCommand(player_uuid, group)){
             //Main.LOGGER.debug("event: clear");
             recruit.setTarget(null);
-            recruit.setLastHurtByPlayer(null);
+            recruit.setLastHurtByPlayer((Player) null, 0);
             recruit.setLastHurtMob(null);
             recruit.setLastHurtByMob(null);
         }
@@ -739,7 +739,7 @@ public class CommandEvents {
                 if(recruit instanceof BowmanEntity) recruit.switchMainHandItem(itemStack -> itemStack.getItem() instanceof BowItem);
             }
             else{
-                recruit.switchMainHandItem(itemStack -> itemStack.getItem() instanceof SwordItem);
+                recruit.switchMainHandItem(itemStack -> itemStack.is(net.minecraft.tags.ItemTags.SWORDS));
             }
         }
     }
@@ -752,6 +752,6 @@ public class CommandEvents {
     }
 
     private static MutableComponent TEXT_HIRE_COSTS(String name, int sollPrice, Item item) {
-        return Component.translatable("chat.recruits.text.hire_costs", name, String.valueOf(sollPrice), item.getDescription().getString());
+        return Component.translatable("chat.recruits.text.hire_costs", name, String.valueOf(sollPrice), item.getDescriptionId());
     }
 }
