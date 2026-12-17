@@ -1361,3 +1361,34 @@ def fix_epic_knights_piece(source: str) -> str:
 
 patch_java_file("com/diego/recruitsvillages/compat/EpicKnightsCompat.java", fix_epic_knights_piece)
 
+
+
+# Canonicalize the final Kit record; the decompiled source had unbalanced switch braces.
+def canonicalize_epic_knights_kit(source: str) -> str:
+    record_token = "public record Kit(List<String> pieces, int cost, int goldCost, int tier)"
+    position = source.find(record_token)
+    if position < 0:
+        return source
+    record_start = source.rfind("\n", 0, position) + 1
+    record = """    public record Kit(List<String> pieces, int cost, int goldCost, int tier) {
+        @Nullable
+        public Item piece(EquipmentSlot slot) {
+            int index = switch (slot) {
+                case HEAD -> 0;
+                case CHEST -> 1;
+                case LEGS -> 2;
+                case FEET -> 3;
+                default -> -1;
+            };
+            if (index < 0 || index >= this.pieces.size()) {
+                return null;
+            }
+            return EpicKnightsCompat.resolve(this.pieces.get(index));
+        }
+    }
+}
+"""
+    return source[:record_start] + record
+
+patch_java_file("com/diego/recruitsvillages/compat/EpicKnightsCompat.java", canonicalize_epic_knights_kit)
+
