@@ -73,7 +73,7 @@ public final class WorkerAI {
             StructureSlot slot;
             Mob worker;
             entity = level.getEntity(e.getKey());
-            if (!(entity instanceof Mob) || !(worker = (Mob)entity).isAlive() || (slot = WorkerAI.slotOf(faction, e.get())) == null) continue;
+            if (!(entity instanceof Mob) || !(worker = (Mob)entity).isAlive() || (slot = WorkerAI.slotOf(faction, e.getValue())) == null) continue;
             if (threatened) {
                 WorkerAI.shelter(faction, houses, worker);
                 continue;

@@ -195,7 +195,7 @@ public final class MaterializationManager {
             return null;
         }
         for (Map.Entry<UUID, UUID> e : active.spawned().entrySet()) {
-            if (!e.get().equals(unitId)) continue;
+            if (!e.getValue().equals(unitId)) continue;
             return e.getKey();
         }
         return null;

@@ -149,7 +149,7 @@ public final class RecruitMaterializer {
             AbstractRecruitEntity recruit;
             Entity entity = level.getEntity(entry.getKey());
             if (!(entity instanceof AbstractRecruitEntity) || !(recruit = (AbstractRecruitEntity)entity).isAlive()) continue;
-            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.get());
+            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
             if (unit != null) {
                 unit.setLevel(recruit.getXpLevel());
                 unit.setInventoryTag(RecruitMaterializer.saveState(recruit));

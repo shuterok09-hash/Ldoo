@@ -75,7 +75,7 @@ public final class LeaderAI {
         Map<AbstractRecruitEntity, RecruitUnit> units = LeaderAI.unitIndex(faction, army);
         for (Map.Entry<AbstractRecruitEntity, RecruitUnit> e : units.entrySet()) {
             AbstractRecruitEntity body = e.getKey();
-            int role = e.get().getRole();
+            int role = e.getValue().getRole();
             if (role == 2) {
                 LeaderAI.dressGuard(body);
                 continue;

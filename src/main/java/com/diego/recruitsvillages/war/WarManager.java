@@ -905,7 +905,7 @@ public final class WarManager {
             int slot = 0;
             boolean homeCanHold = Chunks.entitiesLoaded(level, home);
             int stoodDown = 0;
-            for (UUID id : e.get()) {
+            for (UUID id : e.getValue()) {
                 AbstractRecruitEntity r;
                 Entity entity = level.getEntity(id);
                 if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
@@ -1304,7 +1304,7 @@ public final class WarManager {
             FactionData village = store.getFaction(villageId);
             if (village == null) continue;
             ArrayList<AbstractRecruitEntity> survivors = new ArrayList<AbstractRecruitEntity>();
-            for (UUID id : e.get()) {
+            for (UUID id : e.getValue()) {
                 AbstractRecruitEntity r;
                 Entity entity = level.getEntity(id);
                 if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || r.getIsOwned()) continue;
@@ -1864,11 +1864,11 @@ public final class WarManager {
     private static int sidesFor(ServerLevel level, LivingVillagesSavedData store, Map<UUID, Set<UUID>> byVillage, List<LivingVillagesSavedData.BattleRecord.Side> out) {
         int lost = 0;
         for (Map.Entry<UUID, Set<UUID>> e : byVillage.entrySet()) {
-            if (e.get().isEmpty()) continue;
+            if (e.getValue().isEmpty()) continue;
             FactionData v = store.getFaction(e.getKey());
             String name = v != null ? v.getName() : "?";
-            int committed = e.get().size();
-            int alive = WarManager.aliveCount(level, e.get());
+            int committed = e.getValue().size();
+            int alive = WarManager.aliveCount(level, e.getValue());
             out.add(new LivingVillagesSavedData.BattleRecord.Side(name, committed));
             lost += committed - alive;
         }

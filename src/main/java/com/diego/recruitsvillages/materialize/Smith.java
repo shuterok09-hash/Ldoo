@@ -161,7 +161,7 @@ public final class Smith {
         }
         for (Map.Entry<String, Integer> e : ladder.entrySet()) {
             String material = e.getKey();
-            int tier = e.get();
+            int tier = e.getValue();
             int held = armour ? faction.getArmourStock(material) : faction.getWeaponStock(material);
             if (held <= 0) continue;
             if (armour) {
@@ -459,7 +459,7 @@ public final class Smith {
         boolean armour = "armoursmith".equals(slot.getType());
         for (Map.Entry<String, Integer> e : (armour ? ARMOUR_MATERIALS : WEAPON_MATERIALS).entrySet()) {
             int held = armour ? faction.getArmourStock(e.getKey()) : faction.getWeaponStock(e.getKey());
-            if (held <= 0 || !(armour ? Smith.nextArmourRecipient(faction, e.get()) != null : Smith.nextWeaponRecipient(faction, e.get()) != null)) continue;
+            if (held <= 0 || !(armour ? Smith.nextArmourRecipient(faction, e.getValue()) != null : Smith.nextWeaponRecipient(faction, e.getValue()) != null)) continue;
             return false;
         }
         return true;

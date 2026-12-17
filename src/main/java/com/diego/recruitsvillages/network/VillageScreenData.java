@@ -179,7 +179,7 @@ public final class VillageScreenData {
             String full = e.getKey();
             int colon = full.indexOf(58);
             String shortName = colon < 0 ? full : full.substring(colon + 1);
-            out.add(new OpenVillageScreenMessage.HireOptionInfo(shortName, VillageScreenData.displayName(full), e.get()));
+            out.add(new OpenVillageScreenMessage.HireOptionInfo(shortName, VillageScreenData.displayName(full), e.getValue()));
         }
         return out;
     }
