@@ -1004,7 +1004,8 @@ patch_java_file("com/diego/recruitsvillages/materialize/RecruitMaterializer.java
      .replace("Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create((Level)level);",
               "Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create(level, EntitySpawnReason.MOB_SUMMONED);"))
 patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.java", lambda s:
-    s.replace("Entity entity = type.create((Level)level);", "Entity entity = type.create(level, EntitySpawnReason.MOB_SUMMONED);")
+    ensure_import(s, "import net.minecraft.world.entity.EntitySpawnReason;")
+    .replace("Entity entity = type.create((Level)level);", "Entity entity = type.create(level, EntitySpawnReason.MOB_SUMMONED);")
      .replace("civilian.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);",
               "civilian.setPos(pos.x, pos.y, pos.z);\n        civilian.setYRot(level.getRandom().nextFloat() * 360.0f);\n        civilian.setXRot(0.0f);")
      .replace("civilian.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);",
@@ -1012,7 +1013,8 @@ patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.jav
      .replace("return found != null ? found : EntityType.VILLAGER;",
               "return found != null ? found : BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(\"minecraft:villager\")).map(reference -> reference.value()).orElseThrow();"))
 patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
-    s.replace("(Boolean)s.get((Property)BlockStateProperties.WATERLOGGED)", "s.getValue(BlockStateProperties.WATERLOGGED)")
+    ensure_import(ensure_import(s, "import net.minecraft.world.entity.EntitySpawnReason;"), "import net.minecraft.core.registries.BuiltInRegistries;")
+    .replace("(Boolean)s.get((Property)BlockStateProperties.WATERLOGGED)", "s.getValue(BlockStateProperties.WATERLOGGED)")
      .replace("workerLevel <= 4 ? EntityType.SHEEP : EntityType.COW",
               "workerLevel <= 4 ? entityType(\"minecraft:sheep\") : entityType(\"minecraft:cow\")")
      .replace("UUIDUtil.uuidFromIntArray(id.equals(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4])))",
@@ -1023,7 +1025,7 @@ patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambd
      .replace("animal.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(pen), MobSpawnType.MOB_SUMMONED, null, null);",
               "net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(animal, level, level.getCurrentDifficultyAt(pen), EntitySpawnReason.MOB_SUMMONED, null);")
      .replace("type == EntityType.COW", 'type == entityType("minecraft:cow")'))
-patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.java", s => s)
+patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.java", lambda s: s)
 
 # Add a registry-backed helper for animal types without relying on removed EntityType constants.
 patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
@@ -1063,13 +1065,28 @@ patch_java_file("com/diego/recruitsvillages/materialize/LiveEffects.java", lambd
 
 # Modern book contents replace legacy JSON-in-NBT pages.
 def replace_ledger_book(source: str, method_name: str, marker_name: str = "") -> str:
-    start = source.find("    private static ItemStack " + method_name + "(")
-    if start < 0:
+    method_match = re.search(
+        r"    (?:public|private|protected) static ItemStack " + re.escape(method_name) + r"\\(",
+        source
+    )
+    if not method_match:
         return source
-    end = source.find("\n    }", start)
+    start = method_match.start()
+    body_start = source.find("{", method_match.end())
+    if body_start < 0:
+        return source
+    depth = 0
+    end = -1
+    for index in range(body_start, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
     if end < 0:
         return source
-    end += len("\n    }")
     if method_name == "ledgerBook":
         body = """    private static ItemStack ledgerBook(FactionData faction) {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
@@ -1199,7 +1216,7 @@ patch_java_file("com/diego/recruitsvillages/materialize/RecruitMaterializer.java
 
 patch_java_file("com/diego/recruitsvillages/materialize/ArmourTrim.java", lambda s:
     s.replace("for (String entry : (List)RecruitsVillagesConfig.TRIM_MATERIALS.get())",
-              "for (String entry : (List<String>)RecruitsVillagesConfig.TRIM_MATERIALS.get()")
+              "for (String entry : (List<String>)RecruitsVillagesConfig.TRIM_MATERIALS.get())")
      .replace("access.registryOrThrow(registry)", "access.lookupOrThrow(registry)"))
 
 patch_java_file("com/diego/recruitsvillages/materialize/Smith.java", lambda s:
