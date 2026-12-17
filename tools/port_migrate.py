@@ -57,4 +57,110 @@ for path in ROOT.rglob("*.java"):
     if converted != source:
         path.write_text(converted, encoding="utf-8")
 
+
+# Minecraft 26.2 renamed ResourceLocation to Identifier.
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    converted = source.replace("ResourceLocation", "Identifier")
+    converted = re.sub(r"\bnew Identifier\(([^,()]+),\s*([^()]+)\)",
+                       r"Identifier.fromNamespaceAndPath(\1, \2)", converted)
+    converted = re.sub(r"\bnew Identifier\(([^()]+)\)",
+                       r"Identifier.parse(\1)", converted)
+    if converted != source:
+        path.write_text(converted, encoding="utf-8")
+        changes += 1
+
+# Replace the old Forge SimpleChannel transport with NeoForge CustomPacketPayloads.
+payloads = {
+    "DefendWarMessage": ("defend_war", "server"),
+    "HireFromScreenMessage": ("hire_from_screen", "server"),
+    "RequestRelationsMessage": ("request_relations", "server"),
+    "RequestVillageDataMessage": ("request_village_data", "server"),
+    "RequestWarMessage": ("request_war", "server"),
+    "OpenGuideMessage": ("open_guide", "client"),
+    "OpenRelationsMessage": ("open_relations", "client"),
+    "OpenVillageScreenMessage": ("open_village_screen", "client"),
+    "VillageMarkersMessage": ("village_markers", "client"),
+}
+for name, (packet_id, direction) in payloads.items():
+    path = ROOT / "com/diego/recruitsvillages/network" / f"{name}.java"
+    source = path.read_text(encoding="utf-8")
+    if "implements CustomPacketPayload" not in source:
+        source = source.replace(f"public class {name} {{",
+                                f"public class {name} implements CustomPacketPayload {{")
+        source = source.replace(f"public final class {name} {{",
+                                f"public final class {name} implements CustomPacketPayload {{")
+    if f"CustomPacketPayload.Type<{name}> TYPE" not in source:
+        decl = f'''
+    public static final CustomPacketPayload.Type<{name}> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "{packet_id}"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, {name}> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), {name}::decode);
+'''
+        idx = source.find("{", source.find(f"public class {name}"))
+        source = source[:idx+1] + decl + source[idx+1:]
+
+    # Handler context is supplied directly by NeoForge's payload API.
+    source = re.sub(
+        rf"public static void handle\(({name} \w+), Supplier<NetworkEvent\.Context> \w+\)",
+        rf"public static void handle(\1, IPayloadContext ctx)",
+        source
+    )
+    source = re.sub(
+        r"^\s*NetworkEvent\.Context ctx = ctxSupplier\.get\(\);\s*\n",
+        "",
+        source,
+        flags=re.M
+    )
+    source = source.replace("ctx.get().enqueueWork(", "ctx.enqueueWork(")
+    source = source.replace("ctx.getSender()", "(ServerPlayer) ctx.player()")
+    source = source.replace("((NetworkEvent.Context)ctx.get()).getSender()", "(ServerPlayer) ctx.player()")
+    source = re.sub(r"^\s*ctx\.setPacketHandled\(true\);\s*$", "", source, flags=re.M)
+    source = re.sub(r"^\s*ctx\.get\(\)\.setPacketHandled\(true\);\s*$", "", source, flags=re.M)
+    source = source.replace("import net.minecraftforge.network.NetworkEvent;", "import net.neoforged.neoforge.network.handling.IPayloadContext;")
+    source = source.replace("import java.util.function.Supplier;", "")
+    for imp in (
+        "import net.minecraft.network.protocol.common.custom.CustomPacketPayload;",
+        "import net.minecraft.network.RegistryFriendlyByteBuf;",
+        "import net.minecraft.network.codec.StreamCodec;",
+        "import net.minecraft.resources.Identifier;",
+    ):
+        if imp not in source:
+            source = source.replace("\npublic ", "\n" + imp + "\n\npublic ", 1)
+    if f"Type<? extends CustomPacketPayload> type()" not in source:
+        pos = source.rfind("}")
+        method = f'''
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {{
+        return TYPE;
+    }}
+'''
+        source = source[:pos] + method + source[pos:]
+    path.write_text(source, encoding="utf-8")
+    changes += 1
+
+# Replace old direct channel sends in the recovered sources.
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    before = source
+    source = re.sub(
+        r"RVNetwork\.CHANNEL\.send\(PacketDistributor\.PLAYER\.with\(\(\) -> ([A-Za-z_]\w*)\),\s*\(Object\)(.*?)\);",
+        r"RVNetwork.sendTo(\1, \2);",
+        source,
+        flags=re.S
+    )
+    source = re.sub(
+        r"RVNetwork\.CHANNEL\.send\(PacketDistributor\.ALL\.noArg\(\),\s*(.*?)\);",
+        r"RVNetwork.sendToAll(\1);",
+        source,
+        flags=re.S
+    )
+    source = re.sub(r"RVNetwork\.CHANNEL\.sendToServer\((.*?)\);",
+                    r"ClientPacketDistributor.sendToServer(\1);", source, flags=re.S)
+    if "ClientPacketDistributor.sendToServer" in source and "import net.neoforged.neoforge.client.network.ClientPacketDistributor;" not in source:
+        source = source.replace("\npublic ", "\nimport net.neoforged.neoforge.client.network.ClientPacketDistributor;\n\npublic ", 1)
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
+
 print(f"NeoForge package migration updated {changes} Java source files.")
