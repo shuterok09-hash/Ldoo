@@ -38,7 +38,8 @@ public class ColorSelectionDropdownMatrix extends AbstractWidget {
         this.rows = 5;
     }
 
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         int margin = 2;
         guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, BG_FILL_SELECTED);
         guiGraphics.centeredText(Minecraft.getInstance().font, name, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, 0xFFFFFF);
