@@ -100,7 +100,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
 
         backButton = new ExtendedButton(guiLeft + 169, guiTop + HEADER_SIZE + 5 + units * UNIT_SIZE, 60, 20, BACK_BUTTON,
                 button -> {
-                    minecraft.setScreen(parent);
+                    minecraft.gui.setScreen(parent);
                 });
         addRenderableWidget(backButton);
     }
@@ -119,7 +119,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
         claimMapButton = new ExtendedButton(guiLeft + 160, guiTop + 99, 60, 20, CLAIM_BUTTON,
                 button -> {
                     if (minecraft.level != null && minecraft.level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                        minecraft.setScreen(new WorldMapScreen());
+                        minecraft.gui.setScreen(new WorldMapScreen());
                     }
                 });
         claimMapButton.visible = isTeamLeader;// TODO: && isClaimingAllowed;
@@ -127,13 +127,13 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
 
         diplomacyButton = new ExtendedButton(guiLeft + 70, guiTop + 99, 60, 20, DIPLOMACY_BUTTON,
                 button -> {
-                    minecraft.setScreen(new DiplomacyTeamListScreen(this, isTeamLeader));
+                    minecraft.gui.setScreen(new DiplomacyTeamListScreen(this, isTeamLeader));
                 });
         addRenderableWidget(diplomacyButton);
 
         manageButton = new ExtendedButton(guiLeft + 87, buttonY, 60, 20, MANAGE_BUTTON,
                 button -> {
-                    minecraft.setScreen(new FactionManageScreen(this, player, ClientManager.ownFaction));
+                    minecraft.gui.setScreen(new FactionManageScreen(this, player, ClientManager.ownFaction));
                 });
         manageButton.visible = isTeamLeader && ClientManager.isFactionManagingAllowed;
         addRenderableWidget(manageButton);
@@ -146,7 +146,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
                     if(deleteActive){
                         Main.SIMPLE_CHANNEL.sendToServer(new MessageLeaveTeam());
                         ClientManager.ownFaction = null;
-                        minecraft.setScreen(new FactionMainScreen(player));
+                        minecraft.gui.setScreen(new FactionMainScreen(player));
                         return;
                     }
 
@@ -162,7 +162,7 @@ public class FactionInspectionScreen extends ListScreenBase implements IPlayerSe
                                 onClose();
                             }
                     );
-                    minecraft.setScreen(selectPlayerScreen);
+                    minecraft.gui.setScreen(selectPlayerScreen);
 
                 }
                 else {
