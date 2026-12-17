@@ -346,7 +346,7 @@ public final class StructureSlot {
 
     public static StructureSlot fromNBT(CompoundTag tag) {
         StructureSlot slot = new StructureSlot(tag.getStringOr("Type", ""), tag.getIntOr("BuildProgress", 0), tag.getBooleanOr("Built", false));
-        if (tag.getIntArray("Id").orElse(new int[0]).isPresent()) {
+        if (tag.getIntArray("Id").orElse(new int[0]).orElse(new int[0]).isPresent()) {
             slot.id = UUIDUtil.uuidFromIntArray(tag.getIntArray("Id").orElse(new int[0]).orElse(new int[4]));
         }
         slot.constructionPaid = tag.contains("ConstructionPaid") ? tag.getBooleanOr("ConstructionPaid", false) : slot.built;
@@ -359,7 +359,7 @@ public final class StructureSlot {
             slot.placedZ = tag.getIntOr("PlacedZ", 0);
         }
         slot.workerAssigned = tag.getBooleanOr("WorkerAssigned", false);
-        slot.workerEntityId = tag.getIntArray("WorkerEntityId").orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("WorkerEntityId").orElse(new int[0]).orElse(new int[4])) : null;
+        slot.workerEntityId = tag.getIntArray("WorkerEntityId").orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("WorkerEntityId").orElse(new int[0]).orElse(new int[4])) : null;
         slot.workerXp = tag.getDoubleOr("WorkerXp", 0.0);
         slot.facing = tag.contains("Facing") ? tag.getIntOr("Facing", 0) : -1;
         slot.variant = tag.contains("Variant") ? tag.getIntOr("Variant", 0) : -1;
@@ -372,7 +372,7 @@ public final class StructureSlot {
         slot.smithMaterial = tag.contains("SmithMaterial") ? tag.getStringOr("SmithMaterial", "") : (slot.smithActive ? "minecraft:leather" : "");
         slot.smithTier = tag.getIntOr("SmithTier", 0);
         slot.smithFor = tag.getStringOr("SmithFor", "");
-        slot.smithRecipient = tag.getIntArray("SmithRecipient").orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("SmithRecipient").orElse(new int[0]).orElse(new int[4])) : null;
+        slot.smithRecipient = tag.getIntArray("SmithRecipient").orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray("SmithRecipient").orElse(new int[0]).orElse(new int[4])) : null;
         return slot;
     }
 }

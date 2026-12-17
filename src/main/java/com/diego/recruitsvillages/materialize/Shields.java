@@ -73,7 +73,7 @@ public final class Shields {
         arms.putInt("Base", Shields.baseColour(banner).getId());
         CompoundTag tag = banner.getCompoundOrEmpty("tag");
         if (tag.contains("BlockEntityTag")) {
-            ListTag patterns = tag.getCompoundOrEmpty("BlockEntityTag").getList("Patterns", 10);
+            ListTag patterns = tag.getCompoundOrEmpty("BlockEntityTag").getListOrEmpty("Patterns");
             arms.put("Patterns", (Tag)patterns.copy());
         }
         shield.getOrCreateTag().put("BlockEntityTag", (Tag)arms);

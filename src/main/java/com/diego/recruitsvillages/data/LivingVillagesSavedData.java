@@ -196,7 +196,7 @@ extends SavedData {
             FactionData f = FactionData.fromNBT(list.getCompoundOrEmpty(i));
             data.factions.put(f.getId(), f);
         }
-        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0])) {
+        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0]).orElse(new long[0])) {
             data.processedRegions.add(key);
         }
         ListTag battles = tag.getListOrEmpty("BattleLog");
@@ -224,7 +224,7 @@ extends SavedData {
         ListTag factions = tag.getListOrEmpty("Factions");
         int moved = 0;
         for (int i = 0; i < factions.size(); ++i) {
-            ListTag roster = factions.getCompoundOrEmpty(i).getList("Roster", 10);
+            ListTag roster = factions.getCompoundOrEmpty(i).getListOrEmpty("Roster");
             for (int j = 0; j < roster.size(); ++j) {
                 int tier;
                 CompoundTag unit = roster.getCompoundOrEmpty(j);

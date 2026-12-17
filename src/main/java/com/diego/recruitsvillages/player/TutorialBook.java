@@ -41,7 +41,7 @@ public final class TutorialBook {
             return;
         }
         ServerPlayer player2 = (ServerPlayer)player;
-        CompoundTag persisted = player2.getPersistentData().getCompound("PlayerPersisted");
+        CompoundTag persisted = player2.getPersistentData().getCompoundOrEmpty("PlayerPersisted");
         if (persisted.getBooleanOr(GIVEN_FLAG, false)) {
             return;
         }
