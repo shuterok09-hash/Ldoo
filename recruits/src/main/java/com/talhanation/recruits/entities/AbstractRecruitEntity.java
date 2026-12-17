@@ -1378,7 +1378,6 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 amt = (amt + 1.0F) / 2.0F;
             }
             if(this.getMorale() > 0) this.setMoral(this.getMorale() - 0.25F);
-            if (isBlocking()) blockUsingItem(serverLevel, entity instanceof LivingEntity living ? living : this, dmg, amt);
 
             if(entity instanceof LivingEntity living && RecruitEvents.canAttack(this, living)){
                 if(this.getFollowState() == 5){//Protecting
@@ -1796,7 +1795,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     @Override
-    protected void blockUsingItem(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity attacker, net.minecraft.world.damagesource.DamageSource source, float damage) {
+    protected void blockUsingItem(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity attacker, net.minecraft.world.damagesource.DamageSource source, float damage, boolean fullyBlocked) {
         if(this.level().isClientSide()) return;
 
         this.getOffhandItem().hurtAndBreak(1, this, EquipmentSlot.OFFHAND);
