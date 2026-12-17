@@ -278,6 +278,8 @@ for path in ROOT.rglob("*.java"):
 for path in ROOT.rglob("*.java"):
     source = path.read_text(encoding="utf-8")
     before = source
+    if "CompoundTag" not in source and "ListTag" not in source:
+        continue
 
     # UUIDs were stored as four-int arrays by CompoundTag.putUUID; keep that exact NBT layout.
     source = re.sub(
@@ -326,6 +328,7 @@ for path in ROOT.rglob("*.java"):
     source = source.replace(".add((Object)", ".add(")
     source = source.replace(".orElse(new int[0]).orElse(new int[4])", ".orElse(new int[4])")
 
+    source = source.replace(".orElse(new int[0]).orElse(new int[4])", ".orElse(new int[4])")
     if "UUIDUtil." in source and "import net.minecraft.core.UUIDUtil;" not in source:
         match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
         if match:
@@ -333,6 +336,26 @@ for path in ROOT.rglob("*.java"):
 
     if source != before:
         path.write_text(source, encoding="utf-8")
+        changes += 1
+
+
+# Restore Brigadier argument parsing: these methods are not NBT getters.
+command_file = ROOT / "com/diego/recruitsvillages/command/RecruitsVillagesCommands.java"
+if command_file.exists():
+    source = command_file.read_text(encoding="utf-8")
+    before = source
+    source = re.sub(
+        r'StringArgumentType\.getStringOr\(\(CommandContext, ""\)(\w+), \(String\)"([^"]+)"\)',
+        r'StringArgumentType.getString((CommandContext)\1, (String)"\2")',
+        source
+    )
+    source = re.sub(
+        r'StringArgumentType\.getStringOr\((\w+), \(String, ""\)"([^"]+)"\)',
+        r'StringArgumentType.getString(\1, (String)"\2")',
+        source
+    )
+    if source != before:
+        command_file.write_text(source, encoding="utf-8")
         changes += 1
 
 # SavedData is codec-backed in 26.2; codec maps the same historical NBT representation.
