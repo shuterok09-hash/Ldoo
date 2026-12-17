@@ -1,7 +1,9 @@
 from pathlib import Path
 import re
+import sys
 
-ROOT = Path("src/main/java")
+# The same idempotent migration passes can target either mod source tree.
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("src/main/java")
 changes = 0
 
 def transform(text: str) -> str:
@@ -151,6 +153,8 @@ payloads = {
 }
 for name, (packet_id, direction) in payloads.items():
     path = ROOT / "com/diego/recruitsvillages/network" / f"{name}.java"
+    if not path.exists():
+        continue
     source = path.read_text(encoding="utf-8")
     if "implements CustomPacketPayload" not in source:
         source = source.replace(f"public class {name} {{",
@@ -719,7 +723,7 @@ public final class BannerStackUtil {
     private BannerStackUtil() {}
 }
 """
-if not banner_util.exists() or banner_util.read_text(encoding="utf-8") != banner_source:
+if (ROOT / "com/diego/recruitsvillages").exists() and (not banner_util.exists() or banner_util.read_text(encoding="utf-8") != banner_source):
     banner_util.parent.mkdir(parents=True, exist_ok=True)
     banner_util.write_text(banner_source, encoding="utf-8")
     changes += 1
