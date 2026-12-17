@@ -236,12 +236,12 @@ for path in ROOT.rglob("*.java"):
     )
     source = re.sub(r"RVNetwork\.CHANNEL\.sendToServer\((.*?)\);",
                     r"ClientPacketDistributor.sendToServer(\1);", source, flags=re.S)
-    source = source.replace("import net.neoforged.neoforge.client.network.ClientPacketDistributor;\\n", "")
+    source = source.replace("import net.neoforged.neoforge.client.network.ClientPacketDistributor;\n", "")
     if "ClientPacketDistributor.sendToServer" in source and "import net.neoforged.neoforge.network.ClientPacketDistributor;" not in source:
-        package_match = re.search(r"^package [^;]+;\\s*", source, flags=re.M)
+        package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
         if package_match:
             source = (source[:package_match.end()]
-                      + "\\nimport net.neoforged.neoforge.network.ClientPacketDistributor;\\n"
+                      + "\nimport net.neoforged.neoforge.network.ClientPacketDistributor;\n"
                       + source[package_match.end():])
     if source != before:
         path.write_text(source, encoding="utf-8")
