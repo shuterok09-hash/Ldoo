@@ -7,6 +7,7 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.inventory.RecruitSimpleContainer;
 import com.talhanation.recruits.pathfinding.AsyncPathfinderMob;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.tags.ItemTags;
@@ -176,7 +177,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
             case MAINHAND -> 5;
             default -> -1;
         };
-        if (inventorySlot >= 0 && this.inventory.getItem(inventorySlot).isEmpty()) {
+        if (inventorySlot >= 0) {
             this.inventory.setItem(inventorySlot, stack);
         }
     }
@@ -232,9 +233,11 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
             return;
         }
 
-        if (this.getCommandSenderWorld().getGameRules().get(GameRules.ENTITY_DROPS)) {
+        if (this.level() instanceof ServerLevel serverLevel
+                && serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
-                this.spawnAtLocation(this.inventory.getItem(i));// Containers.dropItemStack(this.getCommandSenderWorld(), getX(), getY(), getZ(), );
+                ItemStack stack = this.inventory.getItem(i);
+                if (!stack.isEmpty()) this.spawnAtLocation(serverLevel, stack);
             }
         }
     }
@@ -270,9 +273,9 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
         if (this.level() instanceof ServerLevel serverLevel && !currentArmor.isEmpty()) this.spawnAtLocation(serverLevel, currentArmor);
         this.setItemSlot(equipmentslot, itemStack);
         this.inventory.setItem(getInventorySlotIndex(equipmentslot), itemStack);
-        Equipable equipable = Equipable.get(itemStack);
+        net.minecraft.world.item.equipment.Equippable equipable = itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
         if(equipable != null)
-            this.getCommandSenderWorld().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.getEquipSound(), this.getSoundSource(), 1.0F, 1.0F);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound().value(), this.getSoundSource(), 1.0F, 1.0F);
     }
     public boolean canEquipItem(@NotNull ItemStack itemStack) {
         if(!itemStack.isEmpty()) {
@@ -301,7 +304,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
             ItemStack currentArmor = this.getItemBySlot(slot);
             boolean flag = this.canReplaceCurrentItem(itemStack, currentArmor, slot);
 
-            return flag && this.canHoldItem(itemStack) && itemStack.canEquip(slot, this);
+            return flag && this.canHoldItem(itemStack) && getEquipmentSlotForRecruit(itemStack) == slot;
         }
         return false;
     }
@@ -392,7 +395,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     public boolean canTakeCannonBalls() {
         int count = 0;
         for(ItemStack itemstack : this.inventory.items){
-            if(itemstack.getDescriptionId().contains("cannon_ball")){
+            if(BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cannon_ball")){
                 count += itemstack.getCount();
             }
         }
@@ -425,7 +428,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     public boolean canTakeCartridge() {
         int count = 0;
         for(ItemStack itemstack : this.inventory.items){
-            if(itemstack.getDescriptionId().contains("cartridge")){
+            if(BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cartridge")){
                 count += itemstack.getCount();
             }
         }

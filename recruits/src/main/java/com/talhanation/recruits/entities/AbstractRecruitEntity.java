@@ -109,18 +109,18 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     private static final EntityDataAccessor<Boolean> LISTEN = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_FOLLOWING = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> MOUNT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
-    private static final EntityDataAccessor<Optional<UUID>> PROTECT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
-    private static final EntityDataAccessor<Optional<UUID>> GROUP = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> PROTECT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Optional<UUID>> GROUP = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
     private static final EntityDataAccessor<Integer> XP = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> KILLS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FLEEING = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> HUNGER = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> MORAL = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Optional<UUID>> OWNER_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
     private static final EntityDataAccessor<Boolean> OWNED = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> COST = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Optional<UUID>> UPKEEP_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> UPKEEP_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> COLOR = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> BIOME = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BYTE);
@@ -425,7 +425,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
     @Override
     public void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(nbt);
+        super.addAdditionalSaveData(output);
         output.putInt("despawnTimer", this.despawnTimer);
         output.putInt("AggroState", this.getState());
         output.putInt("FollowState", this.getFollowState());
@@ -496,9 +496,9 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     @Override
     public void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(nbt);
+        super.readAdditionalSaveData(input);
 
-        if(input.getIntOr("despawnTimer", 0).isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
+        if(input.getInt("despawnTimer").isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
         else this.despawnTimer = -1;//fixes random recruits disappearing
 
         this.setXpLevel(input.getIntOr("Level", 0));
@@ -529,7 +529,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         this.isInFormation = input.getBooleanOr("isInFormation", false);
         this.holdFormation = input.getBooleanOr("holdFormation", false);
 
-        if(input.getIntOr("paymentTimer", 0).isPresent()){
+        if(input.getInt("paymentTimer").isPresent()){
             this.paymentTimer = (input.getIntOr("paymentTimer", 0));
         }
         else{
@@ -544,7 +544,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                     input.getDoubleOr("HoldPosZ", 0.0)));
         }
 
-        if (input.getIntOr("MovePosX", 0).isPresent() && input.getIntOr("MovePosY", 0).isPresent() && input.getIntOr("MovePosZ", 0).isPresent()) {
+        if (input.getInt("MovePosX").isPresent() && input.getInt("MovePosY").isPresent() && input.getInt("MovePosZ").isPresent()) {
             this.setShouldMovePos(input.getBooleanOr("ShouldMovePos", false));
             this.setMovePos(new BlockPos (
                     input.getIntOr("MovePosX", 0),
@@ -553,26 +553,26 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         }
 
         if (input.getIntArray("OwnerUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("OwnerUUID").orElse(new int[4])));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("OwnerUUID").orElse(new int[4]));
             this.setOwnerUUID(uuid);
         }
 
         if (input.getIntArray("ProtectUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("ProtectUUID").orElse(new int[4])));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("ProtectUUID").orElse(new int[4]));
             this.setProtectUUID(uuid);
         }
 
         if (input.getIntArray("MountUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("MountUUID").orElse(new int[4])));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("MountUUID").orElse(new int[4]));
             this.setMountUUID(uuid);
         }
 
         if (input.getIntArray("UpkeepUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("UpkeepUUID").orElse(new int[4])));
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("UpkeepUUID").orElse(new int[4]));
             this.setUpkeepUUID(uuid);
         }
 
-        if (input.getIntOr("UpkeepPosX", 0).isPresent() && input.getIntOr("UpkeepPosY", 0).isPresent() && input.getIntOr("UpkeepPosZ", 0).isPresent()) {
+        if (input.getInt("UpkeepPosX").isPresent() && input.getInt("UpkeepPosY").isPresent() && input.getInt("UpkeepPosZ").isPresent()) {
             this.setUpkeepPos(new BlockPos (
                     input.getIntOr("UpkeepPosX", 0),
                     input.getIntOr("UpkeepPosY", 0),
@@ -584,11 +584,11 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         if(this.level().isClientSide()) return;
 
-        Optional<Integer> legacyGroupIndex = input.getIntOr("Group", 0);
+        Optional<Integer> legacyGroupIndex = input.getInt("Group");
         if (legacyGroupIndex.isPresent()) {
             RecruitEvents.handleGroupBackwardCompatibility(this, legacyGroupIndex.get());
         } else {
-            input.getIntArray("Group").orElse(new int[4]).ifPresent(this::setGroupUUID);
+            input.getIntArray("Group").ifPresent(uuidArray -> this.setGroupUUID(UUIDUtil.uuidFromIntArray(uuidArray)));
         }
     }
 
@@ -1770,7 +1770,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 this.setItemSlot(equipmentSlot, itemStack);
                 this.inventory.setItem(getInventorySlotIndex(equipmentSlot), itemStack);
                 this.inventory.removeItemNoUpdate(i);
-                Equipable equipable = Equipable.get(itemStack);
+                net.minecraft.world.item.equipment.Equippable equipable = itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
                 if(equipable != null)
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
             }
@@ -1782,7 +1782,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
             if(itemStack.getItem() instanceof ShieldItem){
                 this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
                 this.inventory.setItem(getInventorySlotIndex(EquipmentSlot.OFFHAND), itemStack);
-                Equipable equipable = Equipable.get(itemStack);
+                net.minecraft.world.item.equipment.Equippable equipable = itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
                 if(equipable != null)
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
 
@@ -2141,7 +2141,8 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         for(int i = 0; i < container.getContainerSize(); i++) {
             ItemStack itemstack = container.getItem(i);
             ItemStack equipment;
-            if(!this.canEatItemStack(itemstack) && this.wantsToPickUp(itemstack)){
+            if (!this.canEatItemStack(itemstack) && this.level() instanceof ServerLevel serverLevel
+                    && this.wantsToPickUp(serverLevel, itemstack)) {
                 if (this.canEquipItem(itemstack)) {
                     equipment = itemstack.copy();
                     equipment.setCount(1);

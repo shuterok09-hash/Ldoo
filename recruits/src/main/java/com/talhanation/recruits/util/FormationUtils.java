@@ -107,7 +107,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -182,7 +182,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -254,7 +254,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -317,7 +317,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -405,7 +405,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -483,7 +483,7 @@ public class FormationUtils {
 
             if (pos != null) {
                 BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                        recruit.getCommandSenderWorld(),
+                        recruit.level(),
                         new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
                 );
 
@@ -541,7 +541,7 @@ public class FormationUtils {
             Vec3 pos = possiblePositions.get(i).position;
 
             BlockPos blockPos = FormationUtils.getPositionOrSurface(
-                    recruit.getCommandSenderWorld(),
+                    recruit.level(),
                     new BlockPos((int) pos.x, (int) pos.y, (int) pos.z)
             );
 
