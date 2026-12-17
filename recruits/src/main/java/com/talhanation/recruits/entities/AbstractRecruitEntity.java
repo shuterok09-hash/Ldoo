@@ -1378,7 +1378,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 amt = (amt + 1.0F) / 2.0F;
             }
             if(this.getMorale() > 0) this.setMoral(this.getMorale() - 0.25F);
-            if(isBlocking()) hurtCurrentlyUsedShield(amt);
+            if (isBlocking()) blockUsingItem(serverLevel, entity instanceof LivingEntity living ? living : this, dmg, amt);
 
             if(entity instanceof LivingEntity living && RecruitEvents.canAttack(this, living)){
                 if(this.getFollowState() == 5){//Protecting
