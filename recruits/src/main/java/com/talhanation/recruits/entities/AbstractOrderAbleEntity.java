@@ -93,8 +93,8 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
 
-    public void setDropEquipment(){
-        this.dropEquipment();
+    public void setDropEquipment() {
+        if (this.level() instanceof ServerLevel serverLevel) this.dropEquipment(serverLevel);
     }
 
     ////////////////////////////////////REGISTER////////////////////////////////////
@@ -195,12 +195,12 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
 
     public SoundEvent getHurtSound(DamageSource ds) {
         if (this.isBlocking())
-            return SoundEvents.SHIELD_BLOCK;
-        return SoundEvents.VILLAGER_HURT;
+            return SoundEvents.SHIELD_BLOCK.value();
+        return SoundEvents.VILLAGER_HURT.value();
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return SoundEvents.VILLAGER_DEATH.value();
     }
 
     protected float getSoundVolume() {
@@ -345,8 +345,8 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
     public void makelevelUpSound() {
-        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.VILLAGER_YES, this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
-        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.VILLAGER_YES.value(), this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.PLAYER_LEVELUP.value(), this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
     }
 
     @Override

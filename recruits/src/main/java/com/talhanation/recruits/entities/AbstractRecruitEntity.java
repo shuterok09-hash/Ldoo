@@ -732,12 +732,12 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     public SoundEvent getHurtSound(@NotNull DamageSource ds) {
         if (this.isBlocking())
-            return SoundEvents.SHIELD_BLOCK;
-        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT);
+            return SoundEvents.SHIELD_BLOCK.value();
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT).value();
     }
 
     protected SoundEvent getDeathSound() {
-        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH);
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH).value();
     }
 
     protected float getSoundVolume() {
@@ -2264,7 +2264,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         this.level().getEntitiesOfClass(
                 AbstractArrow.class,
                 this.getBoundingBox().inflate(7D),
-                (arrow) -> arrow.isInGround() &&
+                (arrow) -> arrow.onGround() &&
                         arrow.pickup == AbstractArrow.Pickup.ALLOWED &&
                         this.getInventory().canAddItem(Items.ARROW.getDefaultInstance())
         ).forEach((arrow) -> {
