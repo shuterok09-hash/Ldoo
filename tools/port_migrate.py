@@ -80,7 +80,8 @@ for path in ROOT.rglob("*.java"):
         "NeoForgeRegistries.SOUND_EVENTS": "BuiltInRegistries.SOUND_EVENT",
     }.items():
         source = source.replace(old, new)
-    source = source.replace(".getValue(", ".get(")
+    # Only registry lookups changed from getValue to get; Map.Entry#getValue is unchanged.
+    source = re.sub(r"(BuiltInRegistries\\.(?:ITEM|ENTITY_TYPE|BLOCK|SOUND_EVENT))\\.getValue\\(", r"\\1.get(", source)
 
     if "BuiltInRegistries." in source and "import net.minecraft.core.registries.BuiltInRegistries;" not in source:
         match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
@@ -423,6 +424,49 @@ for path in ROOT.rglob("*.java"):
         path.write_text(source, encoding="utf-8")
         changes += 1
 
+
+# Restore Map.Entry#getValue after CFR sources were accidentally rewritten by the old global registry rule.
+def restore_map_entry_values(source: str) -> str:
+    pattern = re.compile(r"\\bfor\\s*\\(\\s*(?:java\\.util\\.)?Map\\.Entry<[^;]*?>\\s*(\\w+)\\s*:")
+    matches = list(pattern.finditer(source))
+    for match in reversed(matches):
+        name = match.group(1)
+        body_start = source.find("{", match.end())
+        if body_start < 0:
+            continue
+        depth = 0
+        body_end = body_start
+        for index in range(body_start, len(source)):
+            if source[index] == "{":
+                depth += 1
+            elif source[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    body_end = index + 1
+                    break
+        block = source[body_start:body_end]
+        block = re.sub(r"\\b" + re.escape(name) + r"\\.get\\(\\)", name + ".getValue()", block)
+        source = source[:body_start] + block + source[body_end:]
+    return source
+
+# Normalize Optional wrappers (repeated execution of older migrations had stacked these).
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    before = source
+    source = re.sub(
+        r"(\\.getLongArray\\([^)]*\\)(?:\\.orElse\\(new long\\[\\d+\\]\\))+)",
+        lambda m: re.sub(r"(?:\\.orElse\\(new long\\[\\d+\\]\\))+$", ".orElse(new long[0])", m.group(1)),
+        source
+    )
+    source = re.sub(
+        r"(\\.getIntArray\\([^)]*\\)(?:\\.orElse\\(new int\\[\\d+\\]\\))+)",
+        lambda m: re.sub(r"(?:\\.orElse\\(new int\\[\\d+\\]\\))+$", ".orElse(new int[4])", m.group(1)),
+        source
+    )
+    source = restore_map_entry_values(source)
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
 
 # Restore Brigadier argument parsing: these methods are not NBT getters.
 command_file = ROOT / "com/diego/recruitsvillages/command/RecruitsVillagesCommands.java"
