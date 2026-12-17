@@ -192,13 +192,13 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     ///////////////////////////////////TICK/////////////////////////////////////////
 
     @Override
-    protected float tickHeadTurn(float yBodyRot) {
-        if(this.rotateTicks > 0 && this.getNavigation().isDone()) {
+    protected void tickHeadTurn(float yBodyRot) {
+        if (this.rotateTicks > 0 && this.getNavigation().isDone()) {
             this.yBodyRot = this.ownerRot;
             this.yHeadRot = this.ownerRot;
-            return 0;
+            return;
         }
-        return super.tickHeadTurn(yBodyRot);
+        super.tickHeadTurn(yBodyRot);
     }
 
     // @Override
@@ -553,22 +553,22 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         }
 
         if (input.getIntArray("OwnerUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("OwnerUUID").orElse(new int[4]));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("OwnerUUID").orElse(new int[4])));
             this.setOwnerUUID(uuid);
         }
 
         if (input.getIntArray("ProtectUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("ProtectUUID").orElse(new int[4]));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("ProtectUUID").orElse(new int[4])));
             this.setProtectUUID(uuid);
         }
 
         if (input.getIntArray("MountUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("MountUUID").orElse(new int[4]));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("MountUUID").orElse(new int[4])));
             this.setMountUUID(uuid);
         }
 
         if (input.getIntArray("UpkeepUUID").isPresent()){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(input.getIntArray("UpkeepUUID").orElse(new int[4]));
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("UpkeepUUID").orElse(new int[4])));
             this.setUpkeepUUID(uuid);
         }
 
@@ -732,12 +732,12 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     public SoundEvent getHurtSound(@NotNull DamageSource ds) {
         if (this.isBlocking())
-            return SoundEvents.SHIELD_BLOCK.value();
-        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT).value();
+            return SoundEvents.SHIELD_BLOCK;
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT);
     }
 
     protected SoundEvent getDeathSound() {
-        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH).value();
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH);
     }
 
     protected float getSoundVolume() {
@@ -1810,8 +1810,8 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     @Override
-    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity living) {
-        super.killedEntity(level, living);
+    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity living, @NotNull DamageSource source) {
+        super.killedEntity(level, living, source);
 
         this.addXp(5);
         this.setKills(this.getKills() + 1);
@@ -1851,13 +1851,6 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         this.checkLevel();
         return true;
-    }
-
-    @Override
-    protected void blockUsingShield(@NotNull LivingEntity living) {
-        super.blockUsingShield(living);
-        if (living.getMainHandItem().canDisableShield(this.useItem, this, living))
-            this.disableShield();
     }
 
     public void disableShield() {
@@ -1964,14 +1957,6 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     private boolean isAttackingOwnerOrSelf(AbstractRecruitEntity recruit, LivingEntity target) {
         return target.getLastHurtByMob() != null &&
                 (target.getLastHurtByMob().equals(recruit) || target.getLastHurtByMob().equals(recruit.getOwner()));
-    }
-
-    public boolean isAlliedTo(Entity target) {
-        if (target instanceof LivingEntity livingTarget) {
-            return !RecruitEvents.canHarmTeam(this, livingTarget);
-        } else {
-            return super.isAlliedTo(target);
-        }
     }
 
     //
@@ -2204,7 +2189,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     public void clearTarget() {
         this.setTarget(null);
-        this.setLastHurtByPlayer(null);
+        this.setLastHurtByPlayer((Player) null, 0);
         this.setLastHurtMob(null);
         this.setLastHurtByMob(null);
     }
@@ -2279,20 +2264,20 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         this.level().getEntitiesOfClass(
                 AbstractArrow.class,
                 this.getBoundingBox().inflate(7D),
-                (arrow) -> arrow.inGround &&
+                (arrow) -> arrow.isInGround() &&
                         arrow.pickup == AbstractArrow.Pickup.ALLOWED &&
                         this.getInventory().canAddItem(Items.ARROW.getDefaultInstance())
         ).forEach((arrow) -> {
             this.getInventory().addItem(Items.ARROW.getDefaultInstance());
-            arrow.moveTo(this.position());
+            arrow.setPos(this.position());
             arrow.discard();
         });
     }
 
     @Override
-    public boolean startRiding(Entity entity) {
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
         this.setMountUUID(Optional.of(entity.getUUID()));
-        return super.startRiding(entity);
+        return super.startRiding(entity, force, sendEventAndTriggers);
     }
 
     @Override
