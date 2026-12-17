@@ -24,7 +24,7 @@ public class OpenGuideMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenGuideMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), OpenGuideMessage::decode);
 
-    public final boolean creative;
+public final boolean creative;
 
     public OpenGuideMessage(boolean creative) {
         this.creative = creative;

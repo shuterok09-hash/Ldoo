@@ -36,7 +36,7 @@ public class OpenRelationsMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenRelationsMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), OpenRelationsMessage::decode);
 
-    public final List<FactionRow> factions;
+public final List<FactionRow> factions;
     @Nullable
     public final UUID detailId;
     public final List<OpenVillageScreenMessage.RecruitInfo> roster;

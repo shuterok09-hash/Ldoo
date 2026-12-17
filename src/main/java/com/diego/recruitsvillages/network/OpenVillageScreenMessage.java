@@ -1,8 +1,3 @@
-
-    public static final CustomPacketPayload.Type<OpenVillageScreenMessage> TYPE =
-            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "open_village_screen"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageScreenMessage> STREAM_CODEC =
-            StreamCodec.of((buf, value) -> encode(value, buf), OpenVillageScreenMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -28,6 +23,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class OpenVillageScreenMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<OpenVillageScreenMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "open_village_screen"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageScreenMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), OpenVillageScreenMessage::decode);
+
     public final String factionName;
     public final int openedIndex;
     public final boolean refresh;

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class RecruitGear {
     public static void apply(AbstractRecruitEntity recruit, RecruitUnit unit) {
@@ -202,7 +202,7 @@ public final class RecruitGear {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             Identifier id = Identifier.tryParse((String)entry.substring(eq + 1).trim());
-            return id == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(id);
+            return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
         }
         return null;
     }

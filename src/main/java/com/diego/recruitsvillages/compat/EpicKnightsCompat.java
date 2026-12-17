@@ -25,7 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class EpicKnightsCompat {
     public static final String MOD_ID = "magistuarmory";
@@ -246,7 +246,7 @@ public final class EpicKnightsCompat {
             return null;
         }
         Identifier key = Identifier.tryParse((String)id);
-        Item item2 = item = key == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(key);
+        Item item2 = item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
         if (item == null && MISSING.add(id)) {
             RecruitsVillages.LOGGER.warn("Epic Knights: no such item '{}' \u2014 check the id in the config", (Object)id);
         }

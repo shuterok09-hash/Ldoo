@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class Shields {
     public static void apply(AbstractRecruitEntity recruit, RecruitUnit unit, FactionData faction) {
@@ -97,7 +97,7 @@ public final class Shields {
 
     public static boolean isShield(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        Item item = key == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(key);
+        Item item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
         return item instanceof ShieldItem;
     }
 

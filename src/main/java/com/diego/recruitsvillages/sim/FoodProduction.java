@@ -27,7 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class FoodProduction {
     public static void step(ServerLevel level, FactionData faction) {
@@ -65,7 +65,7 @@ public final class FoodProduction {
             if (visible) {
                 LiveEffects.foodProduced(level, StructurePlacer.doorstepOf(level, faction, slot));
             }
-            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(NeoNeoForgeRegistries.ITEMS.getKey((Object)material.item())), material.count())) > 0) {
+            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)material.item())), material.count())) > 0) {
                 RecruitsVillages.LOGGER.info("Faction '{}': master {} tanned {}x {}", new Object[]{faction.getName(), slot.getType(), stored, material.item()});
             }
             int fed = FoodProduction.deal(level, faction, out, visible);
@@ -81,7 +81,7 @@ public final class FoodProduction {
     private static int deal(ServerLevel level, FactionData faction, FoodJobs.Output out, boolean visible) {
         List<AbstractRecruitEntity> army = FoodProduction.liveArmy(level, faction);
         if (army.isEmpty()) {
-            faction.addPendingFood(String.valueOf(NeoNeoForgeRegistries.ITEMS.getKey((Object)out.item())), out.count());
+            faction.addPendingFood(String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)out.item())), out.count());
             return Math.min(out.count(), faction.getRecruitCount());
         }
         FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
@@ -120,7 +120,7 @@ public final class FoodProduction {
             Item item;
             Map.Entry<String, Integer> entry = it.next();
             Identifier id = Identifier.tryParse((String)entry.getKey());
-            Item item2 = item = id == null ? null : (Item)NeoNeoForgeRegistries.ITEMS.getValue(id);
+            Item item2 = item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
             if (item == null || item == Items.AIR) {
                 it.remove();
                 continue;

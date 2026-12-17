@@ -23,7 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -364,7 +364,7 @@ extends Screen {
 
     private String typeName(String id) {
         Identifier rl = Identifier.tryParse((String)id);
-        EntityType type = rl == null ? null : (EntityType)NeoNeoForgeRegistries.ENTITY_TYPES.getValue(rl);
+        EntityType type = rl == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(rl);
         return type == null ? id : type.getDescription().getString();
     }
 

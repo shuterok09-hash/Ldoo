@@ -30,7 +30,7 @@ public class VillageMarkersMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, VillageMarkersMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), VillageMarkersMessage::decode);
 
-    public static final byte KIND_CAPITAL = 0;
+public static final byte KIND_CAPITAL = 0;
     public static final byte KIND_VILLAGE = 1;
     public final List<Marker> markers;
 

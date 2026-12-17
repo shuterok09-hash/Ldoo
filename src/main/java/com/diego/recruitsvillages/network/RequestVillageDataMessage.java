@@ -1,8 +1,3 @@
-
-    public static final CustomPacketPayload.Type<RequestVillageDataMessage> TYPE =
-            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_village_data"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, RequestVillageDataMessage> STREAM_CODEC =
-            StreamCodec.of((buf, value) -> encode(value, buf), RequestVillageDataMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -30,6 +25,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class RequestVillageDataMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<RequestVillageDataMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_village_data"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, RequestVillageDataMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), RequestVillageDataMessage::decode);
+
     private final UUID villageId;
 
     public RequestVillageDataMessage(UUID villageId) {

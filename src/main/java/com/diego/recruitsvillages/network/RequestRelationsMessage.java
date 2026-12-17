@@ -28,7 +28,7 @@ public class RequestRelationsMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestRelationsMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), RequestRelationsMessage::decode);
 
-    @Nullable
+@Nullable
     public final UUID factionId;
 
     public RequestRelationsMessage(@Nullable UUID factionId) {

@@ -1,8 +1,3 @@
-
-    public static final CustomPacketPayload.Type<HireFromScreenMessage> TYPE =
-            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "hire_from_screen"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, HireFromScreenMessage> STREAM_CODEC =
-            StreamCodec.of((buf, value) -> encode(value, buf), HireFromScreenMessage::decode);
 /*
  * Decompiled with CFR 0.152.
  */
@@ -34,6 +29,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class HireFromScreenMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<HireFromScreenMessage> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "hire_from_screen"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, HireFromScreenMessage> STREAM_CODEC =
+            StreamCodec.of((buf, value) -> encode(value, buf), HireFromScreenMessage::decode);
+
     private final String type;
     private final String group;
 

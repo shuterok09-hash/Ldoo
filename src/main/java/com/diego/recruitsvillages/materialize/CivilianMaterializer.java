@@ -25,7 +25,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.NeoNeoNeoForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class CivilianMaterializer {
     public static List<UUID> spawn(ServerLevel level, FactionData faction, int count, Deque<Vec3> houseQueue) {
@@ -89,7 +89,7 @@ public final class CivilianMaterializer {
 
     private static EntityType<?> resolveType() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CIVILIAN_ENTITY_TYPE.get()));
-        EntityType found = id == null ? null : (EntityType)NeoNeoForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType found = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
         return found != null ? found : EntityType.VILLAGER;
     }
 
