@@ -1396,3 +1396,298 @@ def canonicalize_epic_knights_kit(source: str) -> str:
 
 patch_java_file("com/diego/recruitsvillages/compat/EpicKnightsCompat.java", canonicalize_epic_knights_kit)
 
+
+
+# Recruits-specific 26.2 migration passes. Kept idempotent because CI runs this script
+# on every checkout before Gradle compilation.
+def remove_java_declaration(source: str, marker: str) -> str:
+    start = source.find(marker)
+    if start < 0:
+        return source
+    brace = source.find("{", start)
+    if brace < 0:
+        return source
+    depth = 0
+    for index in range(brace, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                while end < len(source) and source[end] in " \t":
+                    end += 1
+                if end < len(source) and source[end] == "\n":
+                    end += 1
+                return source[:start] + source[end:]
+    return source
+
+
+def write_if_changed(path: Path, content: str) -> None:
+    global changes
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text(encoding="utf-8") if path.exists() else None
+    if old != content:
+        path.write_text(content, encoding="utf-8")
+        changes += 1
+
+
+def migrate_recruits_26_2() -> None:
+    if not (ROOT / "com/talhanation/recruits/Main.java").exists():
+        return
+
+    replacements = {
+        "net.minecraft.world.entity.animal.horse": "net.minecraft.world.entity.animal.equine",
+        "net.minecraft.world.entity.animal.IronGolem": "net.minecraft.world.entity.animal.golem.IronGolem",
+        "net.minecraft.world.entity.npc.VillagerType": "net.minecraft.world.entity.npc.villager.VillagerType",
+        "net.minecraft.world.entity.npc.WanderingTrader": "net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader",
+        "net.minecraft.world.entity.monster.Pillager": "net.minecraft.world.entity.monster.illager.Pillager",
+        "net.minecraft.world.entity.monster.AbstractIllager": "net.minecraft.world.entity.monster.illager.AbstractIllager",
+        "net.minecraft.world.entity.monster.Vindicator": "net.minecraft.world.entity.monster.illager.Vindicator",
+        "net.minecraft.world.entity.projectile.AbstractArrow": "net.minecraft.world.entity.projectile.arrow.AbstractArrow",
+        "net.minecraft.world.entity.vehicle.Boat": "net.minecraft.world.entity.vehicle.boat.Boat",
+        "net.minecraft.world.level.GameRules": "net.minecraft.world.rule.GameRules",
+        "net.minecraft.util.FastColor": "net.minecraft.util.ARGB",
+        "net.minecraft.Util": "net.minecraft.util.Util",
+    }
+
+    for path in ROOT.rglob("*.java"):
+        source = path.read_text(encoding="utf-8")
+        original = source
+
+        for old, new in replacements.items():
+            source = source.replace(old, new)
+
+        source = source.replace("FastColor.ARGB32.", "ARGB.")
+        source = re.sub(r"\bMobSpawnType\b", "EntitySpawnReason", source)
+
+        # 26.2 uses generic GameRule instances and GameRules#get(GameRule).
+        game_rule_names = {
+            "RULE_SHOWDEATHMESSAGES": "SHOW_DEATH_MESSAGES",
+            "RULE_DOMOBSPAWNING": "SPAWN_MOBS",
+            "RULE_DOMOBLOOT": "MOB_DROPS",
+            "RULE_DOENTITYDROPS": "ENTITY_DROPS",
+            "RULE_MOBGRIEFING": "MOB_GRIEFING",
+            "RULE_KEEPINVENTORY": "KEEP_INVENTORY",
+            "RULE_DONATURALREGENERATION": "NATURAL_HEALTH_REGENERATION",
+            "RULE_DOINSOMNIA": "SPAWN_PHANTOMS",
+            "RULE_DOPATROLSPAWNING": "SPAWN_PATROLS",
+            "RULE_DOTRADERSPAWNING": "SPAWN_WANDERING_TRADERS",
+        }
+        for old, new in game_rule_names.items():
+            source = source.replace("GameRules." + old, "GameRules." + new)
+        source = re.sub(
+            r"(\.getGameRules\(\))\.getBoolean\((GameRules\.[A-Z0-9_]+)\)",
+            r"\1.get(\2)",
+            source,
+        )
+
+        # Illager classes moved out of the general monster package.
+        if "import net.minecraft.world.entity.monster.*;" in source:
+            source = source.replace(
+                "import net.minecraft.world.entity.monster.*;",
+                "import net.minecraft.world.entity.monster.*;\nimport net.minecraft.world.entity.monster.illager.*;",
+            )
+
+        # Armor is now represented by the equippable item component.
+        source = source.replace("import net.minecraft.world.item.ArmorItem;\n", "")
+        source = source.replace(
+            "itemstack.getItem() instanceof ArmorItem",
+            "itemstack.has(net.minecraft.core.component.DataComponents.EQUIPPABLE)",
+        )
+
+        # The old debug path packet helper was removed with the legacy debug packet API.
+        source = source.replace("import net.minecraft.network.protocol.game.DebugPackets;\n", "")
+        source = re.sub(
+            r"^\s*DebugPackets\.sendPathFindingPacket\([^;]*\);\s*$",
+            "            // Path debug packets are no longer exposed by the 26.2 client API.",
+            source,
+            flags=re.MULTILINE,
+        )
+
+        if re.search(r"\bEntitySpawnReason\b", source) and \
+                "import net.minecraft.world.entity.EntitySpawnReason;" not in source and \
+                "import net.minecraft.world.entity.*;" not in source:
+            source = source.replace(
+                "package com.talhanation.recruits.",
+                "package com.talhanation.recruits.",
+                1,
+            )
+            package_end = source.find(";", source.find("package "))
+            source = source[:package_end + 1] + \
+                "\nimport net.minecraft.world.entity.EntitySpawnReason;" + \
+                source[package_end + 1:]
+
+        if source != original:
+            path.write_text(source, encoding="utf-8")
+            changes += 1
+
+    # CoreLib removed NetUtils in its 26.2 line. Route server-to-client packets
+    # through NeoForge's supported PacketDistributor API instead.
+    packet_helper = ROOT / "com/talhanation/recruits/network/RecruitsPacketUtils.java"
+    packet_helper_source = """package com.talhanation.recruits.network;
+
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Small compatibility wrapper for sending Recruits payloads to one player. */
+public final class RecruitsPacketUtils {
+    private RecruitsPacketUtils() {
+    }
+
+    public static void sendTo(Player player, CustomPacketPayload payload) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketDistributor.sendToPlayer(serverPlayer, payload);
+        }
+    }
+}
+"""
+    write_if_changed(packet_helper, packet_helper_source)
+
+    for path in ROOT.rglob("*.java"):
+        source = path.read_text(encoding="utf-8")
+        original = source
+        if "NetUtils.sendTo(" in source:
+            source = source.replace("NetUtils.sendTo(", "RecruitsPacketUtils.sendTo(")
+            source = source.replace("import de.maxhenkel.corelib.net.NetUtils;\n", "")
+            if path.parent.name != "network":
+                source = source.replace(
+                    "package com.talhanation.recruits.",
+                    "package com.talhanation.recruits.",
+                    1,
+                )
+                package_end = source.find(";", source.find("package "))
+                source = source[:package_end + 1] + \
+                    "\nimport com.talhanation.recruits.network.RecruitsPacketUtils;" + \
+                    source[package_end + 1:]
+        if source != original:
+            path.write_text(source, encoding="utf-8")
+            changes += 1
+
+    # Spawn eggs now take Item.Properties with the entity type component.
+    egg = ROOT / "com/talhanation/recruits/items/RecruitsSpawnEgg.java"
+    if egg.exists():
+        source = egg.read_text(encoding="utf-8")
+        original = source
+        source = source.replace(
+            "import net.neoforged.neoforge.common.DeferredSpawnEggItem;",
+            "import net.minecraft.world.item.SpawnEggItem;",
+        )
+        source = source.replace(
+            "public class RecruitsSpawnEgg extends DeferredSpawnEggItem {",
+            "public class RecruitsSpawnEgg extends SpawnEggItem {",
+        )
+        source = source.replace(
+            "public RecruitsSpawnEgg(Supplier<? extends EntityType<? extends AbstractRecruitEntity>> entityType, int primaryColor, int secondaryColor, Properties properties) {\n        super(entityType, primaryColor, secondaryColor, properties);",
+            "public RecruitsSpawnEgg(Supplier<? extends EntityType<? extends AbstractRecruitEntity>> entityType, int primaryColor, int secondaryColor, Item.Properties properties) {\n        // 26.2 stores the entity type in item properties; legacy per-item RGB tint arguments are retained for call-site compatibility.\n        super(properties.spawnEgg(entityType.get()));",
+        )
+        source = source.replace(
+            "    @Override\n    public @NotNull EntityType<?> getType(ItemStack stack){",
+            "    private EntityType<?> getRecruitType(ItemStack stack){",
+        )
+        source = source.replace("this.getType(stack)", "this.getRecruitType(stack)")
+        source = source.replace("import org.jetbrains.annotations.NotNull;\n", "")
+        if source != original:
+            egg.write_text(source, encoding="utf-8")
+            changes += 1
+
+    # Banner rendering now submits item icons through GuiGraphicsExtractor instead
+    # of the removed MultiBufferSource immediate-render API.
+    banner = ROOT / "com/talhanation/recruits/client/gui/component/BannerRenderer.java"
+    if banner.exists():
+        banner_source = """package com.talhanation.recruits.client.gui.component;
+
+import com.talhanation.recruits.world.RecruitsFaction;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.item.BannerItem;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/** GUI representation of faction banners using the 26.2 extracted GUI pipeline. */
+public class BannerRenderer {
+    private ItemStack bannerItem = ItemStack.EMPTY;
+
+    public BannerRenderer(@Nullable RecruitsFaction team) {
+        setRecruitsFaction(team);
+    }
+
+    public void renderBanner(GuiGraphicsExtractor guiGraphics, int left, int top, int width, int height, int scale0) {
+        if (!bannerItem.isEmpty()) {
+            guiGraphics.item(bannerItem, left + 10, top + 14);
+        }
+    }
+
+    public void setBannerItem(ItemStack bannerItem) {
+        if (bannerItem.getItem() instanceof BannerItem) {
+            this.bannerItem = bannerItem.copy();
+        }
+    }
+
+    public void setRecruitsFaction(RecruitsFaction faction) {
+        if (faction == null || faction.getBanner() == null || Minecraft.getInstance().level == null) {
+            this.bannerItem = ItemStack.EMPTY;
+            return;
+        }
+
+        ItemStack itemStack = ItemStack.parseOptional(
+                Minecraft.getInstance().level.registryAccess(), faction.getBanner()
+        );
+        this.bannerItem = itemStack.getItem() instanceof BannerItem ? itemStack : ItemStack.EMPTY;
+    }
+}
+"""
+        write_if_changed(banner, banner_source)
+
+    # In 26.2 profession trades are datapack registries, not VillagerTradesEvent
+    # and VillagerTrades.ItemListing. The equivalent trade JSON/tag data is
+    # generated below to append the same emerald-for-block offers to vanilla pools.
+    villager_events = ROOT / "com/talhanation/recruits/VillagerEvents.java"
+    if villager_events.exists():
+        source = villager_events.read_text(encoding="utf-8")
+        original = source
+        source = remove_java_declaration(
+            source,
+            "    @SubscribeEvent\n    public void villagerTrades(VillagerTradesEvent event)",
+        )
+        source = remove_java_declaration(
+            source,
+            "    static class Trade implements VillagerTrades.ItemListing",
+        )
+        source = source.replace("import net.neoforged.neoforge.event.village.VillagerTradesEvent;\n", "")
+        source = source.replace("import net.minecraft.world.item.trading.VillagerTrades;\n", "")
+        if source != original:
+            villager_events.write_text(source, encoding="utf-8")
+            changes += 1
+
+    trades = [
+        ("armorer", "recruit_shield_block", 15),
+        ("weaponsmith", "recruit_block", 8),
+        ("fletcher", "bowman_block", 10),
+        ("fletcher", "crossbowman_block", 20),
+        ("cartographer", "nomad_block", 30),
+        ("butcher", "horseman_block", 30),
+    ]
+    tag_values = {}
+    for profession, block_item, emeralds in trades:
+        trade_id = f"recruits:{profession}/2/{block_item}"
+        trade_path = ROOT.parent / "resources/data/recruits/villager_trade" / profession / "2" / f"{block_item}.json"
+        trade_json = {
+            "wants": {"id": "minecraft:emerald", "count": emeralds},
+            "gives": {"id": f"recruits:{block_item}", "count": 1},
+            "max_uses": 2,
+            "reputation_discount": 0.05,
+            "xp": 20,
+        }
+        write_if_changed(trade_path, json.dumps(trade_json, indent=2) + "\n")
+        tag_values.setdefault(profession, []).append(trade_id)
+
+    for profession, values in tag_values.items():
+        tag_path = ROOT.parent / "resources/data/minecraft/tags/villager_trade" / profession / "level_2.json"
+        tag_json = {"replace": False, "values": values}
+        write_if_changed(tag_path, json.dumps(tag_json, indent=2) + "\n")
+
+
+migrate_recruits_26_2()
