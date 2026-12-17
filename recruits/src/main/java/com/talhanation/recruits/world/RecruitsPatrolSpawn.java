@@ -399,7 +399,7 @@ public class RecruitsPatrolSpawn {
         horse.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         horse.setPersistenceRequired();
         horse.setTamed(true);
-        horse.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+        horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
         horse.setLeashedTo(villager, true);
         world.addFreshEntity(horse);
     }
@@ -429,6 +429,12 @@ public class RecruitsPatrolSpawn {
         world.addFreshEntity(llama);
     }
 
+    private static void setMountInventorySlot(net.minecraft.world.entity.animal.equine.AbstractChestedHorse mount,
+                                               int slot, ItemStack stack) {
+        var access = mount.getSlot(500 + slot);
+        if (access != null) access.set(stack);
+    }
+
     private static void fillLlamaInventory(Llama llama) {
         ItemStack[] foods = {
             new ItemStack(Items.WHEAT), new ItemStack(Items.WHEAT_SEEDS),
@@ -436,16 +442,16 @@ public class RecruitsPatrolSpawn {
         };
         ItemStack[] goods = {
             new ItemStack(Items.STRING), new ItemStack(Items.LEATHER),
-            new ItemStack(Items.ARROW), new ItemStack(Items.CHAIN)
+            new ItemStack(Items.ARROW), new ItemStack(Items.IRON_CHAIN)
         };
         ItemStack[] building = {
             new ItemStack(Items.COBBLESTONE), new ItemStack(Items.WHITE_WOOL),
             new ItemStack(Items.OAK_WOOD), new ItemStack(Items.BRICK)
         };
         for (int i = 0; i < 4; i++) {
-            ItemStack s = foods[random.nextInt(foods.length)].copy();   s.setCount(random.nextInt(64)); llama.inventory.addItem(s);
-            ItemStack g = goods[random.nextInt(goods.length)].copy();   g.setCount(random.nextInt(64)); llama.inventory.addItem(g);
-            ItemStack b = building[random.nextInt(building.length)].copy(); b.setCount(random.nextInt(64)); llama.inventory.addItem(b);
+            ItemStack s = foods[random.nextInt(foods.length)].copy();   s.setCount(random.nextInt(64)); setMountInventorySlot(llama, i * 3, s);
+            ItemStack g = goods[random.nextInt(goods.length)].copy();   g.setCount(random.nextInt(64)); setMountInventorySlot(llama, i * 3 + 1, g);
+            ItemStack b = building[random.nextInt(building.length)].copy(); b.setCount(random.nextInt(64)); setMountInventorySlot(llama, i * 3 + 2, b);
         }
     }
 
@@ -465,13 +471,13 @@ public class RecruitsPatrolSpawn {
 
     private static void fillMuleInventory(Mule mule) {
         ItemStack[] foods    = { new ItemStack(Items.BREAD), new ItemStack(Items.COOKED_BEEF), new ItemStack(Items.COOKED_CHICKEN), new ItemStack(Items.COOKED_MUTTON) };
-        ItemStack[] metal    = { new ItemStack(Items.COAL), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.CHAIN), new ItemStack(Items.CLAY) };
+        ItemStack[] metal    = { new ItemStack(Items.COAL), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.IRON_CHAIN), new ItemStack(Items.CLAY) };
         ItemStack[] building = { new ItemStack(Items.STONE), new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.OAK_WOOD), new ItemStack(Items.BRICK) };
         ItemStack[] misc     = { new ItemStack(Items.SAND), new ItemStack(Items.SANDSTONE), new ItemStack(Items.GLASS), new ItemStack(Items.BARREL) };
-        for (int i = 0; i < 4; i++) { ItemStack s = foods[random.nextInt(foods.length)].copy();    s.setCount(random.nextInt(64)); mule.inventory.setItem(16 - i, s); }
-        for (int i = 0; i < 4; i++) { ItemStack s = metal[random.nextInt(metal.length)].copy();    s.setCount(random.nextInt(64)); mule.inventory.setItem(12 - i, s); }
-        for (int i = 0; i < 4; i++) { ItemStack s = building[random.nextInt(building.length)].copy(); s.setCount(random.nextInt(64)); mule.inventory.setItem(8 - i, s); }
-        for (int i = 0; i < 3; i++) { ItemStack s = misc[random.nextInt(misc.length)].copy();      s.setCount(random.nextInt(64)); mule.inventory.setItem(4 - i, s); }
+        for (int i = 0; i < 4; i++) { ItemStack s = foods[random.nextInt(foods.length)].copy();    s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 16 - i, s); }
+        for (int i = 0; i < 4; i++) { ItemStack s = metal[random.nextInt(metal.length)].copy();    s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 12 - i, s); }
+        for (int i = 0; i < 4; i++) { ItemStack s = building[random.nextInt(building.length)].copy(); s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 8 - i, s); }
+        for (int i = 0; i < 3; i++) { ItemStack s = misc[random.nextInt(misc.length)].copy();      s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 4 - i, s); }
     }
 
     // -------------------------------------------------------------------------
@@ -525,8 +531,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolRecruitEquipment(RecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
 
         int i = random.nextInt(8);
         if      (i == 1)          recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_AXE));
@@ -539,8 +545,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolShieldmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
 
         int i = random.nextInt(8);
         if      (i == 1)          recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_AXE));
@@ -550,9 +556,9 @@ public class RecruitsPatrolSpawn {
 
     public static void setPatrolBowmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
-        recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHAINMAIL_CHESTPLATE));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
         recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         setRangedArrows(recruit);
     }
@@ -560,8 +566,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolCrossbowmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
         recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
         setRangedArrows(recruit);
     }
