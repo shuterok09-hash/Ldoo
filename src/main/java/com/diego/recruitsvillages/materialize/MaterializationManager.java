@@ -55,6 +55,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -420,7 +421,7 @@ public final class MaterializationManager {
         HashSet<UUID> staffed = new HashSet<UUID>();
         for (StructureSlot slot : faction.getStructures()) {
             Villager hired;
-            VillagerProfession profession;
+            ResourceKey<VillagerProfession> profession;
             if (!slot.isBuilt() || !slot.isWorkerAssigned() || !Jobs.isJobBuilding(slot.getType()) || (profession = WorkerMaterializer.professionFor(slot.getType())) == null) continue;
             staffed.add(slot.getId());
             List atPost = census.workers().computeIfAbsent(slot.getId(), k -> new ArrayList());
@@ -493,7 +494,7 @@ public final class MaterializationManager {
     }
 
     @Nullable
-    private static Villager hire(ServerLevel level, FactionData faction, StructureSlot slot, VillagerProfession profession, Census census, boolean live) {
+    private static Villager hire(ServerLevel level, FactionData faction, StructureSlot slot, ResourceKey<VillagerProfession> profession, Census census, boolean live) {
         Mob spare;
         Villager hired = null;
         if (live && (spare = MaterializationManager.takeJobless(census)) instanceof Villager) {
@@ -525,7 +526,7 @@ public final class MaterializationManager {
         RecruitsVillages.LOGGER.warn("Faction '{}': the {} post was filled again after {} ticks \u2014 this should not happen. (holder={}, seen at post={}, doorstep chunk loaded={})", new Object[]{faction.getName(), slot.getType(), now - last, slot.getWorkerEntityId(), census.workers().getOrDefault(slot.getId(), List.of()).size(), MaterializationManager.doorstepLoaded(level, faction, slot)});
     }
 
-    private static void promoteIfNeeded(ServerLevel level, FactionData faction, StructureSlot slot, Villager worker, VillagerProfession profession, boolean live, List<Mob> atPost) {
+    private static void promoteIfNeeded(ServerLevel level, FactionData faction, StructureSlot slot, Villager worker, ResourceKey<VillagerProfession> profession, boolean live, List<Mob> atPost) {
         int modelLevel = Jobs.levelOf(slot);
         if (WorkerMaterializer.shownLevel(worker) == modelLevel) {
             WorkerMaterializer.applyRank(worker, profession, slot);
