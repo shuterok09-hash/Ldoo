@@ -771,3 +771,452 @@ def fix_tutorial_book(source: str) -> str:
     return source
 patch_java_file("com/diego/recruitsvillages/player/TutorialBook.java", fix_tutorial_book)
 
+
+
+# Follow-up 26.2 port fixes: entity creation, ItemStack components, world height and typed collections.
+def patch_java_file(relative_path: str, transform) -> None:
+    target = ROOT / relative_path
+    if not target.exists():
+        return
+    original = target.read_text(encoding="utf-8")
+    updated = transform(original)
+    if updated != original:
+        target.write_text(updated, encoding="utf-8")
+        global changes
+        changes += 1
+
+
+def ensure_import(source: str, import_line: str) -> str:
+    if import_line in source:
+        return source
+    match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+    return source[:match.end()] + "\n" + import_line + "\n" + source[match.end():] if match else source
+
+
+def fix_food_jobs(source: str) -> str:
+    pattern = re.compile(
+        r'List table;\s*switch \(buildingType\) \{\s*'
+        r'case "farm": \{\s*List list = \(List\)RecruitsVillagesConfig\.FARM_OUTPUT\.get\(\);\s*break;\s*\}\s*'
+        r'case "butcher": \{\s*List list = \(List\)RecruitsVillagesConfig\.BUTCHER_OUTPUT\.get\(\);\s*break;\s*\}\s*'
+        r'default: \{\s*List list = table = null;\s*\}\s*\}',
+        re.S
+    )
+    replacement = (
+        'List<String> table;\n'
+        '        switch (buildingType) {\n'
+        '            case "farm" -> table = (List<String>)RecruitsVillagesConfig.FARM_OUTPUT.get();\n'
+        '            case "butcher" -> table = (List<String>)RecruitsVillagesConfig.BUTCHER_OUTPUT.get();\n'
+        '            default -> table = null;\n'
+        '        }'
+    )
+    return pattern.sub(replacement, source)
+
+
+patch_java_file("com/diego/recruitsvillages/sim/FoodJobs.java", fix_food_jobs)
+patch_java_file("com/diego/recruitsvillages/sim/Workday.java", lambda s:
+    s.replace("level.getDayTime()", "level.getOverworldClockTime()"))
+
+def fix_war_manager(source: str) -> str:
+    source = source.replace("import net.minecraft.world.item.Item;", "import net.minecraft.world.item.Item;\nimport net.minecraft.world.item.ItemStack;")
+    start = source.find("    private static void promptRecallSide(")
+    end = source.find("\n    private static void promptTeleportHome", start)
+    if start >= 0 and end > start:
+        source = source[:start] + """    private static void promptRecallSide(ServerLevel level, Set<UUID> participants, Set<UUID> personalForce, @Nullable BlockPos sharedHome, @Nullable BlockPos fallbackHome) {
+        HashSet<UUID> livingOwners = new HashSet<>();
+        for (UUID playerId : participants) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+            if (player == null) {
+                continue;
+            }
+            BlockPos home = sharedHome != null ? sharedHome : WarManager.ownerHome(level, player);
+            if (home == null) {
+                continue;
+            }
+            livingOwners.add(playerId);
+            List<UUID> ownedTroops = new ArrayList<>();
+            for (UUID recruitId : personalForce) {
+                Entity entity = level.getEntity(recruitId);
+                if (entity instanceof AbstractRecruitEntity recruit
+                        && recruit.isAlive()
+                        && playerId.equals(recruit.getOwnerUUID())) {
+                    ownedTroops.add(recruitId);
+                }
+            }
+            PENDING_TPHOME.put(playerId, new TpHomeOffer(home, ownedTroops, System.currentTimeMillis() + 300000L));
+            WarManager.promptTeleportHome(player);
+        }
+        if (fallbackHome != null) {
+            level.getChunk(fallbackHome.getX() >> 4, fallbackHome.getZ() >> 4);
+        }
+        int slot = 0;
+        for (UUID recruitId : personalForce) {
+            Entity entity = level.getEntity(recruitId);
+            if (!(entity instanceof AbstractRecruitEntity recruit) || !recruit.isAlive()) {
+                continue;
+            }
+            UUID owner = recruit.getOwnerUUID();
+            if ((owner != null && livingOwners.contains(owner)) || fallbackHome == null) {
+                continue;
+            }
+            WarManager.teleportRecruitHome(level, recruit, fallbackHome, slot++);
+        }
+    }
+""" + source[end:]
+    return source
+patch_java_file("com/diego/recruitsvillages/war/WarManager.java", fix_war_manager)
+
+patch_java_file("com/diego/recruitsvillages/network/MarkerEvents.java", lambda s:
+    s.replace("player2.getServer()", "player2.level().getServer()"))
+
+patch_java_file("com/diego/recruitsvillages/player/PlayerFactionService.java", lambda s:
+    s.replace(
+        "recruit.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0f);",
+        "recruit.setPos(player.getX(), player.getY(), player.getZ());\n"
+        "            recruit.setYRot(player.getYRot());\n"
+        "            recruit.setXRot(0.0f);"
+    ))
+
+# Registry lookup now returns Optional<Reference<T>>.
+def fix_registry_lookups(source: str) -> str:
+    source = re.sub(
+        r"\(Item\)BuiltInRegistries\.ITEM\.get\(([^()]*)\)",
+        r"BuiltInRegistries.ITEM.get(\1).map(reference -> reference.value()).orElse(null)",
+        source
+    )
+    source = re.sub(
+        r"\(EntityType\)BuiltInRegistries\.ENTITY_TYPE\.get\(([^()]*)\)",
+        r"BuiltInRegistries.ENTITY_TYPE.get(\1).map(reference -> reference.value()).orElse(null)",
+        source
+    )
+    source = source.replace("BuiltInRegistries.ITEM.getKey((Object)", "BuiltInRegistries.ITEM.getKey(")
+    source = source.replace("BuiltInRegistries.ENTITY_TYPE.getKey((Object)", "BuiltInRegistries.ENTITY_TYPE.getKey(")
+    source = re.sub(r"getKey\(([^()\n]+)\)\)", r"getKey(\1)", source)
+    return source
+
+for relative in (
+    "com/diego/recruitsvillages/compat/MusketCompat.java",
+    "com/diego/recruitsvillages/compat/EpicKnightsCompat.java",
+    "com/diego/recruitsvillages/compat/Shields.java",
+    "com/diego/recruitsvillages/materialize/RecruitGear.java",
+    "com/diego/recruitsvillages/materialize/Shields.java",
+    "com/diego/recruitsvillages/materialize/EpicKnightsCompat.java",
+    "com/diego/recruitsvillages/materialize/CivilianMaterializer.java",
+    "com/diego/recruitsvillages/materialize/RecruitMaterializer.java"
+):
+    patch_java_file(relative, fix_registry_lookups)
+
+# Typed config lists and map-entry accessors that survived the earlier pass.
+for relative, replacements in {
+    "com/diego/recruitsvillages/compat/EpicKnightsCompat.java": [
+        ("(List)RecruitsVillagesConfig.EK_ARMOUR_SETS.get()", "(List<String>)RecruitsVillagesConfig.EK_ARMOUR_SETS.get()"),
+        ("(List)RecruitsVillagesConfig.EK_WEAPONS.get()", "(List<String>)RecruitsVillagesConfig.EK_WEAPONS.get()"),
+        ("(List)RecruitsVillagesConfig.EK_WEAPON_COSTS.get()", "(List<String>)RecruitsVillagesConfig.EK_WEAPON_COSTS.get()"),
+        ("(List)RecruitsVillagesConfig.EK_WEAPON_METALS.get()", "(List<String>)RecruitsVillagesConfig.EK_WEAPON_METALS.get()"),
+        ("(List)RecruitsVillagesConfig.EK_DECORATIONS.get()", "(List<String>)RecruitsVillagesConfig.EK_DECORATIONS.get()"),
+        ("((List)RecruitsVillagesConfig.EK_ORE_OUTPUT.get())", "((List<String>)RecruitsVillagesConfig.EK_ORE_OUTPUT.get())"),
+        ("(Item)BuiltInRegistries.ITEM.get(key)", "BuiltInRegistries.ITEM.get(key).map(reference -> reference.value()).orElse(null)")
+    ],
+    "com/diego/recruitsvillages/materialize/ArmourTrim.java": [
+        ("(List)RecruitsVillagesConfig.TRIM_MATERIALS.get()", "(List<String>)RecruitsVillagesConfig.TRIM_MATERIALS.get()"),
+        ("List all = (List)RecruitsVillagesConfig.TRIM_PATTERNS.get();", "List<String> all = (List<String>)RecruitsVillagesConfig.TRIM_PATTERNS.get();"),
+        ("access.registryOrThrow(registry).getHolder(ResourceKey.create(registry, (Identifier)key)).orElse(null)",
+         "access.lookupOrThrow(registry).get(ResourceKey.create(registry, key)).orElse(null)")
+    ],
+    "com/diego/recruitsvillages/materialize/RecruitGear.java": [
+        ("(List)RecruitsVillagesConfig.RANGED_WEAPONS.get()", "(List<String>)RecruitsVillagesConfig.RANGED_WEAPONS.get()")
+    ],
+    "com/diego/recruitsvillages/materialize/StructurePlacer.java": [
+        ("(List)RecruitsVillagesConfig.ENTRANCE_FACING_SHIFT.get()", "(List<String>)RecruitsVillagesConfig.ENTRANCE_FACING_SHIFT.get()"),
+        ("(List)RecruitsVillagesConfig.BUILDING_ENTRANCES.get()", "(List<String>)RecruitsVillagesConfig.BUILDING_ENTRANCES.get()"),
+        ("ArrayList remaining = new ArrayList(doors);", "ArrayList<RoadNode> remaining = new ArrayList<>(doors);")
+    ],
+    "com/diego/recruitsvillages/materialize/MaterializationManager.java": [
+        ("entry.get()", "entry.getValue()"),
+        ("e.get()", "e.getValue()"),
+        ("List atPost = census.workers().computeIfAbsent(slot.getId(), k -> new ArrayList());",
+         "List<Mob> atPost = census.workers().computeIfAbsent(slot.getId(), k -> new ArrayList<>());"),
+        ("for (Mob other : new ArrayList(atPost))", "for (Mob other : new ArrayList<Mob>(atPost))"),
+        ("for (Mob stray : (List)e.get())", "for (Mob stray : (List<Mob>)e.getValue())"),
+        ("List strays = level.getEntitiesOfClass(Mob.class", "List<Mob> strays = level.getEntitiesOfClass(Mob.class"),
+        ("WorkerMaterializer.applyRank(worker, profession, slot)", "WorkerMaterializer.applyRank(level, worker, profession, slot)")
+    ],
+    "com/diego/recruitsvillages/materialize/LeaderAI.java": [
+        ("(List)entry.get()", "(List)entry.getValue()")
+    ],
+    "com/diego/recruitsvillages/network/VillageScreenData.java": [
+        ("(EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)", "BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null)")
+    ]
+}.items():
+    def apply_replacements(source: str, pairs=replacements) -> str:
+        for old, new in pairs:
+            source = source.replace(old, new)
+        return source
+    patch_java_file(relative, apply_replacements)
+
+
+def fix_materialization_manager(source: str) -> str:
+    start = source.find("    @Nullable\n    private static Villager resolveHolder(")
+    end = source.find("\n    private static boolean doorstepLoaded", start)
+    if start >= 0 and end > start:
+        source = source[:start] + """    @Nullable
+    private static Villager resolveHolder(ServerLevel level, StructureSlot slot, List<Mob> atPost) {
+        UUID recorded = slot.getWorkerEntityId();
+        if (recorded != null) {
+            for (Mob mob : atPost) {
+                if (mob.getUUID().equals(recorded) && mob.isAlive() && mob instanceof Villager villager) {
+                    return villager;
+                }
+            }
+            Entity entity = level.getEntity(recorded);
+            if (entity instanceof Villager villager && villager.isAlive()) {
+                return villager;
+            }
+            return null;
+        }
+        for (Mob mob : atPost) {
+            if (mob.isAlive() && mob instanceof Villager villager) {
+                slot.setWorkerEntityId(villager.getUUID());
+                return villager;
+            }
+        }
+        return null;
+    }
+""" + source[end:]
+    return source
+patch_java_file("com/diego/recruitsvillages/materialize/MaterializationManager.java", fix_materialization_manager)
+
+# Minecraft 26.2 entity movement and spawning APIs.
+def set_pos_rotation(source: str, variable: str, xyz: str, yaw: str, pitch: str) -> str:
+    old = f"{variable}.moveTo({xyz}, {yaw}, {pitch});"
+    new = f"{variable}.setPos({xyz});\n        {variable}.setYRot({yaw});\n        {variable}.setXRot({pitch});"
+    return source.replace(old, new)
+
+patch_java_file("com/diego/recruitsvillages/materialize/WorkerMaterializer.java", lambda s:
+    s.replace("worker.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);",
+              "worker.setPos(pos.x, pos.y, pos.z);\n        worker.setYRot(level.getRandom().nextFloat() * 360.0f);\n        worker.setXRot(0.0f);")
+     .replace("worker.moveTo(post.x, post.y, post.z, worker.getYRot(), worker.getXRot());",
+              "worker.setPos(post.x, post.y, post.z);"))
+patch_java_file("com/diego/recruitsvillages/materialize/RecruitMaterializer.java", lambda s:
+    s.replace("recruit.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);",
+              "recruit.setPos(pos.x, pos.y, pos.z);\n        recruit.setYRot(level.getRandom().nextFloat() * 360.0f);\n        recruit.setXRot(0.0f);")
+     .replace("Entity entity = entityType.create((Level)level);",
+              "Entity entity = entityType.create(level, EntitySpawnReason.MOB_SUMMONED);")
+     .replace("Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create((Level)level);",
+              "Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create(level, EntitySpawnReason.MOB_SUMMONED);"))
+patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.java", lambda s:
+    s.replace("Entity entity = type.create((Level)level);", "Entity entity = type.create(level, EntitySpawnReason.MOB_SUMMONED);")
+     .replace("civilian.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);",
+              "civilian.setPos(pos.x, pos.y, pos.z);\n        civilian.setYRot(level.getRandom().nextFloat() * 360.0f);\n        civilian.setXRot(0.0f);")
+     .replace("civilian.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);",
+              "net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(civilian, level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null);")
+     .replace("return found != null ? found : EntityType.VILLAGER;",
+              "return found != null ? found : BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(\"minecraft:villager\")).map(reference -> reference.value()).orElseThrow();"))
+patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
+    s.replace("(Boolean)s.get((Property)BlockStateProperties.WATERLOGGED)", "s.getValue(BlockStateProperties.WATERLOGGED)")
+     .replace("workerLevel <= 4 ? EntityType.SHEEP : EntityType.COW",
+              "workerLevel <= 4 ? entityType(\"minecraft:sheep\") : entityType(\"minecraft:cow\")")
+     .replace("UUIDUtil.uuidFromIntArray(id.equals(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4])))",
+              "id.equals(UUIDUtil.uuidFromIntArray(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4])))")
+     .replace("Entity e = type.create((Level)level);", "Entity e = type.create(level, EntitySpawnReason.MOB_SUMMONED);")
+     .replace("animal.moveTo((double)pen.getX() + 0.5, (double)(pen.getY() + 1), (double)pen.getZ() + 0.5, level.getRandom().nextFloat() * 360.0f, 0.0f);",
+              "animal.setPos((double)pen.getX() + 0.5, (double)(pen.getY() + 1), (double)pen.getZ() + 0.5);\n        animal.setYRot(level.getRandom().nextFloat() * 360.0f);\n        animal.setXRot(0.0f);")
+     .replace("animal.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(pen), MobSpawnType.MOB_SUMMONED, null, null);",
+              "net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(animal, level, level.getCurrentDifficultyAt(pen), EntitySpawnReason.MOB_SUMMONED, null);")
+     .replace("type == EntityType.COW", 'type == entityType("minecraft:cow")'))
+patch_java_file("com/diego/recruitsvillages/materialize/CivilianMaterializer.java", s => s)
+
+# Add a registry-backed helper for animal types without relying on removed EntityType constants.
+patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
+    s if "private static EntityType<?> entityType(String id)" in s else
+    s.replace("    private static EntityType<?> animalType(int workerLevel) {",
+              "    private static EntityType<?> entityType(String id) {\n"
+              "        return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(id)).map(reference -> reference.value()).orElseThrow();\n"
+              "    }\n\n"
+              "    private static EntityType<?> animalType(int workerLevel) {"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/MineShaft.java", lambda s:
+    s.replace("getMinBuildHeight()", "getMinY()").replace("isSolidRender((BlockGetter)level, pos)", "isSolidRender()"))
+patch_java_file("com/diego/recruitsvillages/materialize/SafeSpawn.java", lambda s:
+    s.replace("getMinBuildHeight()", "getMinY()").replace("getMaxBuildHeight()", "getMaxY()"))
+patch_java_file("com/diego/recruitsvillages/materialize/StructurePlacer.java", lambda s:
+    s.replace("getMinBuildHeight()", "getMinY()"))
+patch_java_file("com/diego/recruitsvillages/materialize/Smith.java", lambda s:
+    s.replace("state.get((Property)BlockStateProperties.LIT)", "state.getValue(BlockStateProperties.LIT)")
+     .replace("state.get((Property)BarrelBlock.OPEN)", "state.getValue(BarrelBlock.OPEN)")
+     .replace("state.get((Property)LayeredCauldronBlock.LEVEL)", "state.getValue(LayeredCauldronBlock.LEVEL)")
+     .replace("isSolidRender((BlockGetter)level, pos.below())", "isSolidRender()")
+     .replace("isSolidRender((BlockGetter)level, pos)", "isSolidRender()")
+     .replace("isSolidRender((BlockGetter)level, pos.above())", "isSolidRender()")
+     .replace(".getPersistentData().hasUUID(DISPLAY_TAG)", ".getPersistentData().contains(DISPLAY_TAG)")
+     .replace("display.getPersistentData().putUUID(DISPLAY_TAG, faction.getId());",
+              "display.getPersistentData().putIntArray(DISPLAY_TAG, UUIDUtil.uuidToIntArray(faction.getId()));")
+     .replace("SoundEvents.ARMOR_EQUIP_IRON,", "SoundEvents.ARMOR_EQUIP_IRON.value(),")
+     .replace("SoundEvents.ARMOR_EQUIP_IRON.value().value(),", "SoundEvents.ARMOR_EQUIP_IRON.value(),"))
+patch_java_file("com/diego/recruitsvillages/materialize/Beds.java", lambda s:
+    s.replace("state.get((Property)BedBlock.OCCUPIED)", "state.getValue(BedBlock.OCCUPIED)"))
+patch_java_file("com/diego/recruitsvillages/materialize/MaterializeEvents.java", lambda s:
+    s.replace("MaterializeEvents.blockRecruitInteraction((PlayerInteractEvent)event, event.getTarget());",
+              "MaterializeEvents.blockRecruitInteraction(event, event.getTarget());")
+     .replace("Vec3 c = center.getCenter();", "Vec3 c = Vec3.atCenterOf(center);"))
+patch_java_file("com/diego/recruitsvillages/materialize/LiveEffects.java", lambda s:
+    s.replace("new ItemParticleOption(ParticleTypes.ITEM, food)", "new ItemParticleOption(ParticleTypes.ITEM, food.getItem())"))
+
+# Modern book contents replace legacy JSON-in-NBT pages.
+def replace_ledger_book(source: str, method_name: str, marker_name: str = "") -> str:
+    start = source.find("    private static ItemStack " + method_name + "(")
+    if start < 0:
+        return source
+    end = source.find("\n    }", start)
+    if end < 0:
+        return source
+    end += len("\n    }")
+    if method_name == "ledgerBook":
+        body = """    private static ItemStack ledgerBook(FactionData faction) {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        String title = faction.getName() + " Ledger";
+        if (title.length() > 32) {
+            title = title.substring(0, 32);
+        }
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
+                Filterable.passThrough(title),
+                "Village Steward",
+                0,
+                List.of(Filterable.passThrough(Component.literal(
+                        "The ledger of " + faction.getName()
+                        + ".\\n\\nThis lectern is the village terminal — right-click it to review the village."
+                ))),
+                true
+        ));
+        return book;
+    }"""
+    else:
+        body = """    private static void placeLedgerBook(ServerLevel level, FactionData faction, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(Blocks.LECTERN) || state.getValue(LecternBlock.HAS_BOOK)) {
+            return;
+        }
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        String title = faction.getName() + " Ledger";
+        if (title.length() > 32) {
+            title = title.substring(0, 32);
+        }
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
+                Filterable.passThrough(title),
+                faction.getName(),
+                0,
+                List.of(Filterable.passThrough(Component.literal(
+                        "The ledger of " + faction.getName()
+                        + ".\\n\\nRight-click this lectern to command your faction."
+                ))),
+                true
+        ));
+        LecternBlock.tryPlaceBook(null, level, pos, state, book);
+    }"""
+    return source[:start] + body + source[end:]
+
+
+def fix_town_hall_lectern(source: str) -> str:
+    source = ensure_import(source, "import net.minecraft.core.component.DataComponents;")
+    source = ensure_import(source, "import net.minecraft.server.network.Filterable;")
+    source = ensure_import(source, "import net.minecraft.world.item.component.WrittenBookContent;")
+    source = source.replace("state.get((Property)LecternBlock.HAS_BOOK)", "state.getValue(LecternBlock.HAS_BOOK)")
+    source = replace_ledger_book(source, "ledgerBook")
+    return source
+patch_java_file("com/diego/recruitsvillages/materialize/TownHallLectern.java", fix_town_hall_lectern)
+
+
+def fix_faction_ledger(source: str) -> str:
+    source = ensure_import(source, "import net.minecraft.core.component.DataComponents;")
+    source = ensure_import(source, "import net.minecraft.server.network.Filterable;")
+    source = ensure_import(source, "import net.minecraft.world.item.component.CustomData;")
+    source = ensure_import(source, "import net.minecraft.world.item.component.WrittenBookContent;")
+    source = source.replace(
+        'stack.setHoverName((Component)Component.literal((String)(faction.getName() + " Ledger")).withStyle(ChatFormatting.GOLD));',
+        'stack.set(DataComponents.CUSTOM_NAME, Component.literal(faction.getName() + " Ledger").withStyle(ChatFormatting.GOLD));'
+    )
+    source = source.replace(
+        "stack.getOrCreateTag().putIntArray(MARKER, UUIDUtil.uuidToIntArray(faction.getId()));",
+        "CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putIntArray(MARKER, UUIDUtil.uuidToIntArray(faction.getId())));"
+    )
+    source = source.replace("state.get((Property)LecternBlock.HAS_BOOK)", "state.getValue(LecternBlock.HAS_BOOK)")
+    source = source.replace("st.get((Property)LecternBlock.HAS_BOOK)", "st.getValue(LecternBlock.HAS_BOOK)")
+    source = replace_ledger_book(source, "placeLedgerBook")
+    source = source.replace("CompoundTag tag = stack.getTag();",
+        "CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();")
+    source = source.replace("new ChunkPos(pos)", "new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4)")
+    return source
+patch_java_file("com/diego/recruitsvillages/materialize/FactionLedger.java", fix_faction_ledger)
+
+
+def fix_musket_compat(source: str) -> str:
+    source = ensure_import(source, "import net.minecraft.core.component.DataComponents;")
+    source = ensure_import(source, "import net.minecraft.world.item.component.CustomData;")
+    source = source.replace(
+        'stack.getOrCreateTag().putBoolean("Unbreakable", true);',
+        'CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("Unbreakable", true));'
+    )
+    return source
+patch_java_file("com/diego/recruitsvillages/compat/MusketCompat.java", fix_musket_compat)
+
+patch_java_file("com/diego/recruitsvillages/compat/CorpseScavenging.java", lambda s:
+    s.replace("AbstractInventoryEntity.getEquipmentSlotForItem((ItemStack)corpseStack)",
+              "recruit.getEquipmentSlotForItem(corpseStack)"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/Shields.java", lambda s:
+    ensure_import(ensure_import(s, "import net.minecraft.core.component.DataComponents;"),
+                  "import net.minecraft.world.item.component.CustomData;")
+    .replace('shield.getOrCreateTag().put("BlockEntityTag", (Tag)arms);',
+             'CustomData.update(DataComponents.CUSTOM_DATA, shield, tag -> tag.put("BlockEntityTag", (Tag)arms));')
+    .replace("(Item)BuiltInRegistries.ITEM.get(key)",
+             "BuiltInRegistries.ITEM.get(key).map(reference -> reference.value()).orElse(null)"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/GearNormaliser.java", lambda s:
+    ensure_import(ensure_import(s, "import net.minecraft.core.component.DataComponents;"),
+                  "import net.minecraft.world.item.component.CustomData;")
+    .replace("recruit.spawnAtLocation(leftover);",
+             "recruit.spawnAtLocation((ServerLevel)recruit.level(), leftover);")
+    .replace("worn.getTagElement(DECORATION_TAG) != null",
+             "worn.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(DECORATION_TAG)")
+    .replace("owed.getTagElement(DECORATION_TAG) != null",
+             "owed.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(DECORATION_TAG)"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/RecruitMaterializer.java", lambda s:
+    ensure_import(ensure_import(s, "import net.minecraft.nbt.NbtOps;"),
+                  "import net.minecraft.world.entity.EntitySpawnReason;")
+    .replace("entry.get()", "entry.getValue()")
+    .replace("            stack.save(slot);\n            items.add(slot);",
+             "            Tag encoded = ItemStack.CODEC.encodeStart(recruit.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack).result().orElse(null);\n"
+             "            if (!(encoded instanceof CompoundTag stackTag)) continue;\n"
+             "            slot.put(\"Stack\", stackTag);\n"
+             "            items.add(slot);")
+    .replace('int idx = slot.getByte("Slot") & 0xFF;',
+              'int idx = slot.getByte("Slot").orElse((byte)0) & 0xFF;')
+    .replace("inv.setItem(idx, ItemStack.of((CompoundTag)slot));",
+             "CompoundTag stackTag = slot.getCompoundOrEmpty(\"Stack\");\n"
+             "            inv.setItem(idx, ItemStack.CODEC.parse(recruit.registryAccess().createSerializationContext(NbtOps.INSTANCE), stackTag).result().orElse(ItemStack.EMPTY));")
+    .replace("(EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)",
+             "BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null)"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/ArmourTrim.java", lambda s:
+    s.replace("for (String entry : (List)RecruitsVillagesConfig.TRIM_MATERIALS.get())",
+              "for (String entry : (List<String>)RecruitsVillagesConfig.TRIM_MATERIALS.get()")
+     .replace("access.registryOrThrow(registry)", "access.lookupOrThrow(registry)"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/Smith.java", lambda s:
+    ensure_import(s, "import net.minecraft.core.UUIDUtil;")
+    .replace("display.getPersistentData().putUUID(DISPLAY_TAG, faction.getId());",
+             "display.getPersistentData().putIntArray(DISPLAY_TAG, UUIDUtil.uuidToIntArray(faction.getId()));")
+    .replace("display.getPersistentData().hasUUID(DISPLAY_TAG)",
+             "display.getPersistentData().contains(DISPLAY_TAG)")
+    .replace("state.get((Property)BlockStateProperties.LIT)", "state.getValue(BlockStateProperties.LIT)")
+    .replace("state.get((Property)BarrelBlock.OPEN)", "state.getValue(BarrelBlock.OPEN)")
+    .replace("state.get((Property)LayeredCauldronBlock.LEVEL)", "state.getValue(LayeredCauldronBlock.LEVEL)")
+    .replace("SoundEvents.ARMOR_EQUIP_IRON,", "SoundEvents.ARMOR_EQUIP_IRON.value(),")
+    .replace("isSolidRender((BlockGetter)level, pos.below())", "isSolidRender()")
+    .replace("isSolidRender((BlockGetter)level, pos)", "isSolidRender()")
+    .replace("isSolidRender((BlockGetter)level, pos.above())", "isSolidRender()"))
+
+patch_java_file("com/diego/recruitsvillages/materialize/FoodVisuals.java", lambda s:
+    ensure_import(ensure_import(s, "import net.minecraft.core.registries.BuiltInRegistries;"),
+                  "import net.minecraft.resources.Identifier;"))
+
