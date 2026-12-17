@@ -1,11 +1,11 @@
 package com.talhanation.recruits.client.gui.group;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.client.renderer.RenderPipelines;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -29,44 +29,19 @@ public class RecruitsGroupButton extends ExtendedButton {
         return Component.literal(group.getName() + " (" + group.getCount() + ")");
     }
 
-    @Override
-    public boolean mouseClicked(double p_93641_, double p_93642_, int p_93643_) {
-        if (this.visible) {
-            if (this.isValidClickButton(p_93643_)) {
-                boolean flag = this.clicked(p_93641_, p_93642_);
-                if (flag) {
-                    this.playDownSound(Minecraft.getInstance().getSoundManager());
-                    this.onClick(p_93641_, p_93642_);
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
-            return false;
-        }
-    }
-
-    protected boolean clicked(double p_93681_, double p_93682_) {
-        return this.visible && p_93681_ >= (double)this.getX() && p_93682_ >= (double)this.getY() && p_93681_ < (double)(this.getX() + this.width) && p_93682_ < (double)(this.getY() + this.height);
-    }
-
     public RecruitsGroup getGroup() {
         return group;
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         int k = !this.active ? 0 : (this.isHoveredOrFocused() ? 2 : 1);
         // 1.20.2+: widgets.png (rows 46/66/86) was replaced by the vanilla button sprites
-        guiGraphics.blitSprite(SPRITES.get(this.active, this.isHoveredOrFocused()), this.getX(), this.getY(), this.width, this.height);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(this.active, this.isHoveredOrFocused()), this.getX(), this.getY(), this.width, this.height);
 
         if(this.image != null){
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-            RenderSystem.setShaderTexture(0, this.image);
-            guiGraphics.blit(this.image, this.getX() + 10, this.getY() + 8, 0, 0, 21, 21, 21, 21);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.image, this.getX() + 10, this.getY() + 8, 0, 0, 21, 21, 21, 21);
         }
 
         // Get the group name and count

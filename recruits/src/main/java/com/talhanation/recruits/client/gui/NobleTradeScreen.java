@@ -1,6 +1,15 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+
+
+
+
+
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.component.RecruitsMultiLineEditBox;
@@ -14,7 +23,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -53,7 +61,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
     private RecruitsHireTrade selection;
     private Button hireButton;
     private List<Villager> villagerList;
-    private RecruitsMultiLineEditBox descriptionBox;
+    private MultiLineEditBox descriptionBox;
     private Component description = Component.empty();
     private Component tradeTitle = Component.empty();
     private ScrollDropDownMenu<RecruitsGroup> groupSelectionDropDownMenu;
@@ -113,10 +121,10 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         ));
 
 
-        this.descriptionBox = new RecruitsMultiLineEditBox(font, guiLeft + 98, guiTop + 91, 150, 97, Component.empty(), Component.empty());
+        this.descriptionBox = RecruitsMultiLineEditBox.create(font, guiLeft + 98, guiTop + 91, 150, 97,
+                Component.empty(), Component.empty(), 0xFFFFFFFF);
         this.descriptionBox.setValue(description.getString());
-        this.descriptionBox.setEnableEditing(false);
-        this.descriptionBox.setScrollAmount(0);
+        this.descriptionBox.active = false;
 
         this.addRenderableWidget(this.descriptionBox);
         group = ClientManager.getSelectedGroup();
@@ -130,7 +138,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         groupSelectionDropDownMenu.setBgFillSelected(ARGB.color(255, 139, 139, 139));
         addRenderableWidget(groupSelectionDropDownMenu);
 
-        if(isPlayerFactionLeader() || isPlayerClaimLeader() || (player.hasPermissions(2) && player.isCreative())){
+        if(isPlayerFactionLeader() || isPlayerClaimLeader() || (player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR) && player.isCreative())){
             this.addRenderableWidget(new ExtendedButton(guiLeft + 256, guiTop + 172, 75, 20, INVENTORY_BUTTON,
                 btn -> {
                     this.villagerNoble.openGUI(player);
@@ -202,26 +210,17 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         this.villagerList = this.player.level()
                 .getEntitiesOfClass(Villager.class, this.player.getBoundingBox().inflate(32))
                 .stream()
-                .filter(v -> v.getVillagerData().getProfession().equals(VillagerProfession.NONE) && !v.isBaby())
+                .filter(v -> v.getVillagerData().profession().value().equals(VillagerProfession.NONE) && !v.isBaby())
                 .sorted(Comparator.comparing(v -> v.distanceTo(this.player)))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public void mouseMoved(double x, double y) {
-        if(groupSelectionDropDownMenu != null){
-            groupSelectionDropDownMenu.onMouseMove(x,y);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(event.x(), event.y())) {
+            return groupSelectionDropDownMenu.mouseClicked(event, doubleClick);
         }
-        super.mouseMoved(x, y);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(mouseX, mouseY)) {
-            groupSelectionDropDownMenu.onMouseClick(mouseX, mouseY);
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double d) {
@@ -234,16 +233,13 @@ public class NobleTradeScreen extends RecruitsScreenBase {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         if (groupSelectionDropDownMenu != null) {
-            groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            groupSelectionDropDownMenu.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
     }
     int v = 0;
     @Override
@@ -296,7 +292,8 @@ public class NobleTradeScreen extends RecruitsScreenBase {
 
     private int getPlayerCurrencyAmount(){
         int count = 0;
-        for (ItemStack stack : player.getInventory().items) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
             if (!stack.isEmpty() && stack.is(currency.getItem())) {
                 count += stack.getCount();
             }
@@ -315,31 +312,20 @@ public class NobleTradeScreen extends RecruitsScreenBase {
             this.itemWidth = itemWidth;
         }
 
-        // 1.20.1: setRenderBackground(false), setRenderTopAndBottom(false), setRenderSelection(false)
         @Override
-        protected void renderListBackground(GuiGraphicsExtractor guiGraphics) {
+        protected void extractListBackground(GuiGraphicsExtractor guiGraphics) {
         }
 
         @Override
-        protected void renderListSeparators(GuiGraphicsExtractor guiGraphics) {
+        protected void extractListSeparators(GuiGraphicsExtractor guiGraphics) {
         }
 
         @Override
-        protected void renderSelection(GuiGraphicsExtractor guiGraphics, int top, int width, int height, int outerColor, int innerColor) {
+        protected void extractSelection(GuiGraphicsExtractor guiGraphics, TradeEntry entry, int outlineColor) {
         }
 
         @Override
-        protected int addEntry(TradeEntry p_93487_) {
-            return super.addEntry(p_93487_);
-        }
-
-        @Override
-        protected void clearEntries() {
-            super.clearEntries();
-        }
-
-        @Override
-        protected int getScrollbarPosition() {
+        protected int scrollBarX() {
             return this.getRowLeft() + this.getRowWidth() + 5;
         }
 
@@ -366,7 +352,9 @@ public class NobleTradeScreen extends RecruitsScreenBase {
             }
 
             @Override
-            public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+                int top = this.getContentY();
+                int entryHeight = this.getContentHeight();
                 int rowLeft = TradeList.this.getRowLeft();
                 int rowWidth = TradeList.this.itemWidth;
                 int x = rowLeft + 4;
@@ -376,25 +364,22 @@ public class NobleTradeScreen extends RecruitsScreenBase {
                 boolean out = trade.uses <= 0;
                 int textureY = getButtonTextureY(hovered, selected, out);
 
-                guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-                RenderSystem.enableBlend();
-                RenderSystem.enableDepthTest();
+                
                 // 1.20.2+: widgets.png was split into sprites; 46/66/86 were the disabled/normal/highlighted button rows
-                guiGraphics.blitSprite(getButtonSprite(textureY), rowLeft, top, rowWidth, entryHeight);
-                guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getButtonSprite(textureY), rowLeft, top, rowWidth, entryHeight);
+                
                 guiGraphics.text(font, trade.title, x, y, -2039584, false);
                 guiGraphics.text(font, Component.literal("" + trade.uses), x, y + yOffset + 5, -2039584, false);
 
                 if(currency != null){
                     currency.setCount(trade.cost);
-                    guiGraphics.renderFakeItem(currency, x + xOffset, y + yOffset);
+                    guiGraphics.fakeItem(currency, x + xOffset, y + yOffset);
                     guiGraphics.itemDecorations(font, currency, x + xOffset, y + yOffset);
                 }
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
                 TradeList.this.setSelected(this);
                 NobleTradeScreen.this.selection = this.trade;
                 NobleTradeScreen.this.updateHireButtonState();

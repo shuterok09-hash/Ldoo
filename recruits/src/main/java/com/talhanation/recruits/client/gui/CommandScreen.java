@@ -1,5 +1,9 @@
 package com.talhanation.recruits.client.gui;
 
+
+
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.events.ClientEvent;
@@ -51,12 +55,12 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
     public boolean mouseGroupsInverted;
     private List<RecruitsGroupButton> groupButtons;
     public CommandScreen(CommandMenu commandContainer, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, commandContainer, playerInventory, Component.literal(""));
+        super(RESOURCE_LOCATION, commandContainer, playerInventory, Component.literal(""), 400, 240);
         player = playerInventory.player;
     }
     @Override
-    public boolean keyReleased(int x, int y, int z) {
-        super.keyReleased(x, y, z);
+    public boolean keyReleased(KeyEvent event) {
+        super.keyReleased(event);
         if(!RecruitsClientConfig.CommandScreenToggle.get()) this.onClose();
         return true;
     }
@@ -142,7 +146,7 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
 
         ExtendedButton groupButton = new ExtendedButton(posX, posY, 20, 20, Component.literal("+/-"),
                 button -> {
-                    minecraft.setScreen(new RecruitsGroupListScreen(player));
+                    minecraft.gui.setScreen(new RecruitsGroupListScreen(player));
 
                 });
         addRenderableWidget(groupButton);
@@ -182,7 +186,7 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
         CompoundTag playerNBT = player.getPersistentData();
         CompoundTag nbt = playerNBT.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
 
-        byte x = nbt.getByte("RecruitsCategory");
+        byte x = nbt.getByteOr("RecruitsCategory", (byte) 0);
         return CommandCategoryManager.getByIndex(x);
     }
     private void saveCategoryOnClient() {
@@ -411,32 +415,13 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
 
     int xTipPos = 140;
     int yTipPos = 177;
-    @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
 
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         String tipAllGroups = TEXT_SELECT_ALL_GROUPS().getString();
         String tipScroll = TEXT_SCROLL_CATEGORIES().getString();
-        guiGraphics.text(font, tipAllGroups, xTipPos, yTipPos, FONT_COLOR, false);
-        guiGraphics.text(font, tipScroll, xTipPos, yTipPos + 15, FONT_COLOR, false);
-
-    }
-
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
-    }
-
-    // 1.21: ScreenBase#render and AbstractContainerScreen#renderBackground both darken the screen, which made it far too dark.
-    // Use the background of the vanilla pause menu instead (blurred world + menu background).
-    @Override
-    public void renderTransparentBackground(GuiGraphicsExtractor guiGraphics) {
-    }
-
-    @Override
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBlurredBackground(partialTicks);
-        this.renderMenuBackground(guiGraphics);
-        this.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+        graphics.text(font, tipAllGroups, xTipPos, yTipPos, FONT_COLOR, false);
+        graphics.text(font, tipScroll, xTipPos, yTipPos + 15, FONT_COLOR, false);
     }
 
     @Nullable
@@ -453,12 +438,12 @@ public class CommandScreen extends ScreenBase<CommandMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int id) {
-        if(id == 1){
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(event.button() == 1){
             this.invertGroups();
         }
 
-        return super.mouseClicked(x, y, id);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

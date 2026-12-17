@@ -47,7 +47,7 @@ public class MessageCreateTeam implements Message<MessageCreateTeam> {
         this.teamName = buf.readUtf();
         this.displayName = buf.readUtf();
         this.banner = net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
-        this.color = ChatFormatting.getById(buf.readInt());
+        this.color = ChatFormatting.values()[Math.floorMod(buf.readInt(), ChatFormatting.values().length)];
         this.index = buf.readInt();
         return this;
     }
@@ -56,7 +56,7 @@ public class MessageCreateTeam implements Message<MessageCreateTeam> {
         buf.writeUtf(this.teamName);
         buf.writeUtf(this.displayName);
         net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, this.banner);
-        buf.writeInt(this.color.getId());
+        buf.writeInt(this.color.ordinal());
         buf.writeInt(this.index);
     }
 

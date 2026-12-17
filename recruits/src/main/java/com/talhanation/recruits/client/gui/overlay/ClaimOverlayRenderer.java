@@ -74,7 +74,7 @@ public class ClaimOverlayRenderer {
         if (claim.getPlayerInfo() != null) {
             String claimOwner = truncateText(font, claim.getPlayerInfo().getName(), width - 80);
 
-            PoseStack poseStack = guiGraphics.pose();
+            Matrix3x2fStack poseStack = guiGraphics.pose();
             poseStack.pushMatrix();
             try {
                 float scale = 0.5f;

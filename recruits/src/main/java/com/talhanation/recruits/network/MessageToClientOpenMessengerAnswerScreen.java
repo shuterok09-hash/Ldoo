@@ -50,7 +50,7 @@ public class MessageToClientOpenMessengerAnswerScreen implements Message<Message
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(recruit -> Minecraft.getInstance().setScreen(new MessengerAnswerScreen(recruit, player, message, RecruitsPlayerInfo.getFromNBT(nbt))));
+                .ifPresent(recruit -> Minecraft.getInstance().gui.setScreen(new MessengerAnswerScreen(recruit, player, message, RecruitsPlayerInfo.getFromNBT(nbt))));
     }
 
     @Override

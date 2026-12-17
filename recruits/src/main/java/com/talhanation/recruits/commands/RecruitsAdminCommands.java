@@ -56,7 +56,7 @@ public class RecruitsAdminCommands {
                         return builder.buildFuture();
                     });
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR));
+        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR));
         //TeamCommand
         literalBuilder.then(Commands.literal("admin")
                 .then(Commands.literal("tpRecruitsToOwner")
@@ -195,7 +195,7 @@ public class RecruitsAdminCommands {
                         .then(Commands.literal("delete")
                                 .then(Commands.argument("Faction", StringArgumentType.greedyString())
                                         .executes((context) -> {
-                                            String userInput = StringArgumentType.getStringOr(context, "Faction", "");
+                                            String userInput = StringArgumentType.getString(context, "Faction");
                                             RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(userInput);
 
                                             if(faction == null) {

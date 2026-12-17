@@ -1,5 +1,7 @@
 package com.talhanation.recruits.network;
 
+
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -443,7 +445,7 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
             reply.isRemoved = true;
         }
 
-        de.maxhenkel.corelib.net.RecruitsPacketUtils.sendTo(sender, new MessageToClientUpdateClaim(reply));
+        RecruitsPacketUtils.sendTo(sender, new MessageToClientUpdateClaim(reply));
     }
 
     private static String safeClaimName(String name, String fallback) {

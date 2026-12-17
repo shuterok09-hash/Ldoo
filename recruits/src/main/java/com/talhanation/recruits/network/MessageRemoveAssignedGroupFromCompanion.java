@@ -1,4 +1,6 @@
 package com.talhanation.recruits.network;
+
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -62,7 +64,7 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
             companionEntity.army = null;
             RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverPlayer);
 
-            de.maxhenkel.corelib.net.RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
+            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
         });
     }
 

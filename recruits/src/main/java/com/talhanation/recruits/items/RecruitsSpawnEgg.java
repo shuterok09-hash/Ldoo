@@ -5,6 +5,8 @@ package com.talhanation.recruits.items;
 
 
 
+
+import net.minecraft.world.item.component.TypedEntityData;
 import com.talhanation.recruits.util.ItemStackNbtUtils;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.resources.Identifier;
@@ -48,15 +50,8 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
         this.entityType = entityType;
     }
     private EntityType<?> getRecruitType(ItemStack stack){
-        CustomData customData = stack.get(DataComponents.ENTITY_DATA);
-        CompoundTag compound = customData != null ? customData.copyTag() : new CompoundTag();
-        if(compound != null && compound.contains("EntityTag")) {
-            CompoundTag entityTag = compound.getCompoundOrEmpty("EntityTag");
-            if(entityTag.contains("id")) {
-                return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(entityTag.getStringOr("id", ""))).orElse(this.entityType.get());
-            }
-        }
-        return this.entityType.get();
+        TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
+        return entityData != null ? entityData.type() : this.entityType.get();
     }
 
     @Override
@@ -72,8 +67,8 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
             Entity entity = entitytype.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
 
 
-            CustomData customData = stack.get(DataComponents.ENTITY_DATA);
-            CompoundTag entityTag = customData != null ? customData.copyTag() : new CompoundTag();
+            TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
+            CompoundTag entityTag = entityData != null ? entityData.getUnsafe() : new CompoundTag();
             if(entity instanceof AbstractRecruitEntity recruit && entityTag != null && !entityTag.isEmpty()) {
 
                 fillRecruit(recruit, entityTag, pos);
@@ -92,9 +87,8 @@ public class RecruitsSpawnEgg extends SpawnEggItem {
     }
 
     public static void fillRecruit(AbstractRecruitEntity recruit, CompoundTag entityTag, BlockPos pos){
-        CompoundTag nbt = entityTag.getCompoundOrEmpty("EntityTag");
-
-        if(nbt.isEmpty()) return;
+        CompoundTag nbt = entityTag.contains("EntityTag") ? entityTag.getCompoundOrEmpty("EntityTag") : entityTag;
+        if (nbt.isEmpty()) return;
 
         if (nbt.contains("Team")) {
             String s = nbt.getStringOr("Team", "");

@@ -642,7 +642,7 @@ public class RecruitEvents {
         Iterator<AbstractArrow> iterator = trackedArrows.iterator();
         while (iterator.hasNext()) {
             AbstractArrow arrow = iterator.next();
-            if (arrow.pickup == AbstractArrow.Pickup.DISALLOWED && arrow.isInGround() && arrow.tickCount > 300) {
+            if (arrow.pickup == AbstractArrow.Pickup.DISALLOWED && arrow.tickCount > 300) {
                 arrow.discard();
                 iterator.remove();
             }

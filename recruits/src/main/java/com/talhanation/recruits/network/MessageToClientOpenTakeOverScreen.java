@@ -44,7 +44,7 @@ public class MessageToClientOpenTakeOverScreen implements Message<MessageToClien
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(recruit -> Minecraft.getInstance().setScreen(new TakeOverScreen(recruit, player)));
+                .ifPresent(recruit -> Minecraft.getInstance().gui.setScreen(new TakeOverScreen(recruit, player)));
     }
 
     @Override

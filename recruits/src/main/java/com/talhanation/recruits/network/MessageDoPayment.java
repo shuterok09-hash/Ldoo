@@ -1,4 +1,6 @@
 package com.talhanation.recruits.network;
+
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -38,7 +40,7 @@ public class MessageDoPayment implements Message<MessageDoPayment> {
         if(!serverPlayer.getUUID().equals(uuid)) return;
         if(this.amount <= 0) return;
 
-        if(serverPlayer.isCreative() && serverPlayer.hasPermissions(2)){
+        if(serverPlayer.isCreative() && serverPlayer.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)){
             return;
         }
         if(!FactionEvents.playerHasEnoughEmeralds(serverPlayer, this.amount)) return;

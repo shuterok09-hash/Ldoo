@@ -1,5 +1,11 @@
 package com.talhanation.recruits.network;
 
+
+
+
+import net.minecraft.world.entity.EquipmentSlot;
+import com.talhanation.recruits.util.ItemStackNbtUtils;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
@@ -55,12 +61,10 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
 
 
 
-            CompoundTag itemTag = new CompoundTag();
-            itemTag.put("EntityTag", entityTag);
+            CompoundTag itemTag = entityTag;
 
             if (itemStack != null && !itemStack.isEmpty() && player.getMainHandItem().isEmpty()) {
-                itemTag.putString("id", EntityType.getKey(type).toString()); // 1.21: ENTITY_DATA needs the entity id
-                itemStack.set(DataComponents.ENTITY_DATA, CustomData.of(itemTag));
+                itemStack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(type, itemTag));
                 player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
             }
         });
@@ -138,14 +142,14 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
             if (!itemstack.isEmpty()) {
                 CompoundTag compoundnbt = new CompoundTag();
                 compoundnbt.putByte("Slot", (byte) i);
-                compoundnbt = (CompoundTag) itemstack.save(recruitEntity.registryAccess(), compoundnbt);
+                compoundnbt = ItemStackNbtUtils.saveOptional(itemstack, recruitEntity.registryAccess());
                 listnbt.add(compoundnbt);
             }
         }
         entityTag.put("Items", listnbt);
 
         ListTag listtag = new ListTag();
-        for (ItemStack itemstack : recruitEntity.armorItems) {
+        for (ItemStack itemstack : List.of(recruitEntity.getItemBySlot(EquipmentSlot.FEET), recruitEntity.getItemBySlot(EquipmentSlot.LEGS), recruitEntity.getItemBySlot(EquipmentSlot.CHEST), recruitEntity.getItemBySlot(EquipmentSlot.HEAD))) {
             CompoundTag compoundtag = new CompoundTag();
             if (!itemstack.isEmpty()) {
                 compoundtag = (CompoundTag) itemstack.save(recruitEntity.registryAccess(), compoundtag);
@@ -157,10 +161,10 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
         entityTag.put("ArmorItems", listtag);
         ListTag listtag1 = new ListTag();
 
-        for (ItemStack itemstack1 : recruitEntity.handItems) {
+        for (ItemStack itemstack1 : List.of(recruitEntity.getItemBySlot(EquipmentSlot.MAINHAND), recruitEntity.getItemBySlot(EquipmentSlot.OFFHAND))) {
             CompoundTag compoundtag1 = new CompoundTag();
             if (!itemstack1.isEmpty()) {
-                compoundtag1 = (CompoundTag) itemstack1.save(recruitEntity.registryAccess(), compoundtag1);
+                compoundtag1 = ItemStackNbtUtils.saveOptional(itemstack1, recruitEntity.registryAccess());
             }
 
             listtag1.add(compoundtag1);

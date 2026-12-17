@@ -336,8 +336,8 @@ public class ScoutEntity extends BowmanEntity implements ICompanion {
 
                 //Scout: I'm Seeing talhanation (YellowTeam) and 12 units, 125 blocks South from me.
                 if (playerInfo.getFaction() != null) {
-                    playerName = Component.literal(playerInfo.getName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor());
-                    Component teamName = Component.literal(playerInfo.getFaction().getTeamDisplayName()).withStyle(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor());
+                    playerName = Component.literal(playerInfo.getName()).withStyle(style -> style.withColor(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor()));
+                    Component teamName = Component.literal(playerInfo.getFaction().getTeamDisplayName()).withStyle(style -> style.withColor(TeamColor.VALUES.get(Math.floorMod(playerInfo.getFaction().getTeamColor(), TeamColor.VALUES.size())).textColor()));
                     scout.sendMessageToOwner(Component.literal("")
                             .append(playerName).append(" (")
                             .append(teamName).append("), with ")

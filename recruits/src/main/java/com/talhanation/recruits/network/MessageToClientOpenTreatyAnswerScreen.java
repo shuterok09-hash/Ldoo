@@ -48,7 +48,7 @@ public class MessageToClientOpenTreatyAnswerScreen implements Message<MessageToC
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(messenger -> Minecraft.getInstance().setScreen(new MessengerTreatyAnswerScreen(messenger, player, durationHours, RecruitsPlayerInfo.getFromNBT(nbt))));
+                .ifPresent(messenger -> Minecraft.getInstance().gui.setScreen(new MessengerTreatyAnswerScreen(messenger, player, durationHours, RecruitsPlayerInfo.getFromNBT(nbt))));
     }
 
     @Override

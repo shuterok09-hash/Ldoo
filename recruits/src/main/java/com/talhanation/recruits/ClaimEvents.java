@@ -455,7 +455,7 @@ public class ClaimEvents {
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
         Entity entity = event.getEntity();
 
-        if(entity instanceof Player player && player.isCreative() && player.hasPermissions(2)){
+        if(entity instanceof Player player && player.isCreative() && player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)){
             return;
         }
 

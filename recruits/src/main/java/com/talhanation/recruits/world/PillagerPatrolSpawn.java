@@ -57,7 +57,7 @@ public class PillagerPatrolSpawn {
             return true;
         }
         else{
-            if(!player.level().dimensionType().monsterSettings().hasRaids()){
+            if(!this.world.getGameRules().get(GameRules.RAIDS)){
                 player = this.world.getRandomPlayer();
             }
             BlockPos blockpos = player.getOnPos();

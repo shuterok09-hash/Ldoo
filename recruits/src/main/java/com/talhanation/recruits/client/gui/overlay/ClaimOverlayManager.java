@@ -74,12 +74,6 @@ public class ClaimOverlayManager {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
-        if (mc.gui.getTabList().visible) return;
-
-        if (!mc.gui.getBossOverlay().events.isEmpty()) {
-            return;
-        }
-
         if (mc.level != null && mc.level.dimension() != Level.OVERWORLD)return;
 
         if(RecruitsClientConfig.DisableClaimGUIOverlay.get()) return;
@@ -108,7 +102,7 @@ public class ClaimOverlayManager {
     }
 
     private void updateCurrentClaim(BlockPos playerPos) {
-        ChunkPos currentChunk = new ChunkPos(playerPos);
+        ChunkPos currentChunk = new ChunkPos(playerPos.getX() >> 4, playerPos.getZ() >> 4);
 
         if (currentChunk.equals(lastPlayerChunk)) {
             ClientManager.currentClaim = null;

@@ -98,7 +98,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
     }
     public void createRecruit(ServerLevel serverLevel, Villager villager, VillagerNobleEntity villagerNoble, Player player, RecruitsGroup group){
         String string = resource.toString();
-        Optional<EntityType<?>> optionalType = EntityType.byString(string);
+        Optional<EntityType<?>> optionalType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(string));
 
         optionalType.ifPresent(type -> {
             VillagerEvents.createHiredRecruitFromVillager(serverLevel, villager, (EntityType<? extends AbstractRecruitEntity>) type, player, group);

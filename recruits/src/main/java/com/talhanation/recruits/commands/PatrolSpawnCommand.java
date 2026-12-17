@@ -14,7 +14,7 @@ import net.minecraft.world.entity.monster.illager.Pillager;
 public class PatrolSpawnCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR));
+        LiteralArgumentBuilder<CommandSourceStack> literalBuilder = Commands.literal("recruits").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR));
 
         literalBuilder.then(Commands.literal("spawn")
                         .then(Commands.literal("pillagerPatrol")
