@@ -79,7 +79,7 @@ public final class FactionLedger {
             return null;
         }
         CompoundTag tag = stack.getTag();
-        return tag != null && tag.getIntArray(MARKER).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[0]).orElse(new int[4])) : null;
+        return tag != null && tag.getIntArray(MARKER).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[4])) : null;
     }
 
     @SubscribeEvent

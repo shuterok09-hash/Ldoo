@@ -196,7 +196,7 @@ extends SavedData {
             FactionData f = FactionData.fromNBT(list.getCompoundOrEmpty(i));
             data.factions.put(f.getId(), f);
         }
-        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0]).orElse(new long[0])) {
+        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0]).orElse(new long[0]).orElse(new long[0])) {
             data.processedRegions.add(key);
         }
         ListTag battles = tag.getListOrEmpty("BattleLog");
@@ -206,7 +206,7 @@ extends SavedData {
         ListTag betrayed = tag.getListOrEmpty("Betrayals");
         for (int i = 0; i < betrayed.size(); ++i) {
             CompoundTag t = betrayed.getCompoundOrEmpty(i);
-            data.betrayals.add(new Betrayal(UUIDUtil.uuidFromIntArray(t.getIntArray("Victim").orElse(new int[0]).orElse(new int[4])), UUIDUtil.uuidFromIntArray(t.getIntArray("Betrayer").orElse(new int[0]).orElse(new int[4])), t.getLongOr("At", 0L)));
+            data.betrayals.add(new Betrayal(UUIDUtil.uuidFromIntArray(t.getIntArray("Victim").orElse(new int[4])), UUIDUtil.uuidFromIntArray(t.getIntArray("Betrayer").orElse(new int[4])), t.getLongOr("At", 0L)));
         }
         data.elapsedSteps = tag.getLongOr("ElapsedSteps", 0L);
         return data;
@@ -307,7 +307,7 @@ extends SavedData {
         }
 
         static BattleRecord fromNBT(CompoundTag t) {
-            return new BattleRecord(t.getLongOr("Time", 0L), UUIDUtil.uuidFromIntArray(t.getIntArray("AtkId").orElse(new int[0]).orElse(new int[4])), t.getStringOr("AtkName", ""), UUIDUtil.uuidFromIntArray(t.getIntArray("DefId").orElse(new int[0]).orElse(new int[4])), t.getStringOr("DefName", ""), t.getBooleanOr("AtkWon", false), t.getIntOr("AtkLost", 0), t.getIntOr("DefLost", 0), BattleRecord.sidesFromNBT(t, "AtkVillages"), BattleRecord.sidesFromNBT(t, "DefVillages"));
+            return new BattleRecord(t.getLongOr("Time", 0L), UUIDUtil.uuidFromIntArray(t.getIntArray("AtkId").orElse(new int[4])), t.getStringOr("AtkName", ""), UUIDUtil.uuidFromIntArray(t.getIntArray("DefId").orElse(new int[4])), t.getStringOr("DefName", ""), t.getBooleanOr("AtkWon", false), t.getIntOr("AtkLost", 0), t.getIntOr("DefLost", 0), BattleRecord.sidesFromNBT(t, "AtkVillages"), BattleRecord.sidesFromNBT(t, "DefVillages"));
         }
 
         public static final class Side {
