@@ -519,3 +519,255 @@ if saved.exists():
         changes += 1
 
 print(f"NeoForge package migration updated {changes} Java source files.")
+
+
+# 26.2 API and decompiler type fixes. Keep these transformations idempotent.
+def patch_java_file(relative_path: str, transform) -> None:
+    target = ROOT / relative_path
+    if not target.exists():
+        return
+    original = target.read_text(encoding="utf-8")
+    updated = transform(original)
+    if updated != original:
+        target.write_text(updated, encoding="utf-8")
+        global changes
+        changes += 1
+
+
+def fix_gui_events(source: str) -> str:
+    if "public boolean mouseClicked(double " in source:
+        source = re.sub(
+            r"public boolean mouseClicked\(double (\w+), double (\w+), int button\) \{",
+            lambda m: (
+                "public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {\n"
+                f"        double {m.group(1)} = event.x();\n"
+                f"        double {m.group(2)} = event.y();\n"
+                "        int button = event.button();"
+            ),
+            source
+        )
+        source = re.sub(r"super\.mouseClicked\([^;]*?\)", "super.mouseClicked(event, doubleClick)", source)
+    if "public boolean mouseScrolled(double " in source:
+        source = re.sub(
+            r"public boolean mouseScrolled\(double (\w+), double (\w+), double delta\) \{",
+            lambda m: (
+                f"public boolean mouseScrolled(double {m.group(1)}, double {m.group(2)}, double scrollX, double scrollY) {{\n"
+                "        double delta = scrollY;"
+            ),
+            source
+        )
+        source = re.sub(
+            r"super\.mouseScrolled\((\w+),\s*(\w+),\s*\w+\)",
+            r"super.mouseScrolled(\1, \2, scrollX, scrollY)",
+            source
+        )
+    if "MouseButtonEvent event" in source and "import net.minecraft.client.input.MouseButtonEvent;" not in source:
+        source = re.sub(
+            r"(package [^;]+;\s*)",
+            r"\1\nimport net.minecraft.client.input.MouseButtonEvent;\n",
+            source,
+            count=1
+        )
+    return source
+
+
+# Typed lists, map entries, registry Optional<Reference<T>>, and changed vanilla accessors.
+patch_java_file("com/diego/recruitsvillages/sim/NaturalGeneration.java", lambda s:
+    s.replace("for (String entry : (List)RecruitsVillagesConfig.GEN_BIOME_TAGS.get())",
+              "for (String entry : (List<String>)RecruitsVillagesConfig.GEN_BIOME_TAGS.get())"))
+patch_java_file("com/diego/recruitsvillages/sim/Currency.java", lambda s:
+    s.replace("(Item)BuiltInRegistries.ITEM.get(id)",
+              "BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null)")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)Currency.item())",
+              "BuiltInRegistries.ITEM.getKey(Currency.item())"))
+patch_java_file("com/diego/recruitsvillages/sim/MineProduction.java", lambda s:
+    s.replace("List config = EpicKnightsCompat.biasesOre() ? (List)RecruitsVillagesConfig.EK_ORE_OUTPUT.get() : (List)RecruitsVillagesConfig.MINE_OUTPUT.get();",
+              "List<String> config = EpicKnightsCompat.biasesOre() ? (List<String>)RecruitsVillagesConfig.EK_ORE_OUTPUT.get() : (List<String>)RecruitsVillagesConfig.MINE_OUTPUT.get();")
+     .replace("e.get()", "e.getValue()"))
+patch_java_file("com/diego/recruitsvillages/sim/Economy.java", lambda s:
+    s.replace("Economy.parse((List)RecruitsVillagesConfig.RECRUIT_COSTS.get())",
+              "Economy.parse((List<String>)RecruitsVillagesConfig.RECRUIT_COSTS.get())")
+     .replace("Economy.parse((List)RecruitsVillagesConfig.RECRUIT_WEIGHTS.get())",
+              "Economy.parse((List<String>)RecruitsVillagesConfig.RECRUIT_WEIGHTS.get())")
+     .replace("Economy.parse((List)RecruitsVillagesConfig.STRUCTURE_COSTS.get())",
+              "Economy.parse((List<String>)RecruitsVillagesConfig.STRUCTURE_COSTS.get())")
+     .replace("Object full = name.contains(\":\") ? name : \"recruits:\" + name;",
+              "String full = name.contains(\":\") ? name : \"recruits:\" + name;"))
+patch_java_file("com/diego/recruitsvillages/sim/FoodProduction.java", lambda s:
+    s.replace("BuiltInRegistries.ITEM.getKey((Object)material.item())", "BuiltInRegistries.ITEM.getKey(material.item())")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)out.item())", "BuiltInRegistries.ITEM.getKey(out.item())")
+     .replace("(Item)BuiltInRegistries.ITEM.get(id)",
+              "BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null)")
+     .replace("entry.get()", "entry.getValue()"))
+patch_java_file("com/diego/recruitsvillages/sim/FoodJobs.java", lambda s:
+    s.replace("BuiltInRegistries.ITEM.getKey((Object)item)", "BuiltInRegistries.ITEM.getKey(item)")
+     .replace("(List)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()", "(List<String>)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()")
+     .replace("(Item)BuiltInRegistries.ITEM.get(id)",
+              "BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null)"))
+patch_java_file("com/diego/recruitsvillages/sim/Parties.java", lambda s:
+    s.replace("Comparator.comparingInt(u -> u.getRole()", "Comparator.comparingInt((RecruitUnit u) -> u.getRole()")
+     .replace("entry.get()", "entry.getValue()"))
+patch_java_file("com/diego/recruitsvillages/sim/Relations.java", lambda s:
+    s.replace("ChunkPos.pack((int)c.x, (int)c.z)", "ChunkPos.pack(c.x(), c.z())"))
+patch_java_file("com/diego/recruitsvillages/sim/Workday.java", lambda s:
+    s.replace("!level.isNight()", "Math.floorMod(level.getDayTime(), 24000L) < 13000L"))
+patch_java_file("com/diego/recruitsvillages/sim/DeferredWork.java", lambda s:
+    s.replace("e.get()", "e.getValue()").replace("entry.get()", "entry.getValue()"))
+patch_java_file("com/diego/recruitsvillages/war/AbstractCombat.java", lambda s:
+    s.replace("(List)RecruitsVillagesConfig.BASE_POWER_OVERRIDES.get()",
+              "(List<String>)RecruitsVillagesConfig.BASE_POWER_OVERRIDES.get()"))
+patch_java_file("com/diego/recruitsvillages/war/WarEvents.java", lambda s:
+    s.replace("set((Object)want)", "set(want)").replace("set((Object)false)", "set(false)"))
+patch_java_file("com/diego/recruitsvillages/war/WarManager.java", lambda s:
+    s.replace("Object mine;", "List<UUID> mine;")
+     .replace("player.teleportTo(level, pp.x, pp.y, pp.z, player.getYRot(), player.getXRot());",
+              "player.teleportTo(level, pp.x, pp.y, pp.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);")
+     .replace("player.teleportTo(level, vec3.x, vec3.y, vec3.z, player.getYRot(), player.getXRot());",
+              "player.teleportTo(level, vec3.x, vec3.y, vec3.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);")
+     .replace("BuiltInRegistries.ENTITY_TYPE.getKey((Object)recruit.getType())",
+              "BuiltInRegistries.ENTITY_TYPE.getKey(recruit.getType())")
+     .replace("Math.abs(cp.x - c.x)", "Math.abs(cp.x() - c.x())")
+     .replace("Math.abs(cp.z - c.z)", "Math.abs(cp.z() - c.z())")
+     .replace("List found = level.getEntitiesOfClass(AbstractRecruitEntity.class, box,",
+              "List<AbstractRecruitEntity> found = level.getEntitiesOfClass(AbstractRecruitEntity.class, box,")
+     .replace("Currency.item().getDescription().getString()",
+              "new ItemStack(Currency.item()).getHoverName().getString()"))
+patch_java_file("com/diego/recruitsvillages/network/OpenVillageScreenMessage.java", lambda s:
+    s.replace(
+        "Object object = bi.attackerVillages.iterator();\n            while (object.hasNext()) {\n                BattleInfo.Side s = (BattleInfo.Side)object.next();",
+        "for (BattleInfo.Side s : bi.attackerVillages) {"
+    ))
+patch_java_file("com/diego/recruitsvillages/network/VillageScreenData.java", lambda s:
+    s.replace("(EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)",
+              "BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null)")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)o.item())", "BuiltInRegistries.ITEM.getKey(o.item())")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)Smith.pieceItem(smith))", "BuiltInRegistries.ITEM.getKey(Smith.pieceItem(smith))")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)Smith.pieceItem(slot))", "BuiltInRegistries.ITEM.getKey(Smith.pieceItem(slot))")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)out.item())", "BuiltInRegistries.ITEM.getKey(out.item())")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)stack.getItem())", "BuiltInRegistries.ITEM.getKey(stack.getItem())")
+     .replace("BuiltInRegistries.ITEM.getKey((Object)item)", "BuiltInRegistries.ITEM.getKey(item)")
+     .replace("Comparator.comparingInt(u -> u.hasParty()", "Comparator.comparingInt((RecruitUnit u) -> u.hasParty()")
+     .replace("for (i = 0; i < slots.length; ++i)", "for (int i = 0; i < slots.length; ++i)"))
+patch_java_file("com/diego/recruitsvillages/network/OpenRelationsMessage.java", lambda s:
+    s.replace("Comparator.comparingInt(r -> -r.recruits)",
+              "Comparator.comparingInt((FactionRow r) -> -r.recruits)"))
+patch_java_file("com/diego/recruitsvillages/network/MarkerEvents.java", lambda s:
+    s.replace("player2.server", "player2.getServer()"))
+patch_java_file("com/diego/recruitsvillages/client/GuideContent.java", lambda s:
+    s.replace(
+        """            MutableComponent mutableComponent;
+            if (p instanceof Component) {
+                Component c = (Component)p;
+                mutableComponent = c;
+            } else {
+                mutableComponent = Component.literal((String)String.valueOf(p));
+            }
+            out = out.append((Component)mutableComponent);""",
+        """            if (p instanceof Component component) {
+                out = out.append(component);
+            } else {
+                out = out.append(Component.literal(String.valueOf(p)));
+            }"""
+    ))
+patch_java_file("com/diego/recruitsvillages/client/MapMarkers.java", lambda s:
+    s.replace("centre.x", "centre.x()").replace("centre.z", "centre.z()")
+     .replace("c.x", "c.x()").replace("c.z", "c.z()")
+     .replace("x()()", "x()").replace("z()()", "z()"))
+patch_java_file("com/diego/recruitsvillages/client/ClientHooks.java", lambda s:
+    s.replace("Minecraft.getInstance().gui.getScreen()", "Minecraft.getInstance().gui.screen()"))
+
+# 26.2's screen callbacks carry structured mouse events and separate scroll axes.
+for relative in (
+    "com/diego/recruitsvillages/client/RelationsScreen.java",
+    "com/diego/recruitsvillages/client/GuideScreen.java",
+    "com/diego/recruitsvillages/client/VillageScreen.java"
+):
+    patch_java_file(relative, fix_gui_events)
+
+# ItemStack is codec/data-component based in 26.2; use the current registry-aware codec for saved banner stacks.
+banner_util = ROOT / "com/diego/recruitsvillages/client/BannerStackUtil.java"
+banner_source = """package com.diego.recruitsvillages.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+public final class BannerStackUtil {
+    public static ItemStack fromTag(CompoundTag tag) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null) {
+            return whiteBanner();
+        }
+        return ItemStack.CODEC.parse(
+            client.level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+            tag
+        ).result().orElseGet(BannerStackUtil::whiteBanner);
+    }
+
+    public static ItemStack whiteBanner() {
+        return new ItemStack(
+            BuiltInRegistries.ITEM.get(Identifier.parse("minecraft:white_banner"))
+                .map(reference -> reference.value())
+                .orElse(Items.BOOK)
+        );
+    }
+
+    private BannerStackUtil() {}
+}
+"""
+if not banner_util.exists() or banner_util.read_text(encoding="utf-8") != banner_source:
+    banner_util.parent.mkdir(parents=True, exist_ok=True)
+    banner_util.write_text(banner_source, encoding="utf-8")
+    changes += 1
+
+for relative in (
+    "com/diego/recruitsvillages/client/RelationsScreen.java",
+    "com/diego/recruitsvillages/client/VillageScreen.java"
+):
+    patch_java_file(relative, lambda s:
+        s.replace("ItemStack.of((CompoundTag)tag)", "BannerStackUtil.fromTag(tag)")
+         .replace("ItemStack.of((CompoundTag)r.banner)", "BannerStackUtil.fromTag(r.banner)")
+         .replace("new ItemStack((ItemLike)Items.WHITE_BANNER)", "BannerStackUtil.whiteBanner()")
+         .replace("(EntityType)BuiltInRegistries.ENTITY_TYPE.get(rl)",
+                  "BuiltInRegistries.ENTITY_TYPE.get(rl).map(reference -> reference.value()).orElse(null)")
+         .replace("(EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)",
+                  "BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null)")
+         .replace("(Item)BuiltInRegistries.ITEM.get(Identifier.parse(id))",
+                  "BuiltInRegistries.ITEM.get(Identifier.parse(id)).map(reference -> reference.value()).orElse(null)")
+         .replace("(Item)BuiltInRegistries.ITEM.get(Identifier.parse(itemId))",
+                  "BuiltInRegistries.ITEM.get(Identifier.parse(itemId)).map(reference -> reference.value()).orElse(null)")
+         .replace("ClientPacketDistributor.sendToServer((Object)", "ClientPacketDistributor.sendToServer("))
+
+# Recruits tutorial book now stores its marker and display name in item data components.
+def fix_tutorial_book(source: str) -> str:
+    source = source.replace(
+        "import net.minecraft.world.item.ItemStack;",
+        "import net.minecraft.core.component.DataComponents;\nimport net.minecraft.world.item.ItemStack;\nimport net.minecraft.world.item.component.CustomData;"
+    )
+    source = source.replace("import net.minecraft.nbt.ListTag;\n", "")
+    source = source.replace("import net.minecraft.nbt.StringTag;\n", "")
+    source = source.replace(
+        'stack.setHoverName((Component)Component.literal((String)"Guide to Living Villages").withStyle(ChatFormatting.GOLD).withStyle(s -> s.withItalic(Boolean.valueOf(false))));',
+        'stack.set(DataComponents.CUSTOM_NAME, Component.literal("Guide to Living Villages").withStyle(ChatFormatting.GOLD).withStyle(s -> s.withItalic(false)));'
+    )
+    source = source.replace(
+        "stack.getOrCreateTag().putBoolean(GUIDE_TAG, true);",
+        "CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(GUIDE_TAG, true));"
+    )
+    source = source.replace('        TutorialBook.addLore(stack, "Right-click to open.");\n', "")
+    source = source.replace(
+        "return stack.is(Items.BOOK) && stack.hasTag() && stack.getTag().getBoolean(GUIDE_TAG);",
+        "CustomData customData = stack.get(DataComponents.CUSTOM_DATA);\n        return stack.is(Items.BOOK) && customData != null && customData.copyTag().getBooleanOr(GUIDE_TAG, false);"
+    )
+    source = re.sub(
+        r"\n    private static void addLore\(ItemStack stack, String \.\.\. lines\) \{[\s\S]*?\n    \}\n\n    public static boolean isGuide",
+        "\n    public static boolean isGuide",
+        source
+    )
+    return source
+patch_java_file("com/diego/recruitsvillages/player/TutorialBook.java", fix_tutorial_book)
+
