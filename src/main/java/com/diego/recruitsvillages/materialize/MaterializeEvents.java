@@ -152,7 +152,7 @@ public final class MaterializeEvents {
         MaterializeEvents.blockRecruitInteraction((PlayerInteractEvent)event, event.getTarget());
     }
 
-    private static void blockRecruitInteraction(PlayerInteractEvent event, Entity target) {
+    private static void blockRecruitInteraction(PlayerInteractEvent.EntityInteract event, Entity target) {
         if (target instanceof AbstractRecruitEntity && MaterializationManager.isTrackedRecruit(target.getUUID())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
