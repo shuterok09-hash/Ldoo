@@ -34,7 +34,7 @@ public final class HireFromScreenMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, HireFromScreenMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), HireFromScreenMessage::decode);
 
-    private final String type;
+private final String type;
     private final String group;
 
     public HireFromScreenMessage(String type, String group) {

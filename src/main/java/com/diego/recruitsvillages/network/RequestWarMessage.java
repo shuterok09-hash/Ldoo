@@ -41,7 +41,7 @@ public final class RequestWarMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestWarMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), RequestWarMessage::decode);
 
-    private final UUID targetVillageId;
+private final UUID targetVillageId;
     private final List<String> groups;
     private final List<UUID> supportVillageIds;
 

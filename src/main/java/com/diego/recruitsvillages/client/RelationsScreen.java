@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -116,17 +116,17 @@ extends Screen {
         return false;
     }
 
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        this.renderBackground(g);
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        this.extractBackground(g, mouseX, mouseY, partialTick);
         this.factionHits.clear();
         this.relationHits.clear();
         this.tabHits.clear();
         g.fill(this.leftPos + 3, this.topPos + 3, this.leftPos + 304 + 3, this.topPos + 222 + 3, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 222, -15000786);
         RelationsScreen.outline(g, this.leftPos, this.topPos, 304, 222, -12961195);
-        g.drawString(this.font, (Component)Component.literal((String)"Relations").withStyle(ChatFormatting.BOLD), this.leftPos + 8, this.topPos + 9, -11702, false);
+        g.text(this.font, (Component)Component.literal((String)"Relations").withStyle(ChatFormatting.BOLD), this.leftPos + 8, this.topPos + 9, -11702, false);
         String count = this.factions.size() + (this.factions.size() == 1 ? " faction" : " factions");
-        g.drawString(this.font, count, this.leftPos + 304 - 8 - this.font.width(count), this.topPos + 9, -8750446, false);
+        g.text(this.font, count, this.leftPos + 304 - 8 - this.font.width(count), this.topPos + 9, -8750446, false);
         g.fill(this.leftPos + 8, this.topPos + 26 - 4, this.leftPos + 304 - 8, this.topPos + 26 - 3, -12961195);
         this.renderFactionList(g, mouseX, mouseY);
         this.renderDetail(g, mouseX, mouseY);
@@ -136,7 +136,7 @@ extends Screen {
         super.render(g, mouseX, mouseY, partial);
     }
 
-    private void renderFactionList(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderFactionList(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = this.leftPos + 8;
         int y = this.topPos + 26;
         int h = 188;
@@ -152,9 +152,9 @@ extends Screen {
                 g.fill(x + 2, cursor, x + 104 - 2, cursor + 18, active ? -13421745 : (hover ? -14013883 : -14671814));
                 this.banner(g, row.banner, x + 4, cursor + 1);
                 String name = this.trim(row.name, 74);
-                g.drawString(this.font, name, x + 22, cursor + 1, active ? -1 : -5197632, false);
+                g.text(this.font, name, x + 22, cursor + 1, active ? -1 : -5197632, false);
                 String sub = row.playerFaction ? "player" : row.recruits + " troops";
-                g.drawString(this.font, sub, x + 22, cursor + 10, -8750446, false);
+                g.text(this.font, sub, x + 22, cursor + 10, -8750446, false);
             }
             this.factionHits.add(new Hit(x + 2, cursor, 100, 18, i));
             cursor += 19;
@@ -165,19 +165,19 @@ extends Screen {
         this.scrollbar(g, x + 104 - 3, y, h, this.listScroll, this.maxListScroll);
     }
 
-    private void renderDetail(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderDetail(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = this.leftPos + 8 + 104 + 6;
         int y = this.topPos + 26;
         int w = 178;
         int h = 188;
         OpenRelationsMessage.FactionRow head = this.selectedRow();
         if (head == null) {
-            g.drawString(this.font, "No factions yet.", x, y + 4, -8750446, false);
+            g.text(this.font, "No factions yet.", x, y + 4, -8750446, false);
             return;
         }
-        g.drawString(this.font, (Component)Component.literal((String)this.trim(head.name, w - 4)).withStyle(ChatFormatting.BOLD), x, y, -1, false);
+        g.text(this.font, (Component)Component.literal((String)this.trim(head.name, w - 4)).withStyle(ChatFormatting.BOLD), x, y, -1, false);
         String sub = head.villages + (head.villages == 1 ? " village" : " villages") + "  \u00b7  " + head.recruits + " troops";
-        g.drawString(this.font, sub, x, y + 11, -8750446, false);
+        g.text(this.font, sub, x, y + 11, -8750446, false);
         int tabY = y + 23;
         int tabW = (w - 4) / Tab.values().length;
         for (int i = 0; i < Tab.values().length; ++i) {
@@ -186,7 +186,7 @@ extends Screen {
             boolean active = t == this.tab;
             boolean hover = RelationsScreen.inside(mouseX, mouseY, tx, tabY, tabW, 14);
             g.fill(tx, tabY, tx + tabW, tabY + 14, active ? -13421745 : (hover ? -14013883 : -14671814));
-            g.drawCenteredString(this.font, t.label, tx + tabW / 2, tabY + 3, active ? -11702 : -5197632);
+            g.centeredText(this.font, t.label, tx + tabW / 2, tabY + 3, active ? -11702 : -5197632);
             this.tabHits.add(new Hit(tx, tabY, tabW, 14, i));
         }
         int cy = tabY + 14 + 4;
@@ -200,28 +200,28 @@ extends Screen {
         this.scrollbar(g, x + w - 3, cy, ch, this.contentScroll, this.maxContentScroll);
     }
 
-    private int renderArmy(GuiGraphics g, int x, int y, int w) {
+    private int renderArmy(GuiGraphicsExtractor g, int x, int y, int w) {
         int start = y;
         if (this.roster.isEmpty()) {
-            g.drawString(this.font, "No standing army.", x, y, -8750446, false);
+            g.text(this.font, "No standing army.", x, y, -8750446, false);
             return 11;
         }
         for (OpenVillageScreenMessage.RecruitInfo r : this.roster) {
             String name;
             String string = name = r.title != null && !r.title.isEmpty() ? r.title : this.typeName(r.typeId);
             int colour = r.role == 1 ? -11702 : (r.role == 2 ? -9459457 : -5197632);
-            g.drawString(this.font, this.trim(name, w - 24), x, y + 1, colour, false);
+            g.text(this.font, this.trim(name, w - 24), x, y + 1, colour, false);
             String lvl = "lv " + r.level;
-            g.drawString(this.font, lvl, x + w - this.font.width(lvl), y + 1, -8750446, false);
+            g.text(this.font, lvl, x + w - this.font.width(lvl), y + 1, -8750446, false);
             y += 11;
         }
         return y - start;
     }
 
-    private int renderRelations(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY, int clipY, int clipH) {
+    private int renderRelations(GuiGraphicsExtractor g, int x, int y, int w, int mouseX, int mouseY, int clipY, int clipH) {
         int start = y;
         if (this.relations.isEmpty()) {
-            g.drawString(this.font, "They know nobody else yet.", x, y, -8750446, false);
+            g.text(this.font, "They know nobody else yet.", x, y, -8750446, false);
             return 11;
         }
         for (int i = 0; i < this.relations.size(); ++i) {
@@ -233,11 +233,11 @@ extends Screen {
                     g.fill(x, y, x + w, y + 18, -14013883);
                 }
                 this.banner(g, rel.banner, x + 1, y + 1);
-                g.drawString(this.font, this.trim(rel.name, w - 74), x + 19, y + 1, -1, false);
+                g.text(this.font, this.trim(rel.name, w - 74), x + 19, y + 1, -1, false);
                 String standing = RelationsScreen.statusName(rel.status);
-                g.drawString(this.font, standing, x + 19, y + 10, RelationsScreen.statusColour(rel.status), false);
+                g.text(this.font, standing, x + 19, y + 10, RelationsScreen.statusColour(rel.status), false);
                 String scores = RelationsScreen.signed(rel.score) + " / " + RelationsScreen.signed(rel.theirScore);
-                g.drawString(this.font, scores, x + w - this.font.width(scores), y + 5, RelationsScreen.scoreColour(rel.score));
+                g.text(this.font, scores, x + w - this.font.width(scores), y + 5, RelationsScreen.scoreColour(rel.score));
             }
             this.relationHits.add(new Hit(x, y, w, 18, i));
             y += 19;
@@ -245,37 +245,37 @@ extends Screen {
         return y - start;
     }
 
-    private void renderReport(GuiGraphics g, OpenVillageScreenMessage.RelationInfo rel) {
+    private void renderReport(GuiGraphicsExtractor g, OpenVillageScreenMessage.RelationInfo rel) {
         int rw = 190;
         int rows = rel.modifiers.size();
         int rh = 46 + rows * 11 + 20;
         int rx = this.leftPos + (304 - rw) / 2;
         int ry = this.topPos + (222 - rh) / 2;
-        g.pose().pushPose();
+        g.pose().pushMatrix();
         g.pose().translate(0.0f, 0.0f, 400.0f);
         g.fill(rx + 3, ry + 3, rx + rw + 3, ry + rh + 3, -16053484);
         g.fill(rx, ry, rx + rw, ry + rh, -15000786);
         RelationsScreen.outline(g, rx, ry, rw, rh, -12961195);
         int y = ry + 8;
-        g.drawCenteredString(this.font, (Component)Component.literal((String)this.trim(rel.name, rw - 16)).withStyle(ChatFormatting.BOLD), rx + rw / 2, y, -11702);
-        g.drawCenteredString(this.font, RelationsScreen.statusName(rel.status), rx + rw / 2, y += 12, RelationsScreen.statusColour(rel.status));
+        g.centeredText(this.font, (Component)Component.literal((String)this.trim(rel.name, rw - 16)).withStyle(ChatFormatting.BOLD), rx + rw / 2, y, -11702);
+        g.centeredText(this.font, RelationsScreen.statusName(rel.status), rx + rw / 2, y += 12, RelationsScreen.statusColour(rel.status));
         y += 14;
         for (OpenVillageScreenMessage.ModifierInfo m : rel.modifiers) {
-            g.drawString(this.font, this.trim(m.label, rw - 46), rx + 8, y, -5197632, false);
+            g.text(this.font, this.trim(m.label, rw - 46), rx + 8, y, -5197632, false);
             String v = RelationsScreen.signed(m.value);
-            g.drawString(this.font, v, rx + rw - 8 - this.font.width(v), y, m.value >= 0 ? -10497686 : -2070961, false);
+            g.text(this.font, v, rx + rw - 8 - this.font.width(v), y, m.value >= 0 ? -10497686 : -2070961, false);
             y += 11;
         }
         g.fill(rx + 8, y + 2, rx + rw - 8, y + 3, -12961195);
         this.line(g, rx + 8, rx + rw - 8, y += 7, "Their opinion of them", RelationsScreen.signed(rel.score), RelationsScreen.scoreColour(rel.score));
         this.line(g, rx + 8, rx + rw - 8, y += 11, "Their opinion back", RelationsScreen.signed(rel.theirScore), RelationsScreen.scoreColour(rel.theirScore));
-        g.drawCenteredString(this.font, "click anywhere to close", rx + rw / 2, y += 13, -8750446);
-        g.pose().popPose();
+        g.centeredText(this.font, "click anywhere to close", rx + rw / 2, y += 13, -8750446);
+        g.pose().popMatrix();
     }
 
-    private void line(GuiGraphics g, int x0, int x1, int y, String label, String value, int colour) {
-        g.drawString(this.font, label, x0, y, -8750446, false);
-        g.drawString(this.font, value, x1 - this.font.width(value), y, colour, false);
+    private void line(GuiGraphicsExtractor g, int x0, int x1, int y, String label, String value, int colour) {
+        g.text(this.font, label, x0, y, -8750446, false);
+        g.text(this.font, value, x1 - this.font.width(value), y, colour, false);
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
@@ -328,7 +328,7 @@ extends Screen {
         return this.factions.isEmpty() ? null : this.factions.get(0);
     }
 
-    private void banner(GuiGraphics g, @Nullable CompoundTag tag, int x, int y) {
+    private void banner(GuiGraphicsExtractor g, @Nullable CompoundTag tag, int x, int y) {
         if (tag == null) {
             g.fill(x, y, x + 16, y + 16, -14671814);
             return;
@@ -337,7 +337,7 @@ extends Screen {
         if (stack.isEmpty()) {
             stack = new ItemStack((ItemLike)Items.WHITE_BANNER);
         }
-        g.renderItem(stack, x, y);
+        g.item(stack, x, y);
     }
 
     private static String statusName(int status) {
@@ -375,14 +375,14 @@ extends Screen {
         return this.font.plainSubstrByWidth(s, Math.max(0, width - this.font.width("\u2026"))) + "\u2026";
     }
 
-    private static void outline(GuiGraphics g, int x, int y, int w, int h, int colour) {
+    private static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int colour) {
         g.fill(x, y, x + w, y + 1, colour);
         g.fill(x, y + h - 1, x + w, y + h, colour);
         g.fill(x, y, x + 1, y + h, colour);
         g.fill(x + w - 1, y, x + w, y + h, colour);
     }
 
-    private void scrollbar(GuiGraphics g, int x, int y, int h, int scroll, int max) {
+    private void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, int scroll, int max) {
         if (max <= 0) {
             return;
         }

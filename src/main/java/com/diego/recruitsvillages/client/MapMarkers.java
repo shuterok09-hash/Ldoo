@@ -5,7 +5,7 @@ package com.diego.recruitsvillages.client;
 
 import com.diego.recruitsvillages.network.VillageMarkersMessage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.world.RecruitsClaim;
 import java.util.HashMap;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 
@@ -42,7 +42,7 @@ public final class MapMarkers {
         MARKERS.clear();
     }
 
-    public static void render(GuiGraphics g, double offsetX, double offsetZ, double scale) {
+    public static void render(GuiGraphicsExtractor g, double offsetX, double offsetZ, double scale) {
         if (ClientManager.recruitsClaims == null || ClientManager.recruitsClaims.isEmpty()) {
             return;
         }
@@ -86,24 +86,24 @@ public final class MapMarkers {
                 ih = 17;
             }
             String power = marker == null ? "" : String.valueOf(marker.power());
-            PoseStack pose = g.pose();
-            pose.pushPose();
+            Matrix3x2fStack pose = g.pose();
+            pose.pushMatrix();
             float iconScale = (float)Math.min(1.5, Math.max(0.75, scale / 2.0)) / (float)scale;
-            pose.translate(px, pz, 400.0);
+            g.nextStratum();\n            pose.translate((float)px, (float)pz);
             pose.scale(iconScale * (float)scale, iconScale * (float)scale, 1.0f);
             RenderSystem.enableBlend();
             float numberTop = -25.400002f;
             int iconBottom = (int)numberTop - 2;
-            g.blit(icon, -iw / 2, iconBottom - ih, 0.0f, 0.0f, iw, ih, iw, ih);
+            g.blit(RenderPipelines.GUI_TEXTURED, icon, -iw / 2, iconBottom - ih, 0.0f, 0.0f, iw, ih, iw, ih);
             if (!power.isEmpty()) {
-                pose.pushPose();
+                pose.pushMatrix();
                 pose.translate(0.0f, numberTop, 0.0f);
                 pose.scale(1.6f, 1.6f, 1.0f);
-                g.drawString(font, power, -font.width(power) / 2, 0, -1, true);
-                pose.popPose();
+                g.text(font, power, -font.width(power) / 2, 0, -1, true);
+                pose.popMatrix();
             }
             RenderSystem.disableBlend();
-            pose.popPose();
+            pose.popMatrix();
         }
     }
 

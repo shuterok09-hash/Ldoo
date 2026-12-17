@@ -28,7 +28,7 @@ public final class OpenVillageScreenMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageScreenMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), OpenVillageScreenMessage::decode);
 
-    public final String factionName;
+public final String factionName;
     public final int openedIndex;
     public final boolean refresh;
     public final List<VillageInfo> villages;

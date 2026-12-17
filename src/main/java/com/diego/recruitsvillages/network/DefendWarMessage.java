@@ -32,7 +32,7 @@ public final class DefendWarMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, DefendWarMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), DefendWarMessage::decode);
 
-    private final List<String> groups;
+private final List<String> groups;
 
     public DefendWarMessage(List<String> groups) {
         this.groups = groups;

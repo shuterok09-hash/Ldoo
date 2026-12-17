@@ -30,7 +30,7 @@ public final class RequestVillageDataMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestVillageDataMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), RequestVillageDataMessage::decode);
 
-    private final UUID villageId;
+private final UUID villageId;
 
     public RequestVillageDataMessage(UUID villageId) {
         this.villageId = villageId;

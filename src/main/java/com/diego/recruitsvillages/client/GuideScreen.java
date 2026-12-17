@@ -6,7 +6,7 @@ package com.diego.recruitsvillages.client;
 import com.diego.recruitsvillages.client.GuideContent;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -56,23 +56,23 @@ extends Screen {
         return false;
     }
 
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g);
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        this.extractBackground(g, mouseX, mouseY, partialTick);
         g.fill(this.leftPos + 3, this.topPos + 3, this.leftPos + 304 + 3, this.topPos + 240 + 3, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 240, -15000786);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 1, -12961195);
         g.fill(this.leftPos, this.topPos + 240 - 1, this.leftPos + 304, this.topPos + 240, -12961195);
         g.fill(this.leftPos, this.topPos, this.leftPos + 1, this.topPos + 240, -12961195);
         g.fill(this.leftPos + 304 - 1, this.topPos, this.leftPos + 304, this.topPos + 240, -12961195);
-        g.drawString(this.font, "Recruits: Living Villages", this.leftPos + 8, this.topPos + 8, -11702, false);
-        g.drawString(this.font, "a guide", this.leftPos + 8 + this.font.width("Recruits: Living Villages") + 6, this.topPos + 8, -8750446, false);
+        g.text(this.font, "Recruits: Living Villages", this.leftPos + 8, this.topPos + 8, -11702, false);
+        g.text(this.font, "a guide", this.leftPos + 8 + this.font.width("Recruits: Living Villages") + 6, this.topPos + 8, -8750446, false);
         g.fill(this.leftPos + 8, this.topPos + 26 - 6, this.leftPos + 304 - 8, this.topPos + 26 - 5, -12961195);
         this.renderTabs(g, mouseX, mouseY);
         this.renderContent(g);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int h = this.tabH();
         for (int i = 0; i < this.sections.size(); ++i) {
             boolean hover;
@@ -84,7 +84,7 @@ extends Screen {
             if (on) {
                 g.fill(x, y, x + 2, y + h, -11702);
             }
-            g.drawString(this.font, this.sections.get(i).title(), x + 7, y + (h - 8) / 2, on ? -1 : -5197632, false);
+            g.text(this.font, this.sections.get(i).title(), x + 7, y + (h - 8) / 2, on ? -1 : -5197632, false);
         }
     }
 
@@ -114,7 +114,7 @@ extends Screen {
         return this.topPos + 240 - 8;
     }
 
-    private void renderContent(GuiGraphics g) {
+    private void renderContent(GuiGraphicsExtractor g) {
         int x = this.contentX();
         int w = this.contentW() - 5;
         int top = this.contentTop();
@@ -137,20 +137,20 @@ extends Screen {
         }
     }
 
-    private int drawLine(GuiGraphics g, GuideContent.Line line, int x, int y, int w, int top, int bottom) {
+    private int drawLine(GuiGraphicsExtractor g, GuideContent.Line line, int x, int y, int w, int top, int bottom) {
         switch (line.kind()) {
             case SPACER: {
                 return y + 5;
             }
             case TITLE: {
                 if (y + 12 > top && y < bottom) {
-                    g.drawString(this.font, (Component)line.text().copy().withStyle(ChatFormatting.BOLD), x, y, -11702, false);
+                    g.text(this.font, (Component)line.text().copy().withStyle(ChatFormatting.BOLD), x, y, -11702, false);
                 }
                 return y + 14;
             }
             case HEADING: {
                 if (y + 11 > top && y < bottom) {
-                    g.drawString(this.font, (Component)line.text().copy().withStyle(ChatFormatting.BOLD), x, y, -9459457, false);
+                    g.text(this.font, (Component)line.text().copy().withStyle(ChatFormatting.BOLD), x, y, -9459457, false);
                 }
                 return y + 12;
             }
@@ -162,7 +162,7 @@ extends Screen {
                     if (i == 0) {
                         g.fill(x + 1, ry + 3, x + 3, ry + 5, -11702);
                     }
-                    g.drawString(this.font, (FormattedCharSequence)rows.get(i), x + 7, ry, -5197632, false);
+                    g.text(this.font, (FormattedCharSequence)rows.get(i), x + 7, ry, -5197632, false);
                 }
                 return y + rows.size() * 10 + 1;
             }
@@ -172,7 +172,7 @@ extends Screen {
                     int ry = y + i * 10;
                     if (ry + 9 < top || ry > bottom) continue;
                     g.fill(x, ry - 1, x + 1, ry + 9, -11702);
-                    g.drawString(this.font, (FormattedCharSequence)rows.get(i), x + 6, ry, -8750446, false);
+                    g.text(this.font, (FormattedCharSequence)rows.get(i), x + 6, ry, -8750446, false);
                 }
                 return y + rows.size() * 10 + 3;
             }
@@ -181,7 +181,7 @@ extends Screen {
         for (int i = 0; i < rows.size(); ++i) {
             int ry = y + i * 10;
             if (ry + 9 < top || ry > bottom) continue;
-            g.drawString(this.font, (FormattedCharSequence)rows.get(i), x, ry, -1, false);
+            g.text(this.font, (FormattedCharSequence)rows.get(i), x, ry, -1, false);
         }
         return y + rows.size() * 10 + 3;
     }

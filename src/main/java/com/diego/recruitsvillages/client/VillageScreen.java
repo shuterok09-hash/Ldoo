@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -231,8 +231,8 @@ extends Screen {
         return this.villages.isEmpty() ? null : this.villages.get(0);
     }
 
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        this.renderBackground(g);
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        this.extractBackground(g, mouseX, mouseY, partialTick);
         g.fill(this.leftPos - 2, this.topPos - 2, this.leftPos + 304 + 2, this.topPos + 222 + 2, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 222, -15000786);
         g.fill(this.leftPos, this.topPos + 30 - 1, this.leftPos + 304, this.topPos + 30, -12961195);
@@ -281,7 +281,7 @@ extends Screen {
             }
         }
         if (this.dropdownOpen || this.warDropdownOpen || this.groupDropdownOpen || this.confirmOpen || this.battleReportOpen || this.relationReportOpen) {
-            g.pose().pushPose();
+            g.pose().pushMatrix();
             g.pose().translate(0.0f, 0.0f, 400.0f);
             if (this.dropdownOpen) {
                 this.renderDropdownList(g, mouseX, mouseY);
@@ -301,15 +301,15 @@ extends Screen {
             if (this.relationReportOpen) {
                 this.renderRelationReport(g);
             }
-            g.pose().popPose();
+            g.pose().popMatrix();
         }
         super.render(g, mouseX, mouseY, partial);
     }
 
-    private void renderHeader(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderHeader(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int nameMax = this.DROP_X() - (this.leftPos + 10) - 6;
-        g.drawString(this.font, this.trim(this.factionName, nameMax), this.leftPos + 10, this.topPos + 7, -11702, false);
-        g.drawString(this.font, this.villages.size() + (this.villages.size() == 1 ? " village" : " villages"), this.leftPos + 10, this.topPos + 18, -8750446, false);
+        g.text(this.font, this.trim(this.factionName, nameMax), this.leftPos + 10, this.topPos + 7, -11702, false);
+        g.text(this.font, this.villages.size() + (this.villages.size() == 1 ? " village" : " villages"), this.leftPos + 10, this.topPos + 18, -8750446, false);
         this.renderDropdownButton(g, mouseX, mouseY);
     }
 
@@ -321,18 +321,18 @@ extends Screen {
         return this.topPos + 8;
     }
 
-    private void renderDropdownButton(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderDropdownButton(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int y;
         int x;
         boolean hover = VillageScreen.inside(mouseX, mouseY, x = this.DROP_X(), y = this.DROP_Y(), 118, 14);
         this.outlined(g, x, y, 118, 14, hover || this.dropdownOpen ? -13421745 : -15395553, -12961195);
         OpenVillageScreenMessage.VillageInfo sel = this.selected();
         String label = sel == null ? "\u2014" : (sel.capital ? "\u2605 " : "") + sel.name;
-        g.drawString(this.font, this.trim(label, 100), x + 4, y + 3, hover ? -1 : -5197632, false);
-        g.drawString(this.font, this.dropdownOpen ? "\u25b2" : "\u25bc", x + 118 - 11, y + 3, -11702, false);
+        g.text(this.font, this.trim(label, 100), x + 4, y + 3, hover ? -1 : -5197632, false);
+        g.text(this.font, this.dropdownOpen ? "\u25b2" : "\u25bc", x + 118 - 11, y + 3, -11702, false);
     }
 
-    private void renderDropdownList(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderDropdownList(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = this.DROP_X();
         int y = this.DROP_Y() + 14;
         int h = this.villages.size() * 12 + 2;
@@ -347,13 +347,13 @@ extends Screen {
             }
             boolean isSel = v.id.equals(this.selectedId);
             String label = (v.capital ? "\u2605 " : "  ") + v.name;
-            g.drawString(this.font, this.trim(label, 84), x + 4, iy + 2, isSel ? -11702 : (hover ? -1 : -5197632), false);
+            g.text(this.font, this.trim(label, 84), x + 4, iy + 2, isSel ? -11702 : (hover ? -1 : -5197632), false);
             String pop = v.population() + "/" + v.capacity;
-            g.drawString(this.font, pop, x + 118 - 4 - this.font.width(pop), iy + 2, -8750446, false);
+            g.text(this.font, pop, x + 118 - 4 - this.font.width(pop), iy + 2, -8750446, false);
         }
     }
 
-    private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         List<Tab> tabs = this.visibleTabs();
         for (int i = 0; i < tabs.size(); ++i) {
             boolean locked;
@@ -368,13 +368,13 @@ extends Screen {
             }
             boolean bl = locked = tab.memberOnly() && !this.member;
             int color = locked ? -8750446 : (active ? -1 : -5197632);
-            g.drawString(this.font, tab.title, x + 8, y + 5, color, false);
+            g.text(this.font, tab.title, x + 8, y + 5, color, false);
             if (!locked) continue;
             this.padlock(g, x + 78 - 11, y + 5);
         }
     }
 
-    private void padlock(GuiGraphics g, int x, int y) {
+    private void padlock(GuiGraphicsExtractor g, int x, int y) {
         g.fill(x + 1, y, x + 5, y + 1, -8750446);
         g.fill(x, y + 1, x + 1, y + 3, -8750446);
         g.fill(x + 5, y + 1, x + 6, y + 3, -8750446);
@@ -397,7 +397,7 @@ extends Screen {
         return 204;
     }
 
-    private void renderOverview(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+    private void renderOverview(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
         int pop = 0;
         int beds = 0;
         int rec = 0;
@@ -426,9 +426,9 @@ extends Screen {
         y = this.labelled(g, "Tax / collection", "+" + tax, x, y, -10497686);
         y += 3;
         y = this.section(g, "Villages", x, y);
-        g.drawString(this.font, "pop", x + 104, y, -8750446, false);
-        g.drawString(this.font, "rec", x + 138, y, -8750446, false);
-        g.drawString(this.font, "tax", x + 168, y, -8750446, false);
+        g.text(this.font, "pop", x + 104, y, -8750446, false);
+        g.text(this.font, "rec", x + 138, y, -8750446, false);
+        g.text(this.font, "tax", x + 168, y, -8750446, false);
         y += 10;
         this.villageRows.clear();
         for (OpenVillageScreenMessage.VillageInfo v : this.villages) {
@@ -442,21 +442,21 @@ extends Screen {
                 g.fill(x - 2, y - 2, x + this.contentW(), y + 9, -14277056);
             }
             if (v.playerFaction) {
-                g.drawString(this.font, this.trim("\u265f " + v.name + " (player)", 100), x, y, isSel ? -11702 : -9459457, false);
-                g.drawString(this.font, "\u2014", x + 104, y, -8750446, false);
-                g.drawString(this.font, String.valueOf(v.recruits), x + 138, y, -5197632, false);
-                g.drawString(this.font, "\u2014", x + 168, y, -8750446, false);
+                g.text(this.font, this.trim("\u265f " + v.name + " (player)", 100), x, y, isSel ? -11702 : -9459457, false);
+                g.text(this.font, "\u2014", x + 104, y, -8750446, false);
+                g.text(this.font, String.valueOf(v.recruits), x + 138, y, -5197632, false);
+                g.text(this.font, "\u2014", x + 168, y, -8750446, false);
             } else {
-                g.drawString(this.font, this.trim((v.capital ? "\u2605 " : "  ") + v.name, 100), x, y, isSel ? -11702 : -1, false);
-                g.drawString(this.font, v.population() + "/" + v.capacity, x + 104, y, -5197632, false);
-                g.drawString(this.font, String.valueOf(v.recruits), x + 138, y, -5197632, false);
-                g.drawString(this.font, "+" + v.taxTotal(), x + 168, y, -5197632, false);
+                g.text(this.font, this.trim((v.capital ? "\u2605 " : "  ") + v.name, 100), x, y, isSel ? -11702 : -1, false);
+                g.text(this.font, v.population() + "/" + v.capacity, x + 104, y, -5197632, false);
+                g.text(this.font, String.valueOf(v.recruits), x + 138, y, -5197632, false);
+                g.text(this.font, "+" + v.taxTotal(), x + 168, y, -5197632, false);
             }
             y += 11;
         }
     }
 
-    private void renderResources(GuiGraphics g, int x, int yTop) {
+    private void renderResources(GuiGraphicsExtractor g, int x, int yTop) {
         ItemStack icon;
         int y;
         OpenVillageScreenMessage.VillageInfo v = this.selected();
@@ -484,7 +484,7 @@ extends Screen {
             foodWorkers.add(w);
         }
         if (foodWorkers.isEmpty()) {
-            g.drawString(this.font, "No food worker yet", x, y, -8750446, false);
+            g.text(this.font, "No food worker yet", x, y, -8750446, false);
             y += 12;
         } else {
             for (OpenVillageScreenMessage.WorkerInfo w : foodWorkers) {
@@ -508,7 +508,7 @@ extends Screen {
         this.scrollbar(g, x + this.contentW() - 2, viewTop, viewBottom - viewTop, this.scrollResources, this.maxScrollResources);
     }
 
-    private void renderTaxes(GuiGraphics g, int x, int y) {
+    private void renderTaxes(GuiGraphicsExtractor g, int x, int y) {
         OpenVillageScreenMessage.VillageInfo v = this.selected();
         if (v == null) {
             return;
@@ -516,74 +516,74 @@ extends Screen {
         int[] counts = v.villagersByTier();
         y = this.section(g, "Income by villager", x, y);
         String earns = "earns";
-        g.drawString(this.font, "count", x + this.contentW() - 74, y, -8750446, false);
-        g.drawString(this.font, earns, x + this.contentW() - this.font.width(earns), y, -8750446, false);
+        g.text(this.font, "count", x + this.contentW() - 74, y, -8750446, false);
+        g.text(this.font, earns, x + this.contentW() - this.font.width(earns), y, -8750446, false);
         y += 10;
         for (int tier = 0; tier <= 5; ++tier) {
             int count = counts[tier];
             int earned = count * v.taxRates[tier];
             int color = count > 0 ? -1 : -8750446;
             String label = TIER_LABELS[tier] + (String)(tier == 0 ? "" : " (T" + tier + ")");
-            g.drawString(this.font, label, x, y, color, false);
+            g.text(this.font, label, x, y, color, false);
             String each = "\u00d7" + v.taxRates[tier];
-            g.drawString(this.font, String.valueOf(count), x + this.contentW() - 74, y, -5197632, false);
-            g.drawString(this.font, each, x + this.contentW() - 40, y, -8750446, false);
+            g.text(this.font, String.valueOf(count), x + this.contentW() - 74, y, -5197632, false);
+            g.text(this.font, each, x + this.contentW() - 40, y, -8750446, false);
             String total = "+" + earned;
-            g.drawString(this.font, total, x + this.contentW() - this.font.width(total), y, earned > 0 ? -10497686 : -8750446, false);
+            g.text(this.font, total, x + this.contentW() - this.font.width(total), y, earned > 0 ? -10497686 : -8750446, false);
             y += 11;
         }
         g.fill(x, y += 3, x + this.contentW(), y + 1, -12961195);
         y += 5;
         y = this.labelled(g, "Next collection", "+" + v.taxTotal() + " " + VillageScreen.stackOf(this.currencyId).getHoverName().getString(), x, y, -11702);
         String eta = VillageScreen.time(v.taxEtaSeconds);
-        g.drawString(this.font, "Collected in", x, y += 4, -5197632, false);
-        g.drawString(this.font, eta, x + this.contentW() - this.font.width(eta), y, -11702, false);
+        g.text(this.font, "Collected in", x, y += 4, -5197632, false);
+        g.text(this.font, eta, x + this.contentW() - this.font.width(eta), y, -11702, false);
         float frac = v.taxInterval <= 0 ? 0.0f : (float)v.taxProgress / (float)v.taxInterval;
         this.bar(g, x, y += 10, this.contentW(), 6, frac, -10497686);
     }
 
-    private void renderConstruction(GuiGraphics g, int x, int y) {
+    private void renderConstruction(GuiGraphicsExtractor g, int x, int y) {
         OpenVillageScreenMessage.VillageInfo v = this.selected();
         if (v == null) {
             return;
         }
         y = this.section(g, "Under construction", x, y);
         if (v.buildType.isEmpty()) {
-            g.drawString(this.font, "Nothing queued", x, y, -8750446, false);
-            g.drawString(this.font, "A house is queued when every bed", x, y += 10, -8750446, false);
-            g.drawString(this.font, "is taken.", x, y += 9, -8750446, false);
+            g.text(this.font, "Nothing queued", x, y, -8750446, false);
+            g.text(this.font, "A house is queued when every bed", x, y += 10, -8750446, false);
+            g.text(this.font, "is taken.", x, y += 9, -8750446, false);
             y += 12;
         } else {
             float frac;
-            g.renderItem(VillageScreen.structureIcon(v.buildType), x, y - 4);
-            g.drawString(this.font, VillageScreen.prettyName(v.buildType), x + 20, y, -1, false);
+            g.item(VillageScreen.structureIcon(v.buildType), x, y - 4);
+            g.text(this.font, VillageScreen.prettyName(v.buildType), x + 20, y, -1, false);
             float f = frac = v.buildThreshold <= 0 ? 0.0f : (float)v.buildProgress / (float)v.buildThreshold;
             String status = v.buildNoSpace ? "no space" : (v.buildBlocked ? "not enough resources" : (frac >= 1.0f ? "ready" : (v.buildEtaSeconds < 0 ? "stalled" : VillageScreen.time(v.buildEtaSeconds))));
             int statusColour = v.buildBlocked || v.buildNoSpace ? -2070961 : -11702;
-            g.drawString(this.font, status, x + this.contentW() - this.font.width(status), y, statusColour, false);
+            g.text(this.font, status, x + this.contentW() - this.font.width(status), y, statusColour, false);
             this.bar(g, x, y += 14, this.contentW(), 6, frac, v.buildBlocked ? -8750446 : -9459457);
-            g.drawString(this.font, Math.round(frac * 100.0f) + "% built", x, y += 9, -5197632, false);
+            g.text(this.font, Math.round(frac * 100.0f) + "% built", x, y += 9, -5197632, false);
             int total = v.buildCost + v.buildChunkCost;
             String cost = "costs " + total + "e";
-            g.drawString(this.font, cost, x + this.contentW() - this.font.width(cost), y, -8750446, false);
+            g.text(this.font, cost, x + this.contentW() - this.font.width(cost), y, -8750446, false);
             y += 12;
             if (v.buildChunkCost > 0) {
-                g.drawString(this.font, "+" + v.buildChunkCost + "e to claim land", x, y, -8750446, false);
+                g.text(this.font, "+" + v.buildChunkCost + "e to claim land", x, y, -8750446, false);
                 y += 12;
             }
             if (v.buildNoSpace) {
-                g.drawString(this.font, "Built, but there is nowhere to put it \u2014", x, y, -2070961, false);
-                g.drawString(this.font, "no flat, dry, unclaimed ground in reach.", x, y += 11, -2070961, false);
+                g.text(this.font, "Built, but there is nowhere to put it \u2014", x, y, -2070961, false);
+                g.text(this.font, "no flat, dry, unclaimed ground in reach.", x, y += 11, -2070961, false);
                 y += 12;
             } else if (v.buildBlocked) {
-                g.drawString(this.font, "Short " + v.buildShortfall + "e \u2014 work starts once it is saved", x, y, -2070961, false);
-                g.drawString(this.font, "Treasury " + v.emeralds + "e", x, y += 11, -8750446, false);
+                g.text(this.font, "Short " + v.buildShortfall + "e \u2014 work starts once it is saved", x, y, -2070961, false);
+                g.text(this.font, "Treasury " + v.emeralds + "e", x, y += 11, -8750446, false);
                 y += 12;
             }
             y += 2;
         }
         if (v.houseLimit >= 0) {
-            g.drawString(this.font, "This site is full: no room past " + v.houseLimit + " house" + (v.houseLimit == 1 ? "" : "s") + ".", x, y += 2, -11702, false);
+            g.text(this.font, "This site is full: no room past " + v.houseLimit + " house" + (v.houseLimit == 1 ? "" : "s") + ".", x, y += 2, -11702, false);
             y += 12;
         }
         y += 2;
@@ -591,15 +591,15 @@ extends Screen {
         for (String type : VillageScreen.distinct(v.builtTypes)) {
             if (y > this.topPos + 222 - 14) break;
             int n = VillageScreen.count(v.builtTypes, type);
-            g.renderItem(VillageScreen.structureIcon(type), x, y - 4);
-            g.drawString(this.font, VillageScreen.prettyName(type), x + 20, y, -5197632, false);
+            g.item(VillageScreen.structureIcon(type), x, y - 4);
+            g.text(this.font, VillageScreen.prettyName(type), x + 20, y, -5197632, false);
             String c = "x" + n;
-            g.drawString(this.font, c, x + this.contentW() - this.font.width(c), y, -1, false);
+            g.text(this.font, c, x + this.contentW() - this.font.width(c), y, -1, false);
             y += 16;
         }
     }
 
-    private void renderPopulation(GuiGraphics g, int x, int yTop) {
+    private void renderPopulation(GuiGraphicsExtractor g, int x, int yTop) {
         int y;
         OpenVillageScreenMessage.VillageInfo v = this.selected();
         if (v == null) {
@@ -630,9 +630,9 @@ extends Screen {
                 if (w.level != level) continue;
                 ++n;
             }
-            g.drawString(this.font, VillageScreen.rankName(level), x + 4, y, n > 0 ? -1 : -8750446, false);
+            g.text(this.font, VillageScreen.rankName(level), x + 4, y, n > 0 ? -1 : -8750446, false);
             String c = String.valueOf(n);
-            g.drawString(this.font, c, x + cw - this.font.width(c), y, n > 0 ? -11702 : -8750446, false);
+            g.text(this.font, c, x + cw - this.font.width(c), y, n > 0 ? -11702 : -8750446, false);
             y += 11;
         }
         g.disableScissor();
@@ -641,7 +641,7 @@ extends Screen {
         this.scrollbar(g, x + this.contentW() - 2, viewTop, viewBottom - viewTop, this.scrollPopulation, this.maxScrollPopulation);
     }
 
-    private void renderEmployment(GuiGraphics g, int x, int y) {
+    private void renderEmployment(GuiGraphicsExtractor g, int x, int y) {
         OpenVillageScreenMessage.VillageInfo v = this.selected();
         if (v == null) {
             return;
@@ -654,9 +654,9 @@ extends Screen {
         y += 2;
         y = this.section(g, "Employed villagers", x, y);
         if (v.workers.isEmpty()) {
-            g.drawString(this.font, "Nobody is employed here yet.", x, y, -8750446, false);
-            g.drawString(this.font, "A farm or butcher hires one", x, y += 10, -8750446, false);
-            g.drawString(this.font, "jobless villager when it is built.", x, y += 9, -8750446, false);
+            g.text(this.font, "Nobody is employed here yet.", x, y, -8750446, false);
+            g.text(this.font, "A farm or butcher hires one", x, y += 10, -8750446, false);
+            g.text(this.font, "jobless villager when it is built.", x, y += 9, -8750446, false);
             this.maxScrollEmployment = 0;
             return;
         }
@@ -674,11 +674,11 @@ extends Screen {
         this.scrollbar(g, x + this.contentW() - 2, viewTop, viewBottom - viewTop, this.scrollEmployment, this.maxScrollEmployment);
     }
 
-    private int forgeBar(GuiGraphics g, OpenVillageScreenMessage.SmithInfo s, int x, int y) {
+    private int forgeBar(GuiGraphicsExtractor g, OpenVillageScreenMessage.SmithInfo s, int x, int y) {
         int w = this.contentW();
         Object status = s.active ? "Forging " + PIECE_NAMES[Mth.clamp((int)s.piece, (int)0, (int)(PIECE_NAMES.length - 1))] : (s.allArmoured ? "Nothing to forge" : "Needs " + s.leatherPerSet + " leather");
-        g.drawString(this.font, "Armour smith", x, y, -8750446, false);
-        g.drawString(this.font, (String)status, x + w - this.font.width((String)status), y, s.active ? -11702 : -8750446, false);
+        g.text(this.font, "Armour smith", x, y, -8750446, false);
+        g.text(this.font, (String)status, x + w - this.font.width((String)status), y, s.active ? -11702 : -8750446, false);
         float frac = s.total <= 0 ? 0.0f : Mth.clamp((float)((float)s.ticks / (float)s.total), (float)0.0f, (float)1.0f);
         this.bar(g, x, y += 10, w, 6, s.active ? frac : 0.0f, -11702);
         for (int i = 1; i < 4; ++i) {
@@ -689,25 +689,25 @@ extends Screen {
         if (s.active) {
             int left = Math.max(0, s.total - s.ticks);
             String remaining = VillageScreen.time(left / 20);
-            g.drawString(this.font, "Set finishes in", x, y, -5197632, false);
-            g.drawString(this.font, remaining, x + w - this.font.width(remaining), y, -11702, false);
+            g.text(this.font, "Set finishes in", x, y, -5197632, false);
+            g.text(this.font, remaining, x + w - this.font.width(remaining), y, -11702, false);
         } else {
             String have = s.leather + " leather in store";
-            g.drawString(this.font, have, x, y, -5197632, false);
+            g.text(this.font, have, x, y, -5197632, false);
         }
         return y + 12;
     }
 
-    private void renderWorkerCard(GuiGraphics g, OpenVillageScreenMessage.WorkerInfo w, int x, int y) {
+    private void renderWorkerCard(GuiGraphicsExtractor g, OpenVillageScreenMessage.WorkerInfo w, int x, int y) {
         int w0 = this.contentW();
         g.fill(x - 2, y, x + w0, y + 47 - 3, -15395553);
         g.fill(x - 2, y, x, y + 47 - 3, -11702);
         ItemStack produce = VillageScreen.stackOf(w.itemId);
-        g.drawString(this.font, VillageScreen.rankName(w.level) + " " + VillageScreen.jobTitle(w.job), x + 4, y += 3, -11702, false);
-        g.renderItem(produce, x + w0 - 20, y - 4);
+        g.text(this.font, VillageScreen.rankName(w.level) + " " + VillageScreen.jobTitle(w.job), x + 4, y += 3, -11702, false);
+        g.item(produce, x + w0 - 20, y - 4);
         if (w.count > 0) {
             String amount = "+" + w.count;
-            g.drawString(this.font, amount, x + w0 - 22 - this.font.width(amount), y, -1, false);
+            g.text(this.font, amount, x + w0 - 22 - this.font.width(amount), y, -1, false);
         }
         y += 12;
         String makes = switch (w.job) {
@@ -716,22 +716,22 @@ extends Screen {
             case "mine" -> "Brings up ore for the smiths";
             default -> "Makes " + produce.getHoverName().getString();
         };
-        g.drawString(this.font, this.trim(makes, w0 - 30), x + 4, y, -5197632, false);
+        g.text(this.font, this.trim(makes, w0 - 30), x + 4, y, -5197632, false);
         y += 11;
         if (w.xpForNext < 0) {
             this.bar(g, x + 4, y, w0 - 8, 4, 1.0f, -11702);
-            g.drawString(this.font, "Fully trained \u00b7 " + w.xp + " xp", x + 4, y += 6, -11702, false);
+            g.text(this.font, "Fully trained \u00b7 " + w.xp + " xp", x + 4, y += 6, -11702, false);
         } else {
             int span = Math.max(1, w.xpForNext - w.xpFloor);
             float frac = Mth.clamp((float)((float)(w.xp - w.xpFloor) / (float)span), (float)0.0f, (float)1.0f);
             this.bar(g, x + 4, y, w0 - 8, 4, frac, -10497686);
             String xp = w.xp + " / " + w.xpForNext + " xp";
-            g.drawString(this.font, "To " + VillageScreen.rankName(w.level + 1), x + 4, y += 6, -5197632, false);
-            g.drawString(this.font, xp, x + w0 - 4 - this.font.width(xp), y, -5197632, false);
+            g.text(this.font, "To " + VillageScreen.rankName(w.level + 1), x + 4, y += 6, -5197632, false);
+            g.text(this.font, xp, x + w0 - 4 - this.font.width(xp), y, -5197632, false);
         }
     }
 
-    private void renderRoster(GuiGraphics g, int x, int y) {
+    private void renderRoster(GuiGraphicsExtractor g, int x, int y) {
         OpenVillageScreenMessage.VillageInfo v = this.selected();
         if (v == null) {
             return;
@@ -739,12 +739,12 @@ extends Screen {
         y = this.labelled(g, "Army", v.roster.size() + (v.roster.size() == 1 ? " recruit" : " recruits"), x, y, -1);
         y += 2;
         y = this.section(g, "Roster", x, y);
-        g.drawString(this.font, "kit", this.gearX(), y, -8750446, false);
+        g.text(this.font, "kit", this.gearX(), y, -8750446, false);
         String lv = "lvl";
-        g.drawString(this.font, lv, x + this.contentW() - 4 - this.font.width(lv), y, -8750446, false);
+        g.text(this.font, lv, x + this.contentW() - 4 - this.font.width(lv), y, -8750446, false);
         y += 10;
         if (v.roster.isEmpty()) {
-            g.drawString(this.font, "No recruits. The village is undefended.", x, y, -8750446, false);
+            g.text(this.font, "No recruits. The village is undefended.", x, y, -8750446, false);
             this.maxScrollRoster = 0;
             return;
         }
@@ -762,7 +762,7 @@ extends Screen {
         this.scrollbar(g, x + this.contentW() - 2, viewTop, viewBottom - viewTop, this.scrollRoster, this.maxScrollRoster);
     }
 
-    private void renderRosterRow(GuiGraphics g, OpenVillageScreenMessage.RecruitInfo r, int x, int y) {
+    private void renderRosterRow(GuiGraphicsExtractor g, OpenVillageScreenMessage.RecruitInfo r, int x, int y) {
         String title;
         int indent;
         boolean head;
@@ -774,13 +774,13 @@ extends Screen {
         String mark = r.role == 1 ? "\u2605 " : (r.role == 2 ? "\u2726 " : "");
         String string = title = r.title.isEmpty() ? VillageScreen.recruitName(r.typeId) : r.title;
         int colour = r.role == 1 ? -11702 : (r.role == 2 ? -9459457 : -1);
-        g.drawString(this.font, this.trim(mark + title, this.gearX() - x - indent - 4), x + indent, y + 5, colour, false);
+        g.text(this.font, this.trim(mark + title, this.gearX() - x - indent - 4), x + indent, y + 5, colour, false);
         this.gearIcons(g, this.gearX(), y, r.armourIds, r.weaponId);
         String lv = String.valueOf(r.level);
-        g.drawString(this.font, lv, x + this.contentW() - 4 - this.font.width(lv), y + 5, -5197632, false);
+        g.text(this.font, lv, x + this.contentW() - 4 - this.font.width(lv), y + 5, -5197632, false);
     }
 
-    private void gearIcons(GuiGraphics g, int x, int y, String[] armourIds, String weaponId) {
+    private void gearIcons(GuiGraphicsExtractor g, int x, int y, String[] armourIds, String weaponId) {
         for (int i = 0; i < armourIds.length; ++i) {
             this.gearIcon(g, VillageScreen.itemOf(armourIds[i]), x + i * 16, y);
         }
@@ -792,19 +792,19 @@ extends Screen {
         return id.isEmpty() ? null : (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(id));
     }
 
-    private void gearIcon(GuiGraphics g, @Nullable Item item, int x, int y) {
+    private void gearIcon(GuiGraphicsExtractor g, @Nullable Item item, int x, int y) {
         if (item == null) {
             g.fill(x + 4, y + 4, x + 12, y + 12, -14013888);
             return;
         }
-        g.renderItem(new ItemStack((ItemLike)item), x, y);
+        g.item(new ItemStack((ItemLike)item), x, y);
     }
 
     private int gearX() {
         return this.contentX() + this.contentW() - 16 - 80;
     }
 
-    private void scrollbar(GuiGraphics g, int x, int y, int viewH, int scroll, int maxScroll) {
+    private void scrollbar(GuiGraphicsExtractor g, int x, int y, int viewH, int scroll, int maxScroll) {
         if (maxScroll <= 0) {
             return;
         }
@@ -814,20 +814,20 @@ extends Screen {
         g.fill(x, thumbY, x + 2, thumbY + thumbH, -12961195);
     }
 
-    private int harvestBar(GuiGraphics g, OpenVillageScreenMessage.VillageInfo v, int x, int y) {
+    private int harvestBar(GuiGraphicsExtractor g, OpenVillageScreenMessage.VillageInfo v, int x, int y) {
         return this.harvestBar(g, v, x, y, this.contentW());
     }
 
-    private int harvestBar(GuiGraphics g, OpenVillageScreenMessage.VillageInfo v, int x, int y, int w) {
+    private int harvestBar(GuiGraphicsExtractor g, OpenVillageScreenMessage.VillageInfo v, int x, int y, int w) {
         String eta = v.workers.isEmpty() ? "\u2014" : VillageScreen.time(v.harvestEtaSeconds);
-        g.drawString(this.font, "Next harvest", x, y, -5197632, false);
-        g.drawString(this.font, eta, x + w - this.font.width(eta), y, -11702, false);
+        g.text(this.font, "Next harvest", x, y, -5197632, false);
+        g.text(this.font, eta, x + w - this.font.width(eta), y, -11702, false);
         float frac = v.harvestInterval <= 0 ? 0.0f : (float)v.harvestProgress / (float)v.harvestInterval;
         this.bar(g, x, y += 10, w, 5, frac, -9459457);
         return y + 10;
     }
 
-    private void renderDiplomacy(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+    private void renderDiplomacy(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
         boolean rowHover;
         boolean visible;
         int i;
@@ -845,17 +845,17 @@ extends Screen {
         int fill = !canWar ? -12965334 : (hover || this.warDropdownOpen ? -4968402 : -7592669);
         this.outlined(g, x, y, this.contentW(), 16, fill, -12961195);
         String label = "Request War";
-        g.drawString(this.font, label, x + this.contentW() / 2 - this.font.width(label) / 2, y + 4, canWar ? -1 : -8750446, false);
+        g.text(this.font, label, x + this.contentW() / 2 - this.font.width(label) / 2, y + 4, canWar ? -1 : -8750446, false);
         y += 20;
         if (onCooldown) {
-            g.drawString(this.font, "War timer", x, y, -5197632, false);
+            g.text(this.font, "War timer", x, y, -5197632, false);
             String t = VillageScreen.time(this.warCooldownSeconds);
-            g.drawString(this.font, t, x + this.contentW() - this.font.width(t), y, -11702, false);
+            g.text(this.font, t, x + this.contentW() - this.font.width(t), y, -11702, false);
             float frac = this.warCooldownTotal <= 0 ? 0.0f : (float)(this.warCooldownTotal - this.warCooldownSeconds) / (float)this.warCooldownTotal;
             this.bar(g, x, y += 11, this.contentW(), 5, frac, -11702);
             y += 11;
         } else if (this.warTargets.isEmpty()) {
-            g.drawString(this.font, "No villages nearby to attack.", x, y, -8750446, false);
+            g.text(this.font, "No villages nearby to attack.", x, y, -8750446, false);
             y += 12;
         }
         int viewTop = y;
@@ -869,7 +869,7 @@ extends Screen {
         ry = this.scrolledSection(g, "Relations", x, ry, viewTop, viewBottom);
         if (this.relations.isEmpty()) {
             if (ry + 10 > viewTop && ry < viewBottom) {
-                g.drawString(this.font, "No other factions known.", x, ry, -8750446, false);
+                g.text(this.font, "No other factions known.", x, ry, -8750446, false);
             }
             ry += 12;
         } else {
@@ -881,12 +881,12 @@ extends Screen {
                     if (rowHover) {
                         g.fill(x - 2, ry - 1, x + this.contentW() - 2, ry + relRowH - 2, -14671814);
                     }
-                    g.renderItem(this.bannerOf(r), x, ry);
-                    g.drawString(this.font, this.trim(r.name, this.contentW() - 22 - 40), x + 21, ry, -1, false);
+                    g.item(this.bannerOf(r), x, ry);
+                    g.text(this.font, this.trim(r.name, this.contentW() - 22 - 40), x + 21, ry, -1, false);
                     String state = VillageScreen.statusName(r.status);
-                    g.drawString(this.font, state, x + this.contentW() - 4 - this.font.width(state), ry, VillageScreen.statusColour(r.status), false);
+                    g.text(this.font, state, x + this.contentW() - 4 - this.font.width(state), ry, VillageScreen.statusColour(r.status), false);
                     String pair = VillageScreen.signed(r.score) + " / " + VillageScreen.signed(r.theirScore);
-                    g.drawString(this.font, pair, x + 21, ry + 9, VillageScreen.scoreColour(r.score + r.theirScore), false);
+                    g.text(this.font, pair, x + 21, ry + 9, VillageScreen.scoreColour(r.score + r.theirScore), false);
                     this.relationRowHits.add(new int[]{x - 2, ry, this.contentW() + 2, relRowH, i});
                 }
                 ry += relRowH;
@@ -895,7 +895,7 @@ extends Screen {
         ry = this.scrolledSection(g, "Battle history", x, ry + 2, viewTop, viewBottom);
         if (this.battleLog.isEmpty()) {
             if (ry + 10 > viewTop && ry < viewBottom) {
-                g.drawString(this.font, "No battles fought yet.", x, ry, -8750446, false);
+                g.text(this.font, "No battles fought yet.", x, ry, -8750446, false);
             }
         } else {
             for (i = 0; i < this.battleLog.size(); ++i) {
@@ -906,10 +906,10 @@ extends Screen {
                     if (rowHover) {
                         g.fill(x - 2, ry - 1, x + this.contentW() - 2, ry + rowH - 1, -14671814);
                     }
-                    g.drawString(this.font, b.attacked ? "Attack" : "Defense", x, ry, b.attacked ? -11702 : -9459457, false);
-                    g.drawString(this.font, this.trim("vs " + b.opponent, this.contentW() - 42 - 34), x + 42, ry, -5197632, false);
+                    g.text(this.font, b.attacked ? "Attack" : "Defense", x, ry, b.attacked ? -11702 : -9459457, false);
+                    g.text(this.font, this.trim("vs " + b.opponent, this.contentW() - 42 - 34), x + 42, ry, -5197632, false);
                     String out = b.won ? "Won" : "Lost";
-                    g.drawString(this.font, out, x + this.contentW() - 4 - this.font.width(out), ry, b.won ? -10497686 : -2075307, false);
+                    g.text(this.font, out, x + this.contentW() - 4 - this.font.width(out), ry, b.won ? -10497686 : -2075307, false);
                     this.battleRowHits.add(new int[]{x - 2, ry, this.contentW() + 2, rowH, i});
                 }
                 ry += rowH;
@@ -921,9 +921,9 @@ extends Screen {
         this.scrollbar(g, x + this.contentW() - 2, viewTop, viewBottom - viewTop, this.scrollDiplo, this.maxScrollDiplo);
     }
 
-    private int scrolledSection(GuiGraphics g, String title, int x, int y, int viewTop, int viewBottom) {
+    private int scrolledSection(GuiGraphicsExtractor g, String title, int x, int y, int viewTop, int viewBottom) {
         if (y + 10 > viewTop && y < viewBottom) {
-            g.drawString(this.font, title, x, y, -11702, false);
+            g.text(this.font, title, x, y, -11702, false);
             g.fill(x, y + 9, x + this.contentW() - 4, y + 10, -12961195);
         }
         return y + 14;
@@ -941,7 +941,7 @@ extends Screen {
         return this.bannerCache.computeIfAbsent(r.name, k -> r.banner == null ? new ItemStack((ItemLike)Items.WHITE_BANNER) : ItemStack.of((CompoundTag)r.banner));
     }
 
-    private void renderRelationReport(GuiGraphics g) {
+    private void renderRelationReport(GuiGraphicsExtractor g) {
         OpenVillageScreenMessage.RelationInfo r = this.relationReport;
         if (r == null) {
             this.relationReportOpen = false;
@@ -956,32 +956,32 @@ extends Screen {
         int cx = x + 10;
         int right = x + w - 10;
         int cy = y + 8;
-        g.renderItem(this.bannerOf(r), cx, cy - 2);
-        g.drawString(this.font, this.trim(r.name, w - 70), cx + 21, cy - 1, -1, false);
+        g.item(this.bannerOf(r), cx, cy - 2);
+        g.text(this.font, this.trim(r.name, w - 70), cx + 21, cy - 1, -1, false);
         String state = VillageScreen.statusName(r.status);
-        g.drawString(this.font, state, right - this.font.width(state), cy - 1, VillageScreen.statusColour(r.status), false);
-        g.drawString(this.font, r.status == 1 ? "bound to each other's wars" : (r.status == 2 ? "may attack one another" : "no obligations either way"), cx + 21, cy + 9, -8750446, false);
+        g.text(this.font, state, right - this.font.width(state), cy - 1, VillageScreen.statusColour(r.status), false);
+        g.text(this.font, r.status == 1 ? "bound to each other's wars" : (r.status == 2 ? "may attack one another" : "no obligations either way"), cx + 21, cy + 9, -8750446, false);
         cy += 24;
         if (r.modifiers.isEmpty()) {
-            g.drawString(this.font, "Nothing between you either way.", cx, cy, -8750446, false);
+            g.text(this.font, "Nothing between you either way.", cx, cy, -8750446, false);
             cy += 11;
         } else {
             for (OpenVillageScreenMessage.ModifierInfo m : r.modifiers) {
                 if (cy + 9 > y + h - 40) break;
-                g.drawString(this.font, this.trim(m.label, w - 50), cx, cy, -5197632, false);
+                g.text(this.font, this.trim(m.label, w - 50), cx, cy, -5197632, false);
                 String v = VillageScreen.signed(m.value);
-                g.drawString(this.font, v, right - this.font.width(v), cy, VillageScreen.scoreColour(m.value), false);
+                g.text(this.font, v, right - this.font.width(v), cy, VillageScreen.scoreColour(m.value), false);
                 cy += 11;
             }
         }
         g.fill(cx, cy, right, cy + 1, -12961195);
-        g.drawString(this.font, "Your opinion of them", cx, cy += 4, -1, false);
+        g.text(this.font, "Your opinion of them", cx, cy += 4, -1, false);
         String mine = VillageScreen.signed(r.score);
-        g.drawString(this.font, mine, right - this.font.width(mine), cy, VillageScreen.scoreColour(r.score), false);
-        g.drawString(this.font, "Their opinion of you", cx, cy += 11, -5197632, false);
+        g.text(this.font, mine, right - this.font.width(mine), cy, VillageScreen.scoreColour(r.score), false);
+        g.text(this.font, "Their opinion of you", cx, cy += 11, -5197632, false);
         String theirs = VillageScreen.signed(r.theirScore);
-        g.drawString(this.font, theirs, right - this.font.width(theirs), cy, VillageScreen.scoreColour(r.theirScore), false);
-        g.drawString(this.font, this.needed(r), cx, cy += 13, -8750446, false);
+        g.text(this.font, theirs, right - this.font.width(theirs), cy, VillageScreen.scoreColour(r.theirScore), false);
+        g.text(this.font, this.needed(r), cx, cy += 13, -8750446, false);
     }
 
     private String needed(OpenVillageScreenMessage.RelationInfo r) {
@@ -1006,7 +1006,7 @@ extends Screen {
         return v > 0 ? -10497686 : (v < 0 ? -2075307 : -8750446);
     }
 
-    private void renderBattleReport(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderBattleReport(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         OpenVillageScreenMessage.BattleInfo b = this.battleReport;
         if (b == null) {
             this.battleReportOpen = false;
@@ -1022,84 +1022,84 @@ extends Screen {
         g.fill(x, y, x + w, y + h, -15000786);
         g.fill(x, y, x + w, y + 1, -12961195);
         String title = "Battle Report";
-        g.drawString(this.font, title, x + w / 2 - this.font.width(title) / 2, y + 7, -11702, false);
+        g.text(this.font, title, x + w / 2 - this.font.width(title) / 2, y + 7, -11702, false);
         boolean attackerWon = b.attacked == b.won;
         String winner = attackerWon ? b.attackerFaction : b.defenderFaction;
         String sub = this.trim(winner + " won", w - 16);
-        g.drawString(this.font, sub, x + w / 2 - this.font.width(sub) / 2, y + 19, attackerWon ? -11702 : -9459457, false);
+        g.text(this.font, sub, x + w / 2 - this.font.width(sub) / 2, y + 19, attackerWon ? -11702 : -9459457, false);
         int cx = x + 8;
         int cy = y + 34;
-        g.drawString(this.font, this.trim("Attackers: " + b.attackerFaction, w - 16), cx, cy, -11702, false);
+        g.text(this.font, this.trim("Attackers: " + b.attackerFaction, w - 16), cx, cy, -11702, false);
         cy += 11;
         for (OpenVillageScreenMessage.BattleInfo.Side s : b.attackerVillages) {
-            g.drawString(this.font, this.trim("  " + s.name + " (" + s.committed + ")", w - 16), cx, cy, -5197632, false);
+            g.text(this.font, this.trim("  " + s.name + " (" + s.committed + ")", w - 16), cx, cy, -5197632, false);
             cy += 11;
         }
-        g.drawString(this.font, this.trim("Defenders: " + b.defenderFaction, w - 16), cx, cy, -9459457, false);
+        g.text(this.font, this.trim("Defenders: " + b.defenderFaction, w - 16), cx, cy, -9459457, false);
         cy += 11;
         for (OpenVillageScreenMessage.BattleInfo.Side s : b.defenderVillages) {
-            g.drawString(this.font, this.trim("  " + s.name + " (" + s.committed + ")", w - 16), cx, cy, -5197632, false);
+            g.text(this.font, this.trim("  " + s.name + " (" + s.committed + ")", w - 16), cx, cy, -5197632, false);
             cy += 11;
         }
-        g.drawString(this.font, "Losses:", cx, cy += 2, -8750446, false);
-        g.drawString(this.font, "  Attackers lost " + b.attackerLost, cx, cy += 11, -2054822, false);
-        g.drawString(this.font, "  Defenders lost " + b.defenderLost, cx, cy += 11, -2054822, false);
+        g.text(this.font, "Losses:", cx, cy += 2, -8750446, false);
+        g.text(this.font, "  Attackers lost " + b.attackerLost, cx, cy += 11, -2054822, false);
+        g.text(this.font, "  Defenders lost " + b.defenderLost, cx, cy += 11, -2054822, false);
         cy += 13;
         String close = "Click anywhere to close";
-        g.drawString(this.font, close, x + w / 2 - this.font.width(close) / 2, y + h - 12, -8750446, false);
+        g.text(this.font, close, x + w / 2 - this.font.width(close) / 2, y + h - 12, -8750446, false);
     }
 
-    private void renderHiring(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+    private void renderHiring(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
         this.groupButtonRect = null;
         this.hireRowButtons.clear();
         if (!this.member) {
             this.lockedNotice(g, x, y, "Join this faction to hire troops.");
             return;
         }
-        g.drawString(this.font, "Assign hires to group", x, y, -5197632, false);
+        g.text(this.font, "Assign hires to group", x, y, -5197632, false);
         this.groupButtonRect = new int[]{x, y += 11, this.contentW(), 14};
         boolean gh = VillageScreen.inside(mouseX, mouseY, x, y, this.contentW(), 14);
         this.outlined(g, x, y, this.contentW(), 14, gh || this.groupDropdownOpen ? -13421745 : -15395553, -12961195);
         List<String> gs = this.effectiveGroups();
         int gi = Mth.clamp((int)this.selectedGroup, (int)0, (int)(gs.size() - 1));
-        g.drawString(this.font, this.trim(gs.get(gi), this.contentW() - 18), x + 4, y + 3, -1, false);
-        g.drawString(this.font, this.groupDropdownOpen ? "\u25b2" : "\u25bc", x + this.contentW() - 11, y + 3, -11702, false);
+        g.text(this.font, this.trim(gs.get(gi), this.contentW() - 18), x + 4, y + 3, -1, false);
+        g.text(this.font, this.groupDropdownOpen ? "\u25b2" : "\u25bc", x + this.contentW() - 11, y + 3, -11702, false);
         y += 20;
         if (this.hireOptions.isEmpty()) {
-            g.drawString(this.font, "Nothing available to hire.", x, y, -8750446, false);
+            g.text(this.font, "Nothing available to hire.", x, y, -8750446, false);
             return;
         }
         int i = 0;
         for (y = this.section(g, "Troops for hire", x, y); i < this.hireOptions.size() && y <= this.topPos + 222 - 18; y += 18) {
             OpenVillageScreenMessage.HireOptionInfo h = this.hireOptions.get(i);
-            g.renderItem(VillageScreen.hireIcon(h.type), x, y - 4);
+            g.item(VillageScreen.hireIcon(h.type), x, y - 4);
             int bw = 40;
             int bh = 14;
             int bx = x + this.contentW() - bw;
             int by = y - 3;
             boolean bhover = VillageScreen.inside(mouseX, mouseY, bx, by, bw, bh);
             String price = h.cost + "e";
-            g.drawString(this.font, this.trim(h.displayName, this.contentW() - 20 - bw - 8 - this.font.width(price) - 6), x + 20, y, -1, false);
-            g.drawString(this.font, price, bx - 6 - this.font.width(price), y, -11702, false);
+            g.text(this.font, this.trim(h.displayName, this.contentW() - 20 - bw - 8 - this.font.width(price) - 6), x + 20, y, -1, false);
+            g.text(this.font, price, bx - 6 - this.font.width(price), y, -11702, false);
             this.outlined(g, bx, by, bw, bh, bhover ? -13734342 : -14394834, -12961195);
             String hl = "Hire";
-            g.drawString(this.font, hl, bx + bw / 2 - this.font.width(hl) / 2, by + 3, -1, false);
+            g.text(this.font, hl, bx + bw / 2 - this.font.width(hl) / 2, by + 3, -1, false);
             this.hireRowButtons.add(new int[]{bx, by, bw, bh, i++});
         }
     }
 
-    private void lockedNotice(GuiGraphics g, int x, int y, String msg) {
+    private void lockedNotice(GuiGraphicsExtractor g, int x, int y, String msg) {
         y = this.section(g, "Members only", x, y);
         this.padlock(g, x, y + 1);
-        g.drawString(this.font, "Locked", x + 12, y, -8750446, false);
+        g.text(this.font, "Locked", x + 12, y, -8750446, false);
         y += 15;
         for (String line : this.wrap(msg, this.contentW())) {
-            g.drawString(this.font, line, x, y, -5197632, false);
+            g.text(this.font, line, x, y, -5197632, false);
             y += 11;
         }
     }
 
-    private void renderWarDropdown(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderWarDropdown(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (this.warButtonRect == null || this.warTargets.isEmpty()) {
             return;
         }
@@ -1116,11 +1116,11 @@ extends Screen {
             if (hover) {
                 g.fill(x, iy, x + w, iy + 12, -13421745);
             }
-            g.drawString(this.font, this.trim(t.villageName + " (" + t.factionName + ")", w - 6), x + 4, iy + 2, hover ? -1 : -5197632, false);
+            g.text(this.font, this.trim(t.villageName + " (" + t.factionName + ")", w - 6), x + 4, iy + 2, hover ? -1 : -5197632, false);
         }
     }
 
-    private void renderGroupDropdown(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderGroupDropdown(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (this.groupButtonRect == null) {
             return;
         }
@@ -1137,11 +1137,11 @@ extends Screen {
             if (hover) {
                 g.fill(x, iy, x + w, iy + 12, -13421745);
             }
-            g.drawString(this.font, this.trim(gs.get(i), w - 6), x + 4, iy + 2, i == this.selectedGroup ? -11702 : (hover ? -1 : -5197632), false);
+            g.text(this.font, this.trim(gs.get(i), w - 6), x + 4, iy + 2, i == this.selectedGroup ? -11702 : (hover ? -1 : -5197632), false);
         }
     }
 
-    private void renderConfirm(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderConfirm(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int i;
         String faction;
         String village;
@@ -1172,15 +1172,15 @@ extends Screen {
         g.fill(x, y, x + w, y + h, -15000786);
         g.fill(x, y, x + w, y + 1, -12961195);
         String title = this.trim((this.defenseMode ? "Defend " : "March on ") + village, w - 16);
-        g.drawString(this.font, title, x + w / 2 - this.font.width(title) / 2, y + 7, this.defenseMode ? -9459457 : -11702, false);
+        g.text(this.font, title, x + w / 2 - this.font.width(title) / 2, y + 7, this.defenseMode ? -9459457 : -11702, false);
         String sub = this.trim((String)(this.defenseMode ? "Repel the attackers" : "of " + faction), w - 16);
-        g.drawString(this.font, sub, x + w / 2 - this.font.width(sub) / 2, y + 19, -5197632, false);
+        g.text(this.font, sub, x + w / 2 - this.font.width(sub) / 2, y + 19, -5197632, false);
         int cx = x + 10;
         int cy = y + 34;
-        g.drawString(this.font, "Commit troops", cx, cy, -8750446, false);
+        g.text(this.font, "Commit troops", cx, cy, -8750446, false);
         cy += 11;
         if (this.commitGroups.isEmpty()) {
-            g.drawString(this.font, "No troops of your own to send.", cx, cy, -8750446, false);
+            g.text(this.font, "No troops of your own to send.", cx, cy, -8750446, false);
             cy += rowH;
         } else {
             i = 0;
@@ -1192,10 +1192,10 @@ extends Screen {
             }
         }
         if (!this.defenseMode) {
-            g.drawString(this.font, "Support villages", cx, cy += 6, -8750446, false);
+            g.text(this.font, "Support villages", cx, cy += 6, -8750446, false);
             cy += 11;
             if (this.supportVillages.isEmpty()) {
-                g.drawString(this.font, "None eligible to help.", cx, cy, -8750446, false);
+                g.text(this.font, "None eligible to help.", cx, cy, -8750446, false);
                 cy += rowH;
             } else {
                 i = 0;
@@ -1221,19 +1221,19 @@ extends Screen {
         this.outlined(g, noX, by, bw, bh, nh ? -13421745 : -15395553, -12961195);
         String yesL = this.defenseMode ? "Join Defense" : "Declare";
         String noL = "Cancel";
-        g.drawString(this.font, yesL, yesX + bw / 2 - this.font.width(yesL) / 2, by + 4, -1, false);
-        g.drawString(this.font, noL, noX + bw / 2 - this.font.width(noL) / 2, by + 4, -5197632, false);
+        g.text(this.font, yesL, yesX + bw / 2 - this.font.width(yesL) / 2, by + 4, -1, false);
+        g.text(this.font, noL, noX + bw / 2 - this.font.width(noL) / 2, by + 4, -5197632, false);
     }
 
-    private void toggleRow(GuiGraphics g, int x, int y, int w, boolean on, String label, int mouseX, int mouseY) {
+    private void toggleRow(GuiGraphicsExtractor g, int x, int y, int w, boolean on, String label, int mouseX, int mouseY) {
         if (VillageScreen.inside(mouseX, mouseY, x, y, w, 12)) {
             g.fill(x - 1, y - 1, x + w, y + 11, -14671814);
         }
         this.outlined(g, x, y, 8, 8, on ? -10497686 : -15395553, -12961195);
         if (on) {
-            g.drawString(this.font, "x", x + 2, y, -16053484, false);
+            g.text(this.font, "x", x + 2, y, -16053484, false);
         }
-        g.drawString(this.font, this.trim(label, w - 14), x + 12, y, on ? -1 : -8750446, false);
+        g.text(this.font, this.trim(label, w - 14), x + 12, y, on ? -1 : -8750446, false);
     }
 
     private static ItemStack hireIcon(String type) {
@@ -1483,40 +1483,40 @@ extends Screen {
         Minecraft.getInstance().getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
     }
 
-    private int section(GuiGraphics g, String title, int x, int y) {
+    private int section(GuiGraphicsExtractor g, String title, int x, int y) {
         return this.section(g, title, x, y, this.contentW());
     }
 
-    private int section(GuiGraphics g, String title, int x, int y, int w) {
-        g.drawString(this.font, title.toUpperCase(Locale.ROOT), x, y, -11702, false);
+    private int section(GuiGraphicsExtractor g, String title, int x, int y, int w) {
+        g.text(this.font, title.toUpperCase(Locale.ROOT), x, y, -11702, false);
         g.fill(x, y + 9, x + w, y + 10, -12961195);
         return y + 14;
     }
 
-    private int labelled(GuiGraphics g, String label, String value, int x, int y, int valueColor) {
+    private int labelled(GuiGraphicsExtractor g, String label, String value, int x, int y, int valueColor) {
         return this.labelled(g, label, value, x, y, valueColor, this.contentW());
     }
 
-    private int labelled(GuiGraphics g, String label, String value, int x, int y, int valueColor, int w) {
+    private int labelled(GuiGraphicsExtractor g, String label, String value, int x, int y, int valueColor, int w) {
         int valueW = this.font.width(value);
-        g.drawString(this.font, this.trim(label, w - valueW - 6), x, y, -5197632, false);
-        g.drawString(this.font, value, x + w - valueW, y, valueColor, false);
+        g.text(this.font, this.trim(label, w - valueW - 6), x, y, -5197632, false);
+        g.text(this.font, value, x + w - valueW, y, valueColor, false);
         return y + 11;
     }
 
-    private int itemRow(GuiGraphics g, ItemStack icon, String label, String value, int x, int y) {
+    private int itemRow(GuiGraphicsExtractor g, ItemStack icon, String label, String value, int x, int y) {
         return this.itemRow(g, icon, label, value, x, y, this.contentW());
     }
 
-    private int itemRow(GuiGraphics g, ItemStack icon, String label, String value, int x, int y, int w) {
+    private int itemRow(GuiGraphicsExtractor g, ItemStack icon, String label, String value, int x, int y, int w) {
         int valueW = this.font.width(value);
-        g.renderItem(icon, x, y - 4);
-        g.drawString(this.font, this.trim(label, w - 20 - valueW - 6), x + 20, y, -1, false);
-        g.drawString(this.font, value, x + w - valueW, y, -11702, false);
+        g.item(icon, x, y - 4);
+        g.text(this.font, this.trim(label, w - 20 - valueW - 6), x + 20, y, -1, false);
+        g.text(this.font, value, x + w - valueW, y, -11702, false);
         return y + 16;
     }
 
-    private void bar(GuiGraphics g, int x, int y, int w, int h, float frac, int color) {
+    private void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float frac, int color) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, -16053484);
         g.fill(x, y, x + w, y + h, -15395553);
         int fill = (int)((float)w * Mth.clamp((float)frac, (float)0.0f, (float)1.0f));
@@ -1526,7 +1526,7 @@ extends Screen {
         }
     }
 
-    private void outlined(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
+    private void outlined(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, int border) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
         g.fill(x, y, x + w, y + h, fill);
     }
