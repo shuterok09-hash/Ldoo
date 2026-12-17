@@ -7,6 +7,7 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.inventory.RecruitSimpleContainer;
 import com.talhanation.recruits.pathfinding.AsyncPathfinderMob;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
@@ -64,52 +65,37 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
         super.defineSynchedData(builder);
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
-        super.addAdditionalSaveData(nbt);
-        ListTag listnbt = new ListTag();
+    @Override
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        net.minecraft.world.level.storage.ValueOutput.ValueOutputList items = output.childrenList("Items");
         for (int i = 0; i < this.inventory.getContainerSize(); ++i) {
-            ItemStack itemstack = this.inventory.getItem(i);
-            if (!itemstack.isEmpty()) {
-                CompoundTag compoundnbt = new CompoundTag();
-                compoundnbt.putByte("Slot", (byte) i);
-                compoundnbt = (CompoundTag) itemstack.save(this.registryAccess(), compoundnbt);
-                listnbt.add(compoundnbt);
+            ItemStack itemStack = this.inventory.getItem(i);
+            if (!itemStack.isEmpty()) {
+                net.minecraft.world.level.storage.ValueOutput itemOutput = items.addChild();
+                itemOutput.putByte("Slot", (byte) i);
+                itemOutput.store(ItemStack.MAP_CODEC, itemStack);
             }
         }
-
-        nbt.put("Items", listnbt);
-        nbt.putInt("BeforeItemSlot", this.getBeforeItemSlot());
+        output.putInt("BeforeItemSlot", this.getBeforeItemSlot());
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
-        super.readAdditionalSaveData(nbt);
-        ListTag listnbt = nbt.getListOrEmpty("Items");//muss 10 sein amk sonst nix save
+    @Override
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        net.minecraft.world.level.storage.ValueInput.ValueInputList items = input.childrenListOrEmpty("Items");
         this.createInventory();
-
-        for (int i = 0; i < listnbt.size(); ++i) {
-            CompoundTag compoundnbt = listnbt.getCompoundOrEmpty(i);
-            int j = compoundnbt.getByte("Slot") & 255;
-            if (j < this.inventory.getContainerSize()) {
-                this.inventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), compoundnbt));
+        for (net.minecraft.world.level.storage.ValueInput itemInput : items) {
+            int slot = Byte.toUnsignedInt(itemInput.getByteOr("Slot", (byte) 0));
+            if (slot < this.inventory.getContainerSize()) {
+                this.inventory.setItem(slot, itemInput.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY));
             }
         }
-
-        ListTag armorItems = nbt.getListOrEmpty("ArmorItems");
-        for (int i = 0; i < this.armorItems.size(); ++i) {
-            int index = this.getInventorySlotIndex(getEquipmentSlotForRecruit(ItemStack.parseOptional(this.registryAccess(), armorItems.getCompoundOrEmpty(i))));
-            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), armorItems.getCompoundOrEmpty(i)));
-        }
-
-        ListTag handItems = nbt.getListOrEmpty("HandItems");
-        for (int i = 0; i < this.handItems.size(); ++i) {
-            int index = i == 0 ? 5 : 4; //5 = mainhand 4 = offhand
-            this.inventory.setItem(index, ItemStack.parseOptional(this.registryAccess(), handItems.getCompoundOrEmpty(i)));
-        }
-        int beforeItemSlot = nbt.getIntOr("BeforeItemSlot", 0);
+        // LivingEntity restores ArmorItems/HandItems itself in 26.2.
+        int beforeItemSlot = input.getIntOr("BeforeItemSlot", 0);
         this.setBeforeItemSlot(beforeItemSlot);
-        if(getBeforeItemSlot() != -1) resetItemInHand();// fail-safe in case eating is interrupted
+        if (getBeforeItemSlot() != -1) resetItemInHand();
     }
-
 
     ////////////////////////////////////GET////////////////////////////////////
 
@@ -180,33 +166,21 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     @Override
     public void setItemSlot(@NotNull EquipmentSlot slotIn, @NotNull ItemStack stack) {
         super.setItemSlot(slotIn, stack);
-        switch (slotIn) {
-            case HEAD ->{
-                if (this.inventory.getItem(0).isEmpty())
-                    this.inventory.setItem(0, this.armorItems.get(slotIn.getIndex()));
-            }
-            case CHEST-> {
-                if (this.inventory.getItem(1).isEmpty())
-                    this.inventory.setItem(1, this.armorItems.get(slotIn.getIndex()));
-            }
-            case LEGS-> {
-                if (this.inventory.getItem(2).isEmpty())
-                    this.inventory.setItem(2, this.armorItems.get(slotIn.getIndex()));
-            }
-            case FEET-> {
-                if (this.inventory.getItem(3).isEmpty())
-                    this.inventory.setItem(3, this.armorItems.get(slotIn.getIndex()));
-            }
-            case OFFHAND-> {
-                if (this.inventory.getItem(4).isEmpty())
-                    this.inventory.setItem(4, this.handItems.get(slotIn.getIndex()));
-            }
-            case MAINHAND-> {
-                if (this.inventory.getItem(5).isEmpty())
-                    this.inventory.setItem(5, this.handItems.get(slotIn.getIndex()));
-            }
+        if (this.inventory == null) return;
+        int inventorySlot = switch (slotIn) {
+            case HEAD -> 0;
+            case CHEST -> 1;
+            case LEGS -> 2;
+            case FEET -> 3;
+            case OFFHAND -> 4;
+            case MAINHAND -> 5;
+            default -> -1;
+        };
+        if (inventorySlot >= 0 && this.inventory.getItem(inventorySlot).isEmpty()) {
+            this.inventory.setItem(inventorySlot, stack);
         }
     }
+
     public @NotNull SlotAccess getSlot(int slot) {
         return slot == 499 ? new SlotAccess() {
             public ItemStack get() {
@@ -253,7 +227,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     public void die(DamageSource dmg) {
         super.die(dmg);
 
-        boolean shouldUseCorpse = Main.isCorpseLoaded && !Main.isRPGZLoaded && !this.getCommandSenderWorld().isClientSide() && RecruitsServerConfig.CompatCorpseMod.get();
+        boolean shouldUseCorpse = Main.isCorpseLoaded && !Main.isRPGZLoaded && !this.level().isClientSide() && RecruitsServerConfig.CompatCorpseMod.get();
         if (shouldUseCorpse && RecruitCorpseSpawner.spawnCorpse(this)) {
             return;
         }
@@ -265,7 +239,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
         }
     }
 
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         ItemStack itemstack = itemEntity.getItem();
 
         if (this.canEquipItem(itemstack)) {
@@ -293,7 +267,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     public void equipItem(ItemStack itemStack) {
         EquipmentSlot equipmentslot = getEquipmentSlotForRecruit(itemStack);
         ItemStack currentArmor = this.getItemBySlot(equipmentslot);
-        this.spawnAtLocation(currentArmor);
+        if (this.level() instanceof ServerLevel serverLevel && !currentArmor.isEmpty()) this.spawnAtLocation(serverLevel, currentArmor);
         this.setItemSlot(equipmentslot, itemStack);
         this.inventory.setItem(getInventorySlotIndex(equipmentslot), itemStack);
         Equipable equipable = Equipable.get(itemStack);
@@ -304,14 +278,14 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
         if(!itemStack.isEmpty()) {
             EquipmentSlot equipmentslot = getEquipmentSlotForRecruit(itemStack);
                 ItemStack currentArmor = this.getItemBySlot(equipmentslot);
-                boolean flag = this.canReplaceCurrentItem(itemStack, currentArmor);
+                boolean flag = this.canReplaceCurrentItem(itemStack, currentArmor, equipmentslot);
                 return flag && this.canHoldItem(itemStack);
         }
         return false;
     }
 
     public boolean hasSameTypeOfItem(ItemStack stack) {
-        return this.getInventory().items.stream().anyMatch(itemStack -> itemStack.getDescriptionId().equals(stack.getDescriptionId()));
+        return this.getInventory().items.stream().anyMatch(itemStack -> itemStack.getItem() == stack.getItem());
     }
     @Nullable
     public ItemStack getMatchingItem(Predicate<ItemStack> predicate) {
@@ -325,7 +299,7 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     public boolean canEquipItemToSlot(@NotNull ItemStack itemStack, EquipmentSlot slot) {
         if(!itemStack.isEmpty()) {
             ItemStack currentArmor = this.getItemBySlot(slot);
-            boolean flag = this.canReplaceCurrentItem(itemStack, currentArmor);
+            boolean flag = this.canReplaceCurrentItem(itemStack, currentArmor, slot);
 
             return flag && this.canHoldItem(itemStack) && itemStack.canEquip(slot, this);
         }
@@ -334,36 +308,31 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
 
 
     @Override
-    public boolean wantsToPickUp(@NotNull ItemStack itemStack){
-       if (itemStack.getItem() instanceof ArmorItem){
-           EquipmentSlot equipmentslot = getEquipmentSlotForRecruit(itemStack);
-
-           return this.getItemBySlot(equipmentslot).isEmpty() && !hasSameTypeOfItem(itemStack) && canEquipItem(itemStack);
-       }
-       else
-           return itemStack.has(net.minecraft.core.component.DataComponents.FOOD);
+    public boolean wantsToPickUp(ServerLevel level, @NotNull ItemStack itemStack) {
+        net.minecraft.world.item.equipment.Equippable equippable =
+                itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+            EquipmentSlot equipmentSlot = equippable.slot();
+            return this.getItemBySlot(equipmentSlot).isEmpty()
+                    && !hasSameTypeOfItem(itemStack)
+                    && canEquipItem(itemStack);
+        }
+        return itemStack.has(net.minecraft.core.component.DataComponents.FOOD);
     }
+
     @NotNull
     public static EquipmentSlot getEquipmentSlotForRecruit(ItemStack itemStack) {
-        final EquipmentSlot slot = itemStack.getEquipmentSlot();
-        if (slot != null) return slot; // FORGE: Allow modders to set a non-default equipment slot for a stack; e.g. a non-armor chestplate-slot item
+        net.minecraft.world.item.equipment.Equippable equippable =
+                itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+        if (equippable != null) return equippable.slot();
+
         Item item = itemStack.getItem();
-        if (!itemStack.is(Items.CARVED_PUMPKIN) && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof AbstractSkullBlock))) {
-            if (item instanceof ArmorItem) {
-                return ((ArmorItem)item).getEquipmentSlot();
-            }
-            else if (itemStack.is(Items.ELYTRA)) {
-                return EquipmentSlot.CHEST;
-            }
-            else if(item instanceof SwordItem) {
-                return EquipmentSlot.MAINHAND;
-            }
-            else {
-                return itemStack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-            }
-        } else {
+        if (itemStack.is(Items.CARVED_PUMPKIN)
+                || (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock)) {
             return EquipmentSlot.HEAD;
         }
+        if (itemStack.is(Items.ELYTRA)) return EquipmentSlot.CHEST;
+        return EquipmentSlot.MAINHAND;
     }
 
     /**
@@ -384,74 +353,8 @@ public abstract class AbstractInventoryEntity extends AsyncPathfinderMob {
     }
 
     @Override
-    protected boolean canReplaceCurrentItem(@NotNull ItemStack replacer, ItemStack current) {
-        if (current.isEmpty()) {
-            return true;
-        } else if (current.getItem() instanceof DiggerItem digger && replacer.getItem() instanceof SwordItem sword) {
-
-            if (getItemAttackDamage(current) != getItemAttackDamage(replacer)) {
-                return getItemAttackDamage(current) < getItemAttackDamage(replacer);
-            }
-            return this.canReplaceEqualItem(replacer, current);
-        }
-
-        else if (replacer.getItem() instanceof SwordItem) {
-            if (!(current.getItem() instanceof SwordItem)) {
-                return true;
-            } else {
-                SwordItem sworditem = (SwordItem)replacer.getItem();
-                SwordItem sworditem1 = (SwordItem)current.getItem();
-                if (getItemAttackDamage(replacer) != getItemAttackDamage(current)) {
-                    return getItemAttackDamage(replacer) > getItemAttackDamage(current);
-                } else {
-                    return this.canReplaceEqualItem(replacer, current);
-                }
-            }
-        }
-
-        else if (replacer.getItem() instanceof BowItem && current.getItem() instanceof BowItem) {
-            return this.canReplaceEqualItem(replacer, current);
-        }
-
-        else if (replacer.getItem() instanceof CrossbowItem && current.getItem() instanceof CrossbowItem) {
-            return this.canReplaceEqualItem(replacer, current);
-        }
-
-        else if (replacer.getItem() instanceof ArmorItem) {
-            if (net.minecraft.world.item.enchantment.EnchantmentHelper.has(current, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
-                return false;
-            } else if (!(current.getItem() instanceof ArmorItem)) {
-                return true;
-            } else {
-                ArmorItem armoritem = (ArmorItem)replacer.getItem();
-                ArmorItem armoritem1 = (ArmorItem)current.getItem();
-                if (armoritem.getDefense() != armoritem1.getDefense()) {
-                    return armoritem.getDefense() > armoritem1.getDefense();
-                } else if (armoritem.getToughness() != armoritem1.getToughness()) {
-                    return armoritem.getToughness() > armoritem1.getToughness();
-                } else {
-                    return this.canReplaceEqualItem(replacer, current);
-                }
-            }
-        } else {
-            if (replacer.getItem() instanceof DiggerItem) {
-                if (current.getItem() instanceof BlockItem) {
-                    return true;
-                }
-
-                if (current.getItem() instanceof DiggerItem) {
-                    DiggerItem diggeritem = (DiggerItem)replacer.getItem();
-                    DiggerItem diggeritem1 = (DiggerItem)current.getItem();
-                    if (getItemAttackDamage(replacer) != getItemAttackDamage(current)) {
-                        return getItemAttackDamage(replacer) > getItemAttackDamage(current);
-                    }
-
-                    return this.canReplaceEqualItem(replacer, current);
-                }
-            }
-
-            return false;
-        }
+    protected boolean canReplaceCurrentItem(@NotNull ItemStack replacer, ItemStack current, EquipmentSlot slot) {
+        return super.canReplaceCurrentItem(replacer, current, slot);
     }
 
 

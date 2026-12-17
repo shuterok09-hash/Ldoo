@@ -1,5 +1,6 @@
 package com.talhanation.recruits.entities;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
+import com.mojang.serialization.Codec;
 
 import net.minecraft.core.UUIDUtil;
 //ezgi&talha kantar
@@ -29,6 +30,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -66,6 +69,8 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -83,6 +88,12 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
+    // Optional UUID serializers are no longer part of vanilla's built-in serializer list in 26.2.
+    private static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID_SERIALIZER =
+            EntityDataSerializer.forValueType(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional));
+    static {
+        EntityDataSerializers.registerSerializer(OPTIONAL_UUID_SERIALIZER);
+    }
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FOLLOW_STATE = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
@@ -97,7 +108,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     private static final EntityDataAccessor<Optional<BlockPos>> UPKEEP_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Boolean> LISTEN = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_FOLLOWING = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> MOUNT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> MOUNT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
     private static final EntityDataAccessor<Optional<UUID>> PROTECT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> GROUP = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> XP = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
@@ -196,7 +207,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         updateSwingTime();
         updateShield();
 
-        if (this.getCommandSenderWorld().isClientSide()) return;
+        if (this.level().isClientSide()) return;
 
         if(needsColorUpdate && this.getTeam() != null) updateColor(this.getTeam().getName());
         if(this instanceof IRangedRecruit  && (this.tickCount + getTickPhase()) % 20 == 0) pickUpArrows();
@@ -275,7 +286,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void searchForTargets() {
-        if (!(this.getCommandSenderWorld() instanceof ServerLevel serverLevel)) return;
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
         searchForTargetsSync(serverLevel);
     }
@@ -299,7 +310,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     private void recruitCheckDespawn() {
         if(this.isOwned()) return;
-        Entity entity = this.getCommandSenderWorld().getNearestPlayer(this, -1.0D);
+        Entity entity = this.level().getNearestPlayer(this, -1.0D);
 
         if (entity != null) {
             double d0 = entity.distanceToSqr(this);
@@ -413,177 +424,171 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     }
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(nbt);
-        nbt.putInt("despawnTimer", this.despawnTimer);
-        nbt.putInt("AggroState", this.getState());
-        nbt.putInt("FollowState", this.getFollowState());
-        nbt.putBoolean("ShouldFollow", this.getShouldFollow());
-        nbt.putBoolean("ShouldMount", this.getShouldMount());
-        nbt.putBoolean("ShouldProtect", this.getShouldProtect());
-        nbt.putBoolean("ShouldBlock", this.getShouldBlock());
-        if(this.getGroup() != null) nbt.putIntArray("Group", UUIDUtil.uuidToIntArray(this.getGroup()));
-        nbt.putInt("Variant", this.getVariant());
-        nbt.putBoolean("Listen", this.getListen());
-        nbt.putBoolean("Fleeing", this.getFleeing());
-        nbt.putBoolean("isFollowing", this.isFollowing());
-        nbt.putInt("Xp", this.getXp());
-        nbt.putInt("Level", this.getXpLevel());
-        nbt.putInt("Kills", this.getKills());
-        nbt.putFloat("Hunger", this.getHunger());
-        nbt.putFloat("Moral", this.getMorale());
-        nbt.putBoolean("isOwned", this.getIsOwned());
-        nbt.putInt("Cost", this.getCost());
-        nbt.putInt("mountTimer", this.getMountTimer());
-        nbt.putInt("upkeepTimer", this.getUpkeepTimer());
-        nbt.putInt("Color", this.getColor());
-        nbt.putInt("Biome", this.getBiome());
-        nbt.putInt("MaxFallDistance", this.getMaxFallDistance());
-        nbt.putInt("formationPos", formationPos);
-        nbt.putBoolean("ShouldRest", this.getShouldRest());
-        nbt.putBoolean("ShouldRanged", this.getShouldRanged());
-        nbt.putBoolean("isInFormation", this.isInFormation);
-        nbt.putBoolean("holdFormation", this.holdFormation);
-        nbt.putInt("paymentTimer", this.paymentTimer);
+        output.putInt("despawnTimer", this.despawnTimer);
+        output.putInt("AggroState", this.getState());
+        output.putInt("FollowState", this.getFollowState());
+        output.putBoolean("ShouldFollow", this.getShouldFollow());
+        output.putBoolean("ShouldMount", this.getShouldMount());
+        output.putBoolean("ShouldProtect", this.getShouldProtect());
+        output.putBoolean("ShouldBlock", this.getShouldBlock());
+        if(this.getGroup() != null) output.putIntArray("Group", UUIDUtil.uuidToIntArray(this.getGroup()));
+        output.putInt("Variant", this.getVariant());
+        output.putBoolean("Listen", this.getListen());
+        output.putBoolean("Fleeing", this.getFleeing());
+        output.putBoolean("isFollowing", this.isFollowing());
+        output.putInt("Xp", this.getXp());
+        output.putInt("Level", this.getXpLevel());
+        output.putInt("Kills", this.getKills());
+        output.putFloat("Hunger", this.getHunger());
+        output.putFloat("Moral", this.getMorale());
+        output.putBoolean("isOwned", this.getIsOwned());
+        output.putInt("Cost", this.getCost());
+        output.putInt("mountTimer", this.getMountTimer());
+        output.putInt("upkeepTimer", this.getUpkeepTimer());
+        output.putInt("Color", this.getColor());
+        output.putInt("Biome", this.getBiome());
+        output.putInt("MaxFallDistance", this.getMaxFallDistance());
+        output.putInt("formationPos", formationPos);
+        output.putBoolean("ShouldRest", this.getShouldRest());
+        output.putBoolean("ShouldRanged", this.getShouldRanged());
+        output.putBoolean("isInFormation", this.isInFormation);
+        output.putBoolean("holdFormation", this.holdFormation);
+        output.putInt("paymentTimer", this.paymentTimer);
 
         if(this.getHoldPos() != null){
-            nbt.putDouble("HoldPosX", this.getHoldPos().x());
-            nbt.putDouble("HoldPosY", this.getHoldPos().y());
-            nbt.putDouble("HoldPosZ", this.getHoldPos().z());
-            nbt.putBoolean("ShouldHoldPos", this.getShouldHoldPos());
+            output.putDouble("HoldPosX", this.getHoldPos().x());
+            output.putDouble("HoldPosY", this.getHoldPos().y());
+            output.putDouble("HoldPosZ", this.getHoldPos().z());
+            output.putBoolean("ShouldHoldPos", this.getShouldHoldPos());
         }
 
         if(this.getMovePos() != null){
-            nbt.putDouble("MovePosX", this.getMovePos().getX());
-            nbt.putDouble("MovePosY", this.getMovePos().getY());
-            nbt.putDouble("MovePosZ", this.getMovePos().getZ());
-            nbt.putBoolean("ShouldMovePos", this.getShouldMovePos());
+            output.putDouble("MovePosX", this.getMovePos().getX());
+            output.putDouble("MovePosY", this.getMovePos().getY());
+            output.putDouble("MovePosZ", this.getMovePos().getZ());
+            output.putBoolean("ShouldMovePos", this.getShouldMovePos());
         }
 
         if(this.getOwnerUUID() != null){
-            nbt.putIntArray("OwnerUUID", UUIDUtil.uuidToIntArray(this.getOwnerUUID()));
+            output.putIntArray("OwnerUUID", UUIDUtil.uuidToIntArray(this.getOwnerUUID()));
         }
 
         if(this.getMountUUID() != null){
-            nbt.putIntArray("MountUUID", UUIDUtil.uuidToIntArray(this.getMountUUID()));
+            output.putIntArray("MountUUID", UUIDUtil.uuidToIntArray(this.getMountUUID()));
         }
 
         if(this.getProtectUUID() != null){
-            nbt.putIntArray("ProtectUUID", UUIDUtil.uuidToIntArray(this.getProtectUUID()));
+            output.putIntArray("ProtectUUID", UUIDUtil.uuidToIntArray(this.getProtectUUID()));
         }
 
         if(this.getUpkeepUUID() != null){
-            nbt.putIntArray("UpkeepUUID", UUIDUtil.uuidToIntArray(this.getUpkeepUUID()));
+            output.putIntArray("UpkeepUUID", UUIDUtil.uuidToIntArray(this.getUpkeepUUID()));
         }
 
         if(this.getUpkeepPos() != null){
-            nbt.putInt("UpkeepPosX", this.getUpkeepPos().getX());
-            nbt.putInt("UpkeepPosY", this.getUpkeepPos().getY());
-            nbt.putInt("UpkeepPosZ", this.getUpkeepPos().getZ());
+            output.putInt("UpkeepPosX", this.getUpkeepPos().getX());
+            output.putInt("UpkeepPosY", this.getUpkeepPos().getY());
+            output.putInt("UpkeepPosZ", this.getUpkeepPos().getZ());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(nbt);
 
-        if(nbt.contains("despawnTimer")) this.despawnTimer = nbt.getIntOr("despawnTimer", 0);
+        if(input.getInt("despawnTimer").isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
         else this.despawnTimer = -1;//fixes random recruits disappearing
 
-        this.setXpLevel(nbt.getIntOr("Level", 0));
-        this.setAggroState(nbt.getIntOr("AggroState", 0));
-        this.setFollowState(nbt.getIntOr("FollowState", 0));
-        this.setShouldFollow(nbt.getBooleanOr("ShouldFollow", false));
-        this.setShouldMount(nbt.getBooleanOr("ShouldMount", false));
-        this.setShouldBlock(nbt.getBooleanOr("ShouldBlock", false));
-        this.setShouldProtect(nbt.getBooleanOr("ShouldProtect", false));
-        this.setFleeing(nbt.getBooleanOr("Fleeing", false));
+        this.setXpLevel(input.getIntOr("Level", 0));
+        this.setAggroState(input.getIntOr("AggroState", 0));
+        this.setFollowState(input.getIntOr("FollowState", 0));
+        this.setShouldFollow(input.getBooleanOr("ShouldFollow", false));
+        this.setShouldMount(input.getBooleanOr("ShouldMount", false));
+        this.setShouldBlock(input.getBooleanOr("ShouldBlock", false));
+        this.setShouldProtect(input.getBooleanOr("ShouldProtect", false));
+        this.setFleeing(input.getBooleanOr("Fleeing", false));
 
-        this.setListen(nbt.getBooleanOr("Listen", false));
-        this.setIsFollowing(nbt.getBooleanOr("isFollowing", false));
-        this.setXp(nbt.getIntOr("Xp", 0));
-        this.setKills(nbt.getIntOr("Kills", 0));
-        this.setVariant(nbt.getIntOr("Variant", 0));
-        this.setHunger(nbt.getFloatOr("Hunger", 0.0f));
-        this.setMoral(nbt.getFloatOr("Moral", 0.0f));
-        this.setIsOwned(nbt.getBooleanOr("isOwned", false));
-        this.setCost(nbt.getIntOr("Cost", 0));
-        this.setMountTimer(nbt.getIntOr("mountTimer", 0));
-        this.setUpkeepTimer(nbt.getIntOr("UpkeepTimer", 0));
-        this.setColor(nbt.getByte("Color"));
+        this.setListen(input.getBooleanOr("Listen", false));
+        this.setIsFollowing(input.getBooleanOr("isFollowing", false));
+        this.setXp(input.getIntOr("Xp", 0));
+        this.setKills(input.getIntOr("Kills", 0));
+        this.setVariant(input.getIntOr("Variant", 0));
+        this.setHunger(input.getFloatOr("Hunger", 0.0f));
+        this.setMoral(input.getFloatOr("Moral", 0.0f));
+        this.setIsOwned(input.getBooleanOr("isOwned", false));
+        this.setCost(input.getIntOr("Cost", 0));
+        this.setMountTimer(input.getIntOr("mountTimer", 0));
+        this.setUpkeepTimer(input.getIntOr("UpkeepTimer", 0));
+        this.setColor(input.getByteOr("Color", (byte) 0));
 
-        this.setMaxFallDistance(nbt.getIntOr("MaxFallDistance", 0));
-        this.formationPos = (nbt.getIntOr("formationPos", 0));
-        this.setShouldRest(nbt.getBooleanOr("ShouldRest", false));
-        this.isInFormation = nbt.getBooleanOr("isInFormation", false);
-        this.holdFormation = nbt.getBooleanOr("holdFormation", false);
+        this.setMaxFallDistance(input.getIntOr("MaxFallDistance", 0));
+        this.formationPos = (input.getIntOr("formationPos", 0));
+        this.setShouldRest(input.getBooleanOr("ShouldRest", false));
+        this.isInFormation = input.getBooleanOr("isInFormation", false);
+        this.holdFormation = input.getBooleanOr("holdFormation", false);
 
-        if(nbt.contains("paymentTimer")){
-            this.paymentTimer = (nbt.getIntOr("paymentTimer", 0));
+        if(input.getInt("paymentTimer").isPresent()){
+            this.paymentTimer = (input.getIntOr("paymentTimer", 0));
         }
         else{
             resetPaymentTimer();
         }
 
-        if (nbt.contains("HoldPosX") && nbt.contains("HoldPosY") && nbt.contains("HoldPosZ")) {
-            this.setShouldHoldPos(nbt.getBooleanOr("ShouldHoldPos", false));
+        if (input.read("HoldPosX", Codec.DOUBLE).isPresent() && input.read("HoldPosY", Codec.DOUBLE).isPresent() && input.read("HoldPosZ", Codec.DOUBLE).isPresent()) {
+            this.setShouldHoldPos(input.getBooleanOr("ShouldHoldPos", false));
             this.setHoldPos(new Vec3 (
-                    nbt.getDoubleOr("HoldPosX", 0.0),
-                    nbt.getDoubleOr("HoldPosY", 0.0),
-                    nbt.getDoubleOr("HoldPosZ", 0.0)));
+                    input.getDoubleOr("HoldPosX", 0.0),
+                    input.getDoubleOr("HoldPosY", 0.0),
+                    input.getDoubleOr("HoldPosZ", 0.0)));
         }
 
-        if (nbt.contains("MovePosX") && nbt.contains("MovePosY") && nbt.contains("MovePosZ")) {
-            this.setShouldMovePos(nbt.getBooleanOr("ShouldMovePos", false));
+        if (input.getInt("MovePosX").isPresent() && input.getInt("MovePosY").isPresent() && input.getInt("MovePosZ").isPresent()) {
+            this.setShouldMovePos(input.getBooleanOr("ShouldMovePos", false));
             this.setMovePos(new BlockPos (
-                    nbt.getIntOr("MovePosX", 0),
-                    nbt.getIntOr("MovePosY", 0),
-                    nbt.getIntOr("MovePosZ", 0)));
+                    input.getIntOr("MovePosX", 0),
+                    input.getIntOr("MovePosY", 0),
+                    input.getIntOr("MovePosZ", 0)));
         }
 
-        if (nbt.contains("OwnerUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("OwnerUUID").orElse(new int[4])));
+        if (input.getIntArray("OwnerUUID").isPresent()){
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("OwnerUUID").orElse(new int[4])));
             this.setOwnerUUID(uuid);
         }
 
-        if (nbt.contains("ProtectUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("ProtectUUID").orElse(new int[4])));
+        if (input.getIntArray("ProtectUUID").isPresent()){
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("ProtectUUID").orElse(new int[4])));
             this.setProtectUUID(uuid);
         }
 
-        if (nbt.contains("MountUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("MountUUID").orElse(new int[4])));
+        if (input.getIntArray("MountUUID").isPresent()){
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("MountUUID").orElse(new int[4])));
             this.setMountUUID(uuid);
         }
 
-        if (nbt.contains("UpkeepUUID")){
-            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(nbt.getIntArray("UpkeepUUID").orElse(new int[4])));
+        if (input.getIntArray("UpkeepUUID").isPresent()){
+            Optional<UUID> uuid = UUIDUtil.uuidFromIntArray(Optional.of(input.getIntArray("UpkeepUUID").orElse(new int[4])));
             this.setUpkeepUUID(uuid);
         }
 
-        if (nbt.contains("UpkeepPosX") && nbt.contains("UpkeepPosY") && nbt.contains("UpkeepPosZ")) {
+        if (input.getInt("UpkeepPosX").isPresent() && input.getInt("UpkeepPosY").isPresent() && input.getInt("UpkeepPosZ").isPresent()) {
             this.setUpkeepPos(new BlockPos (
-                    nbt.getIntOr("UpkeepPosX", 0),
-                    nbt.getIntOr("UpkeepPosY", 0),
-                    nbt.getIntOr("UpkeepPosZ", 0)));
+                    input.getIntOr("UpkeepPosX", 0),
+                    input.getIntOr("UpkeepPosY", 0),
+                    input.getIntOr("UpkeepPosZ", 0)));
         }
 
-        if(nbt.contains("Biome"))this.setBiome(nbt.getByte("Biome"));
+        if(input.read("Biome", Codec.BYTE).isPresent())this.setBiome(input.getByteOr("Biome", (byte) 0));
         else applyBiomeAndVariant(this);
 
-        if(this.getCommandSenderWorld().isClientSide()) return;
+        if(this.level().isClientSide()) return;
 
-        if(nbt.contains("Group")){
-            Tag tag = nbt.get("Group");
-
-            int type = tag.getId();
-            if (type == Tag.TAG_INT) {
-                int oldGroupIndex = nbt.getIntOr("Group", 0);
-                RecruitEvents.handleGroupBackwardCompatibility(this, oldGroupIndex);
-            }
-            else{
-                UUIDUtil.uuidFromIntArray(this.setGroupUUID(nbt.getIntArray("Group").orElse(new int[4])));
-            }
+        Optional<Integer> legacyGroupIndex = input.getInt("Group");
+        if (legacyGroupIndex.isPresent()) {
+            RecruitEvents.handleGroupBackwardCompatibility(this, legacyGroupIndex.get());
+        } else {
+            input.getIntArray("Group").ifPresent(this::setGroupUUID);
         }
     }
 
@@ -610,7 +615,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public Player getOwner(){
         if (this.getOwnerUUID() != null){
             UUID ownerID = this.getOwnerUUID();
-            return this.getCommandSenderWorld().getPlayerByUUID(ownerID);
+            return this.level().getPlayerByUUID(ownerID);
         }
         else
             return null;
@@ -764,7 +769,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     @Nullable
     public LivingEntity getProtectingMob(){
-        List<LivingEntity> list = this.getCommandSenderWorld().getEntitiesOfClass(
+        List<LivingEntity> list = this.level().getEntitiesOfClass(
                 LivingEntity.class,
                 this.getBoundingBox().inflate(64D),
                 (living) -> this.getProtectUUID() != null && living.getUUID().equals(this.getProtectUUID()) && living.isAlive()
@@ -844,7 +849,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void disband(@Nullable Player player, boolean keepTeam, boolean increaseCost){
-        if (!this.getCommandSenderWorld().isClientSide()) {
+        if (!this.level().isClientSide()) {
             RecruitEvent.Dismissed dismissEvent = new RecruitEvent.Dismissed(this, player, keepTeam);
             NeoForge.EVENT_BUS.post(dismissEvent);
             if (dismissEvent.isCanceled()) return;
@@ -860,16 +865,16 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         if(increaseCost) this.recalculateCost();
 
-        if(this.getCommandSenderWorld().isClientSide()) return;
+        if(this.level().isClientSide()) return;
         RecruitEvents.recruitsPlayerUnitManager.removeRecruits(this.getOwnerUUID(), 1);
         this.setOwnerUUID(Optional.empty());
 
         if (this.getTeam() != null && !keepTeam){
-            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.getCommandSenderWorld());
+            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.level());
         }
 
         if(this.getGroup() != null){
-            RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.getCommandSenderWorld());
+            RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.level());
             this.setGroupUUID(null);
         }
     }
@@ -1113,7 +1118,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
     public static void applyBiomeAndVariant(AbstractRecruitEntity recruit){
         //ForgeBiomeTagsProvider
-        Holder<Biome> biome = recruit.getCommandSenderWorld().getBiome(recruit.getOnPos());
+        Holder<Biome> biome = recruit.level().getBiome(recruit.getOnPos());
         byte biomeByte = 2; //PLAINS
         int variant = recruit.random.nextInt(0, 14);
         //DESERT
@@ -1229,7 +1234,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
         if(isPlayerTarget) return InteractionResult.PASS;
 
-        if (this.getCommandSenderWorld().isClientSide()) {
+        if (this.level().isClientSide()) {
             boolean flag = this.isOwnedBy(player) || !this.canBeHired();
             return flag ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {
@@ -1288,7 +1293,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public boolean hire(Player player, RecruitsGroup group, boolean message) {
-        if (!this.getCommandSenderWorld().isClientSide()) {
+        if (!this.level().isClientSide()) {
             RecruitEvent.Hired hireEvent = new RecruitEvent.Hired(this, player);
             NeoForge.EVENT_BUS.post(hireEvent);
             if (hireEvent.isCanceled()) return false;
@@ -1314,16 +1319,16 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
             if(group != null) this.setGroupUUID(group.getUUID());
             this.despawnTimer = -1;
 
-            if(!this.getCommandSenderWorld().isClientSide()){
+            if(!this.level().isClientSide()){
                 RecruitEvents.recruitsPlayerUnitManager.addRecruits(player.getUUID(), 1);
 
                 if(group != null){
-                    RecruitEvents.recruitsGroupsManager.addMember(group.getUUID(), this.getUUID(),  (ServerLevel) this.getCommandSenderWorld());
+                    RecruitEvents.recruitsGroupsManager.addMember(group.getUUID(), this.getUUID(),  (ServerLevel) this.level());
                     RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
                 }
 
                 if(ownerTeam != null){
-                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.getCommandSenderWorld());
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
                 }
             }
 
@@ -1376,7 +1381,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
             if(entity instanceof LivingEntity living && RecruitEvents.canAttack(this, living)){
                 if(this.getFollowState() == 5){//Protecting
-                    List<AbstractRecruitEntity> list = this.getCommandSenderWorld().getEntitiesOfClass(AbstractRecruitEntity.class, this.getBoundingBox().inflate(32D));
+                    List<AbstractRecruitEntity> list = this.level().getEntitiesOfClass(AbstractRecruitEntity.class, this.getBoundingBox().inflate(32D));
                     for(AbstractRecruitEntity recruit : list){
                         if (recruit.getUUID().equals(recruit.getProtectUUID()) && recruit.isAlive() && !recruit.equals(living)){
                             //Patrolleader
@@ -1408,13 +1413,13 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         // 1.21: enchantments are data driven. modifyDamage replaces EnchantmentHelper.getDamageBonus,
         // fire aspect and the other on-hit effects are applied by doPostAttackEffects (former doEnchantDamageEffects).
-        if (this.getCommandSenderWorld() instanceof ServerLevel serverLevel) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             f = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damageSource, f);
         }
 
         boolean flag = entity.hurt(damageSource, f);
         if (flag) {
-            if (this.getCommandSenderWorld() instanceof ServerLevel serverLevel) {
+            if (this.level() instanceof ServerLevel serverLevel) {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
             }
             this.setLastHurtMob(entity);
@@ -1468,7 +1473,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public boolean isAlliedTo(@Nullable Team team) {
         if(team == null) return false;
         Team recTeam = this.getTeam();
-        if(!this.getCommandSenderWorld().isClientSide() && recTeam != null){
+        if(!this.level().isClientSide() && recTeam != null){
             RecruitsDiplomacyManager.DiplomacyStatus status = FactionEvents.recruitsDiplomacyManager.getRelation(recTeam.getName(), team.getName());
             return status == RecruitsDiplomacyManager.DiplomacyStatus.ALLY;
         }
@@ -1479,26 +1484,26 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         Component deathMessage = this.getCombatTracker().getDeathMessage();
         super.die(dmg);
         if (this.dead) {
-            if (this.getCommandSenderWorld().isClientSide()) return;
+            if (this.level().isClientSide()) return;
 
-            if (this.getCommandSenderWorld().getGameRules().get(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayer) {
+            if (this.level().getGameRules().get(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayer) {
                 this.getOwner().sendSystemMessage(deathMessage);
             }
 
             if(this.getTeam() != null){
                 RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.getTeam().getName());
                 if(faction != null) faction.addNPCs(-1);
-                FactionEvents.recruitsFactionManager.broadcastToFactionPlayers(this.getTeam().getName(), (ServerLevel) this.getCommandSenderWorld());
+                FactionEvents.recruitsFactionManager.broadcastToFactionPlayers(this.getTeam().getName(), (ServerLevel) this.level());
             }
 
             if(this.getGroup() != null){
-                RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.getCommandSenderWorld());
+                RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.level());
             }
 
             if(this.isOwned()){
                 RecruitEvents.recruitsPlayerUnitManager.removeRecruits(this.getOwnerUUID(), 1);
             }
-            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.getCommandSenderWorld());
+            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.level());
         }
     }
 
@@ -1635,7 +1640,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
 
             if(this.getMorale() < 100)
                 this.setMoral(getMorale() + 5F);
-            if (!this.getCommandSenderWorld().isClientSide()) {
+            if (!this.level().isClientSide()) {
                 NeoForge.EVENT_BUS.post(new RecruitEvent.LevelUp(this, this.getXpLevel()));
             }
         }
@@ -1660,10 +1665,10 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void makeLevelUpSound() {
-        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
 
         if(RecruitsClientConfig.RecruitsLookLikeVillagers.get())
-            this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.VILLAGER_CELEBRATE, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+            this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.VILLAGER_CELEBRATE, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
     }
 
     public void makeHireSound() {
@@ -1686,7 +1691,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         ItemStack headArmor = this.getItemBySlot(EquipmentSlot.HEAD);
         boolean hasHeadArmor = !headArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !headArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && headArmor.getItem() instanceof ArmorItem)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !headArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && headArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             headArmor.hurtAndBreak(1, this, EquipmentSlot.HEAD);
         }
@@ -1694,34 +1699,34 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && hasHeadArmor) {
             this.inventory.setItem(0, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.HEAD);
         }
 
         ItemStack chestArmor = this.getItemBySlot(EquipmentSlot.CHEST);
         boolean hasChestArmor = !chestArmor.isEmpty();
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !chestArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && chestArmor.getItem() instanceof ArmorItem)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !chestArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && chestArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             chestArmor.hurtAndBreak(1, this, EquipmentSlot.CHEST);
         }
         if (this.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && hasChestArmor) {
             this.inventory.setItem(1, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.CHEST);
         }
 
         ItemStack legsArmor = this.getItemBySlot(EquipmentSlot.LEGS);
         boolean hasLegsArmor = !legsArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !legsArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && legsArmor.getItem() instanceof ArmorItem)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !legsArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && legsArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             legsArmor.hurtAndBreak(1, this, EquipmentSlot.LEGS);
         }
         if (this.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && hasLegsArmor) {
             this.inventory.setItem(2, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.LEGS);
         }
 
@@ -1729,7 +1734,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         ItemStack feetArmor = this.getItemBySlot(EquipmentSlot.FEET);
         boolean hasFeetArmor = !feetArmor.isEmpty();
 
-        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !feetArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && feetArmor.getItem() instanceof ArmorItem)){
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !feetArmor.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && feetArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
             //damage
             feetArmor.hurtAndBreak(1, this, EquipmentSlot.FEET);
 
@@ -1737,7 +1742,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getItemBySlot(EquipmentSlot.FEET).isEmpty() && hasFeetArmor) {
             this.inventory.setItem(3, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.FEET);
         }
     }
@@ -1753,7 +1758,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getMainHandItem().isEmpty() && hasHandItem) {
             this.inventory.setItem(5, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequip(EquipmentSlot.MAINHAND);
         }
     }
@@ -1767,7 +1772,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 this.inventory.removeItemNoUpdate(i);
                 Equipable equipable = Equipable.get(itemStack);
                 if(equipable != null)
-                    this.getCommandSenderWorld().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.getEquipSound(), this.getSoundSource(), 1.0F, 1.0F);
+                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
             }
         }
     }
@@ -1779,7 +1784,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 this.inventory.setItem(getInventorySlotIndex(EquipmentSlot.OFFHAND), itemStack);
                 Equipable equipable = Equipable.get(itemStack);
                 if(equipable != null)
-                    this.getCommandSenderWorld().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.getEquipSound(), this.getSoundSource(), 1.0F, 1.0F);
+                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
 
                 itemStack.shrink(1);
             }
@@ -1795,7 +1800,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         if (this.getOffhandItem().isEmpty()) {
             this.inventory.setItem(4, ItemStack.EMPTY);
             this.getInventory().setChanged();
-            this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.getCommandSenderWorld().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
             this.tryToReequipShield();
         }
     }
@@ -1854,7 +1859,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     public void disableShield() {
         this.blockCoolDown = this.getBlockCoolDown();
         this.stopUsingItem();
-        this.getCommandSenderWorld().broadcastEntityEvent(this, (byte) 30);
+        this.level().broadcastEntityEvent(this, (byte) 30);
     }
 
     public boolean canBlock(){
@@ -1973,7 +1978,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
      * - If recruit team is != null but owner team is null
      *********************************************************/
     public void updateTeam(){
-        if(this.isOwned() && !this.getCommandSenderWorld().isClientSide()){
+        if(this.isOwned() && !this.level().isClientSide()){
             Player owner = getOwner();
             if(owner != null) {
                 Team recruitTeam = this.getTeam();
@@ -1982,15 +1987,15 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                 if (ownerTeam == null) {
                     if(recruitTeam != null){
                         //Remove from current team because ownerTeam is null
-                        FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.getCommandSenderWorld());
-                        FactionEvents.addNPCToData((ServerLevel) this.getCommandSenderWorld(), recruitTeam.getName(), -1 );
+                        FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.level());
+                        FactionEvents.addNPCToData((ServerLevel) this.level(), recruitTeam.getName(), -1 );
                     }
                     //recruit team is also null, so no do nothing
                     needsTeamUpdate = false;
                 }
                 else if(recruitTeam == null){
-                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.getCommandSenderWorld());
-                    FactionEvents.addNPCToData((ServerLevel) this.getCommandSenderWorld(), ownerTeam.getName(), +1 );
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), ownerTeam.getName(), +1 );
                     needsTeamUpdate = false;
                 }
                 else if(recruitTeam == ownerTeam){
@@ -1998,11 +2003,11 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                     needsTeamUpdate = false;
                 }
                 else{
-                    FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.getCommandSenderWorld());
-                    FactionEvents.addNPCToData((ServerLevel) this.getCommandSenderWorld(), recruitTeam.getName(), -1 );
+                    FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), recruitTeam.getName(), -1 );
 
-                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.getCommandSenderWorld());
-                    FactionEvents.addNPCToData((ServerLevel) this.getCommandSenderWorld(), ownerTeam.getName(), +1 );
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), ownerTeam.getName(), +1 );
                     needsTeamUpdate = false;
                 }
             }
@@ -2010,7 +2015,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     private void updateColor(String name) {
-        if(!this.getCommandSenderWorld().isClientSide()){
+        if(!this.level().isClientSide()){
             RecruitsFaction recruitsFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(name);
             if(recruitsFaction != null && recruitsFaction.getUnitColor() != this.getColor()){
                 this.setColor(recruitsFaction.getUnitColor());
@@ -2020,7 +2025,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void updateGroup() {
-        if (this.getCommandSenderWorld().isClientSide()) return;
+        if (this.level().isClientSide()) return;
 
         this.needsGroupUpdate = false;
         if (this.getGroup() == null) return;
@@ -2143,7 +2148,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
                     this.equipItem(equipment);
                     itemstack.shrink(1);
                 }
-                if(this instanceof CrossBowmanEntity crossBowmanEntity && Main.isMusketModLoaded && IWeapon.isMusketModWeapon(crossBowmanEntity.getMainHandItem()) && itemstack.getDescriptionId().contains("cartridge")){
+                if(this instanceof CrossBowmanEntity crossBowmanEntity && Main.isMusketModLoaded && IWeapon.isMusketModWeapon(crossBowmanEntity.getMainHandItem()) && BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cartridge")){
                     if(this.canTakeCartridge()){
                         equipment = itemstack.copy();
                         this.inventory.addItem(equipment);
@@ -2160,7 +2165,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
             }
 
             if (this instanceof CaptainEntity && Main.isSmallShipsLoaded){
-                if(itemstack.getDescriptionId().contains("cannon_ball")){
+                if(BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cannon_ball")){
                     if(this.canTakeCannonBalls()){
                         equipment = itemstack.copy();
                         this.inventory.addItem(equipment);
@@ -2266,7 +2271,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     private void pickUpArrows() {
-        this.getCommandSenderWorld().getEntitiesOfClass(
+        this.level().getEntitiesOfClass(
                 AbstractArrow.class,
                 this.getBoundingBox().inflate(7D),
                 (arrow) -> arrow.inGround &&

@@ -5,7 +5,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +23,14 @@ public final class LegacyItemStackUtil {
     }
 
     public static boolean isLegacy(CompoundTag tag) {
-        return tag.contains("Count", Tag.TAG_ANY_NUMERIC) && !tag.contains("count");
+        return tag.get("Count") instanceof NumericTag && !tag.contains("count");
     }
 
     public static CompoundTag upgradeIfLegacy(CompoundTag tag) {
         if (tag == null || !isLegacy(tag)) return tag;
         try {
             Tag upgraded = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, (Tag) tag),
-                    LEGACY_DATA_VERSION, SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue();
+                    LEGACY_DATA_VERSION, SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
             return upgraded instanceof CompoundTag compoundTag ? compoundTag : tag;
         } catch (Exception e) {
             return tag;
@@ -38,6 +38,7 @@ public final class LegacyItemStackUtil {
     }
 
     public static ItemStack parse(HolderLookup.Provider provider, CompoundTag tag) {
-        return ItemStack.parseOptional(provider, upgradeIfLegacy(tag));
+        return ItemStack.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), upgradeIfLegacy(tag))
+                .result().orElse(ItemStack.EMPTY);
     }
 }
