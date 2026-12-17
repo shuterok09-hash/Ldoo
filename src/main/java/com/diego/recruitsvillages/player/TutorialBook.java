@@ -10,14 +10,14 @@ import com.diego.recruitsvillages.network.OpenGuideMessage;
 import com.diego.recruitsvillages.network.RVNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
@@ -56,23 +56,14 @@ public final class TutorialBook {
 
     public static ItemStack guideItem() {
         ItemStack stack = new ItemStack((ItemLike)Items.BOOK);
-        stack.setHoverName((Component)Component.literal((String)"Guide to Living Villages").withStyle(ChatFormatting.GOLD).withStyle(s -> s.withItalic(Boolean.valueOf(false))));
-        stack.getOrCreateTag().putBoolean(GUIDE_TAG, true);
-        TutorialBook.addLore(stack, "Right-click to open.");
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Guide to Living Villages").withStyle(ChatFormatting.GOLD).withStyle(s -> s.withItalic(false)));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(GUIDE_TAG, true));
         return stack;
     }
 
-    private static void addLore(ItemStack stack, String ... lines) {
-        CompoundTag display = stack.getOrCreateTagElement("display");
-        ListTag lore = display.getListOrEmpty("Lore");
-        for (String line : lines) {
-            lore.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)line).withStyle(ChatFormatting.GRAY).withStyle(s -> s.withItalic(Boolean.valueOf(false))))));
-        }
-        display.put("Lore", (Tag)lore);
-    }
-
     public static boolean isGuide(ItemStack stack) {
-        return stack.is(Items.BOOK) && stack.hasTag() && stack.getTag().getBoolean(GUIDE_TAG);
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return stack.is(Items.BOOK) && customData != null && customData.copyTag().getBooleanOr(GUIDE_TAG, false);
     }
 
     @SubscribeEvent

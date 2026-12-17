@@ -31,7 +31,7 @@ public final class WarEvents {
         int want = (Integer)RecruitsVillagesConfig.SIEGE_TRIGGER_RECRUITS.get();
         try {
             if ((Integer)RecruitsServerConfig.SiegeClaimsRecruitsAmount.get() != want) {
-                RecruitsServerConfig.SiegeClaimsRecruitsAmount.set((Object)want);
+                RecruitsServerConfig.SiegeClaimsRecruitsAmount.set(want);
                 RecruitsVillages.LOGGER.info("Set Recruits SiegeClaimsRecruitsAmount to {} (siege trigger)", (Object)want);
             }
         }
@@ -41,7 +41,7 @@ public final class WarEvents {
         if (((Boolean)RecruitsVillagesConfig.DISABLE_NOBLES.get()).booleanValue()) {
             try {
                 if (((Boolean)RecruitsServerConfig.NobleVillagerSpawn.get()).booleanValue()) {
-                    RecruitsServerConfig.NobleVillagerSpawn.set((Object)false);
+                    RecruitsServerConfig.NobleVillagerSpawn.set(false);
                     RecruitsVillages.LOGGER.info("Disabled Recruits Noble villager spawning");
                 }
             }
@@ -52,7 +52,7 @@ public final class WarEvents {
         if (((Boolean)RecruitsVillagesConfig.SIEGE_ALLOW_NO_OWNER.get()).booleanValue()) {
             try {
                 if (((Boolean)RecruitsServerConfig.SiegeRequiresOwnerOnline.get()).booleanValue()) {
-                    RecruitsServerConfig.SiegeRequiresOwnerOnline.set((Object)false);
+                    RecruitsServerConfig.SiegeRequiresOwnerOnline.set(false);
                     RecruitsVillages.LOGGER.info("Disabled Recruits SiegeRequiresOwnerOnline (AI sieges can resolve)");
                 }
             }

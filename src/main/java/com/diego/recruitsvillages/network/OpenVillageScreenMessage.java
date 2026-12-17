@@ -175,9 +175,7 @@ public final String factionName;
             buf.writeVarInt(bi.attackerLost);
             buf.writeVarInt(bi.defenderLost);
             buf.writeVarInt(bi.attackerVillages.size());
-            Object object = bi.attackerVillages.iterator();
-            while (object.hasNext()) {
-                BattleInfo.Side s = (BattleInfo.Side)object.next();
+            for (BattleInfo.Side s : bi.attackerVillages) {
                 buf.writeUtf(s.name);
                 buf.writeVarInt(s.committed);
             }

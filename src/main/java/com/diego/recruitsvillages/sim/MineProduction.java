@@ -137,7 +137,7 @@ public final class MineProduction {
 
     private static List<Table> tables() {
         ArrayList<Table> out = new ArrayList<Table>();
-        List config = EpicKnightsCompat.biasesOre() ? (List)RecruitsVillagesConfig.EK_ORE_OUTPUT.get() : (List)RecruitsVillagesConfig.MINE_OUTPUT.get();
+        List<String> config = EpicKnightsCompat.biasesOre() ? (List<String>)RecruitsVillagesConfig.EK_ORE_OUTPUT.get() : (List<String>)RecruitsVillagesConfig.MINE_OUTPUT.get();
         for (String entry : config) {
             int total;
             String[] parts = entry.split(",");

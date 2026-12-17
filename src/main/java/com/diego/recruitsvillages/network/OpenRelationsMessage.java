@@ -68,7 +68,7 @@ public final List<FactionRow> factions;
             }
             rows.add(new FactionRow(f.getId(), f.getName(), f.getBannerData(), recruits, villages.size(), f.isPlayerFaction()));
         }
-        rows.sort(Comparator.comparingInt(r -> -r.recruits).thenComparing(r -> r.name));
+        rows.sort(Comparator.comparingInt((FactionRow r) -> -r.recruits).thenComparing(r -> r.name));
         ArrayList<OpenVillageScreenMessage.RecruitInfo> roster = new ArrayList<OpenVillageScreenMessage.RecruitInfo>();
         ArrayList<OpenVillageScreenMessage.RelationInfo> relations = new ArrayList<OpenVillageScreenMessage.RelationInfo>();
         FactionData factionData = detail = detailFor == null ? null : data.getFaction(detailFor);

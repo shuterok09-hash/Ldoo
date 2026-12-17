@@ -370,7 +370,7 @@ public final class WarManager {
         List<AbstractRecruitEntity> troops = WarManager.personalRecruits(level, player);
         war.defenceParticipants.add(player.getUUID());
         Vec3 pp = SafeSpawn.around(level, hall, 0, 2);
-        player.teleportTo(level, pp.x, pp.y, pp.z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, pp.x, pp.y, pp.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         int claimRadius = ((Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get() * 2 + 1) * 8;
         int slot = 1;
         int deployed = 0;
@@ -404,7 +404,7 @@ public final class WarManager {
     }
 
     private static void promptRecallSide(ServerLevel level, Set<UUID> participants, Set<UUID> personalForce, @Nullable BlockPos sharedHome, @Nullable BlockPos fallbackHome) {
-        Object mine;
+        List<UUID> mine;
         HashSet<UUID> livingOwners = new HashSet<UUID>();
         for (UUID pid : participants) {
             BlockPos home;
@@ -481,7 +481,7 @@ public final class WarManager {
             WarManager.teleportRecruitHome(level, r, home, slot++);
         }
         Vec3 vec3 = SafeSpawn.around(level, home, 0, 2);
-        player.teleportTo(level, vec3.x, vec3.y, vec3.z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, vec3.x, vec3.y, vec3.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         player.sendSystemMessage((Component)Component.literal((String)"Teleported home with your troops.").withStyle(ChatFormatting.GREEN));
         return true;
     }
@@ -709,7 +709,7 @@ public final class WarManager {
                 ENTITY_WAR.put(owned.getUUID(), war);
             }
             Vec3 pp = SafeSpawn.around(level, playerApproach, slot++, slot + 1);
-            player.teleportTo(level, pp.x, pp.y, pp.z, player.getYRot(), player.getXRot());
+            player.teleportTo(level, pp.x, pp.y, pp.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         }
         if (war.attackerForce.isEmpty() && war.participants.isEmpty()) {
             RecruitsVillages.LOGGER.warn("War on '{}': attacker '{}' put nobody in the field \u2014 settling on the model instead of scoring an empty assault as a repel", (Object)defender.getName(), (Object)attacker.getName());
@@ -794,7 +794,7 @@ public final class WarManager {
     }
 
     private static String typeKeyOf(AbstractRecruitEntity recruit) {
-        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey((Object)recruit.getType());
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(recruit.getType());
         return key == null ? "" : key.toString();
     }
 
@@ -863,7 +863,7 @@ public final class WarManager {
             ChunkPos c = ChunkPos.containing(defender.getCenterPos());
             int maxD = 0;
             for (ChunkPos cp : claim.getClaimedChunks()) {
-                maxD = Math.max(maxD, Math.max(Math.abs(cp.x - c.x), Math.abs(cp.z - c.z)));
+                maxD = Math.max(maxD, Math.max(Math.abs(cp.x() - c.x()), Math.abs(cp.z() - c.z())));
             }
             chunks = Math.max(chunks, maxD);
         }
@@ -965,7 +965,7 @@ public final class WarManager {
         BlockPos c = faction.getCenterPos();
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get() + 32.0;
         AABB box = new AABB((double)c.getX() - r, (double)c.getY() - r, (double)c.getZ() - r, (double)c.getX() + r, (double)c.getY() + r, (double)c.getZ() + r);
-        List found = level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && e.getTeam() != null && team.equals(e.getTeam().getName()));
+        List<AbstractRecruitEntity> found = level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && e.getTeam() != null && team.equals(e.getTeam().getName()));
         ArrayList<AbstractRecruitEntity> real = new ArrayList<AbstractRecruitEntity>();
         int adopted = 0;
         int ghosts = 0;
@@ -1491,7 +1491,7 @@ public final class WarManager {
             return;
         }
         Currency.give((Player)player, bonus);
-        player.sendSystemMessage((Component)Component.literal((String)("+" + bonus + " " + Currency.item().getDescription().getString() + " looted from the conquest of " + loser.getName() + "!")).withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage((Component)Component.literal((String)("+" + bonus + " " + new ItemStack(Currency.item()).getHoverName().getString() + " looted from the conquest of " + loser.getName() + "!")).withStyle(ChatFormatting.GREEN));
     }
 
     private static void offerGarrison(ServerLevel level, War war, FactionData conquered) {

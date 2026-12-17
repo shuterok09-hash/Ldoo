@@ -19,7 +19,7 @@ public final class ClientHooks {
     }
 
     public static void updateVillageScreen(OpenVillageScreenMessage m) {
-        Screen screen = Minecraft.getInstance().gui.getScreen();
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen instanceof VillageScreen) {
             VillageScreen screen2 = (VillageScreen)screen;
             screen2.updateData(m);
@@ -31,7 +31,7 @@ public final class ClientHooks {
     }
 
     public static void openRelationsScreen(OpenRelationsMessage m) {
-        Screen screen = Minecraft.getInstance().gui.getScreen();
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen instanceof RelationsScreen) {
             RelationsScreen screen2 = (RelationsScreen)screen;
             screen2.accept(m);

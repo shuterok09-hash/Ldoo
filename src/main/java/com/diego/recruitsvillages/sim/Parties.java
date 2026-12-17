@@ -97,7 +97,7 @@ public final class Parties {
 
     public static List<RecruitUnit> byMerit(FactionData f) {
         ArrayList<RecruitUnit> out = new ArrayList<RecruitUnit>(f.getRoster());
-        out.sort(Comparator.comparingInt(u -> u.getRole() == 1 ? 0 : (u.getRole() == 2 ? 1 : 2)).thenComparingInt(u -> u.isPartyHead() ? u.getParty() : 0).thenComparing(Comparator.comparingInt(RecruitUnit::getLevel).reversed()));
+        out.sort(Comparator.comparingInt((RecruitUnit u) -> u.getRole() == 1 ? 0 : (u.getRole() == 2 ? 1 : 2)).thenComparingInt(u -> u.isPartyHead() ? u.getParty() : 0).thenComparing(Comparator.comparingInt(RecruitUnit::getLevel).reversed()));
         return out;
     }
 
@@ -149,8 +149,8 @@ public final class Parties {
             orphans.put(recruitUnit.getParty(), recruitUnit);
         }
         for (Map.Entry entry : orphans.entrySet()) {
-            Parties.commissionGuard(f, (RecruitUnit)entry.get(), (Integer)entry.getKey());
-            heads.add((RecruitUnit)entry.get());
+            Parties.commissionGuard(f, (RecruitUnit)entry.getValue(), (Integer)entry.getKey());
+            heads.add((RecruitUnit)entry.getValue());
         }
         heads.sort(Comparator.comparingInt(RecruitUnit::getParty));
     }

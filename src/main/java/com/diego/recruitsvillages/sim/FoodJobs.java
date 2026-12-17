@@ -95,9 +95,9 @@ public final class FoodJobs {
     }
 
     public static double xpWeight(Item item) {
-        Identifier key = BuiltInRegistries.ITEM.getKey((Object)item);
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
         if (key != null) {
-            for (String entry : (List)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()) {
+            for (String entry : (List<String>)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()) {
                 int eq = entry.lastIndexOf(61);
                 if (eq <= 0 || !key.toString().equals(entry.substring(0, eq).trim())) continue;
                 try {
@@ -138,7 +138,7 @@ public final class FoodJobs {
             return null;
         }
         Identifier id = Identifier.tryParse((String)entry.substring(0, eq).trim());
-        Item item2 = item = id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
+        Item item2 = item = id == null ? null : BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null);
         if (item == null || item == Items.AIR) {
             RecruitsVillages.LOGGER.warn("Unknown item in {} output config: '{}'", (Object)buildingType, (Object)entry);
             return null;

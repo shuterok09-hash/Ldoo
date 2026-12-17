@@ -126,7 +126,7 @@ public final class NaturalGeneration {
     private static boolean isSuitable(ServerLevel level, LivingVillagesSavedData data, BlockPos center) {
         Holder biome = level.getBiome(center);
         boolean biomeOk = false;
-        for (String entry : (List)RecruitsVillagesConfig.GEN_BIOME_TAGS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.GEN_BIOME_TAGS.get()) {
             String id = entry.startsWith("#") ? entry.substring(1) : entry;
             Identifier rl = Identifier.tryParse((String)id);
             if (rl == null || !biome.is(TagKey.create((ResourceKey)Registries.BIOME, (Identifier)rl)) && !biome.is(ResourceKey.create((ResourceKey)Registries.BIOME, (Identifier)rl))) continue;

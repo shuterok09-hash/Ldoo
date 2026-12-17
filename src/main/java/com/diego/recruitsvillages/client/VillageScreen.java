@@ -4,6 +4,8 @@
 package com.diego.recruitsvillages.client;
 
 
+
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.DefendWarMessage;
 import com.diego.recruitsvillages.network.HireFromScreenMessage;
@@ -220,7 +222,7 @@ extends Screen {
         this.refreshCooldown = 20;
         OpenVillageScreenMessage.VillageInfo sel = this.selected();
         if (sel != null) {
-            ClientPacketDistributor.sendToServer((Object)new RequestVillageDataMessage(sel.id));
+            ClientPacketDistributor.sendToServer(new RequestVillageDataMessage(sel.id));
         }
     }
 
@@ -792,7 +794,7 @@ extends Screen {
 
     @Nullable
     private static Item itemOf(String id) {
-        return id.isEmpty() ? null : (Item)BuiltInRegistries.ITEM.get(Identifier.parse(id));
+        return id.isEmpty() ? null : BuiltInRegistries.ITEM.get(Identifier.parse(id)).map(reference -> reference.value()).orElse(null);
     }
 
     private void gearIcon(GuiGraphicsExtractor g, @Nullable Item item, int x, int y) {
@@ -941,7 +943,7 @@ extends Screen {
     }
 
     private ItemStack bannerOf(OpenVillageScreenMessage.RelationInfo r) {
-        return this.bannerCache.computeIfAbsent(r.name, k -> r.banner == null ? new ItemStack((ItemLike)Items.WHITE_BANNER) : ItemStack.of((CompoundTag)r.banner));
+        return this.bannerCache.computeIfAbsent(r.name, k -> r.banner == null ? BannerStackUtil.whiteBanner() : BannerStackUtil.fromTag(r.banner));
     }
 
     private void renderRelationReport(GuiGraphicsExtractor g) {
@@ -1277,7 +1279,10 @@ extends Screen {
         return lines;
     }
 
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
         if (this.relationReportOpen) {
             this.relationReportOpen = false;
             this.relationReport = null;
@@ -1311,9 +1316,9 @@ extends Screen {
             }
             if (this.confirmYesRect != null && VillageScreen.inside(mx, my, this.confirmYesRect[0], this.confirmYesRect[1], this.confirmYesRect[2], this.confirmYesRect[3])) {
                 if (this.defenseMode) {
-                    ClientPacketDistributor.sendToServer((Object)new DefendWarMessage(new ArrayList<String>(this.warGroupSel)));
+                    ClientPacketDistributor.sendToServer(new DefendWarMessage(new ArrayList<String>(this.warGroupSel)));
                 } else if (this.confirmTarget >= 0 && this.confirmTarget < this.warTargets.size()) {
-                    ClientPacketDistributor.sendToServer((Object)new RequestWarMessage(this.warTargets.get((int)this.confirmTarget).villageId, new ArrayList<String>(this.warGroupSel), new ArrayList<UUID>(this.warSupportSel)));
+                    ClientPacketDistributor.sendToServer(new RequestWarMessage(this.warTargets.get((int)this.confirmTarget).villageId, new ArrayList<String>(this.warGroupSel), new ArrayList<UUID>(this.warSupportSel)));
                 }
                 this.confirmOpen = false;
                 this.confirmTarget = -1;
@@ -1441,17 +1446,18 @@ extends Screen {
                 if (!VillageScreen.inside(mx, my, b[0], b[1], b[2], b[3])) continue;
                 List<String> gs = this.effectiveGroups();
                 String group = gs.get(Mth.clamp((int)this.selectedGroup, (int)0, (int)(gs.size() - 1)));
-                ClientPacketDistributor.sendToServer((Object)new HireFromScreenMessage(this.hireOptions.get((int)b[4]).type, group));
+                ClientPacketDistributor.sendToServer(new HireFromScreenMessage(this.hireOptions.get((int)b[4]).type, group));
                 this.click();
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        double delta = scrollY;
         if (this.dropdownOpen || !VillageScreen.inside(mx, my, this.contentX() - 2, this.contentY(), this.contentW(), 184)) {
-            return super.mouseScrolled(mx, my, delta);
+            return super.mouseScrolled(mx, my, scrollX, scrollY);
         }
         int step = (int)(-delta * 18.0);
         switch (this.activeTab) {
@@ -1476,7 +1482,7 @@ extends Screen {
                 break;
             }
             default: {
-                return super.mouseScrolled(mx, my, delta);
+                return super.mouseScrolled(mx, my, scrollX, scrollY);
             }
         }
         return true;
@@ -1558,7 +1564,7 @@ extends Screen {
     private static String recruitName(String typeId) {
         EntityType type;
         Identifier id = Identifier.tryParse((String)typeId);
-        EntityType entityType = type = id == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id);
+        EntityType entityType = type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null);
         if (type != null) {
             return type.getDescription().getString();
         }
@@ -1604,7 +1610,7 @@ extends Screen {
     }
 
     private static ItemStack stackOf(String itemId) {
-        Item item = (Item)BuiltInRegistries.ITEM.get(Identifier.parse(itemId));
+        Item item = BuiltInRegistries.ITEM.get(Identifier.parse(itemId)).map(reference -> reference.value()).orElse(null);
         return item == null ? new ItemStack((ItemLike)Items.BREAD) : new ItemStack((ItemLike)item);
     }
 

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.client;
 
+
+import net.minecraft.client.input.MouseButtonEvent;
 import com.diego.recruitsvillages.client.GuideContent;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -186,7 +188,10 @@ extends Screen {
         return y + rows.size() * 10 + 3;
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         int h = this.tabH();
         for (int i = 0; i < this.sections.size(); ++i) {
             int x = this.leftPos + 8;
@@ -198,10 +203,11 @@ extends Screen {
             }
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        double delta = scrollY;
         this.scroll = Math.max(0, Math.min(this.maxScroll(), this.scroll - (int)(delta * 12.0)));
         return true;
     }

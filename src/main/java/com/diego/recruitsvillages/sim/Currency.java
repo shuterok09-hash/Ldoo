@@ -18,12 +18,12 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class Currency {
     public static Item item() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
-        Item item = id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
+        Item item = id == null ? null : BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null);
         return item == null || item == Items.AIR ? Items.EMERALD : item;
     }
 
     public static String id() {
-        Identifier id = BuiltInRegistries.ITEM.getKey((Object)Currency.item());
+        Identifier id = BuiltInRegistries.ITEM.getKey(Currency.item());
         return id == null ? "minecraft:emerald" : id.toString();
     }
 

@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 
 public final class Economy {
     public static Map<String, Integer> recruitPrices() {
-        Map<String, Integer> prices = Economy.parse((List)RecruitsVillagesConfig.RECRUIT_COSTS.get());
+        Map<String, Integer> prices = Economy.parse((List<String>)RecruitsVillagesConfig.RECRUIT_COSTS.get());
         String gunner = MusketCompat.gunnerType();
         if (MusketCompat.armsMuskets(gunner) && prices.containsKey(gunner)) {
             prices.put(gunner, (Integer)RecruitsVillagesConfig.MUSKET_TROOP_COST.get());
@@ -28,7 +28,7 @@ public final class Economy {
 
     public static List<String> recruitBag() {
         List<String> types = Economy.recruitTypes();
-        Map<String, Integer> weights = Economy.parse((List)RecruitsVillagesConfig.RECRUIT_WEIGHTS.get());
+        Map<String, Integer> weights = Economy.parse((List<String>)RecruitsVillagesConfig.RECRUIT_WEIGHTS.get());
         String gunner = MusketCompat.gunnerType();
         if (MusketCompat.armsMuskets(gunner)) {
             weights.put(gunner, (Integer)RecruitsVillagesConfig.MUSKET_TROOP_WEIGHT.get());
@@ -60,7 +60,7 @@ public final class Economy {
 
     @Nullable
     public static String resolveRecruit(String name) {
-        Object full = name.contains(":") ? name : "recruits:" + name;
+        String full = name.contains(":") ? name : "recruits:" + name;
         return Economy.recruitPrices().containsKey(full) ? full : null;
     }
 
@@ -69,7 +69,7 @@ public final class Economy {
     }
 
     public static int structureCost(String type) {
-        Integer cost = Economy.parse((List)RecruitsVillagesConfig.STRUCTURE_COSTS.get()).get(type);
+        Integer cost = Economy.parse((List<String>)RecruitsVillagesConfig.STRUCTURE_COSTS.get()).get(type);
         return cost != null ? cost : (Integer)RecruitsVillagesConfig.STRUCTURE_COST_DEFAULT.get();
     }
 

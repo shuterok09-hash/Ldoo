@@ -34,7 +34,7 @@ public final class AbstractCombat {
 
     private static Map<String, Double> parseOverrides() {
         HashMap<String, Double> map = new HashMap<String, Double>();
-        for (String entry : (List)RecruitsVillagesConfig.BASE_POWER_OVERRIDES.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.BASE_POWER_OVERRIDES.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0) continue;
             try {

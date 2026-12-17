@@ -4,6 +4,8 @@
 package com.diego.recruitsvillages.client;
 
 
+
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.OpenRelationsMessage;
 import com.diego.recruitsvillages.network.OpenVillageScreenMessage;
@@ -111,7 +113,7 @@ extends Screen {
     }
 
     private void request(@Nullable UUID id) {
-        ClientPacketDistributor.sendToServer((Object)new RequestRelationsMessage(id));
+        ClientPacketDistributor.sendToServer(new RequestRelationsMessage(id));
     }
 
     public boolean isPauseScreen() {
@@ -281,7 +283,10 @@ extends Screen {
         g.text(this.font, value, x1 - this.font.width(value), y, colour, false);
     }
 
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
         if (this.openReport >= 0) {
             this.openReport = -1;
             return true;
@@ -309,10 +314,11 @@ extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        double delta = scrollY;
         int step = (int)(-delta * 13.0);
         if (mx < (double)(this.leftPos + 8 + 104)) {
             this.listScroll = RelationsScreen.clamp(this.listScroll + step, 0, this.maxListScroll);
@@ -336,9 +342,9 @@ extends Screen {
             g.fill(x, y, x + 16, y + 16, -14671814);
             return;
         }
-        ItemStack stack = this.bannerCache.computeIfAbsent(tag.toString(), k -> ItemStack.of((CompoundTag)tag));
+        ItemStack stack = this.bannerCache.computeIfAbsent(tag.toString(), k -> BannerStackUtil.fromTag(tag));
         if (stack.isEmpty()) {
-            stack = new ItemStack((ItemLike)Items.WHITE_BANNER);
+            stack = BannerStackUtil.whiteBanner();
         }
         g.item(stack, x, y);
     }
@@ -367,7 +373,7 @@ extends Screen {
 
     private String typeName(String id) {
         Identifier rl = Identifier.tryParse((String)id);
-        EntityType type = rl == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(rl);
+        EntityType type = rl == null ? null : BuiltInRegistries.ENTITY_TYPE.get(rl).map(reference -> reference.value()).orElse(null);
         return type == null ? id : type.getDescription().getString();
     }
 

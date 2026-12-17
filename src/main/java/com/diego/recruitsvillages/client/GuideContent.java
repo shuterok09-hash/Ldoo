@@ -45,14 +45,11 @@ public final class GuideContent {
     private static Component join(Object ... parts) {
         MutableComponent out = Component.empty();
         for (Object p : parts) {
-            MutableComponent mutableComponent;
-            if (p instanceof Component) {
-                Component c = (Component)p;
-                mutableComponent = c;
+            if (p instanceof Component component) {
+                out = out.append(component);
             } else {
-                mutableComponent = Component.literal((String)String.valueOf(p));
+                out = out.append(Component.literal(String.valueOf(p)));
             }
-            out = out.append((Component)mutableComponent);
         }
         return out;
     }

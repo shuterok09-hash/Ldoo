@@ -17,7 +17,7 @@ public final class Workday {
         if (Workday.underThreat(level, faction)) {
             return false;
         }
-        return fastForward ? Workday.isDaylightStep(faction) : !level.isNight();
+        return fastForward ? Workday.isDaylightStep(faction) : Math.floorMod(level.getDayTime(), 24000L) < 13000L;
     }
 
     private static boolean isDaylightStep(FactionData faction) {
