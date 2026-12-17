@@ -256,7 +256,7 @@ public final class FoodVisuals {
 
     private static boolean isPaddockAnimalOf(Animal animal, UUID slotId) {
         CompoundTag d = animal.getPersistentData();
-        return d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && slotId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])));
+        return d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && slotId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])));
     }
 
     private static void slayOne(ServerLevel level, List<BlockPos> pens, EntityType<?> type) {
