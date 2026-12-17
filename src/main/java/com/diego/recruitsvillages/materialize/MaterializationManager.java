@@ -716,11 +716,8 @@ public final class MaterializationManager {
         census.jobless().addAll(here);
     }
 
-    /*
-     * WARNING - void declaration
-     */
     public static Cleaned cleanup(ServerLevel level, FactionData faction) {
-        void var9_13;
+        int civiliansRemoved = 0;
         AABB box = MaterializationManager.villageBox(faction);
         for (int cx = (int)Math.floor(box.minX) >> 4; cx <= (int)Math.floor(box.maxX) >> 4; ++cx) {
             for (int cz = (int)Math.floor(box.minZ) >> 4; cz <= (int)Math.floor(box.maxZ) >> 4; ++cz) {
@@ -761,9 +758,8 @@ public final class MaterializationManager {
             unowned.add(m);
         }
         for (Mob stray : unowned) {
-            void var9_12;
             stray.discard();
-            ++var9_12;
+            ++civiliansRemoved;
         }
         if (loaded) {
             while (ours.size() > keep) {
@@ -774,7 +770,7 @@ public final class MaterializationManager {
                     active.villagers().remove(extra.getUUID());
                 }
                 extra.discard();
-                ++var9_13;
+                ++civiliansRemoved;
             }
             record.keySet().retainAll(ours.stream().map(Entity::getUUID).collect(Collectors.toSet()));
         }
@@ -783,8 +779,8 @@ public final class MaterializationManager {
         }
         int livestock = FoodVisuals.clearStrayLivestock(level, faction);
         LivingVillagesSavedData.get(level).setDirty();
-        RecruitsVillages.LOGGER.info("Cleanup '{}': removed {} villager(s), {} soldier(s), {} animal(s){}", new Object[]{faction.getName(), (int)var9_13, soldiers, livestock, loaded ? "" : " (village only partly readable)"});
-        return new Cleaned((int)var9_13, soldiers, livestock, loaded);
+        RecruitsVillages.LOGGER.info("Cleanup '{}': removed {} villager(s), {} soldier(s), {} animal(s){}", new Object[]{faction.getName(), (int)civiliansRemoved, soldiers, livestock, loaded ? "" : " (village only partly readable)"});
+        return new Cleaned((int)civiliansRemoved, soldiers, livestock, loaded);
     }
 
     public static boolean isTrackedVillager(UUID entityId) {
