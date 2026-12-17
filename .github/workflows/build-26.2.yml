@@ -36,7 +36,7 @@ jobs:
           python3 tools/port_migrate.py recruits/src/main/java
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/java recruits/src/main/java
+          git add src/main/java src/main/resources recruits/src/main/java recruits/src/main/resources
           if ! git diff --cached --quiet; then
             git commit -m "Migrate both mods to Minecraft 26.2 NeoForge APIs"
             git push origin HEAD:port/26.2-neoforge

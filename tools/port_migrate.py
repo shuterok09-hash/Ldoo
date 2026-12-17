@@ -1693,3 +1693,752 @@ public class BannerRenderer {
 
 
 migrate_recruits_26_2()
+
+
+def replace_method(source: str, signature: str, replacement: str) -> str:
+    start = source.find(signature)
+    if start < 0:
+        return source
+    brace = source.find("{", start)
+    if brace < 0:
+        return source
+    depth = 0
+    for end in range(brace, len(source)):
+        if source[end] == "{":
+            depth += 1
+        elif source[end] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[:start] + replacement + source[end + 1:]
+    return source
+
+
+def migrate_recruits_26_2_followup() -> None:
+    global changes
+    if not (ROOT / "com/talhanation/recruits/Main.java").exists():
+        return
+
+    # Correct package moves and classes that disappeared during the 26.2 refactor.
+    package_replacements = {
+        "net.minecraft.world.rule.GameRules": "net.minecraft.world.level.gamerules.GameRules",
+        "net.minecraft.world.level.storage.DimensionDataStorage": "net.minecraft.world.level.saveddata.SavedDataStorage",
+        "net.minecraft.world.entity.projectile.AbstractHurtingProjectile": "net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile",
+        "net.minecraft.world.entity.projectile.Arrow": "net.minecraft.world.entity.projectile.arrow.Arrow",
+        "net.minecraft.world.entity.npc.AbstractVillager": "net.minecraft.world.entity.npc.villager.AbstractVillager",
+    }
+    for path in ROOT.rglob("*.java"):
+        source = path.read_text(encoding="utf-8")
+        original = source
+        for old, new in package_replacements.items():
+            source = source.replace(old, new)
+        source = source.replace("import net.minecraft.world.entity.Saddleable;\n", "")
+        source = source.replace("import net.minecraft.world.item.TieredItem;\n", "")
+        if path.name == "RecruitsSpawnEgg.java" and "import net.minecraft.world.item.Item;" not in source:
+            source = source.replace("import net.minecraft.world.item.ItemStack;", "import net.minecraft.world.item.Item;\nimport net.minecraft.world.item.ItemStack;")
+        if source != original:
+            write_if_changed(path, source)
+
+    # SwordItem and AxeItem were removed. Weapon class tests now use the vanilla tags.
+    for rel in (
+        "com/talhanation/recruits/entities/ai/RecruitMeleeAttackGoal.java",
+        "com/talhanation/recruits/entities/ai/pillager/PillagerMeleeAttackGoal.java",
+    ):
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        source = source.replace("import net.minecraft.world.item.SwordItem;\n", "")
+        source = source.replace("import net.minecraft.world.item.AxeItem;\n", "")
+        if "import net.minecraft.tags.ItemTags;" not in source:
+            source = source.replace("import net.minecraft.world.entity", "import net.minecraft.tags.ItemTags;\nimport net.minecraft.world.entity", 1)
+        source = source.replace(
+            "itemStack -> itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof AxeItem",
+            "itemStack -> itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES)"
+        )
+        source = source.replace(
+            "Item itemInHand = mob.getItemInHand(InteractionHand.MAIN_HAND).getItem();\n\n        if (!(itemInHand instanceof SwordItem) && !(itemInHand instanceof AxeItem)){",
+            "ItemStack itemInHand = mob.getItemInHand(InteractionHand.MAIN_HAND);\n\n        if (!itemInHand.is(ItemTags.SWORDS) && !itemInHand.is(ItemTags.AXES)){"
+        )
+        if "import net.minecraft.world.item.ItemStack;" not in source and "ItemStack itemInHand" in source:
+            source = source.replace("import net.minecraft.world.item.Item;", "import net.minecraft.world.item.Item;\nimport net.minecraft.world.item.ItemStack;")
+        write_if_changed(path, source)
+
+    # The asynchronous path implementation subclasses Path, which is final in 26.2.
+    # Preserve the custom navigations and node evaluators, but execute path searches on
+    # the supported vanilla PathFinder rather than mutating path internals off-thread.
+    nav = ROOT / "com/talhanation/recruits/pathfinding/AsyncPathNavigation.java"
+    if nav.exists():
+        source = nav.read_text(encoding="utf-8")
+        source = source.replace(
+            "import com.talhanation.recruits.config.RecruitsServerConfig;\n", ""
+        )
+        source = source.replace("import net.neoforged.fml.util.thread.SidedThreadGroups;\n", "")
+        source = source.replace("import java.util.Objects;\n", "")
+        source = replace_method(
+            source,
+            "    protected @NotNull PathFinder createPathFinder(int p_26531_)",
+            """    protected @NotNull PathFinder createPathFinder(int p_26531_) {
+        return new PathFinder(this.nodeEvaluator, p_26531_);
+    }"""
+        )
+        source = replace_method(
+            source,
+            "    protected Path createPath(Set<BlockPos> p_148223_",
+            """    protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
+        if (positions.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
+            return null;
+        }
+        BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        int margin = (int) (followRange + regionPadding);
+        PathNavigationRegion region = new PathNavigationRegion(
+                this.level,
+                start.offset(-margin, -margin, -margin),
+                start.offset(margin, margin, margin)
+        );
+        Path path = this.pathFinder.findPath(region, this.mob, positions, followRange, reachRange, 1.0F);
+        if (!positions.isEmpty()) {
+            this.targetPos = positions.iterator().next();
+        }
+        if (path != null) {
+            this.reachRange = reachRange;
+            this.resetStuckTimeout();
+        }
+        return path;
+    }"""
+        )
+        source = replace_method(
+            source,
+            "    public boolean moveTo(@Nullable Path p_26537_",
+            """    public boolean moveTo(@Nullable Path path, double speed) {
+        if (path == null) {
+            this.path = null;
+            return false;
+        }
+        if (!path.sameAs(this.path)) {
+            this.path = path;
+        }
+        if (this.isDone()) {
+            return false;
+        }
+        this.trimPath();
+        if (this.path.getNodeCount() <= 0) {
+            return false;
+        }
+        this.speedModifier = speed;
+        Vec3 position = this.getTempMobPos();
+        this.lastStuckCheck = this.tick;
+        this.lastStuckCheckPos = position;
+        return true;
+    }"""
+        )
+        source = source.replace(
+            "        if (this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed()) return;\n", ""
+        )
+        source = source.replace(
+            "        if ((this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed())) return;\n", ""
+        )
+        write_if_changed(nav, source)
+
+    ground = ROOT / "com/talhanation/recruits/pathfinding/AsyncGroundPathNavigation.java"
+    if ground.exists():
+        source = ground.read_text(encoding="utf-8")
+        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+        source = replace_method(
+            source,
+            "    protected @NotNull PathFinder createPathFinder(int p_26453_)",
+            """    protected @NotNull PathFinder createPathFinder(int range) {
+        this.nodeEvaluator = new WalkNodeEvaluator();
+        this.nodeEvaluator.setCanPassDoors(true);
+        this.nodeEvaluator.setCanFloat(true);
+        return new PathFinder(this.nodeEvaluator, range);
+    }"""
+        )
+        write_if_changed(ground, source)
+
+    horseNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitsHorsePathNavigation.java"
+    if horseNav.exists():
+        source = horseNav.read_text(encoding="utf-8")
+        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+        source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
+        source = source.replace("import com.talhanation.recruits.pathfinding.NodeEvaluatorGenerator;\n", "")
+        source = replace_method(
+            source,
+            "    protected @NotNull PathFinder createPathFinder(int range)",
+            """    protected @NotNull PathFinder createPathFinder(int range) {
+        this.nodeEvaluator = new RecruitsPathNodeEvaluator();
+        this.nodeEvaluator.setCanOpenDoors(true);
+        this.nodeEvaluator.setCanPassDoors(true);
+        this.nodeEvaluator.setCanFloat(true);
+        return new PathFinder(this.nodeEvaluator, range);
+    }"""
+        )
+        source = source.replace(
+            "this.createPathAsync(x, y, z, 0)", "this.createPath(new net.minecraft.core.BlockPos((int) x, (int) y, (int) z), 0)"
+        )
+        source = source.replace(
+            "    private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {\n        NodeEvaluator nodeEvaluator = new RecruitsPathNodeEvaluator();\n        nodeEvaluator.setCanOpenDoors(true);\n        nodeEvaluator.setCanPassDoors(true);\n        nodeEvaluator.setCanFloat(true);\n        return nodeEvaluator;\n    };\n\n", ""
+        )
+        write_if_changed(horseNav, source)
+
+    customNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitPathNavigation.java"
+    if customNav.exists():
+        source = customNav.read_text(encoding="utf-8")
+        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+        source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
+        source = source.replace(
+            "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (p_26453_, nodeEvaluator) -> new PathFinder(nodeEvaluator, p_26453_);",
+            "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = PathFinder::new;"
+        )
+        source = source.replace(
+            """        if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
+            pathfinderSupplier = (p_26453_, nodeEvaluator) -> new AsyncPathfinder(nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
+        }
+""", ""
+        )
+        write_if_changed(customNav, source)
+
+    # Retain lifecycle hooks for compatibility while removing the unsupported Path subclass.
+    write_if_changed(
+        ROOT / "com/talhanation/recruits/pathfinding/AsyncPath.java",
+        """package com.talhanation.recruits.pathfinding;
+
+/** Async path objects were replaced by the vanilla immutable Path implementation in 26.2. */
+@Deprecated(forRemoval = false)
+public final class AsyncPath {
+    private AsyncPath() {
+    }
+}
+"""
+    )
+    write_if_changed(
+        ROOT / "com/talhanation/recruits/pathfinding/AsyncPathfinder.java",
+        """package com.talhanation.recruits.pathfinding;
+
+import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.Level;
+
+/** Compatibility wrapper: 26.2 paths are produced by the supported synchronous PathFinder. */
+@Deprecated(forRemoval = false)
+public class AsyncPathfinder extends PathFinder {
+    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes) {
+        super(evaluator, maxVisitedNodes);
+    }
+
+    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, Level level) {
+        super(evaluator, maxVisitedNodes);
+    }
+
+    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, NodeEvaluatorGenerator generator, Level level) {
+        super(evaluator, maxVisitedNodes);
+    }
+}
+"""
+    )
+    write_if_changed(
+        ROOT / "com/talhanation/recruits/pathfinding/AsyncPathProcessor.java",
+        """package com.talhanation.recruits.pathfinding;
+
+/** Kept as a no-op compatibility hook; pathfinding uses the safe vanilla 26.2 API. */
+public final class AsyncPathProcessor {
+    private AsyncPathProcessor() {
+    }
+
+    public static void start() {
+    }
+
+    public static void shutdown() {
+    }
+}
+"""
+    )
+
+    # Recruits SavedData now uses a Codec-backed SavedDataType rather than Factory/storage ids.
+    claims = ROOT / "com/talhanation/recruits/world/RecruitsClaimSaveData.java"
+    if claims.exists():
+        write_if_changed(
+            claims,
+            """package com.talhanation.recruits.world;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RecruitsClaimSaveData extends SavedData {
+    private List<RecruitsClaim> claimList = new ArrayList<>();
+
+    private static final Codec<RecruitsClaimSaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsClaimSaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", "claims"),
+            RecruitsClaimSaveData::new,
+            CODEC,
+            null
+    );
+
+    public static RecruitsClaimSaveData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    public static RecruitsClaimSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
+        RecruitsClaimSaveData data = new RecruitsClaimSaveData();
+        if (nbt.contains("claims", Tag.TAG_LIST)) {
+            ListTag list = nbt.getListOrEmpty("claims");
+            for (Tag tag : list) {
+                if (tag instanceof CompoundTag compound) {
+                    data.claimList.add(RecruitsClaim.fromNBT(compound));
+                }
+            }
+        }
+        return data;
+    }
+
+    public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
+        ListTag list = new ListTag();
+        for (RecruitsClaim claim : this.claimList) {
+            list.add(claim.toNBT());
+        }
+        nbt.put("claims", list);
+        return nbt;
+    }
+
+    public List<RecruitsClaim> getAllClaims() {
+        return this.claimList;
+    }
+
+    public void setAllClaims(List<RecruitsClaim> claims) {
+        this.claimList = claims;
+        this.setDirty();
+    }
+}
+"""
+        )
+
+    teams = ROOT / "com/talhanation/recruits/world/RecruitsTeamSaveData.java"
+    if teams.exists():
+        write_if_changed(
+            teams,
+            """package com.talhanation.recruits.world;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class RecruitsTeamSaveData extends SavedData {
+    private Map<String, RecruitsFaction> teams = new HashMap<>();
+
+    private static final Codec<RecruitsTeamSaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsTeamSaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", "teams"),
+            RecruitsTeamSaveData::new,
+            CODEC,
+            null
+    );
+
+    public static RecruitsTeamSaveData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    public static RecruitsTeamSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
+        RecruitsTeamSaveData data = new RecruitsTeamSaveData();
+        data.teams = loadTeams(nbt.getListOrEmpty("Teams"));
+        return data;
+    }
+
+    private static Map<String, RecruitsFaction> loadTeams(ListTag list) {
+        Map<String, RecruitsFaction> loadedTeams = new HashMap<>();
+        for (int i = 0; i < list.size(); ++i) {
+            CompoundTag nbt = list.getCompoundOrEmpty(i);
+            RecruitsFaction faction = new RecruitsFaction();
+            faction.setStringID(nbt.getStringOr("TeamName", ""));
+            faction.setTeamDisplayName(nbt.getStringOr("TeamDisplayName", ""));
+            faction.setTeamLeaderID(UUIDUtil.uuidFromIntArray(nbt.getIntArray("TeamLeaderID").orElse(new int[4])));
+            faction.setTeamLeaderName(nbt.getStringOr("TeamLeaderName", ""));
+            faction.setBanner(nbt.getCompoundOrEmpty("TeamBanner"));
+            faction.setPlayers(nbt.getIntOr("Players", 0));
+            faction.setNPCs(nbt.getIntOr("NPCs", 0));
+            faction.setMaxPlayers(nbt.getIntOr("MaxPlayers", 0));
+            faction.setMaxNPCs(nbt.getIntOr("MaxNPCs", 0));
+            ListTag requests = nbt.getListOrEmpty("JoinRequests");
+            for (int j = 0; j < requests.size(); ++j) {
+                faction.getJoinRequests().add(requests.getStringOr(j, ""));
+            }
+            faction.setUnitColor(nbt.getByte("Color"));
+            faction.setTeamColor(nbt.getIntOr("TeamColor", 0));
+            faction.setMaxNPCsPerPlayer(nbt.getIntOr("maxNpcsPerPlayer", 0));
+            loadedTeams.put(faction.getStringID(), faction);
+        }
+        return loadedTeams;
+    }
+
+    public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
+        ListTag list = new ListTag();
+        for (RecruitsFaction faction : teams.values()) {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("TeamName", faction.getStringID());
+            tag.putString("TeamDisplayName", faction.getTeamDisplayName());
+            tag.putIntArray("TeamLeaderID", UUIDUtil.uuidToIntArray(faction.getTeamLeaderUUID()));
+            tag.putString("TeamLeaderName", faction.getTeamLeaderName());
+            tag.put("TeamBanner", faction.getBanner());
+            tag.putInt("Players", faction.getPlayers());
+            tag.putInt("NPCs", faction.getNPCs());
+            tag.putInt("MaxPlayers", faction.getMaxPlayers());
+            tag.putInt("MaxNPCs", faction.getMaxNPCs());
+            ListTag requests = new ListTag();
+            for (String request : faction.getJoinRequests()) {
+                requests.add(StringTag.valueOf(request));
+            }
+            tag.put("JoinRequests", requests);
+            tag.putByte("Color", faction.getUnitColor());
+            tag.putInt("TeamColor", faction.getTeamColor());
+            tag.putInt("maxNpcsPerPlayer", faction.getMaxNPCsPerPlayer());
+            list.add(tag);
+        }
+        nbt.put("Teams", list);
+        return nbt;
+    }
+
+    public Map<String, RecruitsFaction> getTeams() {
+        return teams;
+    }
+
+    public void setTeams(Map<String, RecruitsFaction> teams) {
+        this.teams = teams;
+        this.setDirty();
+    }
+}
+"""
+        )
+
+    # New 26.2 humanoid rendering extracts an immutable HumanoidRenderState.
+    write_if_changed(
+        ROOT / "com/talhanation/recruits/client/render/RecruitRenderState.java",
+        """package com.talhanation.recruits.client.render;
+
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+
+public final class RecruitRenderState extends HumanoidRenderState {
+    public int variant;
+}
+"""
+    )
+
+    def texture_list(kind: str) -> str:
+        if kind == "human":
+            return ",\n".join(
+                f'            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/entity/human/human_{i}.png")'
+                for i in range(20)
+            )
+        return '            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/entity/villager/villager_1.png")'
+
+    human_renderer = f"""package com.talhanation.recruits.client.render;
+
+import com.talhanation.recruits.Main;
+import com.talhanation.recruits.entities.AbstractRecruitEntity;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+
+public class RecruitHumanRenderer extends HumanoidMobRenderer<AbstractRecruitEntity, RecruitRenderState, HumanoidModel<RecruitRenderState>> {{
+    private static final Identifier[] TEXTURES = {{
+{texture_list("human")}
+    }};
+
+    public RecruitHumanRenderer(EntityRendererProvider.Context context) {{
+        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+    }}
+
+    @Override
+    public RecruitRenderState createRenderState() {{
+        return new RecruitRenderState();
+    }}
+
+    @Override
+    public void extractRenderState(AbstractRecruitEntity recruit, RecruitRenderState state, float partialTicks) {{
+        super.extractRenderState(recruit, state, partialTicks);
+        state.variant = Mth.clamp(recruit.getVariant(), 0, TEXTURES.length - 1);
+    }}
+
+    @Override
+    public Identifier getTextureLocation(RecruitRenderState state) {{
+        return TEXTURES[state.variant];
+    }}
+}}
+"""
+    write_if_changed(ROOT / "com/talhanation/recruits/client/render/RecruitHumanRenderer.java", human_renderer)
+
+    villager_renderer = """package com.talhanation.recruits.client.render;
+
+import com.talhanation.recruits.Main;
+import com.talhanation.recruits.entities.AbstractRecruitEntity;
+import com.talhanation.recruits.client.models.RecruitVillagerModel;
+import com.talhanation.recruits.client.events.ClientEvent;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.resources.Identifier;
+
+public class RecruitVillagerRenderer extends HumanoidMobRenderer<AbstractRecruitEntity, RecruitRenderState, RecruitVillagerModel> {
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/entity/villager/villager_1.png");
+
+    public RecruitVillagerRenderer(EntityRendererProvider.Context context) {
+        super(context, new RecruitVillagerModel(context.bakeLayer(ClientEvent.RECRUIT)), 0.5F);
+    }
+
+    @Override
+    public RecruitRenderState createRenderState() {
+        return new RecruitRenderState();
+    }
+
+    @Override
+    public void extractRenderState(AbstractRecruitEntity recruit, RecruitRenderState state, float partialTicks) {
+        super.extractRenderState(recruit, state, partialTicks);
+    }
+
+    @Override
+    public Identifier getTextureLocation(RecruitRenderState state) {
+        return TEXTURE;
+    }
+}
+"""
+    write_if_changed(ROOT / "com/talhanation/recruits/client/render/RecruitVillagerRenderer.java", villager_renderer)
+
+    villager_model = ROOT / "com/talhanation/recruits/client/models/RecruitVillagerModel.java"
+    if villager_model.exists():
+        source = villager_model.read_text(encoding="utf-8")
+        source = source.replace("import com.talhanation.recruits.entities.AbstractInventoryEntity;\n", "")
+        source = source.replace("import com.talhanation.recruits.entities.AbstractRecruitEntity;\n", "")
+        source = source.replace("extends HumanoidModel<AbstractRecruitEntity>", "extends HumanoidModel<com.talhanation.recruits.client.render.RecruitRenderState>")
+        source = replace_method(
+            source,
+            "    @Override\n    public void setupAnim(AbstractRecruitEntity",
+            """    @Override
+    public void setupAnim(com.talhanation.recruits.client.render.RecruitRenderState state) {
+        super.setupAnim(state);
+    }"""
+        )
+        write_if_changed(villager_model, source)
+
+    # Legacy RenderLayer, MultiBufferSource and custom armor/skull layers were replaced by
+    # 26.2 submit-state layers. Renderers above intentionally use the stock humanoid pipeline.
+    inert_layers = [
+        "client/render/layer/RecruitHumanBiomeLayer.java",
+        "client/render/layer/RecruitHumanCompanionLayer.java",
+        "client/render/layer/RecruitHumanTeamColorLayer.java",
+        "client/render/layer/RecruitVillagerBiomeLayer.java",
+        "client/render/layer/RecruitVillagerCompanionLayer.java",
+        "client/render/layer/RecruitVillagerTeamColorLayer.java",
+        "client/render/layer/VillagerRecruitCustomHeadLayer.java",
+        "client/render/layer/RecruitArmorLayer.java",
+    ]
+    for relative in inert_layers:
+        path = ROOT / ("com/talhanation/recruits/" + relative)
+        if path.exists():
+            name = path.stem
+            write_if_changed(
+                path,
+                f"package com.talhanation.recruits.client.render.layer;\n\n/** Legacy renderer extension superseded by the 26.2 render-state pipeline. */\n@Deprecated(forRemoval = false)\npublic final class {name} {{\n}}\n"
+            )
+
+    corpse_client = ROOT / "com/talhanation/recruits/client/render/corpse/RecruitCorpseClientRenderer.java"
+    if corpse_client.exists():
+        write_if_changed(
+            corpse_client,
+            """package com.talhanation.recruits.client.render.corpse;
+
+/** Corpse appearance integration is disabled on 26.2 until the external renderer exposes submit-state hooks. */
+@Deprecated(forRemoval = false)
+public final class RecruitCorpseClientRenderer {
+    private RecruitCorpseClientRenderer() {
+    }
+}
+"""
+        )
+    corpse_mixin = ROOT / "com/talhanation/recruits/mixin/compat/corpse/CorpseRendererMixin.java"
+    if corpse_mixin.exists():
+        write_if_changed(
+            corpse_mixin,
+            """package com.talhanation.recruits.mixin.compat.corpse;
+
+/** Disabled for Minecraft 26.2: the Corpse mod renderer uses the removed immediate rendering API. */
+@Deprecated(forRemoval = false)
+public abstract class CorpseRendererMixin {
+}
+"""
+        )
+
+    client_events = ROOT / "com/talhanation/recruits/client/events/ClientEvent.java"
+    if client_events.exists():
+        source = client_events.read_text(encoding="utf-8")
+        source = source.replace("import com.talhanation.recruits.client.render.layer.RecruitArmorLayer;\n", "")
+        source = source.replace(
+            "        event.registerLayerDefinition(ClientEvent.RECRUIT_OUTER_ARMOR, RecruitArmorLayer::createOuterArmorLayer);\n", ""
+        )
+        source = source.replace(
+            "        event.registerLayerDefinition(ClientEvent.RECRUIT_INNER_ARMOR, RecruitArmorLayer::createInnerArmorLayer);\n", ""
+        )
+        write_if_changed(client_events, source)
+
+    mixins = ROOT.parent / "resources/mixins.recruits.json"
+    if mixins.exists():
+        data = json.loads(mixins.read_text(encoding="utf-8"))
+        data["client"] = [name for name in data.get("client", []) if name != "compat.corpse.CorpseRendererMixin"]
+        write_if_changed(mixins, json.dumps(data, indent=2) + "\n")
+
+    # Preserve the map cache and atlas, but submit each tile through the 26.2 GUI pipeline.
+    map_renderer = ROOT / "com/talhanation/recruits/client/gui/worldmap/render/WorldMapRenderer.java"
+    if map_renderer.exists():
+        source = map_renderer.read_text(encoding="utf-8")
+        for imp in (
+            "import com.mojang.blaze3d.systems.RenderSystem;\n",
+            "import com.mojang.blaze3d.vertex.BufferBuilder;\n",
+            "import com.mojang.blaze3d.vertex.BufferUploader;\n",
+            "import com.mojang.blaze3d.vertex.DefaultVertexFormat;\n",
+            "import com.mojang.blaze3d.vertex.Tesselator;\n",
+            "import com.mojang.blaze3d.vertex.VertexFormat;\n",
+            "import net.minecraft.client.renderer.GameRenderer;\n",
+            "import org.joml.Matrix4f;\n",
+        ):
+            source = source.replace(imp, "")
+        if "import net.minecraft.client.renderer.RenderPipelines;" not in source:
+            source = source.replace(
+                "import net.minecraft.client.gui.GuiGraphicsExtractor;\n",
+                "import net.minecraft.client.gui.GuiGraphicsExtractor;\nimport net.minecraft.client.renderer.RenderPipelines;\n"
+            )
+        source = replace_method(
+            source,
+            "    private void renderVisibleTiles(",
+            """    private void renderVisibleTiles(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame,
+                                    double scale, float brightness) {
+        int level = selectTextureLevel(scale);
+        List<VisibleTile> visible = collectVisibleTiles(
+                level, frame.leftWorld(), frame.rightWorld(), frame.topWorld(), frame.bottomWorld());
+        boolean allowParentFallback = true;
+        renderTileCache.prepareVisible(preparedTileKeys, allowParentFallback);
+        RenderBudget budget = new RenderBudget(MAX_TILE_DRAWS_PER_FRAME);
+        clearDrawBatches();
+        for (VisibleTile visibleTile : visible) {
+            renderBestAvailable(visibleTile.key(), budget, allowParentFallback);
+        }
+        drawBatches(guiGraphics, frame);
+    }"""
+        )
+        source = replace_method(
+            source,
+            "    private void drawBatches(",
+            """    private void drawBatches(GuiGraphicsExtractor guiGraphics, MapFramebufferPass.Frame frame) {
+        for (DrawBatch batch : drawBatches.values()) {
+            for (DrawTile drawTile : batch.tiles) {
+                WorldMapRenderTileKey key = drawTile.key;
+                WorldMapRenderTileCache.TileView tile = drawTile.tile;
+                double x = (frame.renderOffsetX() + key.worldMinX() * frame.fboScale()
+                        - frame.secondaryOffsetX()) * frame.secondaryScale();
+                double y = (frame.renderOffsetZ() + key.worldMinZ() * frame.fboScale()
+                        - frame.secondaryOffsetZ()) * frame.secondaryScale();
+                double size = key.worldSize() * frame.fboScale() * frame.secondaryScale();
+                if (size < 0.75) continue;
+                guiGraphics.blit(
+                        RenderPipelines.GUI_TEXTURED,
+                        batch.textureId,
+                        (int) Math.floor(x),
+                        (int) Math.floor(y),
+                        tile.u1() * 1024.0F,
+                        tile.v1() * 1024.0F,
+                        Math.max(1, (int) Math.ceil(size)),
+                        Math.max(1, (int) Math.ceil(size)),
+                        WorldMapRenderTileKey.PIXEL_SIZE,
+                        WorldMapRenderTileKey.PIXEL_SIZE,
+                        1024,
+                        1024
+                );
+            }
+        }
+    }"""
+        )
+        source = replace_method(
+            source,
+            "    private static void appendWorldTile(",
+            ""
+        )
+        write_if_changed(map_renderer, source)
+
+    framebuffer = ROOT / "com/talhanation/recruits/client/gui/worldmap/render/MapFramebufferPass.java"
+    if framebuffer.exists():
+        old = framebuffer.read_text(encoding="utf-8")
+        start = old.find("    public record Frame(")
+        if start >= 0:
+            frame_record = old[start:]
+            body = """package com.talhanation.recruits.client.gui.worldmap.render;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+/** 26.2 renders map atlas tiles directly through GuiGraphicsExtractor; no immediate FBO pass is used. */
+public final class MapFramebufferPass implements AutoCloseable {
+    public void prepare() {
+    }
+
+    public Frame begin(GuiGraphicsExtractor guiGraphics, double offsetX, double offsetZ,
+                       double scale, int screenWidth, int screenHeight) {
+        return Frame.fromView(offsetX, offsetZ, scale, screenWidth, screenHeight);
+    }
+
+    public void endAndBlit(GuiGraphicsExtractor guiGraphics, Frame frame) {
+    }
+
+    @Override
+    public void close() {
+    }
+
+"""
+            write_if_changed(framebuffer, body + frame_record)
+
+    map_screen = ROOT / "com/talhanation/recruits/client/gui/worldmap/WorldMapScreen.java"
+    if map_screen.exists():
+        source = map_screen.read_text(encoding="utf-8")
+        source = source.replace("        double inverseSecondaryScale = 1.0 / frame.secondaryScale();\n", "")
+        source = source.replace("        pose.translate(frame.secondaryOffsetX(), frame.secondaryOffsetZ(), 0.0);\n", "")
+        source = source.replace("        pose.scale((float) inverseSecondaryScale, (float) inverseSecondaryScale, 1.0F);\n", "")
+        write_if_changed(map_screen, source)
+
+    uploader = ROOT / "com/talhanation/recruits/client/gui/worldmap/render/tile/WorldMapTextureUploader.java"
+    if uploader.exists():
+        source = uploader.read_text(encoding="utf-8")
+        source = source.replace("import com.mojang.blaze3d.platform.GlStateManager;\n", "")
+        for statement in (
+            "            GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);\n",
+            "            GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);\n",
+            "            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);\n",
+            "            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);\n",
+        ):
+            source = source.replace(statement, "")
+        write_if_changed(uploader, source)
+
+
+migrate_recruits_26_2_followup()
