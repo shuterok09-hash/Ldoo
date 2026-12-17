@@ -1,0 +1,152 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.diego.recruitsvillages.compat;
+
+import com.diego.recruitsvillages.RecruitsVillages;
+import com.diego.recruitsvillages.compat.CorpseCompat;
+import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
+import com.diego.recruitsvillages.data.FactionData;
+import com.diego.recruitsvillages.data.LivingVillagesSavedData;
+import com.diego.recruitsvillages.materialize.MaterializationManager;
+import com.talhanation.recruits.entities.AbstractInventoryEntity;
+import com.talhanation.recruits.entities.AbstractRecruitEntity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid="recruitsvillages")
+public final class CorpseScavenging {
+    private static int counter;
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (!CorpseCompat.isAvailable() || !((Boolean)RecruitsVillagesConfig.CORPSE_LOOT_ENABLED.get()).booleanValue()) {
+            return;
+        }
+        if (++counter < (Integer)RecruitsVillagesConfig.CORPSE_LOOT_INTERVAL_TICKS.get()) {
+            return;
+        }
+        counter = 0;
+        MinecraftServer server = event.getServer();
+        if (server == null) {
+            return;
+        }
+        double scan = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get();
+        double range = (Double)RecruitsVillagesConfig.CORPSE_LOOT_RANGE.get();
+        for (UUID factionId : MaterializationManager.activeFactionIds()) {
+            FactionData faction;
+            ServerLevel level = MaterializationManager.levelOf(factionId);
+            if (level == null || (faction = LivingVillagesSavedData.get(level).getFaction(factionId)) == null) continue;
+            try {
+                CorpseScavenging.scavengeFor(level, faction, scan, range);
+            }
+            catch (Exception e) {
+                RecruitsVillages.LOGGER.error("Corpse scavenging failed for faction '{}'", (Object)faction.getName(), (Object)e);
+            }
+        }
+    }
+
+    private static void scavengeFor(ServerLevel level, FactionData faction, double scan, double range) {
+        ArrayList<AbstractRecruitEntity> recruits = new ArrayList<AbstractRecruitEntity>();
+        for (UUID id : MaterializationManager.spawnedEntities(faction.getId())) {
+            AbstractRecruitEntity r;
+            Entity entity = level.m_8791_(id);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            recruits.add(r);
+        }
+        if (recruits.isEmpty()) {
+            return;
+        }
+        BlockPos c = faction.getCenterPos();
+        List<Entity> corpses = CorpseCompat.corpsesIn(level, new AABB(c).m_82400_(scan));
+        if (corpses.isEmpty()) {
+            return;
+        }
+        double rangeSqr = range * range;
+        block1: for (Entity corpse : corpses) {
+            for (AbstractRecruitEntity recruit : recruits) {
+                if (!(recruit.m_20280_(corpse) <= rangeSqr)) continue;
+                CorpseScavenging.loot(recruit, corpse);
+                continue block1;
+            }
+        }
+    }
+
+    private static void loot(AbstractRecruitEntity recruit, Entity corpse) {
+        List<List<ItemStack>> lists = CorpseCompat.lootLists(corpse);
+        if (lists == null) {
+            return;
+        }
+        boolean hungry = recruit.needsToEat();
+        for (List<ItemStack> list : lists) {
+            for (int i = 0; i < list.size(); ++i) {
+                ItemStack stack = list.get(i);
+                if (stack == null || stack.m_41619_()) continue;
+                if (recruit.canEatItemStack(stack)) {
+                    if (!hungry) continue;
+                    CorpseScavenging.takeFood(recruit, stack);
+                    continue;
+                }
+                if (!CorpseScavenging.isGear(stack.m_41720_())) continue;
+                CorpseScavenging.takeGear(recruit, stack);
+            }
+        }
+    }
+
+    private static void takeFood(AbstractRecruitEntity recruit, ItemStack corpseStack) {
+        ItemStack leftover = recruit.getInventory().m_19173_(corpseStack.m_41777_());
+        int taken = corpseStack.m_41613_() - leftover.m_41613_();
+        if (taken > 0) {
+            corpseStack.m_41774_(taken);
+            recruit.onInventoryChanged();
+        }
+    }
+
+    private static void takeGear(AbstractRecruitEntity recruit, ItemStack corpseStack) {
+        EquipmentSlot slot = AbstractInventoryEntity.m_147233_((ItemStack)corpseStack);
+        if (slot == EquipmentSlot.MAINHAND && CorpseScavenging.isRanged(recruit.m_21205_())) {
+            return;
+        }
+        ItemStack one = corpseStack.m_41777_();
+        one.m_41764_(1);
+        if (!recruit.canEquipItem(one)) {
+            return;
+        }
+        recruit.equipItem(one);
+        recruit.m_21409_(slot, 0.0f);
+        corpseStack.m_41774_(1);
+    }
+
+    private static boolean isGear(Item item) {
+        return item instanceof ArmorItem || item instanceof SwordItem || item instanceof AxeItem || item instanceof ShieldItem;
+    }
+
+    private static boolean isRanged(ItemStack stack) {
+        return stack.m_41720_() instanceof BowItem || stack.m_41720_() instanceof CrossbowItem;
+    }
+
+    private CorpseScavenging() {
+    }
+}
+

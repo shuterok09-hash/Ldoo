@@ -1,0 +1,67 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.diego.recruitsvillages.network;
+
+import com.diego.recruitsvillages.war.WarManager;
+import com.talhanation.recruits.RecruitEvents;
+import com.talhanation.recruits.world.RecruitsGroup;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.NetworkEvent;
+
+public final class DefendWarMessage {
+    private final List<String> groups;
+
+    public DefendWarMessage(List<String> groups) {
+        this.groups = groups;
+    }
+
+    public static void encode(DefendWarMessage m, FriendlyByteBuf buf) {
+        buf.m_130130_(m.groups.size());
+        for (String g : m.groups) {
+            buf.m_130070_(g);
+        }
+    }
+
+    public static DefendWarMessage decode(FriendlyByteBuf buf) {
+        int n = buf.m_130242_();
+        ArrayList<String> groups = new ArrayList<String>(n);
+        for (int i = 0; i < n; ++i) {
+            groups.add(buf.m_130277_());
+        }
+        return new DefendWarMessage(groups);
+    }
+
+    public static void handle(DefendWarMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
+        NetworkEvent.Context ctx = ctxSupplier.get();
+        ctx.enqueueWork(() -> {
+            boolean ok;
+            ServerPlayer player = ctx.getSender();
+            if (player == null) {
+                return;
+            }
+            HashSet<UUID> groupUuids = new HashSet<UUID>();
+            if (RecruitEvents.recruitsGroupsManager != null) {
+                for (String name : m.groups) {
+                    RecruitsGroup g = RecruitEvents.recruitsGroupsManager.getPlayersGroupByName((Player)player, name);
+                    if (g == null) continue;
+                    groupUuids.add(g.getUUID());
+                }
+            }
+            if (!(ok = WarManager.joinDefenseWithGroups(player.m_284548_(), player, groupUuids))) {
+                player.m_213846_((Component)Component.m_237113_((String)"There's no defence to join right now.").m_130940_(ChatFormatting.RED));
+            }
+        });
+        ctx.setPacketHandled(true);
+    }
+}
+
