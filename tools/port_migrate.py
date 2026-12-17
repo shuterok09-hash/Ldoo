@@ -291,17 +291,17 @@ for path in ROOT.rglob("*.java"):
 
     # UUIDs were stored as four-int arrays by CompoundTag.putUUID; keep that exact NBT layout.
     source = re.sub(
-        r"\b(\w+)\.putUUID\(([^,]+),\s*([\w.()]+)\)",
+        r"([\w.()]+)\.putUUID\(([^,()]+),\s*([\w.()]+)\)",
         r"\1.putIntArray(\2, UUIDUtil.uuidToIntArray(\3))",
         source
     )
     source = re.sub(
-        r"\b(\w+)\.getUUID\(([^)]+)\)",
+        r"([\w.()]+)\.getUUID\(([^)]+)\)",
         r"UUIDUtil.uuidFromIntArray(\1.getIntArray(\2).orElse(new int[4]))",
         source
     )
     source = re.sub(
-        r"\b(\w+)\.hasUUID\(([^)]+)\)",
+        r"([\w.()]+)\.hasUUID\(([^)]+)\)",
         r"\1.getIntArray(\2).isPresent()",
         source
     )
@@ -323,14 +323,28 @@ for path in ROOT.rglob("*.java"):
                     r"\1.getDoubleOr(\2, 0.0)", source)
     source = re.sub(r"\b(\w+)\.getFloat\(([^)]+)\)",
                     r"\1.getFloatOr(\2, 0.0f)", source)
-    source = re.sub(r"\b(\w+)\.getLongArray\(([^)]+)\)",
-                    r"\1.getLongArray(\2).orElse(new long[0])", source)
-    source = re.sub(r"\b(\w+)\.getIntArray\(([^)]+)\)",
-                    r"\1.getIntArray(\2).orElse(new int[0])", source)
+    source = re.sub(r"\.getLongArray\(([^)]+)\)(?!\.orElse)",
+                    r".getLongArray(\1).orElse(new long[0])", source)
+    source = re.sub(r"\.getIntArray\(([^)]+)\)(?!\.orElse|\.isPresent)",
+                    r".getIntArray(\1).orElse(new int[0])", source)
 
     # ListTag#getCompound also returns Optional in 26.2.
     source = re.sub(r"\b(\w+)\.getCompound\((\w+)\)",
                     r"\1.getCompoundOrEmpty(\2)", source)
+
+
+    # A previous pass may have added a default to an already converted Optional;
+    # normalize all UUID-array reads and keep presence checks distinct from values.
+    source = re.sub(
+        r"\.getIntArray\(([^)]+)\)(?:\.orElse\(new int\[\d+\]\))+\.(isPresent\(\))",
+        r".getIntArray(\1).\2",
+        source
+    )
+    source = re.sub(
+        r"\.getIntArray\(([^)]+)\)(?:\.orElse\(new int\[\d+\]\))+",
+        r".getIntArray(\1).orElse(new int[4])",
+        source
+    )
 
     # Generic Object casts from CFR are not accepted by the new typed ListTag.
     source = source.replace(".add((Object)", ".add(")
