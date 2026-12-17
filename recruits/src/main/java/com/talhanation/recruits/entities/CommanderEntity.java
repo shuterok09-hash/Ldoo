@@ -1,5 +1,13 @@
 package com.talhanation.recruits.entities;
 
+
+
+
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.server.level.ServerLevel;
 import com.talhanation.recruits.entities.ai.UseShield;
 import com.talhanation.recruits.entities.ai.controller.PatrolLeaderAttackController;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
@@ -23,7 +31,7 @@ import java.util.function.Predicate;
 
 public class CommanderEntity extends AbstractLeaderEntity {
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
 
     public CommanderEntity(EntityType<? extends AbstractLeaderEntity> entityType, Level world) {
         super(entityType, world);
@@ -40,11 +48,11 @@ public class CommanderEntity extends AbstractLeaderEntity {
         this.goalSelector.addGoal(2, new UseShield(this));
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
     }
 
@@ -81,12 +89,12 @@ public class CommanderEntity extends AbstractLeaderEntity {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {//TODO: add ranged combat
-        if((itemStack.getItem() instanceof SwordItem && this.getMainHandItem().isEmpty()) ||
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {//TODO: add ranged combat
+        if((itemStack.is(ItemTags.SWORDS) && this.getMainHandItem().isEmpty()) ||
           (itemStack.getItem() instanceof ShieldItem) && this.getOffhandItem().isEmpty())
             return !hasSameTypeOfItem(itemStack);
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
 
     public Predicate<ItemEntity> getAllowedItems(){

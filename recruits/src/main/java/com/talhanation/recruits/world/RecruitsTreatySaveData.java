@@ -1,4 +1,10 @@
 package com.talhanation.recruits.world;
+
+
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +17,16 @@ import java.util.Map;
 public class RecruitsTreatySaveData extends SavedData {
 
     private static final String DATA_NAME = "treaties_data";
+    private static final Codec<RecruitsTreatySaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsTreatySaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", DATA_NAME),
+            RecruitsTreatySaveData::new,
+            CODEC,
+            null
+    );
     private Map<String, Long> treaties = new HashMap<>();
 
     public RecruitsTreatySaveData() {
@@ -18,7 +34,7 @@ public class RecruitsTreatySaveData extends SavedData {
     }
 
     public static RecruitsTreatySaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RecruitsTreatySaveData::new, RecruitsTreatySaveData::load), DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static RecruitsTreatySaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
@@ -27,7 +43,6 @@ public class RecruitsTreatySaveData extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
         nbt.put("treaties", RecruitsTreatyManager.mapToNbt(treaties));
         return nbt;

@@ -1,4 +1,6 @@
 package com.talhanation.recruits.world;
+
+import net.minecraft.world.scores.TeamColor;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.Main;
@@ -7,7 +9,6 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.network.MessageToClientUpdateFactions;
 import com.talhanation.recruits.network.MessageToClientUpdateOnlinePlayers;
 import com.talhanation.recruits.network.MessageToClientUpdateOwnFaction;
-import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,7 +85,7 @@ public class RecruitsFactionManager {
         return null;
     }
 
-    public void addTeam(String teamName, String teamDisplayName, UUID leaderUUID, String leaderName, CompoundTag bannerNbt, byte color, ChatFormatting teamColor) {
+    public void addTeam(String teamName, String teamDisplayName, UUID leaderUUID, String leaderName, CompoundTag bannerNbt, byte color, TeamColor teamColor) {
         RecruitsFaction recruitsFaction = new RecruitsFaction();
         recruitsFaction.setStringID(teamName);
         recruitsFaction.setTeamDisplayName(teamDisplayName);
@@ -92,7 +93,7 @@ public class RecruitsFactionManager {
         recruitsFaction.setTeamLeaderName(leaderName);
         recruitsFaction.setBanner(bannerNbt);
         recruitsFaction.setUnitColor(color);
-        recruitsFaction.setTeamColor(teamColor.getId());
+        recruitsFaction.setTeamColor(TeamColor.VALUES.indexOf(teamColor));
         recruitsFaction.setMaxNPCsPerPlayer(RecruitsServerConfig.MaxRecruitsForPlayer.get());
         recruitsFaction.setMaxPlayers(RecruitsServerConfig.MaxPlayersInFaction.get());
         recruitsFaction.setMaxNPCs(RecruitsServerConfig.MaxNPCsInFaction.get());
@@ -207,7 +208,7 @@ public class RecruitsFactionManager {
 
         if (faction != null) {
             // Update online status for all members
-            Set<String> onlineNames = serverPlayer.getServer().getPlayerList().getPlayers()
+            Set<String> onlineNames = serverPlayer.serverLevel().getServer().getPlayerList().getPlayers()
                     .stream().map(p -> p.getName().getString()).collect(Collectors.toSet());
             faction.getMembers().forEach(member -> member.setOnline(onlineNames.contains(member.getName())));
         }

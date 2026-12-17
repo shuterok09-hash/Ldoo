@@ -1,4 +1,10 @@
 package com.talhanation.recruits;
+
+
+
+import com.talhanation.recruits.util.ItemStackNbtUtils;
+import net.minecraft.world.scores.TeamColor;
+import net.minecraft.world.item.DyeColor;
 import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.config.RecruitsServerConfig;
@@ -121,8 +127,8 @@ public class FactionEvents {
         MinecraftServer server = level.getServer();
         PlayerTeam team = server.getScoreboard().getPlayerTeam(teamName);
         int cost = RecruitsServerConfig.FactionCreationCost.get();
-        if(banner == null) banner = Items.BROWN_BANNER.getDefaultInstance();
-        CompoundTag nbt = (net.minecraft.nbt.CompoundTag) banner.saveOptional(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess());
+        if(banner == null) banner = Items.BANNER.pick(DyeColor.BROWN).getDefaultInstance();
+        CompoundTag nbt = (net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, level.registryAccess());
 
         if (team != null) {
             serverPlayer.sendSystemMessage(Component.translatable("chat.recruits.team_creation.team_exists").withStyle(ChatFormatting.RED));
@@ -150,7 +156,8 @@ public class FactionEvents {
             PlayerTeam newTeam = scoreboard.addPlayerTeam(teamName);
             newTeam.setDisplayName(Component.literal(displayName));
 
-            newTeam.setColor(color);
+            TeamColor scoreboardColor = TeamColor.byName(color.getName());
+            newTeam.setColor(scoreboardColor == null ? TeamColor.WHITE : scoreboardColor);
             newTeam.setAllowFriendlyFire(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamFriendlyFireSetting.get());
             newTeam.setSeeFriendlyInvisibles(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamSeeFriendlyInvisibleSetting.get());
 
@@ -158,7 +165,7 @@ public class FactionEvents {
             //TeamCommand
             if (menu) doPayment(serverPlayer, cost);
 
-            recruitsFactionManager.addTeam(teamName, displayName, serverPlayer.getUUID(), serverPlayer.getScoreboardName(), (net.minecraft.nbt.CompoundTag) banner.saveOptional(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess()), colorByte, newTeam.getColor());
+            recruitsFactionManager.addTeam(teamName, displayName, serverPlayer.getUUID(), serverPlayer.getScoreboardName(), (net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, level.registryAccess()), colorByte, newTeam.getColor().orElse(TeamColor.WHITE));
             addPlayerToData(level, teamName, 1, playerName);
             RecruitsFaction createdFactionForMember = recruitsFactionManager.getFactionByStringID(teamName);
             if (createdFactionForMember != null) createdFactionForMember.addMember(serverPlayer.getUUID(), playerName);
@@ -280,7 +287,7 @@ public class FactionEvents {
             recruitsFaction.setMaxNPCsPerPlayer(editedTeam.getMaxNPCsPerPlayer());
 
             playerTeam.setDisplayName(Component.literal(editedTeam.getTeamDisplayName()));
-            playerTeam.setColor(ChatFormatting.getById(editedTeam.getTeamColor()));
+            playerTeam.setColor(TeamColor.VALUES.get(Math.floorMod(editedTeam.getTeamColor(), TeamColor.VALUES.size())));
 
 
             for(RecruitsClaim claim : ClaimEvents.recruitsClaimManager.getAllClaims()){
@@ -489,9 +496,9 @@ public class FactionEvents {
     public static ItemStack getCurrency(){
         ItemStack currencyItemStack;
         String str = RecruitsServerConfig.RecruitCurrency.get();
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.getHolder(Identifier.tryParse(str));
+        Optional<Item> holder = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(str));
 
-        currencyItemStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance()).orElseGet(Items.EMERALD::getDefaultInstance);
+        currencyItemStack = holder.map(Item::getDefaultInstance).orElseGet(Items.EMERALD::getDefaultInstance);
 
         return currencyItemStack;
     }
@@ -557,7 +564,7 @@ public class FactionEvents {
     }
 
     public static void assignToTeamMate(ServerPlayer oldOwner, UUID newOwnerUUID, AbstractRecruitEntity recruit) {
-        ServerLevel level = (ServerLevel) oldOwner.getCommandSenderWorld();
+        ServerLevel level = oldOwner.serverLevel();
 
         Team team = oldOwner.getTeam();
 
@@ -700,7 +707,7 @@ public class FactionEvents {
     private void createTeamConsole(CommandSourceStack sourceStack, ServerLevel  level, String teamName, String color, byte colorByte) {
         PlayerTeam team = server.getScoreboard().getPlayerTeam(teamName);
 
-        ItemStack banner = Items.BROWN_BANNER.getDefaultInstance();
+        ItemStack banner = Items.BANNER.pick(DyeColor.BROWN).getDefaultInstance();
         if (team == null) {
             if (teamName.chars().count() <= 13) {
                 if (!(teamName.isBlank() || teamName.isEmpty())) {
@@ -709,11 +716,11 @@ public class FactionEvents {
                         PlayerTeam newTeam = scoreboard.addPlayerTeam(teamName);
                         newTeam.setDisplayName(Component.literal(teamName));
 
-                        newTeam.setColor(Objects.requireNonNull(ChatFormatting.getByName(color)));
+                        newTeam.setColor(Objects.requireNonNull(TeamColor.byName(color)));
                         newTeam.setAllowFriendlyFire(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamFriendlyFireSetting.get());
                         newTeam.setSeeFriendlyInvisibles(RecruitsServerConfig.GlobalTeamSetting.get() && RecruitsServerConfig.GlobalTeamSeeFriendlyInvisibleSetting.get());
 
-                        recruitsFactionManager.addTeam(teamName, teamName, new UUID(0,0),"none", (net.minecraft.nbt.CompoundTag) banner.saveOptional(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess()), colorByte, newTeam.getColor());
+                        recruitsFactionManager.addTeam(teamName, teamName, new UUID(0,0),"none", (net.minecraft.nbt.CompoundTag) ItemStackNbtUtils.saveOptional(banner, level.registryAccess()), colorByte, newTeam.getColor().orElse(TeamColor.WHITE));
 
                         Main.LOGGER.info("The new Team " + teamName + " has been created by console.");
 

@@ -71,11 +71,11 @@ public class RecruitsHireTrade {
     /** liest Liste aus CompoundTag */
     public static List<RecruitsHireTrade> listFromNbt(CompoundTag compound) {
         List<RecruitsHireTrade> out = new ArrayList<>();
-        if (compound == null || !compound.contains("Trades", Tag.TAG_LIST)) {
+        if (compound == null || !compound.contains("Trades")) {
             return out;
         }
 
-        ListTag list = compound.getList("Trades", Tag.TAG_COMPOUND);
+        ListTag list = compound.getListOrEmpty("Trades");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
             out.add(RecruitsHireTrade.fromNbt(entry));

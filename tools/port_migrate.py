@@ -92,7 +92,6 @@ for path in ROOT.rglob("*.java"):
             source = source[:match.end()] + "\nimport net.minecraft.core.registries.BuiltInRegistries;\n" + source[match.end():]
 
     # Entity / server-player API method names.
-    source = source.replace(".serverLevel()", ".level()")
     source = re.sub(r"\.isClientSide\b(?!\s*\()", ".isClientSide()", source)
     source = re.sub(r"\.isNight\(\)", "((\\g<0>) )", source) if False else source
 
@@ -236,12 +235,12 @@ for path in ROOT.rglob("*.java"):
     )
     source = re.sub(r"RVNetwork\.CHANNEL\.sendToServer\((.*?)\);",
                     r"ClientPacketDistributor.sendToServer(\1);", source, flags=re.S)
-    source = source.replace("import net.neoforged.neoforge.client.network.ClientPacketDistributor;\n", "")
-    if "ClientPacketDistributor.sendToServer" in source and "import net.neoforged.neoforge.network.ClientPacketDistributor;" not in source:
+    source = source.replace("import net.neoforged.neoforge.network.ClientPacketDistributor;\n", "")
+    if "ClientPacketDistributor.sendToServer" in source and "import net.neoforged.neoforge.client.network.ClientPacketDistributor;" not in source:
         package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
         if package_match:
             source = (source[:package_match.end()]
-                      + "\nimport net.neoforged.neoforge.network.ClientPacketDistributor;\n"
+                      + "\nimport net.neoforged.neoforge.client.network.ClientPacketDistributor;\n"
                       + source[package_match.end():])
     if source != before:
         path.write_text(source, encoding="utf-8")
@@ -2463,6 +2462,60 @@ public final class MapFramebufferPass implements AutoCloseable {
 
 
 migrate_recruits_26_2_followup()
+
+# Final cross-cutting name / data API pass for Minecraft 26.2.
+# Keep it idempotent: the workflow runs this script against both modules every time.
+for java_file in ROOT.rglob("*.java"):
+    source = java_file.read_text(encoding="utf-8")
+    before = source
+
+    # Level accessors and CompoundTag key/list APIs.
+    source = source.replace(".getCommandSenderWorld()", ".level()")
+    source = source.replace(".serverLevel()", ".level()")
+    source = source.replace(".getAllKeys()", ".keySet()")
+    source = re.sub(r"\.contains\((\"[^\"]+\"),\s*Tag\.TAG_[A-Z_]+\)", r".contains(\1)", source)
+    source = re.sub(r"\.getList\((\"[^\"]+\"),\s*Tag\.TAG_[A-Z_]+\)", r".getListOrEmpty(\1)", source)
+
+    # Vanilla static entity-type constants are now exposed by EntityTypes.
+    vanilla_entity_types = (
+        "CAMEL", "HORSE", "WANDERING_TRADER", "VILLAGER", "LLAMA", "MULE",
+        "PILLAGER", "WITCH", "VINDICATOR", "ZOMBIE", "SKELETON", "CREEPER",
+        "SPIDER", "CAVE_SPIDER", "DROWNED", "HUSK", "STRAY", "ZOMBIFIED_PIGLIN"
+    )
+    for entity_type in vanilla_entity_types:
+        source = source.replace(f"EntityType.{entity_type}", f"EntityTypes.{entity_type}")
+    if "EntityTypes." in source and "import net.minecraft.world.entity.EntityTypes;" not in source:
+        package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if package_match:
+            source = (source[:package_match.end()]
+                      + "\nimport net.minecraft.world.entity.EntityTypes;\n"
+                      + source[package_match.end():])
+
+    # Game rules and coloured item collections were consolidated in 26.2.
+    source = source.replace("GameRules.RULE_DO_PATROL_SPAWNING", "GameRules.SPAWN_PATROLS")
+    source = re.sub(r"Items\.(WHITE|ORANGE|MAGENTA|LIGHT_BLUE|YELLOW|LIME|PINK|GRAY|LIGHT_GRAY|CYAN|PURPLE|BLUE|BROWN|GREEN|RED|BLACK)_BANNER",
+                    r"Items.BANNER.pick(DyeColor.\1)", source)
+    source = source.replace("Items.WHITE_WOOL", "Items.WOOL.pick(DyeColor.WHITE)")
+    source = source.replace("Items.IRON_CHAINMAIL_CHESTPLATE", "Items.CHAINMAIL_CHESTPLATE")
+    source = source.replace("Items.IRON_CHAINMAIL_LEGGINGS", "Items.CHAINMAIL_LEGGINGS")
+    source = source.replace("Items.IRON_CHAINMAIL_BOOTS", "Items.CHAINMAIL_BOOTS")
+    if "DyeColor." in source and "import net.minecraft.world.item.DyeColor;" not in source:
+        package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if package_match:
+            source = (source[:package_match.end()]
+                      + "\nimport net.minecraft.world.item.DyeColor;\n"
+                      + source[package_match.end():])
+
+    # LivingEntity#blockUsingItem has four arguments in 26.2.
+    source = re.sub(
+        r"(blockUsingItem\([^\n]*DamageSource source, float damage), boolean fullyBlocked\)",
+        r"\1)",
+        source
+    )
+
+    if source != before:
+        java_file.write_text(source, encoding="utf-8")
+        changes += 1
 
 # Older migration passes insert imports by literal replacement. Remove duplicates so
 # repeated CI runs are deterministic and don't grow the source files indefinitely.

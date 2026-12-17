@@ -1,5 +1,11 @@
 package com.talhanation.recruits.world;
 
+
+
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderLookup;
 
@@ -13,24 +19,34 @@ import java.util.*;
 
 public class RecruitsGroupsSaveData extends SavedData {
     private static final String FILE_ID = "recruitsGroups";
+    private static final Codec<RecruitsGroupsSaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsGroupsSaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", FILE_ID),
+            RecruitsGroupsSaveData::new,
+            CODEC,
+            null
+    );
     private List<RecruitsGroup> groups = new ArrayList<>();
     private Map<UUID, UUID> redirects = new HashMap<>();
     private Map<UUID, UUID> recruitRedirects = new HashMap<>();
     public static RecruitsGroupsSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RecruitsGroupsSaveData::new, RecruitsGroupsSaveData::load), FILE_ID);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static RecruitsGroupsSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitsGroupsSaveData data = new RecruitsGroupsSaveData();
-        if (nbt.contains("groups", Tag.TAG_LIST)) {
-            ListTag list = nbt.getList("groups", Tag.TAG_COMPOUND);
+        if (nbt.contains("groups")) {
+            ListTag list = nbt.getListOrEmpty("groups");
             for (Tag t : list) {
                 data.groups.add(RecruitsGroup.fromNBT((CompoundTag) t));
             }
         }
 
-        if (nbt.contains("redirects", Tag.TAG_LIST)) {
-            ListTag redirectList = nbt.getList("redirects", Tag.TAG_COMPOUND);
+        if (nbt.contains("redirects")) {
+            ListTag redirectList = nbt.getListOrEmpty("redirects");
             for (Tag t : redirectList) {
                 CompoundTag tag = (CompoundTag) t;
                 UUID oldId = UUIDUtil.uuidFromIntArray(tag.getIntArray("old").orElse(new int[4]));
@@ -39,8 +55,8 @@ public class RecruitsGroupsSaveData extends SavedData {
             }
         }
 
-        if (nbt.contains("recruitRedirects", Tag.TAG_LIST)) {
-            ListTag recruitRedirectList = nbt.getList("recruitRedirects", Tag.TAG_COMPOUND);
+        if (nbt.contains("recruitRedirects")) {
+            ListTag recruitRedirectList = nbt.getListOrEmpty("recruitRedirects");
             for (Tag t : recruitRedirectList) {
                 CompoundTag tag = (CompoundTag) t;
                 UUID oldId = UUIDUtil.uuidFromIntArray(tag.getIntArray("recruit").orElse(new int[4]));
@@ -52,7 +68,6 @@ public class RecruitsGroupsSaveData extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
         ListTag list = new ListTag();
         for (RecruitsGroup group : this.groups) {

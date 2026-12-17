@@ -33,7 +33,7 @@ public class RecruitsClaimSaveData extends SavedData {
 
     public static RecruitsClaimSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitsClaimSaveData data = new RecruitsClaimSaveData();
-        if (nbt.contains("claims", Tag.TAG_LIST)) {
+        if (nbt.contains("claims")) {
             ListTag list = nbt.getListOrEmpty("claims");
             for (Tag tag : list) {
                 if (tag instanceof CompoundTag compound) {

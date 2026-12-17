@@ -1,4 +1,8 @@
 package com.talhanation.recruits.world;
+
+
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 
 import com.talhanation.recruits.RecruitEvents;
@@ -51,7 +55,7 @@ public class RecruitsPatrolSpawn {
         if (timer > 0) --timer;
 
         if (timer <= 0) {
-            if (world.getGameRules().get(GameRules.RULE_DO_PATROL_SPAWNING)) {
+            if (world.getGameRules().get(GameRules.SPAWN_PATROLS)) {
                 double rnd = random.nextInt(100);
                 if (rnd <= chance && attemptSpawnPatrol(world)) {}
             }
@@ -323,7 +327,7 @@ public class RecruitsPatrolSpawn {
         e.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), EntitySpawnReason.PATROL, null);
         if (random.nextInt(2) == 0) setPatrolShieldmanEquipment(e);
         applyCommonValues(e, 12, 80, 65, name);
-        if (banner) e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GREEN_BANNER));
+        if (banner) e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.BANNER.pick(DyeColor.GREEN)));
         return e;
     }
 
@@ -352,7 +356,7 @@ public class RecruitsPatrolSpawn {
         if (random.nextInt(2) == 0) setPatrolShieldmanEquipment(e);
         e.isPatrol = true;
         applyCommonValues(e, 30, 80, 75, name);
-        if (banner) e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GREEN_BANNER));
+        if (banner) e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.BANNER.pick(DyeColor.GREEN)));
         return e;
     }
 
@@ -385,7 +389,7 @@ public class RecruitsPatrolSpawn {
     // -------------------------------------------------------------------------
 
     public static void createWanderingTrader(ServerLevel world, BlockPos upPos, AbstractLeaderEntity leader) {
-        WanderingTrader villager = EntityType.WANDERING_TRADER.create(world, EntitySpawnReason.PATROL);
+        WanderingTrader villager = EntityTypes.WANDERING_TRADER.create(world, EntitySpawnReason.PATROL);
         villager.snapTo(upPos.getX() + 0.5, upPos.getY() + 0.5, upPos.getZ() + 0.5, random.nextFloat() * 360 - 180, 0);
         villager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         villager.setPersistenceRequired();
@@ -394,7 +398,7 @@ public class RecruitsPatrolSpawn {
     }
 
     public static void createHorse(ServerLevel world, BlockPos upPos, Villager villager) {
-        Horse horse = EntityType.HORSE.create(world, EntitySpawnReason.PATROL);
+        Horse horse = EntityTypes.HORSE.create(world, EntitySpawnReason.PATROL);
         horse.snapTo(upPos.getX() + 0.5, upPos.getY() + 0.5, upPos.getZ() + 0.5, random.nextFloat() * 360 - 180, 0);
         horse.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         horse.setPersistenceRequired();
@@ -405,7 +409,7 @@ public class RecruitsPatrolSpawn {
     }
 
     public static Villager createVillager(ServerLevel world, BlockPos upPos, AbstractLeaderEntity leader) {
-        Villager villager = EntityType.VILLAGER.create(world, EntitySpawnReason.PATROL);
+        Villager villager = EntityTypes.VILLAGER.create(world, EntitySpawnReason.PATROL);
         villager.snapTo(upPos.getX() + 0.5, upPos.getY() + 0.5, upPos.getZ() + 0.5, random.nextFloat() * 360 - 180, 0);
         villager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         villager.setPersistenceRequired();
@@ -415,14 +419,13 @@ public class RecruitsPatrolSpawn {
     }
 
     public static void createLlama(ServerLevel world, BlockPos upPos, Villager villager) {
-        Llama llama = EntityType.LLAMA.create(world, EntitySpawnReason.PATROL);
+        Llama llama = EntityTypes.LLAMA.create(world, EntitySpawnReason.PATROL);
         llama.snapTo(upPos.getX() + 0.5, upPos.getY() + 0.5, upPos.getZ() + 0.5, random.nextFloat() * 360 - 180, 0);
         llama.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         llama.setPersistenceRequired();
         llama.setTamed(true);
         llama.setChest(true);
         llama.getPersistentData().putInt("Strength", 5);
-        llama.createInventory();
         llama.setLeashedTo(villager, true);
         llama.getPersistentData().putBoolean("Caravan", true);
         fillLlamaInventory(llama);
@@ -445,7 +448,7 @@ public class RecruitsPatrolSpawn {
             new ItemStack(Items.ARROW), new ItemStack(Items.IRON_CHAIN)
         };
         ItemStack[] building = {
-            new ItemStack(Items.COBBLESTONE), new ItemStack(Items.WHITE_WOOL),
+            new ItemStack(Items.COBBLESTONE), new ItemStack(Items.WOOL.pick(DyeColor.WHITE)),
             new ItemStack(Items.OAK_WOOD), new ItemStack(Items.BRICK)
         };
         for (int i = 0; i < 4; i++) {
@@ -456,13 +459,12 @@ public class RecruitsPatrolSpawn {
     }
 
     public static void createMule(ServerLevel world, BlockPos upPos, LivingEntity owner) {
-        Mule mule = EntityType.MULE.create(world, EntitySpawnReason.PATROL);
+        Mule mule = EntityTypes.MULE.create(world, EntitySpawnReason.PATROL);
         mule.snapTo(upPos.getX() + 0.5, upPos.getY() + 0.5, upPos.getZ() + 0.5, random.nextFloat() * 360 - 180, 0);
         mule.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         mule.setPersistenceRequired();
         mule.setTamed(true);
         mule.setChest(true);
-        mule.createInventory();
         mule.setLeashedTo(owner, true);
         mule.getPersistentData().putBoolean("Caravan", true);
         fillMuleInventory(mule);
@@ -472,7 +474,7 @@ public class RecruitsPatrolSpawn {
     private static void fillMuleInventory(Mule mule) {
         ItemStack[] foods    = { new ItemStack(Items.BREAD), new ItemStack(Items.COOKED_BEEF), new ItemStack(Items.COOKED_CHICKEN), new ItemStack(Items.COOKED_MUTTON) };
         ItemStack[] metal    = { new ItemStack(Items.COAL), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.IRON_CHAIN), new ItemStack(Items.CLAY) };
-        ItemStack[] building = { new ItemStack(Items.STONE), new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.OAK_WOOD), new ItemStack(Items.BRICK) };
+        ItemStack[] building = { new ItemStack(Items.STONE), new ItemStack(Items.WOOL.pick(DyeColor.WHITE)), new ItemStack(Items.OAK_WOOD), new ItemStack(Items.BRICK) };
         ItemStack[] misc     = { new ItemStack(Items.SAND), new ItemStack(Items.SANDSTONE), new ItemStack(Items.GLASS), new ItemStack(Items.BARREL) };
         for (int i = 0; i < 4; i++) { ItemStack s = foods[random.nextInt(foods.length)].copy();    s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 16 - i, s); }
         for (int i = 0; i < 4; i++) { ItemStack s = metal[random.nextInt(metal.length)].copy();    s.setCount(random.nextInt(64)); setMountInventorySlot(mule, 12 - i, s); }
@@ -531,8 +533,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolRecruitEquipment(RecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
 
         int i = random.nextInt(8);
         if      (i == 1)          recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_AXE));
@@ -545,8 +547,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolShieldmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
 
         int i = random.nextInt(8);
         if      (i == 1)          recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_AXE));
@@ -556,9 +558,9 @@ public class RecruitsPatrolSpawn {
 
     public static void setPatrolBowmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
-        recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHAINMAIL_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
         recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         setRangedArrows(recruit);
     }
@@ -566,8 +568,8 @@ public class RecruitsPatrolSpawn {
     public static void setPatrolCrossbowmanEquipment(AbstractRecruitEntity recruit) {
         recruit.setItemSlot(EquipmentSlot.HEAD,  ItemStack.EMPTY);
         recruit.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.IRON_CHAINMAIL_LEGGINGS));
-        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.IRON_CHAINMAIL_BOOTS));
+        recruit.setItemSlot(EquipmentSlot.LEGS,  new ItemStack(Items.CHAINMAIL_LEGGINGS));
+        recruit.setItemSlot(EquipmentSlot.FEET,  new ItemStack(Items.CHAINMAIL_BOOTS));
         recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
         setRangedArrows(recruit);
     }
@@ -605,7 +607,7 @@ public class RecruitsPatrolSpawn {
             int z = center.getZ() + random.nextInt(spread * 2) - spread;
             int y = world.getHeight(Types.WORLD_SURFACE, x, z);
             BlockPos pos = new BlockPos(x, y, z);
-            if (SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(world, pos, EntityType.WANDERING_TRADER)) {
+            if (SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(world, pos, EntityTypes.WANDERING_TRADER)) {
                 return pos;
             }
         }

@@ -52,7 +52,7 @@ public class DebugEvents {
             }
 
             case 14 -> {recruits.heal(1000);}
-            case 15 -> {recruits.kill();}
+            case 15 -> {recruits.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);}
 
             case 16 -> {recruits.clearUpkeepEntity(); recruits.clearUpkeepPos();}
             case 17 -> {recruits.clearHoldPos();}

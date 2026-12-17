@@ -1,4 +1,6 @@
 package com.talhanation.recruits.world;
+
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 
 import com.talhanation.recruits.Main;
@@ -40,7 +42,7 @@ public class PillagerPatrolSpawn {
         if(timer > 0) --this.timer;
 
         if(this.timer <= 0){
-            if (this.world.getGameRules().get(GameRules.RULE_DO_PATROL_SPAWNING)) {
+            if (this.world.getGameRules().get(GameRules.SPAWN_PATROLS)) {
                 double rnd = random.nextInt(100);
 
                 if (rnd <= this.chance && this.attemptSpawnPatrol()){}//To avoid multiple method call
@@ -55,7 +57,7 @@ public class PillagerPatrolSpawn {
             return true;
         }
         else{
-            if(!player.getCommandSenderWorld().dimensionType().hasRaids()){
+            if(!player.level().dimensionType().hasRaids()){
                 player = this.world.getRandomPlayer();
             }
             BlockPos blockpos = player.getOnPos();
@@ -112,8 +114,8 @@ public class PillagerPatrolSpawn {
     }
 
     public static Pillager createPillager(BlockPos upPos, BlockPos targetPos, ServerLevel world){
-        Pillager pillager = EntityType.PILLAGER.create(world);
-        pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        Pillager pillager = EntityTypes.PILLAGER.create(world);
+        pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
@@ -123,8 +125,8 @@ public class PillagerPatrolSpawn {
     }
 
     public static Witch createWitch(BlockPos upPos, BlockPos targetPos, ServerLevel world) {
-        Witch pillager = EntityType.WITCH.create(world);
-        pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        Witch pillager = EntityTypes.WITCH.create(world);
+        pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
@@ -133,8 +135,8 @@ public class PillagerPatrolSpawn {
     }
 
     public static Vindicator createVindicator(BlockPos upPos, BlockPos targetPos, ServerLevel world){
-        Vindicator pillager = EntityType.VINDICATOR.create(world);
-        pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+        Vindicator pillager = EntityTypes.VINDICATOR.create(world);
+        pillager.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
         pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
@@ -223,7 +225,7 @@ public class PillagerPatrolSpawn {
             int k = p_221244_1_.getZ() + random.nextInt(p_221244_2_ * 2) - p_221244_2_;
             int l = this.world.getHeight(Types.WORLD_SURFACE, j, k);
             BlockPos blockpos1 = new BlockPos(j, l, k);
-            if (!this.world.getLevel().isCloseToVillage(blockpos1, 2) && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(this.world, blockpos1, EntityType.WANDERING_TRADER)) {
+            if (!this.world.getLevel().isCloseToVillage(blockpos1, 2) && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(this.world, blockpos1, EntityTypes.WANDERING_TRADER)) {
                 blockpos = blockpos1;
                 break;
             }

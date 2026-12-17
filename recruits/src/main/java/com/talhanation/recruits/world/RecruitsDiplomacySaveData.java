@@ -1,4 +1,10 @@
 package com.talhanation.recruits.world;
+
+
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 
 import com.talhanation.recruits.world.RecruitsDiplomacyManager.DiplomacyStatus;
@@ -14,6 +20,16 @@ public class RecruitsDiplomacySaveData extends SavedData {
     public static final Map<UUID, String> embargoMap = new HashMap<>();
 
     private static final String DATA_NAME = "diplomacy_data";
+    private static final Codec<RecruitsDiplomacySaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsDiplomacySaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", DATA_NAME),
+            RecruitsDiplomacySaveData::new,
+            CODEC,
+            null
+    );
 
     public RecruitsDiplomacySaveData() {
         diplomacyMap.clear();
@@ -22,25 +38,25 @@ public class RecruitsDiplomacySaveData extends SavedData {
     }
 
     public static RecruitsDiplomacySaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RecruitsDiplomacySaveData::new, RecruitsDiplomacySaveData::load), DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static RecruitsDiplomacySaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
         RecruitsDiplomacySaveData data = new RecruitsDiplomacySaveData();
 
         CompoundTag teamsTag = nbt.getCompoundOrEmpty("teams");
-        for (String teamKey : teamsTag.getAllKeys()) {
+        for (String teamKey : teamsTag.keySet()) {
             CompoundTag relationsTag = teamsTag.getCompoundOrEmpty(teamKey);
             Map<String, DiplomacyStatus> relations = new HashMap<>();
-            for (String relationKey : relationsTag.getAllKeys()) {
-                byte relationStatusByte = relationsTag.getByte(relationKey);
+            for (String relationKey : relationsTag.keySet()) {
+                byte relationStatusByte = relationsTag.getByte(relationKey).orElse((byte) 0);
                 relations.put(relationKey, DiplomacyStatus.fromByte(relationStatusByte));
             }
             diplomacyMap.put(teamKey, relations);
         }
 
         CompoundTag embargoesTag = nbt.getCompoundOrEmpty("embargoes");
-        for (String uuidKey : embargoesTag.getAllKeys()) {
+        for (String uuidKey : embargoesTag.keySet()) {
             String csv = embargoesTag.getStringOr(uuidKey, "");
             if (!csv.isEmpty()) {
                 embargoMap.put(UUID.fromString(uuidKey), csv);
@@ -50,7 +66,6 @@ public class RecruitsDiplomacySaveData extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
         CompoundTag teamsTag = new CompoundTag();
         for (Map.Entry<String, Map<String, DiplomacyStatus>> teamEntry : diplomacyMap.entrySet()) {

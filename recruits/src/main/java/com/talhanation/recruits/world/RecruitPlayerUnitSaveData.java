@@ -1,4 +1,10 @@
 package com.talhanation.recruits.world;
+
+
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +19,16 @@ import java.util.UUID;
 public class RecruitPlayerUnitSaveData extends SavedData {
     public static final Map<UUID, Integer> recruitCountMap = new HashMap<>();
     private static final String DATA_NAME = "recruit_player_unit_data";
+    private static final Codec<RecruitPlayerUnitSaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitPlayerUnitSaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", DATA_NAME),
+            RecruitPlayerUnitSaveData::new,
+            CODEC,
+            null
+    );
 
     public RecruitPlayerUnitSaveData(){
         recruitCountMap.clear();
@@ -23,7 +39,7 @@ public class RecruitPlayerUnitSaveData extends SavedData {
         RecruitPlayerUnitSaveData data = new RecruitPlayerUnitSaveData();
         CompoundTag recruitCounts = nbt.getCompoundOrEmpty("recruitCounts");
 
-        for (String uuidKey : recruitCounts.getAllKeys()) {
+        for (String uuidKey : recruitCounts.keySet()) {
             UUID uuid = UUID.fromString(uuidKey);
             int count = recruitCounts.getIntOr(uuidKey, 0);
             recruitCountMap.put(uuid, count);
@@ -32,7 +48,6 @@ public class RecruitPlayerUnitSaveData extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
         CompoundTag recruitCounts = new CompoundTag();
 
@@ -55,6 +70,6 @@ public class RecruitPlayerUnitSaveData extends SavedData {
     public static RecruitPlayerUnitSaveData get(ServerLevel level) {
         return level
                 .getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(RecruitPlayerUnitSaveData::new, RecruitPlayerUnitSaveData::load), DATA_NAME);
+                .computeIfAbsent(TYPE);
     }
 }

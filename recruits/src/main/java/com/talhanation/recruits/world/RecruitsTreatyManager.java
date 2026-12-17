@@ -141,7 +141,7 @@ public class RecruitsTreatyManager {
 
     public static Map<String, Long> mapFromNbt(CompoundTag nbt) {
         Map<String, Long> map = new HashMap<>();
-        for (String key : nbt.getAllKeys()) {
+        for (String key : nbt.keySet()) {
             map.put(key, nbt.getLongOr(key, 0L));
         }
         return map;

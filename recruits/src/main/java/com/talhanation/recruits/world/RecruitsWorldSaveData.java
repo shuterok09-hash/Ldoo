@@ -1,5 +1,11 @@
 package com.talhanation.recruits.world;
 
+
+
+
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderLookup;
 
@@ -11,6 +17,16 @@ import java.util.UUID;
 
 public class RecruitsWorldSaveData extends SavedData {
     private static final String FILE_ID = "recruitsWorldId";
+    private static final Codec<RecruitsWorldSaveData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null),
+            data -> data.save(new CompoundTag(), null)
+    );
+    private static final SavedDataType<RecruitsWorldSaveData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath("recruits", FILE_ID),
+            () -> new RecruitsWorldSaveData(null),
+            CODEC,
+            null
+    );
     private UUID worldId;
 
     public RecruitsWorldSaveData() {
@@ -24,9 +40,7 @@ public class RecruitsWorldSaveData extends SavedData {
     }
 
     public static RecruitsWorldSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(() -> new RecruitsWorldSaveData(null), RecruitsWorldSaveData::load),
-                FILE_ID);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static RecruitsWorldSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
@@ -34,7 +48,6 @@ public class RecruitsWorldSaveData extends SavedData {
         return new RecruitsWorldSaveData(worldId);
     }
 
-    @Override
     public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
         nbt.putIntArray("WorldId", UUIDUtil.uuidToIntArray(worldId));
         return nbt;
