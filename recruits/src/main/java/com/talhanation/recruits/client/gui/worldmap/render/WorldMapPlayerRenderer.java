@@ -1,201 +1,35 @@
 package com.talhanation.recruits.client.gui.worldmap.render;
-
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.joml.Matrix3x2fStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import com.talhanation.recruits.Main;
-import com.talhanation.recruits.compat.smallships.SmallShips;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.Boat;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import org.joml.Matrix4f;
-
 public final class WorldMapPlayerRenderer {
-    private static final Identifier MAP_ICONS = Identifier.withDefaultNamespace("textures/map/decorations/player.png");
-    private static final ItemStack BOAT_STACK = new ItemStack(Items.OAK_BOAT);
-    private static final float PLAYER_ARROW_BASE_SCALE = 0.55F;
-    private static final float PLAYER_ARROW_MIN_SCALE = 0.18F;
-    private static final float PLAYER_ARROW_MAX_SCALE = 0.55F;
-    private static final int[][] PLAYER_ARROW_SPANS = {
-            {0, 2, 23, 25}, {0, 4, 21, 25}, {0, 6, 19, 25}, {1, 8, 17, 24}, {1, 10, 15, 24},
-            {2, 23, -1, -1}, {2, 23, -1, -1}, {3, 22, -1, -1}, {3, 22, -1, -1},
-            {4, 21, -1, -1}, {4, 21, -1, -1}, {5, 20, -1, -1}, {5, 20, -1, -1},
-            {6, 19, -1, -1}, {6, 19, -1, -1}, {7, 18, -1, -1}, {7, 18, -1, -1},
-            {7, 18, -1, -1}, {8, 17, -1, -1}, {9, 16, -1, -1}, {9, 16, -1, -1},
-            {10, 15, -1, -1}, {10, 15, -1, -1}, {10, 15, -1, -1}, {11, 14, -1, -1},
-            {11, 14, -1, -1}, {12, 13, -1, -1}
-    };
-
     private WorldMapPlayerRenderer() {}
-
-    public static void render(
-            GuiGraphicsExtractor guiGraphics,
-            Font font,
-            Player player,
-            double offsetX,
-            double offsetZ,
-            double scale,
-            boolean usePlayerArrow) {
-        if (player == null) return;
-
-        double playerWorldX = player.getX();
-        double playerWorldZ = player.getZ();
-        double pixelX = offsetX + playerWorldX * scale;
-        double pixelZ = offsetZ + playerWorldZ * scale;
-
-        PoseStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(pixelX, pixelZ);
-        if (player.getVehicle() instanceof Boat) renderBoat(pose, guiGraphics, player);
-        else renderIcon(pose, guiGraphics, player, scale, usePlayerArrow);
-        pose.popMatrix();
-        renderNameTag(guiGraphics, font, player, pixelX, pixelZ, scale);
+    public static void render(GuiGraphicsExtractor graphics,Font font,Player player,double offsetX,double offsetZ,double scale,boolean usePlayerArrow) {
+        if(player==null)return;
+        double x=offsetX+player.getX()*scale,z=offsetZ+player.getZ()*scale;
+        if(player.getVehicle() instanceof Boat){
+            MapRenderUtil.fill(graphics,x-5,z-2,x+5,z+2,0xFF8A623B);
+            MapRenderUtil.line(graphics,x-4,z-3,x+4,z-3,1.5,0xFFE0C08C);
+        } else renderPlayerMarker(graphics,player,x,z,usePlayerArrow);
+        renderNameTag(graphics,font,player,x,z,scale);
     }
-
-    private static void renderBoat(PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player) {
-        float yaw = player.getYRot() % 360f;
-        if (yaw < -180f) yaw += 360f;
-        if (yaw >= 180f) yaw -= 360f;
-        boolean flipX = yaw > 0;
-        pose.pushMatrix();
-        if (flipX) pose.scale(-1f, 1f);
-        pose.scale(1.5f, 1.5f);
-        Lighting.setupForFlatItems();
-        ItemStack boat = BOAT_STACK;
-        if (Main.isSmallShipsLoaded
-                && player.getVehicle() != null
-                && SmallShips.isSmallShip(player.getVehicle())) {
-            boat = SmallShips.getSmallShipsItem();
-        }
-        RenderSystem.disableCull();
-        guiGraphics.item(boat, -8, -8);
-        RenderSystem.enableCull();
-        pose.popMatrix();
-    }
-
-    private static void renderIcon(
-            PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player, double scale, boolean usePlayerArrow) {
-        if (usePlayerArrow) {
-            renderPlayerArrowIcon(pose, guiGraphics, player, scale);
-            return;
-        }
-        renderVanillaIcon(pose, guiGraphics, player);
-    }
-
-    private static void renderVanillaIcon(PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player) {
-        pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(5.0f, 5.0f);
-        int iconIndex = 0;
-        // 1.21: the map_icons atlas was split into one texture per icon
-        float u0 = 0f;
-        float v0 = 0f;
-        float u1 = 1f;
-        float v1 = 1f;
-        guiGraphics.flush();
-        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.text(MAP_ICONS));
-        Matrix4f matrix = pose.last().pose();
-        int light = 0xF000F0;
-        int color = 0xFFFFFFFF;
-        consumer
-                .addVertex(matrix, -1f, 1f, 0f)
-                .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, (color >> 24) & 0xFF)
-                .setUv(u0, v0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, 1f, 1f, 0f)
-                .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, (color >> 24) & 0xFF)
-                .setUv(u1, v0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, 1f, -1f, 0f)
-                .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, (color >> 24) & 0xFF)
-                .setUv(u1, v1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, -1f, -1f, 0f)
-                .setColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, (color >> 24) & 0xFF)
-                .setUv(u0, v1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-    }
-
-    private static void renderPlayerArrowIcon(
-            PoseStack pose, GuiGraphicsExtractor guiGraphics, Player player, double mapScale) {
-        float arrowScale = getPlayerArrowScale(mapScale);
-
-        pose.pushMatrix();
-        pose.translate(0, 2.0F * arrowScale);
-        pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(arrowScale, arrowScale);
-        renderPlayerArrowMask(guiGraphics, 0xE0000000);
-        pose.popMatrix();
-
-        pose.pushMatrix();
-        pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot()));
-        pose.scale(arrowScale, arrowScale);
-        renderPlayerArrowMask(guiGraphics, 0xFF2BEA68);
-        pose.popMatrix();
-        guiGraphics.flush();
-    }
-
-    private static float getPlayerArrowScale(double mapScale) {
-        float scale = (float) mapScale * PLAYER_ARROW_BASE_SCALE;
-        return Math.max(PLAYER_ARROW_MIN_SCALE, Math.min(PLAYER_ARROW_MAX_SCALE, scale));
-    }
-
-    private static void renderPlayerArrowMask(GuiGraphicsExtractor guiGraphics, int color) {
-        for (int row = 0; row < PLAYER_ARROW_SPANS.length; row++) {
-            int[] spans = PLAYER_ARROW_SPANS[row];
-            drawPlayerArrowSpan(guiGraphics, spans[0], spans[1], row, color);
-            if (spans[2] >= 0) drawPlayerArrowSpan(guiGraphics, spans[2], spans[3], row, color);
+    private static void renderPlayerMarker(GuiGraphicsExtractor graphics,Player player,double cx,double cy,boolean useArrow) {
+        if(!useArrow){MapRenderUtil.fill(graphics,cx-4,cy-4,cx+4,cy+4,0xFF101010);MapRenderUtil.fill(graphics,cx-2,cy-2,cx+2,cy+2,0xFFFFFFFF);return;}
+        double angle=Math.toRadians(-player.getYRot()),cos=Math.cos(angle),sin=Math.sin(angle);
+        double[][] points={{0,7},{-5,-5},{0,-2},{5,-5},{0,7}};
+        for(int i=0;i<points.length-1;i++){
+            double x1=cx+points[i][0]*cos-points[i][1]*sin,y1=cy+points[i][0]*sin+points[i][1]*cos;
+            double x2=cx+points[i+1][0]*cos-points[i+1][1]*sin,y2=cy+points[i+1][0]*sin+points[i+1][1]*cos;
+            MapRenderUtil.line(graphics,x1+1,y1+1,x2+1,y2+1,4.0,0xD0000000);
+            MapRenderUtil.line(graphics,x1,y1,x2,y2,2.5,0xFF2BEA68);
         }
     }
-
-    private static void drawPlayerArrowSpan(GuiGraphicsExtractor guiGraphics, int startX, int endX, int row, int color) {
-        MapRenderUtil.fill(guiGraphics, startX - 13, row - 5, endX - 12, row - 4, color);
-    }
-
-    private static void renderNameTag(
-            GuiGraphicsExtractor guiGraphics,
-            Font font,
-            Player player,
-            double pixelX,
-            double pixelZ,
-            double scale) {
-        if (scale <= 1.5) return;
-
-        String playerName = player.getName().getString();
-        float textScale = (float) Math.min(1.0, scale / 1.25);
-        int textWidth = font.width(playerName);
-        int textHeight = font.lineHeight;
-        guiGraphics.pose().pushMatrix();
-        guiGraphics
-                .pose()
-                .translate(
-                        pixelX - (textWidth * textScale) / 2.0,
-                        pixelZ - (textHeight * textScale) / 2.0 - 10,
-                        0);
-        guiGraphics.pose().scale(textScale, textScale);
-        guiGraphics.text(font, playerName, 0, 0, 0xFFFFFF, false);
-        guiGraphics.pose().popMatrix();
+    private static void renderNameTag(GuiGraphicsExtractor graphics,Font font,Player player,double x,double z,double scale) {
+        if(scale<=1.5)return;
+        String name=player.getName().getString();int width=font.width(name);
+        int left=(int)Math.round(x-width/2.0),top=(int)Math.round(z-font.lineHeight-10);
+        graphics.fill(left-2,top-1,left+width+2,top+font.lineHeight,0x80000000);
+        graphics.text(font,name,left,top,0xFFFFFFFF,false);
     }
 }

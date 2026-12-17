@@ -1,33 +1,20 @@
 package com.talhanation.recruits.client.gui.worldmap.route;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import org.joml.Matrix3x2fStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
 import com.talhanation.recruits.world.RecruitsRoute;
 import com.talhanation.recruits.world.RecruitsRoute.Waypoint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import com.talhanation.recruits.client.gui.worldmap.render.MapRenderUtil;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
-import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public class RouteRenderer {
-    private static final Identifier MAP_ICONS = Identifier.withDefaultNamespace("textures/map/decorations/player_off_map.png");
 
     private static final int COLOR_NORMAL = 0xFFFFFFFF; // white
     private static final int COLOR_NOT_LOADED = 0xFFFF4444; // red
@@ -141,68 +128,10 @@ public class RouteRenderer {
         }
     }
 
-    private static void renderRouteLine(
-            GuiGraphicsExtractor guiGraphics, double x1, double z1, double x2, double z2, int color) {
-        if (Math.hypot(x2 - x1, z2 - z1) < 0.0001) return;
-
-        guiGraphics.flush();
-
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-        try {
-            Matrix4f matrix = guiGraphics.pose().last().pose();
-            BufferBuilder buffer;
-            buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            appendLineQuad(buffer, matrix, x1, z1, x2, z2, 3.0, ROUTE_LINE_SHADOW_COLOR);
-            appendLineQuad(buffer, matrix, x1, z1, x2, z2, 1.25, color);
-            BufferUploader.drawWithShader(buffer.buildOrThrow());
-        } finally {
-            RenderSystem.depthMask(true);
-            RenderSystem.enableCull();
-            RenderSystem.enableDepthTest();
-        }
-    }
-
-    private static void appendLineQuad(
-            BufferBuilder buffer,
-            Matrix4f matrix,
-            double x1,
-            double y1,
-            double x2,
-            double y2,
-            double thickness,
-            int color) {
-        double dx = x2 - x1;
-        double dy = y2 - y1;
-        double length = Math.hypot(dx, dy);
-        if (length < 0.0001) return;
-
-        double half = thickness * 0.5;
-        double nx = -dy / length * half;
-        double ny = dx / length * half;
-
-        int alpha = (color >>> 24) & 0xFF;
-        int red = (color >>> 16) & 0xFF;
-        int green = (color >>> 8) & 0xFF;
-        int blue = color & 0xFF;
-
-        buffer.addVertex(matrix, (float) (x1 - nx), (float) (y1 - ny), 0.0F)
-                .setColor(red, green, blue, alpha)
-                ;
-        buffer.addVertex(matrix, (float) (x2 - nx), (float) (y2 - ny), 0.0F)
-                .setColor(red, green, blue, alpha)
-                ;
-        buffer.addVertex(matrix, (float) (x2 + nx), (float) (y2 + ny), 0.0F)
-                .setColor(red, green, blue, alpha)
-                ;
-        buffer.addVertex(matrix, (float) (x1 + nx), (float) (y1 + ny), 0.0F)
-                .setColor(red, green, blue, alpha)
-                ;
+    private static void renderRouteLine(GuiGraphicsExtractor graphics,double x1,double z1,double x2,double z2,int color) {
+        if(Math.hypot(x2-x1,z2-z1)<0.0001)return;
+        MapRenderUtil.line(graphics,x1,z1,x2,z2,3.0,ROUTE_LINE_SHADOW_COLOR);
+        MapRenderUtil.line(graphics,x1,z1,x2,z2,1.5,color);
     }
 
     private static void renderWaypointIcon(
@@ -250,14 +179,9 @@ public class RouteRenderer {
         return action.toString();
     }
 
-    private static void renderCenteredTextAt(
-            GuiGraphicsExtractor guiGraphics, String text, double centerX, double y, int color) {
-        Font font = Minecraft.getInstance().font;
-        PoseStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(centerX, y);
-        guiGraphics.text(font, text, -font.width(text) / 2, 0, color, false);
-        pose.popMatrix();
+    private static void renderCenteredTextAt(GuiGraphicsExtractor graphics,String text,double centerX,double y,int color) {
+        Font font=Minecraft.getInstance().font;
+        graphics.text(font,text,(int)Math.round(centerX-font.width(text)/2.0),(int)Math.round(y),color,false);
     }
 
     private static boolean isChunkLoaded(Waypoint waypoint) {
@@ -270,66 +194,10 @@ public class RouteRenderer {
         return level.getChunkSource().getChunk(chunk.x, chunk.z, false) != null;
     }
 
-    private static void renderIconAt(
-            GuiGraphicsExtractor guiGraphics, double pixelX, double pixelZ, int iconIndex, int color, int alpha) {
-        PoseStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(pixelX, pixelZ);
-        pose.scale(3.0f, 3.0f);
-
-        // 1.21: the map_icons atlas was split into one texture per icon
-        float u0 = 0f;
-        float v0 = 0f;
-        float u1 = 1f;
-        float v1 = 1f;
-
-        int a = (color >> 24) & 0xFF;
-        int r = (color >> 16) & 0xFF;
-        int g = (color >> 8) & 0xFF;
-        int b = color & 0xFF;
-
-        guiGraphics.flush();
-        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.text(MAP_ICONS));
-        Matrix4f matrix = pose.last().pose();
-        int light = 0xF000F0;
-        consumer
-                .addVertex(matrix, -1f, 1f, 0f)
-                .setColor(r, g, b, a)
-                .setUv(u0, v0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, 1f, 1f, 0f)
-                .setColor(r, g, b, a)
-                .setUv(u1, v0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, 1f, -1f, 0f)
-                .setColor(r, g, b, a)
-                .setUv(u1, v1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        consumer
-                .addVertex(matrix, -1f, -1f, 0f)
-                .setColor(r, g, b, a)
-                .setUv(u0, v1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(0, 0, 1)
-                ;
-        guiGraphics.flush();
-
-        pose.popMatrix();
+    private static void renderIconAt(GuiGraphicsExtractor graphics,double x,double z,int iconIndex,int color,int alpha) {
+        MapRenderUtil.fill(graphics,x-4,z-4,x+4,z+4,0xCC101010);
+        MapRenderUtil.fill(graphics,x-2,z-2,x+2,z+2,color);
     }
-
-    // -------------------------------------------------------------------------
 
     @Nullable
     public static Waypoint getWaypointAt(
