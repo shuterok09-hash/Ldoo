@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.ARGB;
 
 import java.util.List;
@@ -38,13 +39,14 @@ public class ColorChatFormattingSelectionDropdownMatrix extends AbstractWidget {
         this.rows = 4;
     }
 
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         int margin = 2;
         guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, BG_FILL_SELECTED);
         guiGraphics.centeredText(Minecraft.getInstance().font, name, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, 0xFFFFFF);
 
 
-        int selectedColor = selectedOption.getColor() != null ? 0xFF000000 | selectedOption.getColor() : 0xFFFFFFFF; // Standard Weiß
+        int selectedColor = TextColor.fromLegacyFormat(selectedOption).getValue(); // Standard Weiß
         guiGraphics.fillGradient(this.getX() + margin, this.getY() + margin, this.getX() + margin + colorSize, this.getY() + margin + colorSize, selectedColor, selectedColor);
 
         if (isOpen) {
@@ -59,7 +61,7 @@ public class ColorChatFormattingSelectionDropdownMatrix extends AbstractWidget {
                 int optionY = dropdownStartY + row * cellSize;
 
                 ChatFormatting chatFormatting = options.get(i);
-                int optionColor = chatFormatting.getColor() != null ? 0xFF000000 | chatFormatting.getColor() : 0xFFFFFFFF;
+                int optionColor = TextColor.fromLegacyFormat(chatFormatting).getValue();
 
                 if (isMouseOverOption(mouseX, mouseY, optionX, optionY))
                     guiGraphics.fill(optionX, optionY, optionX + cellSize, optionY + cellSize, BG_FILL_HOVERED);
