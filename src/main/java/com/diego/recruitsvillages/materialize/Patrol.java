@@ -89,7 +89,7 @@ public final class Patrol {
 
     private static boolean claimed(Map<Integer, Progress> village, int party, int stop) {
         for (Map.Entry<Integer, Progress> e : village.entrySet()) {
-            if (e.getKey() == party || e.getValue().stop != stop) continue;
+            if (e.getKey() == party || e.get().stop != stop) continue;
             return true;
         }
         return false;

@@ -76,8 +76,8 @@ public final class MineProduction {
             if (!MineProduction.isWorking(slot) || (table = MineProduction.tableFor(rank = Jobs.levelOf(slot))) == null) continue;
             LinkedHashMap<String, Integer> chances = new LinkedHashMap<String, Integer>();
             for (Map.Entry<String, Integer> e : table.chances().entrySet()) {
-                if (e.getValue() <= 0) continue;
-                chances.put(e.getKey(), e.getValue());
+                if (e.get() <= 0) continue;
+                chances.put(e.getKey(), e.get());
             }
             if (chances.isEmpty()) continue;
             Random random = new Random(faction.getId().getLeastSignificantBits() ^ (long)faction.getConstructedBuildings() * 31L ^ (long)slot.getWorkerXp() * 131L);
@@ -120,7 +120,7 @@ public final class MineProduction {
         }
         int roll = random.nextInt(total);
         for (Map.Entry<String, Integer> e : chances.entrySet()) {
-            if ((roll -= e.getValue().intValue()) >= 0) continue;
+            if ((roll -= e.get().intValue()) >= 0) continue;
             return e.getKey();
         }
         return null;
@@ -180,8 +180,8 @@ public final class MineProduction {
         String best = "minecraft:iron_ingot";
         int bestChance = -1;
         for (Map.Entry<String, Integer> e : table.chances().entrySet()) {
-            if (e.getValue() <= bestChance) continue;
-            bestChance = e.getValue();
+            if (e.get() <= bestChance) continue;
+            bestChance = e.get();
             best = e.getKey();
         }
         return best;
@@ -193,7 +193,7 @@ public final class MineProduction {
             if (sb.length() > 0) {
                 sb.append(", ");
             }
-            sb.append(e.getValue()).append("x ").append(e.getKey());
+            sb.append(e.get()).append("x ").append(e.getKey());
         }
         return sb.toString();
     }

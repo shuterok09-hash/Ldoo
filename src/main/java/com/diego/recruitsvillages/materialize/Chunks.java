@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Chunks {
     public static boolean entitiesLoaded(ServerLevel level, int chunkX, int chunkZ) {
-        return level.areEntitiesLoaded(ChunkPos.asLong((int)chunkX, (int)chunkZ));
+        return level.areEntitiesLoaded(ChunkPos.pack((int)chunkX, (int)chunkZ));
     }
 
     public static boolean entitiesLoaded(ServerLevel level, BlockPos pos) {

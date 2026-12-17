@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.compat.EpicKnightsCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -97,7 +99,7 @@ public final class Shields {
 
     public static boolean isShield(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        Item item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
+        Item item = key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
         return item instanceof ShieldItem;
     }
 

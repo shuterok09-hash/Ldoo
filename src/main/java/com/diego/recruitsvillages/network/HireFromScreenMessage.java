@@ -57,7 +57,7 @@ private final String type;
             if (player == null) {
                 return;
             }
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
             FactionData own = PlayerFactionService.factionOfPlayer(level, player);
             if (own == null) {

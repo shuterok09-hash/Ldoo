@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.sim;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -65,7 +67,7 @@ public final class FoodProduction {
             if (visible) {
                 LiveEffects.foodProduced(level, StructurePlacer.doorstepOf(level, faction, slot));
             }
-            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)material.item())), material.count())) > 0) {
+            if ((material = FoodJobs.materialOutput(slot.getType(), workerLevel)) != null && (stored = Stores.credit(faction, id = String.valueOf(BuiltInRegistries.ITEM.getKey((Object)material.item())), material.count())) > 0) {
                 RecruitsVillages.LOGGER.info("Faction '{}': master {} tanned {}x {}", new Object[]{faction.getName(), slot.getType(), stored, material.item()});
             }
             int fed = FoodProduction.deal(level, faction, out, visible);
@@ -81,7 +83,7 @@ public final class FoodProduction {
     private static int deal(ServerLevel level, FactionData faction, FoodJobs.Output out, boolean visible) {
         List<AbstractRecruitEntity> army = FoodProduction.liveArmy(level, faction);
         if (army.isEmpty()) {
-            faction.addPendingFood(String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)out.item())), out.count());
+            faction.addPendingFood(String.valueOf(BuiltInRegistries.ITEM.getKey((Object)out.item())), out.count());
             return Math.min(out.count(), faction.getRecruitCount());
         }
         FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
@@ -120,12 +122,12 @@ public final class FoodProduction {
             Item item;
             Map.Entry<String, Integer> entry = it.next();
             Identifier id = Identifier.tryParse((String)entry.getKey());
-            Item item2 = item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+            Item item2 = item = id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
             if (item == null || item == Items.AIR) {
                 it.remove();
                 continue;
             }
-            int queued = entry.getValue();
+            int queued = entry.get();
             int undelivered = FoodProduction.dealStack(level, army, item, queued, true);
             handedOver += queued - undelivered;
             if (undelivered <= 0) {

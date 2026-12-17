@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.compat;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import javax.annotation.Nullable;
@@ -39,7 +41,7 @@ public final class MusketCompat {
             return null;
         }
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
-        return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+        return id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
     }
 
     public static boolean armsMuskets(String type) {
@@ -104,7 +106,7 @@ public final class MusketCompat {
     @Nullable
     private static Item resolve(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        return key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
+        return key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
     }
 
     private MusketCompat() {

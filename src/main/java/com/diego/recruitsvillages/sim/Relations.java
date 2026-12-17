@@ -236,7 +236,7 @@ public final class Relations {
         }
         int max = (Integer)RecruitsVillagesConfig.MAX_CLAIM_CHUNKS.get();
         for (FactionData v : store.getFactionVillages(capital)) {
-            RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(v.getCenterPos()));
+            RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(v.getCenterPos()));
             if (claim == null || claim.getClaimedChunks() == null || claim.getClaimedChunks().size() < max) continue;
             return true;
         }
@@ -257,7 +257,7 @@ public final class Relations {
             int cz = ChunkPos.getZ((long)key);
             for (int dx = -reach; dx <= reach; ++dx) {
                 for (int dz = -reach; dz <= reach; ++dz) {
-                    if (!theirs.contains(ChunkPos.asLong((int)(cx + dx), (int)(cz + dz)))) continue;
+                    if (!theirs.contains(ChunkPos.pack((int)(cx + dx), (int)(cz + dz)))) continue;
                     return true;
                 }
             }
@@ -268,11 +268,11 @@ public final class Relations {
     private static Set<Long> claimChunks(LivingVillagesSavedData store, FactionData capital) {
         HashSet<Long> out = new HashSet<Long>();
         for (FactionData v : store.getFactionVillages(capital)) {
-            RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(v.getCenterPos()));
+            RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(v.getCenterPos()));
             if (claim == null || claim.getClaimedChunks() == null) continue;
             for (ChunkPos c : claim.getClaimedChunks()) {
                 if (c == null) continue;
-                out.add(ChunkPos.asLong((int)c.x, (int)c.z));
+                out.add(ChunkPos.pack((int)c.x, (int)c.z));
             }
         }
         return out;

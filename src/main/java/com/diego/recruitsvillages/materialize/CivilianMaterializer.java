@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -89,7 +91,7 @@ public final class CivilianMaterializer {
 
     private static EntityType<?> resolveType() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CIVILIAN_ENTITY_TYPE.get()));
-        EntityType found = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType found = id == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id);
         return found != null ? found : EntityType.VILLAGER;
     }
 

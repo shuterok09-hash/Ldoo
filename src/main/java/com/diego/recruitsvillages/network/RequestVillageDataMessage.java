@@ -50,7 +50,7 @@ private final UUID villageId;
             if (player == null) {
                 return;
             }
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
             FactionData faction = data.getFaction(m.villageId);
             if (faction == null || !RequestVillageDataMessage.mayView(level, player, faction)) {

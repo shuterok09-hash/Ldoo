@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.client;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.DefendWarMessage;
 import com.diego.recruitsvillages.network.HireFromScreenMessage;
 import com.diego.recruitsvillages.network.OpenVillageScreenMessage;
@@ -790,7 +792,7 @@ extends Screen {
 
     @Nullable
     private static Item itemOf(String id) {
-        return id.isEmpty() ? null : (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(id));
+        return id.isEmpty() ? null : (Item)BuiltInRegistries.ITEM.get(Identifier.parse(id));
     }
 
     private void gearIcon(GuiGraphicsExtractor g, @Nullable Item item, int x, int y) {
@@ -1556,7 +1558,7 @@ extends Screen {
     private static String recruitName(String typeId) {
         EntityType type;
         Identifier id = Identifier.tryParse((String)typeId);
-        EntityType entityType = type = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType entityType = type = id == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id);
         if (type != null) {
             return type.getDescription().getString();
         }
@@ -1602,7 +1604,7 @@ extends Screen {
     }
 
     private static ItemStack stackOf(String itemId) {
-        Item item = (Item)NeoForgeRegistries.ITEMS.getValue(Identifier.parse(itemId));
+        Item item = (Item)BuiltInRegistries.ITEM.get(Identifier.parse(itemId));
         return item == null ? new ItemStack((ItemLike)Items.BREAD) : new ItemStack((ItemLike)item);
     }
 

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -147,7 +149,7 @@ public final class RecruitMaterializer {
             AbstractRecruitEntity recruit;
             Entity entity = level.getEntity(entry.getKey());
             if (!(entity instanceof AbstractRecruitEntity) || !(recruit = (AbstractRecruitEntity)entity).isAlive()) continue;
-            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
+            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.get());
             if (unit != null) {
                 unit.setLevel(recruit.getXpLevel());
                 unit.setInventoryTag(RecruitMaterializer.saveState(recruit));
@@ -182,7 +184,7 @@ public final class RecruitMaterializer {
         for (Map.Entry entry : spawned.entrySet()) {
             AbstractRecruitEntity r;
             Entity entity;
-            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
+            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.get());
             if (unit == null || !((entity = level.getEntity((UUID)entry.getKey())) instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             unit.setLevel(r.getXpLevel());
             unit.setInventoryTag(RecruitMaterializer.saveState(r));
@@ -251,7 +253,7 @@ public final class RecruitMaterializer {
     private static EntityType<?> resolveType(String type) {
         EntityType found;
         Identifier id = Identifier.tryParse((String)type);
-        if (id != null && (found = (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
+        if (id != null && (found = (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)) != null) {
             return found;
         }
         return (EntityType)ModEntityTypes.RECRUIT.get();

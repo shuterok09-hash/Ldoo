@@ -1238,7 +1238,7 @@ public final class StructurePlacer {
         }
         BlockState air = Blocks.AIR.defaultBlockState();
         for (Map.Entry e : ownedByRemoved.entrySet()) {
-            if (!((Boolean)e.getValue()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).getX(), ((BlockPos)e.getKey()).getZ(), placed)) continue;
+            if (!((Boolean)e.get()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).getX(), ((BlockPos)e.getKey()).getZ(), placed)) continue;
             level.setBlock((BlockPos)e.getKey(), air, 34);
         }
     }

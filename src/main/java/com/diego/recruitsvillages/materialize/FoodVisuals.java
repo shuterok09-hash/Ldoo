@@ -50,7 +50,7 @@ public final class FoodVisuals {
     private static final int PADDOCK_ANIMALS = 3;
     private static final int PATCH_RADIUS = 4;
     private static final int FLAGS = 34;
-    private static final Predicate<BlockState> FIELD_CENTRE = s -> s.is(Blocks.STONE_BRICK_WALL) && s.hasProperty((Property)BlockStateProperties.WATERLOGGED) && (Boolean)s.getValue((Property)BlockStateProperties.WATERLOGGED) != false;
+    private static final Predicate<BlockState> FIELD_CENTRE = s -> s.is(Blocks.STONE_BRICK_WALL) && s.hasProperty((Property)BlockStateProperties.WATERLOGGED) && (Boolean)s.get((Property)BlockStateProperties.WATERLOGGED) != false;
     private static final Predicate<BlockState> PADDOCK_PAD = s -> s.is(Blocks.COARSE_DIRT);
     private static final Predicate<BlockState> SMOKER = s -> s.is(Blocks.SMOKER);
     private static final String PADDOCK_FACTION_TAG = "RVPaddockFaction";
@@ -111,7 +111,7 @@ public final class FoodVisuals {
             BlockState cropState;
             BlockPos crop = soil.above();
             if (level.getBlockState(soil).is(Blocks.DIRT)) {
-                level.setBlock(soil, (BlockState)Blocks.FARMLAND.defaultBlockState().setValue((Property)FarmBlock.MOISTURE, (Comparable)Integer.valueOf(7)), 34);
+                level.setBlock(soil, (BlockState)Blocks.FARMLAND.defaultBlockState().setValue((Property)FarmlandBlock.MOISTURE, (Comparable)Integer.valueOf(7)), 34);
                 level.setBlock(crop, Blocks.WHEAT.defaultBlockState(), 34);
             } else if (level.getBlockState(soil).is(Blocks.FARMLAND) && !level.getBlockState(crop).is(Blocks.WHEAT)) {
                 level.setBlock(crop, Blocks.WHEAT.defaultBlockState(), 34);
@@ -150,7 +150,7 @@ public final class FoodVisuals {
         int idx = 0;
         for (BlockPos soil : FoodVisuals.fieldSoil(level, centre)) {
             if (!level.getBlockState(soil).is(Blocks.FARMLAND)) {
-                level.setBlock(soil, (BlockState)Blocks.FARMLAND.defaultBlockState().setValue((Property)FarmBlock.MOISTURE, (Comparable)Integer.valueOf(7)), 34);
+                level.setBlock(soil, (BlockState)Blocks.FARMLAND.defaultBlockState().setValue((Property)FarmlandBlock.MOISTURE, (Comparable)Integer.valueOf(7)), 34);
             }
             BlockPos crop = soil.above();
             level.setBlock(crop, Blocks.WHEAT.defaultBlockState(), 34);

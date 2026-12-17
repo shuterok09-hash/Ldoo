@@ -34,7 +34,7 @@ public final class MapMarkers {
     public static void accept(List<VillageMarkersMessage.Marker> markers) {
         MARKERS.clear();
         for (VillageMarkersMessage.Marker m : markers) {
-            MARKERS.put(ChunkPos.asLong((int)m.chunkX(), (int)m.chunkZ()), m);
+            MARKERS.put(ChunkPos.pack((int)m.chunkX(), (int)m.chunkZ()), m);
         }
     }
 
@@ -53,7 +53,7 @@ public final class MapMarkers {
             Identifier icon;
             if (claim == null || claim.getClaimedChunks() == null || claim.getClaimedChunks().isEmpty()) continue;
             ChunkPos centre = claim.getCenter();
-            VillageMarkersMessage.Marker marker = centre == null ? null : MARKERS.get(ChunkPos.asLong((int)centre.x, (int)centre.z));
+            VillageMarkersMessage.Marker marker = centre == null ? null : MARKERS.get(ChunkPos.pack((int)centre.x, (int)centre.z));
             boolean besieged = claim.isUnderSiege;
             if (marker == null && !besieged) continue;
             int minX = Integer.MAX_VALUE;

@@ -134,7 +134,7 @@ public final class RecruitsFactionBridge {
         if (ClaimEvents.recruitsClaimManager == null) {
             return null;
         }
-        return ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(faction.getCenterPos()));
+        return ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(faction.getCenterPos()));
     }
 
     public static List<ChunkPos> unclaimedChunks(FactionData faction, int cx, int cz, Vec3i footprint) {
@@ -244,7 +244,7 @@ public final class RecruitsFactionBridge {
         if (budget <= 0) {
             return;
         }
-        ChunkPos center = new ChunkPos(faction.getCenterPos());
+        ChunkPos center = ChunkPos.containing(faction.getCenterPos());
         List all = ClaimEvents.recruitsClaimManager.getAllClaims();
         Random rng = new Random(faction.getId().getMostSignificantBits() ^ 0x9E3779B97F4A7C15L);
         ArrayList<ChunkPos> toAdd = new ArrayList<ChunkPos>();

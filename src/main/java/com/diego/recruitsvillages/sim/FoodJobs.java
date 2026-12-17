@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.sim;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -93,7 +95,7 @@ public final class FoodJobs {
     }
 
     public static double xpWeight(Item item) {
-        Identifier key = NeoForgeRegistries.ITEMS.getKey((Object)item);
+        Identifier key = BuiltInRegistries.ITEM.getKey((Object)item);
         if (key != null) {
             for (String entry : (List)RecruitsVillagesConfig.FOOD_XP_WEIGHTS.get()) {
                 int eq = entry.lastIndexOf(61);
@@ -136,7 +138,7 @@ public final class FoodJobs {
             return null;
         }
         Identifier id = Identifier.tryParse((String)entry.substring(0, eq).trim());
-        Item item2 = item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+        Item item2 = item = id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             RecruitsVillages.LOGGER.warn("Unknown item in {} output config: '{}'", (Object)buildingType, (Object)entry);
             return null;

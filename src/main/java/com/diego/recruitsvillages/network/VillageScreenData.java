@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.network;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
 import com.diego.recruitsvillages.data.GearTiers;
@@ -177,14 +179,14 @@ public final class VillageScreenData {
             String full = e.getKey();
             int colon = full.indexOf(58);
             String shortName = colon < 0 ? full : full.substring(colon + 1);
-            out.add(new OpenVillageScreenMessage.HireOptionInfo(shortName, VillageScreenData.displayName(full), e.getValue()));
+            out.add(new OpenVillageScreenMessage.HireOptionInfo(shortName, VillageScreenData.displayName(full), e.get()));
         }
         return out;
     }
 
     private static String displayName(String typeId) {
         Identifier id = Identifier.tryParse((String)typeId);
-        EntityType type = id == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType type = id == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id);
         return type != null ? type.getDescription().getString() : typeId;
     }
 
@@ -240,11 +242,11 @@ public final class VillageScreenData {
     private static List<OpenVillageScreenMessage.MaterialInfo> materialsOf(FactionData v) {
         ArrayList<OpenVillageScreenMessage.MaterialInfo> out = new ArrayList<OpenVillageScreenMessage.MaterialInfo>();
         for (FoodJobs.Output o : FoodJobs.materialOutputs(v)) {
-            out.add(new OpenVillageScreenMessage.MaterialInfo(String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)o.item())), o.count()));
+            out.add(new OpenVillageScreenMessage.MaterialInfo(String.valueOf(BuiltInRegistries.ITEM.getKey((Object)o.item())), o.count()));
         }
         for (StructureSlot smith : new StructureSlot[]{Smith.armourSmithOf(v), Smith.weaponSmithOf(v)}) {
             if (smith == null || !smith.isSmithActive()) continue;
-            out.add(new OpenVillageScreenMessage.MaterialInfo(String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)Smith.pieceItem(smith))), 1));
+            out.add(new OpenVillageScreenMessage.MaterialInfo(String.valueOf(BuiltInRegistries.ITEM.getKey((Object)Smith.pieceItem(smith))), 1));
         }
         return out;
     }
@@ -257,7 +259,7 @@ public final class VillageScreenData {
             if (!slot.isBuilt() || !slot.isWorkerAssigned() || !Jobs.isJobBuilding(slot.getType())) continue;
             int level = Jobs.levelOf(slot);
             if (Jobs.isSmith(slot.getType())) {
-                itemId = String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)Smith.pieceItem(slot)));
+                itemId = String.valueOf(BuiltInRegistries.ITEM.getKey((Object)Smith.pieceItem(slot)));
                 count = 0;
             } else if ("mine".equals(slot.getType())) {
                 itemId = MineProduction.signatureMaterial(slot);
@@ -265,7 +267,7 @@ public final class VillageScreenData {
             } else {
                 FoodJobs.Output out = FoodJobs.output(slot.getType(), level);
                 if (out == null) continue;
-                itemId = String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)out.item()));
+                itemId = String.valueOf(BuiltInRegistries.ITEM.getKey((Object)out.item()));
                 count = out.count();
             }
             workers.add(new OpenVillageScreenMessage.WorkerInfo(slot.getType(), itemId, count, level, slot.getWorkerXp(), level <= 1 ? 0 : Jobs.xpForNextLevel(slot, level - 1), Jobs.xpForNextLevel(slot, level)));
@@ -320,11 +322,11 @@ public final class VillageScreenData {
     }
 
     private static String idOf(ItemStack stack) {
-        return stack.isEmpty() ? "" : String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)stack.getItem()));
+        return stack.isEmpty() ? "" : String.valueOf(BuiltInRegistries.ITEM.getKey((Object)stack.getItem()));
     }
 
     private static String idOf(@Nullable Item item) {
-        return item == null ? "" : String.valueOf(NeoForgeRegistries.ITEMS.getKey((Object)item));
+        return item == null ? "" : String.valueOf(BuiltInRegistries.ITEM.getKey((Object)item));
     }
 
     private static List<String> builtTypesOf(FactionData v) {

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.compat;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -246,7 +248,7 @@ public final class EpicKnightsCompat {
             return null;
         }
         Identifier key = Identifier.tryParse((String)id);
-        Item item2 = item = key == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(key);
+        Item item2 = item = key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
         if (item == null && MISSING.add(id)) {
             RecruitsVillages.LOGGER.warn("Epic Knights: no such item '{}' \u2014 check the id in the config", (Object)id);
         }

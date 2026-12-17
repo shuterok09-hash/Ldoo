@@ -149,8 +149,8 @@ public final class Parties {
             orphans.put(recruitUnit.getParty(), recruitUnit);
         }
         for (Map.Entry entry : orphans.entrySet()) {
-            Parties.commissionGuard(f, (RecruitUnit)entry.getValue(), (Integer)entry.getKey());
-            heads.add((RecruitUnit)entry.getValue());
+            Parties.commissionGuard(f, (RecruitUnit)entry.get(), (Integer)entry.getKey());
+            heads.add((RecruitUnit)entry.get());
         }
         heads.sort(Comparator.comparingInt(RecruitUnit::getParty));
     }

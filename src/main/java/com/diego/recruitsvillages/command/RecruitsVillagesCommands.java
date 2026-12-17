@@ -251,7 +251,7 @@ public final class RecruitsVillagesCommands {
     private static int warRequest(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         FactionData attacker = PlayerFactionService.factionOfPlayer(level, player);
         if (attacker == null) {
             source.sendFailure((Component)Component.literal((String)"Join a village first \u2014 you declare war on its behalf."));
@@ -277,7 +277,7 @@ public final class RecruitsVillagesCommands {
     private static int warAccept(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        if (WarManager.accept(player.serverLevel(), player)) {
+        if (WarManager.accept(player.level(), player)) {
             return 1;
         }
         source.sendFailure((Component)Component.literal((String)"No pending war for your faction to join."));
@@ -287,7 +287,7 @@ public final class RecruitsVillagesCommands {
     private static int warDefend(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
         int code = WarManager.requestDefend(level, player);
         if (code == 0) {
@@ -307,7 +307,7 @@ public final class RecruitsVillagesCommands {
     private static int warDecline(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        if (WarManager.decline(player.serverLevel(), player)) {
+        if (WarManager.decline(player.level(), player)) {
             return 1;
         }
         source.sendFailure((Component)Component.literal((String)"No pending war for your faction to decline."));
@@ -316,7 +316,7 @@ public final class RecruitsVillagesCommands {
 
     private static int teleportHome(CommandContext<CommandSourceStack> ctx, boolean yes) throws CommandSyntaxException {
         ServerPlayer player = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
-        if (!WarManager.teleportHome(player.serverLevel(), player, yes)) {
+        if (!WarManager.teleportHome(player.level(), player, yes)) {
             ((CommandSourceStack)ctx.getSource()).sendFailure((Component)Component.literal((String)"Nothing to teleport home from right now."));
             return 0;
         }
@@ -326,7 +326,7 @@ public final class RecruitsVillagesCommands {
     private static int garrison(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        int moved = WarManager.acceptGarrison(player.serverLevel(), player);
+        int moved = WarManager.acceptGarrison(player.level(), player);
         if (moved > 0) {
             source.sendSuccess(() -> Component.literal((String)("Left " + moved + " troop(s) to hold the village.")), false);
             return moved;
@@ -345,7 +345,7 @@ public final class RecruitsVillagesCommands {
         FactionData faction;
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
         if (name == null) {
             faction = PlayerFactionService.factionOfPlayer(level, player);
@@ -374,7 +374,7 @@ public final class RecruitsVillagesCommands {
     private static int join(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         FactionData faction = PlayerFactionService.nearestVillage(level, player);
         if (faction == null) {
             source.sendFailure((Component)Component.literal((String)"No village center within range. Stand in a town hall."));
@@ -391,7 +391,7 @@ public final class RecruitsVillagesCommands {
     private static int hire(CommandContext<CommandSourceStack> ctx, String typeArg, int count, String group) throws CommandSyntaxException {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         FactionData faction = PlayerFactionService.factionOfPlayer(level, player);
         if (faction == null) {
             source.sendFailure((Component)Component.literal((String)"Join a village first (say the join phrase in its town hall)."));

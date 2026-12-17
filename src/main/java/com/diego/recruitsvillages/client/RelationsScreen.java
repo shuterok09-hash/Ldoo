@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.client;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.OpenRelationsMessage;
 import com.diego.recruitsvillages.network.OpenVillageScreenMessage;
 import com.diego.recruitsvillages.network.RVNetwork;
@@ -365,7 +367,7 @@ extends Screen {
 
     private String typeName(String id) {
         Identifier rl = Identifier.tryParse((String)id);
-        EntityType type = rl == null ? null : (EntityType)NeoForgeRegistries.ENTITY_TYPES.getValue(rl);
+        EntityType type = rl == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(rl);
         return type == null ? id : type.getDescription().getString();
     }
 

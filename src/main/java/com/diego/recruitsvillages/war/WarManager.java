@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.war;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.compat.CorpseCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -296,8 +298,8 @@ public final class WarManager {
             return;
         }
         int seconds = (Integer)RecruitsVillagesConfig.ACCEPT_WINDOW_SECONDS.get();
-        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar accept")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Deploy with your army when the timer ends"))));
-        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar decline")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Sit this one out"))));
+        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent.RunCommand("/rvwar accept")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)"Deploy with your army when the timer ends"))));
+        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent.RunCommand("/rvwar decline")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)"Sit this one out"))));
         MutableComponent prompt = Component.literal((String)("Your army goes to war with " + defender.getName() + " in " + seconds + "s. Join? ")).withStyle(ChatFormatting.GOLD).append((Component)yes).append((Component)Component.literal((String)" ")).append((Component)no);
         for (ServerPlayer member : FactionEvents.recruitsFactionManager.getPlayersInTeam(attacker.getStringID(), level)) {
             member.sendSystemMessage((Component)prompt);
@@ -308,7 +310,7 @@ public final class WarManager {
         if (FactionEvents.recruitsFactionManager == null) {
             return;
         }
-        MutableComponent help = Component.literal((String)"[Help defend]").withStyle(s -> s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar defend")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)("Teleport to " + defenderVillage.getName() + " and help defend it")))));
+        MutableComponent help = Component.literal((String)"[Help defend]").withStyle(s -> s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent.RunCommand("/rvwar defend")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)("Teleport to " + defenderVillage.getName() + " and help defend it")))));
         MutableComponent prompt = Component.literal((String)(defenderVillage.getName() + " is under attack! ")).withStyle(ChatFormatting.RED).append((Component)help);
         for (ServerPlayer member : FactionEvents.recruitsFactionManager.getPlayersInTeam(defenderVillage.getStringID(), level)) {
             member.sendSystemMessage((Component)prompt);
@@ -380,7 +382,7 @@ public final class WarManager {
             war.defencePersonalForce.add(r.getUUID());
             war.defenderForce.add(r.getUUID());
             ENTITY_WAR.put(r.getUUID(), war);
-            r.restrictTo(hall, claimRadius);
+            r.setHomeTo(hall, claimRadius);
             r.setMovePos(hall);
             r.setShouldMovePos(true);
             ++deployed;
@@ -435,8 +437,8 @@ public final class WarManager {
     }
 
     private static void promptTeleportHome(ServerPlayer p) {
-        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome yes")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Teleport you and your troops home"))));
-        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome no")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Stay here with your troops"))));
+        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent.RunCommand("/rvtphome yes")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)"Teleport you and your troops home"))));
+        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent.RunCommand("/rvtphome no")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)"Stay here with your troops"))));
         p.sendSystemMessage((Component)Component.literal((String)"Would you like to teleport back to your home faction? ").withStyle(ChatFormatting.GOLD).append((Component)yes).append((Component)Component.literal((String)" ")).append((Component)no));
     }
 
@@ -579,7 +581,7 @@ public final class WarManager {
         if (village == null) {
             return false;
         }
-        RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(village.getCenterPos()));
+        RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(village.getCenterPos()));
         return claim != null && claim.isUnderSiege;
     }
 
@@ -590,7 +592,7 @@ public final class WarManager {
         for (War war : WARS) {
             RecruitsClaim claim;
             FactionData defender;
-            if (!war.active || (defender = WarManager.data(level).getFaction(war.defender)) == null || (claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(defender.getCenterPos()))) == null) continue;
+            if (!war.active || (defender = WarManager.data(level).getFaction(war.defender)) == null || (claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(defender.getCenterPos()))) == null) continue;
             ClaimEvents.recruitsClaimManager.broadcastClaimUpdateToAll(level, claim);
         }
     }
@@ -770,7 +772,7 @@ public final class WarManager {
         recruit.teleportTo(pos.x, pos.y, pos.z);
         Mounts.follow(level, recruit);
         int reach = Math.max(((Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get() * 2 + 1) * 8, (int)Math.ceil(WarManager.horizontalDistance(spawnCenter, moveTarget)) + 16);
-        recruit.restrictTo(moveTarget, reach);
+        recruit.setHomeTo(moveTarget, reach);
         recruit.setShouldHoldPos(false);
         recruit.setMovePos(moveTarget);
         recruit.setShouldMovePos(true);
@@ -792,7 +794,7 @@ public final class WarManager {
     }
 
     private static String typeKeyOf(AbstractRecruitEntity recruit) {
-        Identifier key = NeoForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey((Object)recruit.getType());
         return key == null ? "" : key.toString();
     }
 
@@ -857,8 +859,8 @@ public final class WarManager {
     private static double claimEdgeRadius(FactionData defender) {
         RecruitsClaim claim;
         int chunks = (Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get();
-        if (ClaimEvents.recruitsClaimManager != null && (claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(defender.getCenterPos()))) != null && !claim.getClaimedChunks().isEmpty()) {
-            ChunkPos c = new ChunkPos(defender.getCenterPos());
+        if (ClaimEvents.recruitsClaimManager != null && (claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(defender.getCenterPos()))) != null && !claim.getClaimedChunks().isEmpty()) {
+            ChunkPos c = ChunkPos.containing(defender.getCenterPos());
             int maxD = 0;
             for (ChunkPos cp : claim.getClaimedChunks()) {
                 maxD = Math.max(maxD, Math.max(Math.abs(cp.x - c.x), Math.abs(cp.z - c.z)));
@@ -903,7 +905,7 @@ public final class WarManager {
             int slot = 0;
             boolean homeCanHold = Chunks.entitiesLoaded(level, home);
             int stoodDown = 0;
-            for (UUID id : e.getValue()) {
+            for (UUID id : e.get()) {
                 AbstractRecruitEntity r;
                 Entity entity = level.getEntity(id);
                 if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
@@ -916,7 +918,7 @@ public final class WarManager {
                 r.teleportTo(pos.x, pos.y, pos.z);
                 Mounts.follow(level, r);
                 WarManager.clearWarState(r);
-                r.restrictTo(home, claimRadius);
+                r.setHomeTo(home, claimRadius);
                 r.setMovePos(home);
                 r.setShouldMovePos(true);
                 ++slot;
@@ -1035,7 +1037,7 @@ public final class WarManager {
         RecruitsVillages.LOGGER.info("War over: '{}' has no defenders left \u2014 the village falls", (Object)defender.getName());
         WarManager.endWar(level, war);
         WarManager.occupy(level, war);
-        if (ClaimEvents.recruitsClaimManager != null && (claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(defender.getCenterPos()))) != null) {
+        if (ClaimEvents.recruitsClaimManager != null && (claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(defender.getCenterPos()))) != null) {
             claim.setUnderSiege(false, level);
             claim.resetHealth();
             ClaimEvents.recruitsClaimManager.broadcastClaimUpdateToAll(level, claim);
@@ -1147,7 +1149,7 @@ public final class WarManager {
             return null;
         }
         for (FactionData f : WarManager.data(level).getFactions()) {
-            if (f.isPlayerFaction() || !new ChunkPos(f.getCenterPos()).equals((Object)centre)) continue;
+            if (f.isPlayerFaction() || !ChunkPos.containing(f.getCenterPos()).equals((Object)centre)) continue;
             return f;
         }
         return null;
@@ -1302,7 +1304,7 @@ public final class WarManager {
             FactionData village = store.getFaction(villageId);
             if (village == null) continue;
             ArrayList<AbstractRecruitEntity> survivors = new ArrayList<AbstractRecruitEntity>();
-            for (UUID id : e.getValue()) {
+            for (UUID id : e.get()) {
                 AbstractRecruitEntity r;
                 Entity entity = level.getEntity(id);
                 if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || r.getIsOwned()) continue;
@@ -1323,7 +1325,7 @@ public final class WarManager {
                 if (movedUnit != null) {
                     WarManager.moveUnit(village, conquered, movedUnit);
                     r.setGroupUUID(conquered.getId());
-                    r.restrictTo(conquered.getCenterPos(), claimRadius);
+                    r.setHomeTo(conquered.getCenterPos(), claimRadius);
                     ++assigned;
                     ++garrisoned;
                     continue;
@@ -1331,7 +1333,7 @@ public final class WarManager {
                 Vec3 hp = SafeSpawn.around(level, villageHome, returnSlot++, returnSlot + 1);
                 r.teleportTo(hp.x, hp.y, hp.z);
                 Mounts.follow(level, r);
-                r.restrictTo(villageHome, claimRadius);
+                r.setHomeTo(villageHome, claimRadius);
                 r.setMovePos(villageHome);
                 r.setShouldMovePos(true);
             }
@@ -1513,7 +1515,7 @@ public final class WarManager {
             ids.add(r.getUUID());
         }
         PENDING_GARRISON.put(player.getUUID(), new GarrisonOffer(conquered.getId(), cap, System.currentTimeMillis() + 120000L, ids));
-        MutableComponent leave = Component.literal((String)("[Leave " + cap + " to hold " + conquered.getName() + "]")).withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvgarrison")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)("Transfer up to " + cap + " of your own troops to garrison " + conquered.getName())))));
+        MutableComponent leave = Component.literal((String)("[Leave " + cap + " to hold " + conquered.getName() + "]")).withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent.RunCommand("/rvgarrison")).withHoverEvent(new HoverEvent.ShowText(Component.literal((String)("Transfer up to " + cap + " of your own troops to garrison " + conquered.getName())))));
         player.sendSystemMessage((Component)Component.literal((String)("Hold " + conquered.getName() + "? ")).withStyle(ChatFormatting.GOLD).append((Component)leave));
     }
 
@@ -1862,11 +1864,11 @@ public final class WarManager {
     private static int sidesFor(ServerLevel level, LivingVillagesSavedData store, Map<UUID, Set<UUID>> byVillage, List<LivingVillagesSavedData.BattleRecord.Side> out) {
         int lost = 0;
         for (Map.Entry<UUID, Set<UUID>> e : byVillage.entrySet()) {
-            if (e.getValue().isEmpty()) continue;
+            if (e.get().isEmpty()) continue;
             FactionData v = store.getFaction(e.getKey());
             String name = v != null ? v.getName() : "?";
-            int committed = e.getValue().size();
-            int alive = WarManager.aliveCount(level, e.getValue());
+            int committed = e.get().size();
+            int alive = WarManager.aliveCount(level, e.get());
             out.add(new LivingVillagesSavedData.BattleRecord.Side(name, committed));
             lost += committed - alive;
         }

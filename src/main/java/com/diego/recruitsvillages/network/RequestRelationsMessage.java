@@ -52,7 +52,7 @@ public class RequestRelationsMessage implements CustomPacketPayload {
             if (player == null || !player.isCreative()) {
                 return;
             }
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             RVNetwork.sendTo(player, OpenRelationsMessage.build(level, m.factionId, true));
         });
 

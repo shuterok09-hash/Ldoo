@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.sim;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,12 +18,12 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class Currency {
     public static Item item() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
-        Item item = id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+        Item item = id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
         return item == null || item == Items.AIR ? Items.EMERALD : item;
     }
 
     public static String id() {
-        Identifier id = NeoForgeRegistries.ITEMS.getKey((Object)Currency.item());
+        Identifier id = BuiltInRegistries.ITEM.getKey((Object)Currency.item());
         return id == null ? "minecraft:emerald" : id.toString();
     }
 

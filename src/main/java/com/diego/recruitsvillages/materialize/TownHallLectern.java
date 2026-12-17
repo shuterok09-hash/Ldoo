@@ -56,7 +56,7 @@ public final class TownHallLectern {
         }
         level.getPoiManager().remove(lectern);
         BlockState state = level.getBlockState(lectern);
-        if (((Boolean)state.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (((Boolean)state.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
             return;
         }
         LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)lectern, (BlockState)state, (ItemStack)TownHallLectern.ledgerBook(faction));

@@ -77,7 +77,7 @@ public final class TutorialBook {
 
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (event.getLevel().isClientSide) {
+        if (event.getLevel().isClientSide()) {
             return;
         }
         if (!TutorialBook.isGuide(event.getItemStack())) {

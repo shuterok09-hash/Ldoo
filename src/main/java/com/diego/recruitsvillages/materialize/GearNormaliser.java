@@ -45,7 +45,7 @@ public final class GearNormaliser {
             return;
         }
         AbstractRecruitEntity recruit = (AbstractRecruitEntity)livingEntity;
-        if (recruit.level().isClientSide) {
+        if (recruit.level().isClientSide()) {
             return;
         }
         if (recruit.getIsOwned()) {

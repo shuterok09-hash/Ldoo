@@ -75,7 +75,7 @@ public final class LeaderAI {
         Map<AbstractRecruitEntity, RecruitUnit> units = LeaderAI.unitIndex(faction, army);
         for (Map.Entry<AbstractRecruitEntity, RecruitUnit> e : units.entrySet()) {
             AbstractRecruitEntity body = e.getKey();
-            int role = e.getValue().getRole();
+            int role = e.get().getRole();
             if (role == 2) {
                 LeaderAI.dressGuard(body);
                 continue;
@@ -109,7 +109,7 @@ public final class LeaderAI {
         }
         if (((Boolean)RecruitsVillagesConfig.PATROL_ENABLED.get()).booleanValue()) {
             for (Map.Entry entry : LeaderAI.parties(units, army).entrySet()) {
-                List members = (List)entry.getValue();
+                List members = (List)entry.get();
                 AbstractRecruitEntity head = LeaderAI.partyHead(units, members);
                 if (head == null) continue;
                 if (members.stream().anyMatch(handled::contains)) continue;
@@ -167,7 +167,7 @@ public final class LeaderAI {
         BlockPos home = faction.getCenterPos();
         int range = Math.max((Integer)RecruitsVillagesConfig.LEADER_DEFENCE_RANGE.get(), (Integer)RecruitsVillagesConfig.VILLAGE_BUILD_RADIUS.get() + 16);
         for (AbstractRecruitEntity abstractRecruitEntity : members) {
-            abstractRecruitEntity.restrictTo(home, range);
+            abstractRecruitEntity.setHomeTo(home, range);
             LeaderAI.releaseHold(abstractRecruitEntity);
         }
         LivingEntity quarry = LeaderAI.spotted(members);
@@ -214,8 +214,8 @@ public final class LeaderAI {
     private static void siegeHold(AbstractRecruitEntity r, BlockPos holdCenter, double holdRadius, int claimRadius) {
         double d = LeaderAI.horizontalDistance(r, (double)holdCenter.getX() + 0.5, (double)holdCenter.getZ() + 0.5);
         int reach = Math.max(claimRadius, (int)Math.ceil(d) + 16);
-        if (!r.hasRestriction() || !holdCenter.equals((Object)r.getRestrictCenter()) || r.getRestrictRadius() < (float)reach) {
-            r.restrictTo(holdCenter, reach);
+        if (!r.hasHome() || !holdCenter.equals((Object)r.getHomePosition()) || r.getHomeRadius() < (float)reach) {
+            r.setHomeTo(holdCenter, reach);
         }
         if (r.getTarget() != null && r.getTarget().isAlive()) {
             LeaderAI.releaseHold(r);
@@ -232,7 +232,7 @@ public final class LeaderAI {
     }
 
     private static void garrison(AbstractRecruitEntity r, BlockPos homeCenter, int range, double patrolRadius) {
-        r.restrictTo(homeCenter, range);
+        r.setHomeTo(homeCenter, range);
         LeaderAI.releaseHold(r);
         LeaderAI.leash(r, homeCenter, patrolRadius);
     }

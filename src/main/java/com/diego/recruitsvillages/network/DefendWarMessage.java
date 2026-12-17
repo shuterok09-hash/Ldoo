@@ -69,7 +69,7 @@ private final List<String> groups;
                     groupUuids.add(g.getUUID());
                 }
             }
-            if (!(ok = WarManager.joinDefenseWithGroups(player.serverLevel(), player, groupUuids))) {
+            if (!(ok = WarManager.joinDefenseWithGroups(player.level(), player, groupUuids))) {
                 player.sendSystemMessage((Component)Component.literal((String)"There's no defence to join right now.").withStyle(ChatFormatting.RED));
             }
         });

@@ -283,7 +283,7 @@ public final class FactionData {
         for (Map.Entry<String, Integer> e : stock.entrySet()) {
             CompoundTag entry = new CompoundTag();
             entry.putString("Item", e.getKey());
-            entry.putInt("Count", e.getValue().intValue());
+            entry.putInt("Count", e.get().intValue());
             list.add(entry);
         }
         return list;
@@ -460,9 +460,9 @@ public final class FactionData {
         for (Map.Entry<UUID, BlockPos> entry : this.civilianBodies.entrySet()) {
             CompoundTag compoundTag = new CompoundTag();
             compoundTag.putIntArray("Id", UUIDUtil.uuidToIntArray(entry.getKey()));
-            compoundTag.putInt("X", entry.getValue().getX());
-            compoundTag.putInt("Y", entry.getValue().getY());
-            compoundTag.putInt("Z", entry.getValue().getZ());
+            compoundTag.putInt("X", entry.get().getX());
+            compoundTag.putInt("Y", entry.get().getY());
+            compoundTag.putInt("Z", entry.get().getZ());
             bodies.add(compoundTag);
         }
         tag.put("CivilianBodies", (Tag)bodies);
@@ -480,7 +480,7 @@ public final class FactionData {
         for (Map.Entry<String, Integer> entry : this.pendingFood.entrySet()) {
             CompoundTag entry2 = new CompoundTag();
             entry2.putString("Item", entry.getKey());
-            entry2.putInt("Count", entry.getValue().intValue());
+            entry2.putInt("Count", entry.get().intValue());
             listTag.add(entry2);
         }
         tag.put("PendingFood", (Tag)listTag);

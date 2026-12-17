@@ -59,9 +59,9 @@ public final class DeferredWork {
                 smiths.add((StructureSlot)e.getKey());
                 continue;
             }
-            if ((Integer)e.getValue() <= mineSteps) continue;
+            if ((Integer)e.get() <= mineSteps) continue;
             mine = (StructureSlot)e.getKey();
-            mineSteps = (Integer)e.getValue();
+            mineSteps = (Integer)e.get();
         }
         int delta = (Integer)RecruitsVillagesConfig.SIM_INTERVAL_TICKS.get();
         for (int step = 0; step < longest; ++step) {
@@ -77,7 +77,7 @@ public final class DeferredWork {
             if (what.length() > 0) {
                 what.append(", ");
             }
-            what.append(((StructureSlot)entry.getKey()).getType()).append(' ').append(entry.getValue());
+            what.append(((StructureSlot)entry.getKey()).getType()).append(' ').append(entry.get());
         }
         RecruitsVillages.LOGGER.info("Faction '{}': settled the work its buildings were owed while they stood unraised ({} step(s))", (Object)faction.getName(), (Object)what);
         return true;

@@ -59,7 +59,7 @@ public final class FactionLedger {
 
     private static void placeLedgerBook(ServerLevel level, FactionData faction, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.is(Blocks.LECTERN) || ((Boolean)state.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (!state.is(Blocks.LECTERN) || ((Boolean)state.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
             return;
         }
         ItemStack book = new ItemStack((ItemLike)Items.WRITTEN_BOOK);
@@ -185,7 +185,7 @@ public final class FactionLedger {
         }
         BlockPos pos = event.getPos();
         BlockState st = level2.getBlockState(pos);
-        if (st.is(Blocks.LECTERN) && ((Boolean)st.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (st.is(Blocks.LECTERN) && ((Boolean)st.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
             level2.setBlock(pos, (BlockState)st.setValue((Property)LecternBlock.HAS_BOOK, (Comparable)Boolean.valueOf(false)), 35);
         }
         level2.destroyBlock(pos, false);

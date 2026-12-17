@@ -161,7 +161,7 @@ public final class Smith {
         }
         for (Map.Entry<String, Integer> e : ladder.entrySet()) {
             String material = e.getKey();
-            int tier = e.getValue();
+            int tier = e.get();
             int held = armour ? faction.getArmourStock(material) : faction.getWeaponStock(material);
             if (held <= 0) continue;
             if (armour) {
@@ -459,7 +459,7 @@ public final class Smith {
         boolean armour = "armoursmith".equals(slot.getType());
         for (Map.Entry<String, Integer> e : (armour ? ARMOUR_MATERIALS : WEAPON_MATERIALS).entrySet()) {
             int held = armour ? faction.getArmourStock(e.getKey()) : faction.getWeaponStock(e.getKey());
-            if (held <= 0 || !(armour ? Smith.nextArmourRecipient(faction, e.getValue()) != null : Smith.nextWeaponRecipient(faction, e.getValue()) != null)) continue;
+            if (held <= 0 || !(armour ? Smith.nextArmourRecipient(faction, e.get()) != null : Smith.nextWeaponRecipient(faction, e.get()) != null)) continue;
             return false;
         }
         return true;
@@ -544,7 +544,7 @@ public final class Smith {
         boolean caught = false;
         for (BlockPos pos : Smith.stations(level, faction, slot).heat()) {
             BlockState state = level.getBlockState(pos);
-            if (!state.hasProperty((Property)BlockStateProperties.LIT) || (Boolean)state.getValue((Property)BlockStateProperties.LIT) == lit) continue;
+            if (!state.hasProperty((Property)BlockStateProperties.LIT) || (Boolean)state.get((Property)BlockStateProperties.LIT) == lit) continue;
             level.setBlock(pos, (BlockState)state.setValue((Property)BlockStateProperties.LIT, (Comparable)Boolean.valueOf(lit)), 34);
             if (!lit || caught) continue;
             level.playSound(null, pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.9f, 1.0f);
@@ -558,7 +558,7 @@ public final class Smith {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (!state.hasProperty((Property)BarrelBlock.OPEN) || (Boolean)state.getValue((Property)BarrelBlock.OPEN) == open) {
+        if (!state.hasProperty((Property)BarrelBlock.OPEN) || (Boolean)state.get((Property)BarrelBlock.OPEN) == open) {
             return;
         }
         level.setBlock(pos, (BlockState)state.setValue((Property)BarrelBlock.OPEN, (Comparable)Boolean.valueOf(open)), 34);
@@ -570,7 +570,7 @@ public final class Smith {
         if (!state.is(Blocks.WATER_CAULDRON)) {
             return;
         }
-        int layer = (Integer)state.getValue((Property)LayeredCauldronBlock.LEVEL);
+        int layer = (Integer)state.get((Property)LayeredCauldronBlock.LEVEL);
         level.setBlock(pos, layer <= 1 ? Blocks.CAULDRON.defaultBlockState() : (BlockState)state.setValue((Property)LayeredCauldronBlock.LEVEL, (Comparable)Integer.valueOf(layer - 1)), 34);
     }
 

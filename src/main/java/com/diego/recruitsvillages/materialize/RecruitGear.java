@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.compat.EpicKnightsCompat;
 import com.diego.recruitsvillages.compat.MusketCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -202,7 +204,7 @@ public final class RecruitGear {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             Identifier id = Identifier.tryParse((String)entry.substring(eq + 1).trim());
-            return id == null ? null : (Item)NeoForgeRegistries.ITEMS.getValue(id);
+            return id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
         }
         return null;
     }
