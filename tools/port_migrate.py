@@ -1065,14 +1065,22 @@ patch_java_file("com/diego/recruitsvillages/materialize/LiveEffects.java", lambd
 
 # Modern book contents replace legacy JSON-in-NBT pages.
 def replace_ledger_book(source: str, method_name: str, marker_name: str = "") -> str:
-    method_match = re.search(
-        r"\\b(?:public|private|protected)\\s+static\\s+\\w+\\s+" + re.escape(method_name) + r"\\s*\\(",
-        source
-    )
-    if not method_match:
-        return source
-    start = method_match.start()
-    body_start = source.find("{", method_match.end())
+    token = method_name + "("
+    cursor = 0
+    method_start = -1
+    method_pos = -1
+    while True:
+        position = source.find(token, cursor)
+        if position < 0:
+            return source
+        line_start = source.rfind("\n", 0, position) + 1
+        prefix = source[line_start:position]
+        if "static" in prefix and ("public" in prefix or "private" in prefix or "protected" in prefix):
+            method_start = line_start
+            method_pos = position
+            break
+        cursor = position + len(token)
+    body_start = source.find("{", method_pos + len(token))
     if body_start < 0:
         return source
     depth = 0
@@ -1088,7 +1096,7 @@ def replace_ledger_book(source: str, method_name: str, marker_name: str = "") ->
     if end < 0:
         return source
     if method_name == "ledgerBook":
-        body = """    private static ItemStack ledgerBook(FactionData faction) {
+        body = """    public static ItemStack ledgerBook(FactionData faction) {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         String title = faction.getName() + " Ledger";
         if (title.length() > 32) {
@@ -1129,7 +1137,7 @@ def replace_ledger_book(source: str, method_name: str, marker_name: str = "") ->
         ));
         LecternBlock.tryPlaceBook(null, level, pos, state, book);
     }"""
-    return source[:start] + body + source[end:]
+    return source[:method_start] + body + source[end:]
 
 
 def fix_town_hall_lectern(source: str) -> str:
