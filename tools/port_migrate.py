@@ -178,8 +178,8 @@ for path in ROOT.rglob("*.java"):
     if "GuiGraphics" not in source:
         continue
     before = source
-    source = source.replace("net.minecraft.client.gui.GuiGraphics", "net.minecraft.client.gui.GuiGraphicsExtractor")
-    source = re.sub(r"\\bGuiGraphics\\b", "GuiGraphicsExtractor", source)
+    source = source.replace("net.minecraft.client.gui.GuiGraphics;", "net.minecraft.client.gui.GuiGraphicsExtractor;")
+    source = re.sub(r"\bGuiGraphics\b", "GuiGraphicsExtractor", source)
     source = source.replace("drawCenteredString(", "centeredText(")
     source = source.replace("drawString(", "text(")
     source = source.replace(".renderItemDecorations(", ".itemDecorations(")
@@ -209,7 +209,7 @@ for path in ROOT.rglob("*.java"):
     source = source.replace("PoseStack pose = g.pose();", "Matrix3x2fStack pose = g.pose();")
     source = source.replace(".pushPose()", ".pushMatrix()").replace(".popPose()", ".popMatrix()")
     source = source.replace(".translate(0.0f, 0.0f, 400.0f);",
-                            "g.nextStratum();\\n        g.pose().translate(0.0f, 0.0f);")
+                            "g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);")
     source = re.sub(r"\.translate\(([^,()]+),\s*([^,()]+),\s*[^()]+\)",
                     r".translate(\1, \2)", source)
     source = re.sub(r"\.scale\(([^,()]+),\s*([^,()]+),\s*[^()]+\)",
