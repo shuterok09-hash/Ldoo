@@ -8,7 +8,9 @@ import com.talhanation.recruits.entities.ai.compat.RecruitRangedMusketAttackGoal
 import com.talhanation.recruits.world.RecruitsPatrolSpawn;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -61,7 +63,7 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
 
         nbt.putBoolean("isChargingCrossbow", this.getChargingCrossbow());
@@ -76,12 +78,12 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
         this.setChargingCrossbow(nbt.getBooleanOr("isChargingCrossbow", false));
 
-        if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
+        int posX = nbt.getIntOr("StrategicFirePosX", Integer.MIN_VALUE);\n        int posY = nbt.getIntOr("StrategicFirePosY", Integer.MIN_VALUE);\n        int posZ = nbt.getIntOr("StrategicFirePosZ", Integer.MIN_VALUE);\n        if (posX != Integer.MIN_VALUE && posY != Integer.MIN_VALUE && posZ != Integer.MIN_VALUE) {
             this.setStrategicFirePos(new BlockPos (
                     nbt.getIntOr("StrategicFirePosX", 0),
                     nbt.getIntOr("StrategicFirePosY", 0),
@@ -153,15 +155,15 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
 
     }
     @Override
-    public boolean wantsToPickUp(@NotNull ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, @NotNull ItemStack itemStack) {
         if(isMusketModLoaded && IWeapon.isMusketModWeapon(itemStack)) return true;
-        else if ((itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || itemStack.getItem() instanceof SwordItem) && this.getMainHandItem().isEmpty()){
+        else if ((itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || itemStack.is(ItemTags.SWORDS)) && this.getMainHandItem().isEmpty()){
             return !hasSameTypeOfItem(itemStack);
         }
         else if(itemStack.is(ItemTags.ARROWS) && RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get())
             return true;
         else
-            return super.wantsToPickUp(itemStack);
+            return super.wantsToPickUp(level, itemStack);
 
     }
 
