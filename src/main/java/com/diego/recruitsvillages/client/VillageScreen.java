@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -231,7 +231,7 @@ extends Screen {
         return this.villages.isEmpty() ? null : this.villages.get(0);
     }
 
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         this.extractBackground(g, mouseX, mouseY, partialTick);
         g.fill(this.leftPos - 2, this.topPos - 2, this.leftPos + 304 + 2, this.topPos + 222 + 2, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 222, -15000786);
@@ -282,7 +282,7 @@ extends Screen {
         }
         if (this.dropdownOpen || this.warDropdownOpen || this.groupDropdownOpen || this.confirmOpen || this.battleReportOpen || this.relationReportOpen) {
             g.pose().pushMatrix();
-            g.pose().translate(0.0f, 0.0f, 400.0f);
+            g.pose()g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);
             if (this.dropdownOpen) {
                 this.renderDropdownList(g, mouseX, mouseY);
             }
@@ -303,7 +303,7 @@ extends Screen {
             }
             g.pose().popMatrix();
         }
-        super.render(g, mouseX, mouseY, partial);
+        super.extractRenderState(g, mouseX, mouseY, partial);
     }
 
     private void renderHeader(GuiGraphicsExtractor g, int mouseX, int mouseY) {

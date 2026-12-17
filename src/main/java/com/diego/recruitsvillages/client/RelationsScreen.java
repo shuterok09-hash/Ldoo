@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -116,7 +116,7 @@ extends Screen {
         return false;
     }
 
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         this.extractBackground(g, mouseX, mouseY, partialTick);
         this.factionHits.clear();
         this.relationHits.clear();
@@ -133,7 +133,7 @@ extends Screen {
         if (this.openReport >= 0 && this.openReport < this.relations.size()) {
             this.renderReport(g, this.relations.get(this.openReport));
         }
-        super.render(g, mouseX, mouseY, partial);
+        super.extractRenderState(g, mouseX, mouseY, partial);
     }
 
     private void renderFactionList(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -252,7 +252,7 @@ extends Screen {
         int rx = this.leftPos + (304 - rw) / 2;
         int ry = this.topPos + (222 - rh) / 2;
         g.pose().pushMatrix();
-        g.pose().translate(0.0f, 0.0f, 400.0f);
+        g.pose()g.nextStratum();\n        g.pose().translate(0.0f, 0.0f);
         g.fill(rx + 3, ry + 3, rx + rw + 3, ry + rh + 3, -16053484);
         g.fill(rx, ry, rx + rw, ry + rh, -15000786);
         RelationsScreen.outline(g, rx, ry, rw, rh, -12961195);

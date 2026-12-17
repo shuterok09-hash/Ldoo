@@ -4,7 +4,6 @@
 package com.diego.recruitsvillages.client;
 
 import com.diego.recruitsvillages.network.VillageMarkersMessage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.world.RecruitsClaim;
@@ -13,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 
@@ -91,18 +90,16 @@ public final class MapMarkers {
             float iconScale = (float)Math.min(1.5, Math.max(0.75, scale / 2.0)) / (float)scale;
             g.nextStratum();\n            pose.translate((float)px, (float)pz);
             pose.scale(iconScale * (float)scale, iconScale * (float)scale, 1.0f);
-            RenderSystem.enableBlend();
             float numberTop = -25.400002f;
             int iconBottom = (int)numberTop - 2;
             g.blit(RenderPipelines.GUI_TEXTURED, icon, -iw / 2, iconBottom - ih, 0.0f, 0.0f, iw, ih, iw, ih);
             if (!power.isEmpty()) {
                 pose.pushMatrix();
-                pose.translate(0.0f, numberTop, 0.0f);
-                pose.scale(1.6f, 1.6f, 1.0f);
+                pose.translate(0.0f, numberTop);
+                pose.scale(1.6f, 1.6f);
                 g.text(font, power, -font.width(power) / 2, 0, -1, true);
                 pose.popMatrix();
             }
-            RenderSystem.disableBlend();
             pose.popMatrix();
         }
     }

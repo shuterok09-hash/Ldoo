@@ -6,7 +6,7 @@ package com.diego.recruitsvillages.client;
 import com.diego.recruitsvillages.client.GuideContent;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -56,7 +56,7 @@ extends Screen {
         return false;
     }
 
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         this.extractBackground(g, mouseX, mouseY, partialTick);
         g.fill(this.leftPos + 3, this.topPos + 3, this.leftPos + 304 + 3, this.topPos + 240 + 3, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 240, -15000786);
@@ -69,7 +69,7 @@ extends Screen {
         g.fill(this.leftPos + 8, this.topPos + 26 - 6, this.leftPos + 304 - 8, this.topPos + 26 - 5, -12961195);
         this.renderTabs(g, mouseX, mouseY);
         this.renderContent(g);
-        super.render(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 
     private void renderTabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
