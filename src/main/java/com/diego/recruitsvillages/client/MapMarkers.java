@@ -53,7 +53,7 @@ public final class MapMarkers {
             Identifier icon;
             if (claim == null || claim.getClaimedChunks() == null || claim.getClaimedChunks().isEmpty()) continue;
             ChunkPos centre = claim.getCenter();
-            VillageMarkersMessage.Marker marker = centre == null ? null : MARKERS.get(ChunkPos.pack((int)centre.x(), (int)centre.z()));
+            VillageMarkersMessage.Marker marker = centre == null ? null : MARKERS.get(ChunkPos.pack((int)centre.x()(), (int)centre.z()()));
             boolean besieged = claim.isUnderSiege;
             if (marker == null && !besieged) continue;
             int minX = Integer.MAX_VALUE;
@@ -62,10 +62,10 @@ public final class MapMarkers {
             int maxZ = Integer.MIN_VALUE;
             for (ChunkPos c : claim.getClaimedChunks()) {
                 if (c == null) continue;
-                minX = Math.min(minX, c.x());
-                maxX = Math.max(maxX, c.x());
-                minZ = Math.min(minZ, c.z());
-                maxZ = Math.max(maxZ, c.z());
+                minX = Math.min(minX, c.x()());
+                maxX = Math.max(maxX, c.x()());
+                minZ = Math.min(minZ, c.z()());
+                maxZ = Math.max(maxZ, c.z()());
             }
             if (minX == Integer.MAX_VALUE) continue;
             double worldX = (double)(minX + maxX + 1) * 16.0 / 2.0;

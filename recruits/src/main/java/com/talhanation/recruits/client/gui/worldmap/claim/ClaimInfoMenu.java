@@ -112,7 +112,7 @@ public class ClaimInfoMenu {
         Font font = parent.getMinecraft().font;
 
         guiGraphics.fill(x, y, x + width, y + height, PANEL_BACKGROUND);
-        guiGraphics.renderOutline(x, y, width, height, PANEL_OUTLINE);
+        drawOutline(guiGraphics, x, y, width, height, PANEL_OUTLINE);
 
         int headerTextWidth = width - SIDE_BANNER_WIDTH - 18;
         drawTrimmedString(guiGraphics, font, currentClaim.getName(), x + 8, y + 8, headerTextWidth, VALUE_COLOR);
@@ -209,7 +209,7 @@ public class ClaimInfoMenu {
             guiGraphics.fill(barX, barY, barX + fillWidth, barY + barHeight, fillColor);
         }
 
-        guiGraphics.renderOutline(barX, barY, barWidth, barHeight, 0x80777777);
+        drawOutline(guiGraphics, barX, barY, barWidth, barHeight, 0x80777777);
     }
 
     private void drawTrimmedString(
@@ -360,5 +360,12 @@ public class ClaimInfoMenu {
         this.x = x;
         this.y = y;
         ensureWithinScreen();
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 }

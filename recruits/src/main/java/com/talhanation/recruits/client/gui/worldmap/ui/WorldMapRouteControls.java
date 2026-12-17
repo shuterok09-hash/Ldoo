@@ -116,7 +116,7 @@ public final class WorldMapRouteControls {
                 ROUTE_UI_X + ROUTE_DROPDOWN_W,
                 ROUTE_UI_Y + ROUTE_BTN_SIZE,
                 0x80222222);
-        guiGraphics.renderOutline(ROUTE_UI_X, ROUTE_UI_Y, ROUTE_DROPDOWN_W, ROUTE_BTN_SIZE, 0x40FFFFFF);
+        drawOutline(guiGraphics, ROUTE_UI_X, ROUTE_UI_Y, ROUTE_DROPDOWN_W, ROUTE_BTN_SIZE, 0x40FFFFFF);
 
         if (routeDropDown.isOpen()) {
             routeDropDown.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
@@ -139,7 +139,7 @@ public final class WorldMapRouteControls {
         int color = selected ? 0xFFFFAA00 : 0xFFFFFF;
 
         guiGraphics.fill(x, ROUTE_UI_Y, x + ROUTE_BTN_SIZE, ROUTE_UI_Y + ROUTE_BTN_SIZE, bg);
-        guiGraphics.renderOutline(x, ROUTE_UI_Y, ROUTE_BTN_SIZE, ROUTE_BTN_SIZE, 0x40FFFFFF);
+        drawOutline(guiGraphics, x, ROUTE_UI_Y, ROUTE_BTN_SIZE, ROUTE_BTN_SIZE, 0x40FFFFFF);
         guiGraphics.text(cachedFont, label, labelX, ROUTE_UI_Y + 6, color);
     }
 
@@ -161,5 +161,12 @@ public final class WorldMapRouteControls {
                 && mouseX <= x + ROUTE_BTN_SIZE
                 && mouseY >= ROUTE_UI_Y
                 && mouseY <= ROUTE_UI_Y + ROUTE_BTN_SIZE;
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 }

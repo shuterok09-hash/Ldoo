@@ -165,7 +165,7 @@ public class RouteEditPopup {
                         ? (hovered ? BTN_DELETE_HOVERED : BTN_DELETE_COLOR)
                         : (hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
         guiGraphics.fill(x, y, x + w, y + h, bg);
-        guiGraphics.renderOutline(x, y, w, h, OUTLINE_COLOR);
+        drawOutline(guiGraphics, x, y, w, h, OUTLINE_COLOR);
         guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 

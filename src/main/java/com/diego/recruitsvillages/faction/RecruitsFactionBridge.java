@@ -125,7 +125,7 @@ public final class RecruitsFactionBridge {
         int r = (Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get();
         for (int dx = -r; dx <= r; ++dx) {
             for (int dz = -r; dz <= r; ++dz) {
-                claim.addChunk(new ChunkPos(center.x() + dx, center.z() + dz));
+                claim.addChunk(new ChunkPos(center.x()() + dx, center.z()() + dz));
             }
         }
         claim.setCenter(center);
@@ -288,7 +288,7 @@ public final class RecruitsFactionBridge {
         for (int dx = -dist; dx <= dist; ++dx) {
             for (int dz = -dist; dz <= dist; ++dz) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != dist) continue;
-                out.add(new ChunkPos(c.x() + dx, c.z() + dz));
+                out.add(new ChunkPos(c.x()() + dx, c.z()() + dz));
             }
         }
         return out;

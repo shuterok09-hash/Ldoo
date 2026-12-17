@@ -248,17 +248,17 @@ public class ClaimEditScreen extends RecruitsScreenBase {
 
         // Zeichnen
         for (ChunkPos pos : chunks) {
-            float px = offsetX + (pos.x - minX) * cellSize;
-            float py = offsetY + (pos.z - minZ) * cellSize;
+            float px = offsetX + (pos.x() - minX) * cellSize;
+            float py = offsetY + (pos.z() - minZ) * cellSize;
 
             guiGraphics.fill((int) px, (int) py, (int) (px + cellSize), (int) (py + cellSize), argb);
 
             // Ränder (Grenzen)
             ChunkPos[] dirs = {
-                    new ChunkPos(pos.x, pos.z - 1),
-                    new ChunkPos(pos.x, pos.z + 1),
-                    new ChunkPos(pos.x - 1, pos.z),
-                    new ChunkPos(pos.x + 1, pos.z)
+                    new ChunkPos(pos.x(), pos.z() - 1),
+                    new ChunkPos(pos.x(), pos.z() + 1),
+                    new ChunkPos(pos.x() - 1, pos.z()),
+                    new ChunkPos(pos.x() + 1, pos.z())
             };
             boolean top = !claim.containsChunk(dirs[0]);
             boolean bottom = !claim.containsChunk(dirs[1]);
@@ -288,8 +288,8 @@ public class ClaimEditScreen extends RecruitsScreenBase {
 
         // Claim-Name über Zentrum
         ChunkPos center = claim.getCenter();
-        float cx = offsetX + (center.x - minX + 0.5f) * cellSize;
-        float cz = offsetY + (center.z - minZ + 0.5f) * cellSize;
+        float cx = offsetX + (center.x() - minX + 0.5f) * cellSize;
+        float cz = offsetY + (center.z() - minZ + 0.5f) * cellSize;
 
         int textWidth = font.width(claim.getName());
         guiGraphics.text(

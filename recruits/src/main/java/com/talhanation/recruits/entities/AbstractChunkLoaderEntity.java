@@ -37,7 +37,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
 
     public void updateChunkLoading(){
         if (!this.level().isClientSide() && RecruitsServerConfig.RecruitsChunkLoading.get()) {
-            RecruitsChunk currentChunk = new RecruitsChunk(this.chunkPosition().x(), this.chunkPosition().z());
+            RecruitsChunk currentChunk = new RecruitsChunk(this.chunkPosition().x()(), this.chunkPosition().z()());
             if (loadedChunk.isEmpty()) {
                 this.setForceChunk(currentChunk, true);
                 loadedChunk = Optional.of(currentChunk);
@@ -115,7 +115,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
         int z;
 
         public RecruitsChunk(ChunkPos chunkPosition){
-            this(chunkPosition.x(), chunkPosition.z());
+            this(chunkPosition.x()(), chunkPosition.z()());
         }
 
         public RecruitsChunk(int x, int z){

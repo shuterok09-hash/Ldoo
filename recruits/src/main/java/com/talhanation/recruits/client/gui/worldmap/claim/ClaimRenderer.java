@@ -1,5 +1,7 @@
 package com.talhanation.recruits.client.gui.worldmap.claim;
 
+
+import net.minecraft.server.permissions.Permissions;
 import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
@@ -76,7 +78,7 @@ public class ClaimRenderer {
 
     private static boolean isAdminCreative() {
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.hasPermissions(2) && player.isCreative();
+        return player != null && player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR) && player.isCreative();
     }
 
     public static boolean isClaimExplored(RecruitsClaim claim) {
@@ -129,8 +131,8 @@ public class ClaimRenderer {
         if (chunk == null) return;
         if (bounds != null && !bounds.contains(chunk)) return;
 
-        double worldX = chunk.x * 16.0;
-        double worldZ = chunk.z * 16.0;
+        double worldX = chunk.x() * 16.0;
+        double worldZ = chunk.z() * 16.0;
 
         double x1 = offsetX + worldX * scale;
         double z1 = offsetZ + worldZ * scale;
@@ -162,13 +164,13 @@ public class ClaimRenderer {
                     adminCreative || !ClientManager.configFogOfWarEnabled || mapCache.isChunkExplored(chunk);
             int outlineColor = explored ? factionOutlineColor : FOG_OUTLINE_COLOR;
 
-            boolean hasTop = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x, chunk.z - 1));
-            boolean hasBottom = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x, chunk.z + 1));
-            boolean hasLeft = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x - 1, chunk.z));
-            boolean hasRight = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x + 1, chunk.z));
+            boolean hasTop = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x(), chunk.z() - 1));
+            boolean hasBottom = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x(), chunk.z() + 1));
+            boolean hasLeft = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x() - 1, chunk.z()));
+            boolean hasRight = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x() + 1, chunk.z()));
 
-            double worldX1 = chunk.x * 16.0;
-            double worldZ1 = chunk.z * 16.0;
+            double worldX1 = chunk.x() * 16.0;
+            double worldZ1 = chunk.z() * 16.0;
 
             double x1 = offsetX + worldX1 * scale;
             double z1 = offsetZ + worldZ1 * scale;
@@ -220,17 +222,17 @@ public class ClaimRenderer {
         for (ChunkPos chunk : claim.getClaimedChunks()) {
             if (chunk == null) continue;
             if (!bounds.contains(chunk)) continue;
-            boolean hasTop = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x, chunk.z - 1));
-            boolean hasBottom = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x, chunk.z + 1));
-            boolean hasLeft = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x - 1, chunk.z));
-            boolean hasRight = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x + 1, chunk.z));
+            boolean hasTop = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x(), chunk.z() - 1));
+            boolean hasBottom = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x(), chunk.z() + 1));
+            boolean hasLeft = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x() - 1, chunk.z()));
+            boolean hasRight = shape.chunkSet.contains(WorldMapClaimIndex.chunkKey(chunk.x() + 1, chunk.z()));
 
             if (hasTop && hasBottom && hasLeft && hasRight) {
                 continue;
             }
 
-            double worldX1 = chunk.x * 16.0;
-            double worldZ1 = chunk.z * 16.0;
+            double worldX1 = chunk.x() * 16.0;
+            double worldZ1 = chunk.z() * 16.0;
             double worldX2 = worldX1 + 16.0;
             double worldZ2 = worldZ1 + 16.0;
 
@@ -292,8 +294,8 @@ public class ClaimRenderer {
                     guiGraphics,
                     chunkSet,
                     renderedCorners,
-                    chunk.x,
-                    chunk.z,
+                    chunk.x(),
+                    chunk.z(),
                     offsetX,
                     offsetZ,
                     scale,
@@ -306,8 +308,8 @@ public class ClaimRenderer {
                     guiGraphics,
                     chunkSet,
                     renderedCorners,
-                    chunk.x + 1,
-                    chunk.z,
+                    chunk.x() + 1,
+                    chunk.z(),
                     offsetX,
                     offsetZ,
                     scale,
@@ -320,8 +322,8 @@ public class ClaimRenderer {
                     guiGraphics,
                     chunkSet,
                     renderedCorners,
-                    chunk.x,
-                    chunk.z + 1,
+                    chunk.x(),
+                    chunk.z() + 1,
                     offsetX,
                     offsetZ,
                     scale,
@@ -334,8 +336,8 @@ public class ClaimRenderer {
                     guiGraphics,
                     chunkSet,
                     renderedCorners,
-                    chunk.x + 1,
-                    chunk.z + 1,
+                    chunk.x() + 1,
+                    chunk.z() + 1,
                     offsetX,
                     offsetZ,
                     scale,
@@ -540,8 +542,8 @@ public class ClaimRenderer {
 
                         if (dx == 0 && dz == 0) continue;
 
-                        int bufferX = claimChunk.x + dx;
-                        int bufferZ = claimChunk.z + dz;
+                        int bufferX = claimChunk.x() + dx;
+                        int bufferZ = claimChunk.z() + dz;
                         if (!bounds.contains(bufferX, bufferZ)) continue;
 
                         long chunkKey = WorldMapClaimIndex.chunkKey(bufferX, bufferZ);
@@ -620,10 +622,10 @@ public class ClaimRenderer {
             for (ChunkPos chunk : chunks) {
                 if (chunk == null) continue;
                 chunkSet.add(WorldMapClaimIndex.chunkKey(chunk));
-                minX = Math.min(minX, chunk.x);
-                maxX = Math.max(maxX, chunk.x);
-                minZ = Math.min(minZ, chunk.z);
-                maxZ = Math.max(maxZ, chunk.z);
+                minX = Math.min(minX, chunk.x());
+                maxX = Math.max(maxX, chunk.x());
+                minZ = Math.min(minZ, chunk.z());
+                maxZ = Math.max(maxZ, chunk.z());
             }
 
             if (minX == Integer.MAX_VALUE) return null;
@@ -657,7 +659,7 @@ public class ClaimRenderer {
         }
 
         private boolean contains(ChunkPos chunk) {
-            return contains(chunk.x, chunk.z);
+            return contains(chunk.x(), chunk.z());
         }
 
         private boolean contains(int chunkX, int chunkZ) {
@@ -665,10 +667,10 @@ public class ClaimRenderer {
         }
 
         private boolean isNear(ChunkPos chunk, int marginChunks) {
-            return chunk.x >= minChunkX - marginChunks
-                    && chunk.x <= maxChunkX + marginChunks
-                    && chunk.z >= minChunkZ - marginChunks
-                    && chunk.z <= maxChunkZ + marginChunks;
+            return chunk.x() >= minChunkX - marginChunks
+                    && chunk.x() <= maxChunkX + marginChunks
+                    && chunk.z() >= minChunkZ - marginChunks
+                    && chunk.z() <= maxChunkZ + marginChunks;
         }
     }
 

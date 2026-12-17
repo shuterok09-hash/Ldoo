@@ -33,7 +33,7 @@ public class ClientPacketHandler {
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(messenger -> Minecraft.getInstance().setScreen(new MessengerAnswerScreen(messenger, player, message, RecruitsPlayerInfo.getFromNBT(playerInfo))));
+                .ifPresent(messenger -> Minecraft.getInstance().gui.setScreen(new MessengerAnswerScreen(messenger, player, message, RecruitsPlayerInfo.getFromNBT(playerInfo))));
     }
 
     public static void openTreatyAnswerScreen(UUID messengerUUID, int durationHours, CompoundTag playerInfo) {
@@ -43,7 +43,7 @@ public class ClientPacketHandler {
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(messenger -> Minecraft.getInstance().setScreen(new MessengerTreatyAnswerScreen(messenger, player, durationHours, RecruitsPlayerInfo.getFromNBT(playerInfo))));
+                .ifPresent(messenger -> Minecraft.getInstance().gui.setScreen(new MessengerTreatyAnswerScreen(messenger, player, durationHours, RecruitsPlayerInfo.getFromNBT(playerInfo))));
     }
 
     public static void openNobleTradeScreen(UUID nobleUUID) {
@@ -53,7 +53,7 @@ public class ClientPacketHandler {
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(nobleVillager -> Minecraft.getInstance().setScreen(new NobleTradeScreen(nobleVillager, player)));
+                .ifPresent(nobleVillager -> Minecraft.getInstance().gui.setScreen(new NobleTradeScreen(nobleVillager, player)));
     }
 
     public static void openTakeOverScreen(UUID recruitUUID) {
@@ -63,7 +63,7 @@ public class ClientPacketHandler {
                 .stream()
                 .filter(Entity::isAlive)
                 .findAny()
-                .ifPresent(recruit -> Minecraft.getInstance().setScreen(new TakeOverScreen(recruit, player)));
+                .ifPresent(recruit -> Minecraft.getInstance().gui.setScreen(new TakeOverScreen(recruit, player)));
     }
 
     public static void setWorldMapIdentity(UUID worldId) {

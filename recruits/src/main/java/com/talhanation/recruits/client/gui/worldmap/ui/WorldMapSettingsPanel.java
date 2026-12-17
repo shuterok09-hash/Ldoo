@@ -44,7 +44,7 @@ public final class WorldMapSettingsPanel {
         int panelHeight = panelHeight(screenHeight);
         int hoveredRow = getHoveredRow(mouseX, mouseY, screenWidth, screenHeight);
         guiGraphics.fill(panelX, PANEL_TOP, panelX + PANEL_WIDTH, PANEL_TOP + panelHeight, BG_COLOR);
-        guiGraphics.renderOutline(panelX, PANEL_TOP, PANEL_WIDTH, panelHeight, OUTLINE_COLOR);
+        drawOutline(guiGraphics, panelX, PANEL_TOP, PANEL_WIDTH, panelHeight, OUTLINE_COLOR);
         guiGraphics.text(font, TITLE, panelX + 8, PANEL_TOP + 7, TEXT_COLOR, false);
 
         renderCheckBox(
@@ -156,7 +156,7 @@ public final class WorldMapSettingsPanel {
         boolean hovered = isToggleButtonHovered(mouseX, mouseY, screenWidth);
         int color = hovered || open ? BUTTON_HOVERED_COLOR : BUTTON_COLOR;
         guiGraphics.fill(x, MARGIN, x + BUTTON_SIZE, MARGIN + BUTTON_SIZE, color);
-        guiGraphics.renderOutline(x, MARGIN, BUTTON_SIZE, BUTTON_SIZE, OUTLINE_COLOR);
+        drawOutline(guiGraphics, x, MARGIN, BUTTON_SIZE, BUTTON_SIZE, OUTLINE_COLOR);
         guiGraphics.text(font, open ? CLOSE_ICON : SETTINGS_ICON, open ? cachedCloseIconX : cachedSettingsIconX, MARGIN + 6, TEXT_COLOR);
     }
 
@@ -169,7 +169,7 @@ public final class WorldMapSettingsPanel {
         int boxX = panelX + 8;
         int boxY = rowY + 3;
         guiGraphics.fill(boxX, boxY, boxX + CHECKBOX_SIZE, boxY + CHECKBOX_SIZE, 0x80222222);
-        guiGraphics.renderOutline(boxX, boxY, CHECKBOX_SIZE, CHECKBOX_SIZE, OUTLINE_COLOR);
+        drawOutline(guiGraphics, boxX, boxY, CHECKBOX_SIZE, CHECKBOX_SIZE, OUTLINE_COLOR);
         if (checked) {
             guiGraphics.fill(boxX + 2, boxY + 2, boxX + CHECKBOX_SIZE - 2, boxY + CHECKBOX_SIZE - 2, SELECTED_COLOR);
         }
@@ -228,5 +228,12 @@ public final class WorldMapSettingsPanel {
 
     private static int panelHeight(int screenHeight) {
         return Math.min(PANEL_HEIGHT, Math.max(0, screenHeight - PANEL_TOP - MARGIN));
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 }

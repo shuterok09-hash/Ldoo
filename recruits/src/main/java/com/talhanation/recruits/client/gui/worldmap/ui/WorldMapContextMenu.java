@@ -249,7 +249,7 @@ public class WorldMapContextMenu {
         int height = visibleEntries.size() * entryHeight;
 
         guiGraphics.fill(x, y, x + width, y + height, 0xFF1A1A1A);
-        guiGraphics.renderOutline(x, y, width, height, 0xFF555555);
+        drawOutline(guiGraphics, x, y, width, height, 0xFF555555);
 
         int entryY = y;
         ContextMenuEntry hoveredDisabledEntry = null;
@@ -343,7 +343,7 @@ public class WorldMapContextMenu {
         int tooltipY = Math.max(6, Math.min((int) mouseY - 8, screen.height - tooltipHeight - 6));
 
         guiGraphics.fill(tooltipX, tooltipY, tooltipX + tooltipWidth, tooltipY + tooltipHeight, 0xDD101010);
-        guiGraphics.renderOutline(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 0xFF555555);
+        drawOutline(guiGraphics, tooltipX, tooltipY, tooltipWidth, tooltipHeight, 0xFF555555);
         guiGraphics.text(screen.getMinecraft().font, reason, tooltipX + padding, tooltipY + 5, 0xFFE0E0E0);
     }
 
@@ -375,5 +375,12 @@ public class WorldMapContextMenu {
         public Component getDisabledReason() {
             return disabledReasonSupplier == null ? Component.empty() : disabledReasonSupplier.get();
         }
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 }

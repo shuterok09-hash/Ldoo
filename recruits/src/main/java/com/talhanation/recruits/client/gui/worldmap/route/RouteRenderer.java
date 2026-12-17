@@ -191,7 +191,7 @@ public class RouteRenderer {
         // Must be both explored on the map AND currently loaded in the level
         // so that surface Y can be resolved accurately when patrolling starts.
         if (!WorldMapCacheManager.getInstance().isChunkExplored(chunk)) return false;
-        return level.getChunkSource().getChunk(chunk.x, chunk.z, false) != null;
+        return level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) != null;
     }
 
     private static void renderIconAt(GuiGraphicsExtractor graphics,double x,double z,int iconIndex,int color,int alpha) {

@@ -86,11 +86,11 @@ final class ClaimPayloadCodec {
 
     private static void writeState(FriendlyByteBuf buf, RecruitsClaim claim, ClaimCenter center) {
         buf.writeByte(packFlags(claim));
-        buf.writeInt(center.x());
-        buf.writeInt(center.z());
+        buf.writeInt(center.x()());
+        buf.writeInt(center.z()());
         buf.writeVarInt(claim.getHealth());
         buf.writeFloat(claim.getSiegeSpeedPercent());
-        writeChunks(buf, claim.getClaimedChunks(), center.x(), center.z());
+        writeChunks(buf, claim.getClaimedChunks(), center.x()(), center.z()());
     }
 
     private static RecruitsClaim readState(
@@ -144,8 +144,8 @@ final class ClaimPayloadCodec {
 
         for (ChunkPos chunk : chunks) {
             if (chunk == null) continue;
-            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.x() - centerX));
-            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.z() - centerZ));
+            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.x()() - centerX));
+            buf.writeVarInt(NetworkBufferHelper.zigZagEncode(chunk.z()() - centerZ));
         }
     }
 
@@ -278,7 +278,7 @@ final class ClaimPayloadCodec {
     private record ClaimCenter(int x, int z) {
         static ClaimCenter of(RecruitsClaim claim) {
             ChunkPos center = claim.getCenter();
-            return center == null ? new ClaimCenter(0, 0) : new ClaimCenter(center.x, center.z);
+            return center == null ? new ClaimCenter(0, 0) : new ClaimCenter(center.x(), center.z());
         }
     }
 }

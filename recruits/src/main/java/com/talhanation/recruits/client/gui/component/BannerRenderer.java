@@ -1,8 +1,7 @@
 package com.talhanation.recruits.client.gui.component;
 
-
-import com.talhanation.recruits.util.ItemStackNbtUtils;
 import com.talhanation.recruits.world.RecruitsFaction;
+import com.talhanation.recruits.util.ItemStackNbtUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.BannerItem;

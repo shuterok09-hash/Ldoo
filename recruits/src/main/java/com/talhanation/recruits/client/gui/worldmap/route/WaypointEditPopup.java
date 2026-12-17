@@ -180,7 +180,7 @@ public class WaypointEditPopup {
         boolean hovered = mouseX >= x && mouseX <= x + BTN_W && mouseY >= y && mouseY <= y + BTN_H;
         int bg = selected ? BTN_SELECTED_COLOR : (hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
         guiGraphics.fill(x, y, x + BTN_W, y + BTN_H, bg);
-        guiGraphics.renderOutline(x, y, BTN_W, BTN_H, selected ? TEXT_COLOR : OUTLINE_COLOR);
+        drawOutline(guiGraphics, x, y, BTN_W, BTN_H, selected ? TEXT_COLOR : OUTLINE_COLOR);
         guiGraphics.centeredText(
                 Minecraft.getInstance().font, label, x + BTN_W / 2, y + (BTN_H - 8) / 2, TEXT_COLOR);
     }
@@ -189,7 +189,7 @@ public class WaypointEditPopup {
             GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, Component label, int x, int y, int w, int h) {
         boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         guiGraphics.fill(x, y, x + w, y + h, hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
-        guiGraphics.renderOutline(x, y, w, h, OUTLINE_COLOR);
+        drawOutline(guiGraphics, x, y, w, h, OUTLINE_COLOR);
         guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 

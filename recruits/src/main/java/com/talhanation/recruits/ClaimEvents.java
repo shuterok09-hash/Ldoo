@@ -506,7 +506,7 @@ public class ClaimEvents {
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
         if(claim == null) return;
 
-        if(player.isCreative() && player.hasPermissions(2)){
+        if(player.isCreative() && player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)){
             return;
         }
 
@@ -527,7 +527,7 @@ public class ClaimEvents {
         BlockPos pos = event.getHitVec().getBlockPos();
         Player player = event.getEntity();
 
-        if(player.isCreative() && player.hasPermissions(2)){
+        if(player.isCreative() && player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)){
             return;
         }
 

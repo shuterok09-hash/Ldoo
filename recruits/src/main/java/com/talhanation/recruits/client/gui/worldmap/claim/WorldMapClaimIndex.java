@@ -28,7 +28,7 @@ public final class WorldMapClaimIndex {
     @Nullable
     public static RecruitsClaim getClaimAt(ChunkPos chunk) {
         if (chunk == null) return null;
-        return getClaimAt(chunk.x, chunk.z);
+        return getClaimAt(chunk.x(), chunk.z());
     }
 
     @Nullable
@@ -46,17 +46,17 @@ public final class WorldMapClaimIndex {
         if (chunk == null) return null;
         ensureFresh();
 
-        RecruitsClaim claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x + 1, chunk.z));
+        RecruitsClaim claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x() + 1, chunk.z()));
         if (claim != null) return claim;
-        claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x - 1, chunk.z));
+        claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x() - 1, chunk.z()));
         if (claim != null) return claim;
-        claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x, chunk.z + 1));
+        claim = CLAIM_BY_CHUNK.get(chunkKey(chunk.x(), chunk.z() + 1));
         if (claim != null) return claim;
-        return CLAIM_BY_CHUNK.get(chunkKey(chunk.x, chunk.z - 1));
+        return CLAIM_BY_CHUNK.get(chunkKey(chunk.x(), chunk.z() - 1));
     }
 
     public static long chunkKey(ChunkPos chunk) {
-        return chunkKey(chunk.x, chunk.z);
+        return chunkKey(chunk.x(), chunk.z());
     }
 
     public static long chunkKey(int chunkX, int chunkZ) {

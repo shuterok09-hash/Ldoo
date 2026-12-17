@@ -53,7 +53,7 @@ public final class WorldMapClaimController {
         if (pos == null) return area;
         for (int dx = -CLAIM_AREA_RANGE; dx <= CLAIM_AREA_RANGE; dx++) {
             for (int dz = -CLAIM_AREA_RANGE; dz <= CLAIM_AREA_RANGE; dz++) {
-                area.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
+                area.add(new ChunkPos(pos.x()() + dx, pos.z()() + dz));
             }
         }
         return area;
@@ -102,10 +102,10 @@ public final class WorldMapClaimController {
         int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
         for (ChunkPos pos : chunks) {
             if (pos == null) continue;
-            if (pos.x < minX) minX = pos.x;
-            if (pos.x > maxX) maxX = pos.x;
-            if (pos.z < minZ) minZ = pos.z;
-            if (pos.z > maxZ) maxZ = pos.z;
+            if (pos.x() < minX) minX = pos.x();
+            if (pos.x() > maxX) maxX = pos.x();
+            if (pos.z() < minZ) minZ = pos.z();
+            if (pos.z() > maxZ) maxZ = pos.z();
         }
         if (minX == Integer.MAX_VALUE) return;
         claim.setCenter(new ChunkPos((minX + maxX) / 2, (minZ + maxZ) / 2));
@@ -126,10 +126,10 @@ public final class WorldMapClaimController {
         int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
         for (ChunkPos pos : claim.getClaimedChunks()) {
             if (pos == null) continue;
-            minX = Math.min(minX, pos.x);
-            maxX = Math.max(maxX, pos.x);
-            minZ = Math.min(minZ, pos.z);
-            maxZ = Math.max(maxZ, pos.z);
+            minX = Math.min(minX, pos.x());
+            maxX = Math.max(maxX, pos.x());
+            minZ = Math.min(minZ, pos.z());
+            maxZ = Math.max(maxZ, pos.z());
         }
         if (minX == Integer.MAX_VALUE) return new Rectangle(0, 0, 0, 0);
 
@@ -167,8 +167,8 @@ public final class WorldMapClaimController {
         int unclaimedNeighbors = 0;
         for (ChunkPos neighbor :
                 new ChunkPos[] {
-                    new ChunkPos(pos.x + 1, pos.z), new ChunkPos(pos.x - 1, pos.z),
-                    new ChunkPos(pos.x, pos.z + 1), new ChunkPos(pos.x, pos.z - 1)
+                    new ChunkPos(pos.x() + 1, pos.z()), new ChunkPos(pos.x() - 1, pos.z()),
+                    new ChunkPos(pos.x(), pos.z() + 1), new ChunkPos(pos.x(), pos.z() - 1)
                 }) {
             if (!claimedChunks.contains(neighbor)) unclaimedNeighbors++;
         }
@@ -204,8 +204,8 @@ public final class WorldMapClaimController {
             if (sameFaction(claim.getOwnerFaction(), ownFaction)) continue;
             for (ChunkPos claimChunk : claim.getClaimedChunks()) {
                 if (claimChunk == null) continue;
-                int dx = Math.abs(chunk.x - claimChunk.x);
-                int dz = Math.abs(chunk.z - claimChunk.z);
+                int dx = Math.abs(chunk.x() - claimChunk.x());
+                int dz = Math.abs(chunk.z() - claimChunk.z());
                 if (dx <= 3 && dz <= 3 && !(dx == 0 && dz == 0)) return true;
             }
         }
@@ -321,8 +321,8 @@ public final class WorldMapClaimController {
     public List<ClaimPreviewChunk> getClaimRadiusPreview(ChunkPos center, int radius) {
         List<ClaimPreviewChunk> preview = new ArrayList<>();
         if (center == null) return preview;
-        for (int x = center.x - radius; x <= center.x + radius; x++) {
-            for (int z = center.z - radius; z <= center.z + radius; z++) {
+        for (int x = center.x() - radius; x <= center.x() + radius; x++) {
+            for (int z = center.z() - radius; z <= center.z() + radius; z++) {
                 ChunkPos chunk = new ChunkPos(x, z);
                 preview.add(new ClaimPreviewChunk(chunk, getClaimChunkStatus(chunk, true)));
             }
@@ -332,8 +332,8 @@ public final class WorldMapClaimController {
 
     private boolean isPlayerTooFar(ChunkPos pos) {
         if (player == null || pos == null) return true;
-        int diffX = Math.abs(player.chunkPosition().x() - pos.x());
-        int diffZ = Math.abs(player.chunkPosition().z() - pos.z());
+        int diffX = Math.abs(player.chunkPosition().x()() - pos.x()());
+        int diffZ = Math.abs(player.chunkPosition().z()() - pos.z()());
         return diffZ > MAX_PLAYER_CLAIM_DISTANCE_CHUNKS || diffX > MAX_PLAYER_CLAIM_DISTANCE_CHUNKS;
     }
 

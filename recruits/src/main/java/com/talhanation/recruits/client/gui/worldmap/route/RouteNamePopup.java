@@ -95,7 +95,7 @@ public class RouteNamePopup {
         int fieldY = py + 20;
         int fieldW = WIDTH - 16;
         guiGraphics.fill(fieldX - 1, fieldY - 1, fieldX + fieldW + 1, fieldY + 15, 0x80303030);
-        guiGraphics.renderOutline(fieldX - 1, fieldY - 1, fieldW + 2, 16, OUTLINE_COLOR);
+        drawOutline(guiGraphics, fieldX - 1, fieldY - 1, fieldW + 2, 16, OUTLINE_COLOR);
 
         if (nameField != null) nameField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
 
@@ -115,7 +115,7 @@ public class RouteNamePopup {
             GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, Component label, int x, int y, int w, int h) {
         boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         guiGraphics.fill(x, y, x + w, y + h, hovered ? BTN_HOVERED_COLOR : BTN_COLOR);
-        guiGraphics.renderOutline(x, y, w, h, OUTLINE_COLOR);
+        drawOutline(guiGraphics, x, y, w, h, OUTLINE_COLOR);
         guiGraphics.centeredText(
                 Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }

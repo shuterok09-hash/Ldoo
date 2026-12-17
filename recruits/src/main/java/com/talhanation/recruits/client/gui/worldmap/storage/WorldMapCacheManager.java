@@ -324,7 +324,7 @@ public class WorldMapCacheManager {
     private boolean shouldDiscoverLoadedChunks(long now) {
         if (mc.player == null) return false;
 
-        long centerChunkKey = chunkKey(mc.player.chunkPosition().x(), mc.player.chunkPosition().z());
+        long centerChunkKey = chunkKey(mc.player.chunkPosition().x()(), mc.player.chunkPosition().z()());
         return centerChunkKey != lastEnqueueCenterChunkKey
                 || now - lastDiscoveryTime >= DISCOVERY_INTERVAL_MS;
     }
@@ -433,8 +433,8 @@ public class WorldMapCacheManager {
         int protectedRegionX = Integer.MIN_VALUE;
         int protectedRegionZ = Integer.MIN_VALUE;
         if (mc.player != null) {
-            protectedRegionX = WorldMapRegion.chunkToRegionCoord(mc.player.chunkPosition().x);
-            protectedRegionZ = WorldMapRegion.chunkToRegionCoord(mc.player.chunkPosition().z);
+            protectedRegionX = WorldMapRegion.chunkToRegionCoord(mc.player.chunkPosition().x());
+            protectedRegionZ = WorldMapRegion.chunkToRegionCoord(mc.player.chunkPosition().z());
         }
 
         ArrayList<WorldMapRegion> regions = new ArrayList<>(loadedRegions.values());
@@ -458,17 +458,17 @@ public class WorldMapCacheManager {
     }
 
     public boolean isChunkExplored(ChunkPos chunk) {
-        int regionX = WorldMapRegion.chunkToRegionCoord(chunk.x);
-        int regionZ = WorldMapRegion.chunkToRegionCoord(chunk.z);
+        int regionX = WorldMapRegion.chunkToRegionCoord(chunk.x());
+        int regionZ = WorldMapRegion.chunkToRegionCoord(chunk.z());
         WorldMapRegion region = getLoadedRegion(regionX, regionZ);
         if (region == null) region = getOrSchedulePersistedRegion(regionX, regionZ, false, 0L, 0);
         if (region == null) return false;
 
         int localX =
-                WorldMapRegion.chunkLocalCoord(chunk.x) * WorldMapRegion.PIXELS_PER_CHUNK
+                WorldMapRegion.chunkLocalCoord(chunk.x()) * WorldMapRegion.PIXELS_PER_CHUNK
                         + WorldMapRegion.PIXELS_PER_CHUNK / 2;
         int localZ =
-                WorldMapRegion.chunkLocalCoord(chunk.z) * WorldMapRegion.PIXELS_PER_CHUNK
+                WorldMapRegion.chunkLocalCoord(chunk.z()) * WorldMapRegion.PIXELS_PER_CHUNK
                         + WorldMapRegion.PIXELS_PER_CHUNK / 2;
 
         return region.hasVisiblePixel(localX, localZ);
@@ -482,7 +482,7 @@ public class WorldMapCacheManager {
         if (!isCurrentClientLevel(level) || chunkPos == null) return;
         if (!shouldUpdateAroundPlayer()) return;
 
-        markChunkAndNeighborsDirty(chunkPos.x, chunkPos.z, false, CHUNK_LOAD_SETTLE_NANOS);
+        markChunkAndNeighborsDirty(chunkPos.x(), chunkPos.z(), false, CHUNK_LOAD_SETTLE_NANOS);
     }
 
     private void markChunkAndNeighborsDirty(int chunkX, int chunkZ, boolean urgent, long settleNanos) {
@@ -496,7 +496,7 @@ public class WorldMapCacheManager {
     public void onChunkUnloaded(Level level, ChunkPos chunkPos) {
         if (!isCurrentClientLevel(level) || chunkPos == null) return;
 
-        long chunkKey = chunkKey(chunkPos.x, chunkPos.z);
+        long chunkKey = chunkKey(chunkPos.x(), chunkPos.z());
         forgetChunk(chunkKey);
     }
 
@@ -587,8 +587,8 @@ public class WorldMapCacheManager {
     private void discoverLoadedChunksAroundPlayer() {
         if (mc.level == null || mc.player == null) return;
 
-        int centerChunkX = mc.player.chunkPosition().x;
-        int centerChunkZ = mc.player.chunkPosition().z;
+        int centerChunkX = mc.player.chunkPosition().x();
+        int centerChunkZ = mc.player.chunkPosition().z();
         int radius = getUpdateRadiusChunks();
         long centerChunkKey = chunkKey(centerChunkX, centerChunkZ);
 
@@ -629,8 +629,8 @@ public class WorldMapCacheManager {
     private int enqueueNearbyLoadedChunksForColorRefresh() {
         if (mc.level == null || mc.player == null) return 0;
 
-        int centerChunkX = mc.player.chunkPosition().x;
-        int centerChunkZ = mc.player.chunkPosition().z;
+        int centerChunkX = mc.player.chunkPosition().x();
+        int centerChunkZ = mc.player.chunkPosition().z();
         int radius = getUpdateRadiusChunks();
         int enqueued = 0;
 
@@ -792,8 +792,8 @@ public class WorldMapCacheManager {
                 Math.min(MAX_CHUNK_BUILD_SCHEDULE_ATTEMPTS_PER_TICK, chunkBuildQueue.queuedChunkCount());
         long nowNanos = System.nanoTime();
         long deadlineNanos = nowNanos + CHUNK_BUILD_SCHEDULE_BUDGET_NANOS;
-        int centerChunkX = mc.player.chunkPosition().x;
-        int centerChunkZ = mc.player.chunkPosition().z;
+        int centerChunkX = mc.player.chunkPosition().x();
+        int centerChunkZ = mc.player.chunkPosition().z();
         int cachedCompletions = 0;
         prioritizeQueuedChunksAround(centerChunkX, centerChunkZ);
         while (scheduled < maxSchedules
@@ -1258,7 +1258,7 @@ public class WorldMapCacheManager {
     }
 
     private static boolean isWorldMapScreenOpen() {
-        return Minecraft.getInstance().screen instanceof WorldMapScreen;
+        return Minecraft.getInstance().gui.screen() instanceof WorldMapScreen;
     }
 
     private static RegionCoords parseRegionKey(String regionKey) {
