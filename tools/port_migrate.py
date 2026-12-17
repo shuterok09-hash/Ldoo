@@ -273,4 +273,95 @@ for path in ROOT.rglob("*.java"):
         path.write_text(source, encoding="utf-8")
         changes += 1
 
+
+# 26.2 NBT getters return Optional; restore the old tolerant semantics with *Or helpers.
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    before = source
+
+    # UUIDs were stored as four-int arrays by CompoundTag.putUUID; keep that exact NBT layout.
+    source = re.sub(
+        r"\b(\w+)\.putUUID\(([^,]+),\s*([\w.()]+)\)",
+        r"\1.putIntArray(\2, UUIDUtil.uuidToIntArray(\3))",
+        source
+    )
+    source = re.sub(
+        r"\b(\w+)\.getUUID\(([^)]+)\)",
+        r"UUIDUtil.uuidFromIntArray(\1.getIntArray(\2).orElse(new int[4]))",
+        source
+    )
+    source = re.sub(
+        r"\b(\w+)\.hasUUID\(([^)]+)\)",
+        r"\1.getIntArray(\2).isPresent()",
+        source
+    )
+
+    # CompoundTag's typed getters now return Optional<T>.
+    source = re.sub(r"\b(\w+)\.getList\(([^,()]+),\s*\d+\)",
+                    r"\1.getListOrEmpty(\2)", source)
+    source = re.sub(r"\b(\w+)\.getCompound\(([^)]+)\)",
+                    r"\1.getCompoundOrEmpty(\2)", source)
+    source = re.sub(r"\b(\w+)\.getInt\(([^)]+)\)",
+                    r"\1.getIntOr(\2, 0)", source)
+    source = re.sub(r"\b(\w+)\.getLong\(([^)]+)\)",
+                    r"\1.getLongOr(\2, 0L)", source)
+    source = re.sub(r"\b(\w+)\.getString\(([^)]+)\)",
+                    r'\1.getStringOr(\2, "")', source)
+    source = re.sub(r"\b(\w+)\.getBoolean\(([^)]+)\)",
+                    r"\1.getBooleanOr(\2, false)", source)
+    source = re.sub(r"\b(\w+)\.getDouble\(([^)]+)\)",
+                    r"\1.getDoubleOr(\2, 0.0)", source)
+    source = re.sub(r"\b(\w+)\.getFloat\(([^)]+)\)",
+                    r"\1.getFloatOr(\2, 0.0f)", source)
+    source = re.sub(r"\b(\w+)\.getLongArray\(([^)]+)\)",
+                    r"\1.getLongArray(\2).orElse(new long[0])", source)
+    source = re.sub(r"\b(\w+)\.getIntArray\(([^)]+)\)",
+                    r"\1.getIntArray(\2).orElse(new int[0])", source)
+
+    # ListTag#getCompound also returns Optional in 26.2.
+    source = re.sub(r"\b(\w+)\.getCompound\((\w+)\)",
+                    r"\1.getCompoundOrEmpty(\2)", source)
+
+    # Generic Object casts from CFR are not accepted by the new typed ListTag.
+    source = source.replace(".add((Object)", ".add(")
+
+    if "UUIDUtil." in source and "import net.minecraft.core.UUIDUtil;" not in source:
+        match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if match:
+            source = source[:match.end()] + "\nimport net.minecraft.core.UUIDUtil;\n" + source[match.end():]
+
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
+
+# SavedData is codec-backed in 26.2; codec maps the same historical NBT representation.
+saved = ROOT / "com/diego/recruitsvillages/data/LivingVillagesSavedData.java"
+if saved.exists():
+    source = saved.read_text(encoding="utf-8")
+    if "private static final SavedDataType<LivingVillagesSavedData> DATA_TYPE" not in source:
+        source = source.replace(
+            "import net.minecraft.server.level.ServerLevel;",
+            "import net.minecraft.server.level.ServerLevel;\n"
+            "import net.minecraft.resources.Identifier;\n"
+            "import net.minecraft.world.level.saveddata.SavedDataType;"
+        )
+        source = source.replace(
+            '    public static final int CURRENT_DATA_VERSION = 2;',
+            '''    public static final int CURRENT_DATA_VERSION = 2;
+    private static final SavedDataType<LivingVillagesSavedData> DATA_TYPE = new SavedDataType<>(
+            Identifier.withDefaultNamespace(DATA_NAME),
+            LivingVillagesSavedData::new,
+            CompoundTag.CODEC.xmap(
+                    LivingVillagesSavedData::load,
+                    data -> data.save(new CompoundTag())
+            )
+    );'''
+        )
+        source = source.replace(
+            "return (LivingVillagesSavedData)overworld.getDataStorage().computeIfAbsent(LivingVillagesSavedData::load, LivingVillagesSavedData::new, DATA_NAME);",
+            "return overworld.getDataStorage().computeIfAbsent(DATA_TYPE);"
+        )
+        saved.write_text(source, encoding="utf-8")
+        changes += 1
+
 print(f"NeoForge package migration updated {changes} Java source files.")
