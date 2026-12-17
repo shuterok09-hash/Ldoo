@@ -1,5 +1,11 @@
 package com.talhanation.recruits.client.gui.worldmap.route;
 
+
+
+
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
 import com.talhanation.recruits.world.RecruitsRoute;
@@ -81,7 +87,7 @@ public class RouteNamePopup {
 
         guiGraphics.fill(0, 0, parent.width, parent.height, 0x88000000);
         guiGraphics.fill(px, py, px + WIDTH, py + HEIGHT, BG_COLOR);
-        guiGraphics.renderOutline(px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
+        drawOutline(guiGraphics, px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
 
         guiGraphics.centeredText(Minecraft.getInstance().font, TITLE, px + WIDTH / 2, py + 6, TEXT_COLOR);
 
@@ -91,11 +97,18 @@ public class RouteNamePopup {
         guiGraphics.fill(fieldX - 1, fieldY - 1, fieldX + fieldW + 1, fieldY + 15, 0x80303030);
         guiGraphics.renderOutline(fieldX - 1, fieldY - 1, fieldW + 2, 16, OUTLINE_COLOR);
 
-        if (nameField != null) nameField.render(guiGraphics, mouseX, mouseY, 0);
+        if (nameField != null) nameField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
 
         int btnY = py + HEIGHT - 18;
         renderButton(guiGraphics, mouseX, mouseY, OK, px + 8, btnY, 80, 14);
         renderButton(guiGraphics, mouseX, mouseY, CANCEL, px + WIDTH - 88, btnY, 80, 14);
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 
     private void renderButton(
@@ -107,8 +120,10 @@ public class RouteNamePopup {
                 Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!visible) return false;
+        double mouseX = event.x();
+        double mouseY = event.y();
 
         int px = (parent.width - WIDTH) / 2;
         int py = (parent.height - HEIGHT) / 2;
@@ -120,7 +135,7 @@ public class RouteNamePopup {
         }
 
         // Forward to EditBox so cursor repositions on click
-        if (nameField != null) nameField.mouseClicked(mouseX, mouseY, 0);
+        if (nameField != null) nameField.mouseClicked(event, doubleClick);
 
         int btnY = py + HEIGHT - 18;
 
@@ -139,26 +154,26 @@ public class RouteNamePopup {
         return true;
     }
 
-    public boolean keyPressed(int keyCode) {
+    public boolean keyPressed(KeyEvent event) {
         if (!visible) return false;
 
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (event.isConfirmation()) {
             confirm();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.isEscape()) {
             close();
             return true;
         }
 
         // Forward all other keys to EditBox (arrows, home, end, backspace, delete, ctrl+a, etc.)
-        if (nameField != null) nameField.keyPressed(keyCode, 0, 0);
+        if (nameField != null) nameField.keyPressed(event);
         return true;
     }
 
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (!visible) return false;
-        if (nameField != null) nameField.charTyped(chr, modifiers);
+        if (nameField != null) nameField.charTyped(event);
         return true;
     }
 }

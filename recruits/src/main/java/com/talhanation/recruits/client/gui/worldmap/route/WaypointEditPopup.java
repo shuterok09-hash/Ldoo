@@ -1,5 +1,11 @@
 package com.talhanation.recruits.client.gui.worldmap.route;
 
+
+
+
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
 import com.talhanation.recruits.world.RecruitsRoute;
@@ -124,7 +130,7 @@ public class WaypointEditPopup {
 
         guiGraphics.fill(0, 0, parent.width, parent.height, 0x88000000);
         guiGraphics.fill(px, py, px + WIDTH, py + HEIGHT, BG_COLOR);
-        guiGraphics.renderOutline(px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
+        drawOutline(guiGraphics, px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
 
         guiGraphics.centeredText(
                 Minecraft.getInstance().font, waypoint.getName(), px + WIDTH / 2, py + 6, TEXT_COLOR);
@@ -147,12 +153,19 @@ public class WaypointEditPopup {
             int fieldW = 54;
             guiGraphics.fill(fieldX - 1, fieldY - 1, fieldX + fieldW + 1, fieldY + 13, 0x80303030);
             guiGraphics.renderOutline(fieldX - 1, fieldY - 1, fieldW + 2, 14, OUTLINE_COLOR);
-            if (waitField != null) waitField.render(guiGraphics, mouseX, mouseY, 0);
+            if (waitField != null) waitField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
         }
 
         int btnY = py + HEIGHT - 18;
         renderButton(guiGraphics, mouseX, mouseY, OK, px + 8, btnY, 80, BTN_H);
         renderButton(guiGraphics, mouseX, mouseY, CANCEL, px + WIDTH - 88, btnY, 80, BTN_H);
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 
     private void renderActionButton(
@@ -180,8 +193,10 @@ public class WaypointEditPopup {
         guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!visible) return false;
+        double mouseX = event.x();
+        double mouseY = event.y();
 
         int px = (parent.width - WIDTH) / 2;
         int py = (parent.height - HEIGHT) / 2;
@@ -218,7 +233,7 @@ public class WaypointEditPopup {
         }
 
         // Forward click to EditBox
-        if (waitField != null) waitField.mouseClicked(mouseX, mouseY, 0);
+        if (waitField != null) waitField.mouseClicked(event, doubleClick);
 
         int btnY = py + HEIGHT - 18;
         if (mouseX >= px + 8 && mouseX <= px + 88 && mouseY >= btnY && mouseY <= btnY + BTN_H) {
@@ -236,28 +251,28 @@ public class WaypointEditPopup {
         return true;
     }
 
-    public boolean keyPressed(int keyCode) {
+    public boolean keyPressed(KeyEvent event) {
         if (!visible) return false;
 
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (event.isConfirmation()) {
             confirm();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.isEscape()) {
             close();
             return true;
         }
 
         if (waitField != null && actionType == RecruitsRoute.WaypointAction.Type.WAIT) {
-            waitField.keyPressed(keyCode, 0, 0);
+            waitField.keyPressed(event);
         }
         return true;
     }
 
-    public boolean charTyped(char chr) {
+    public boolean charTyped(CharacterEvent event) {
         if (!visible) return false;
         if (waitField != null && actionType == RecruitsRoute.WaypointAction.Type.WAIT) {
-            waitField.charTyped(chr, 0);
+            waitField.charTyped(event);
         }
         return true;
     }

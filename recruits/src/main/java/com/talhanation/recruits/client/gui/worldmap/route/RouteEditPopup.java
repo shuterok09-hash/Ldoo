@@ -1,5 +1,11 @@
 package com.talhanation.recruits.client.gui.worldmap.route;
 
+
+
+
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.player.PlayersList;
@@ -100,7 +106,7 @@ public class RouteEditPopup {
                 PlayersList.FilterType.NONE,
                 (playerInfo) -> {
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageTransferRoute(playerInfo.getUUID(), route));
-                    Minecraft.getInstance().setScreen(parent);
+                    Minecraft.getInstance().gui.setScreen(parent);
                 });
         Minecraft.getInstance().setScreen(transferScreen);
     }
@@ -124,7 +130,7 @@ public class RouteEditPopup {
 
         guiGraphics.fill(0, 0, parent.width, parent.height, 0x88000000);
         guiGraphics.fill(px, py, px + WIDTH, py + HEIGHT, BG_COLOR);
-        guiGraphics.renderOutline(px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
+        drawOutline(guiGraphics, px, py, WIDTH, HEIGHT, OUTLINE_COLOR);
 
         guiGraphics.centeredText(Minecraft.getInstance().font, TITLE, px + WIDTH / 2, py + 6, TEXT_COLOR);
 
@@ -132,7 +138,7 @@ public class RouteEditPopup {
         int fieldY = py + 18;
         guiGraphics.fill(x - 1, fieldY - 1, x + BTN_W_FULL + 1, fieldY + 15, 0x80303030);
         guiGraphics.renderOutline(x - 1, fieldY - 1, BTN_W_FULL + 2, 16, OUTLINE_COLOR);
-        if (nameField != null) nameField.render(guiGraphics, mouseX, mouseY, 0);
+        if (nameField != null) nameField.extractWidgetRenderState(guiGraphics, mouseX, mouseY, 0);
 
         int y = fieldY + 18;
         renderButton(guiGraphics, mouseX, mouseY, SAVE, x, y, BTN_W_FULL, BTN_H, false);
@@ -142,6 +148,13 @@ public class RouteEditPopup {
         renderButton(guiGraphics, mouseX, mouseY, DELETE, x, y, BTN_W_FULL, BTN_H, true);
         y += BTN_H + 4;
         renderButton(guiGraphics, mouseX, mouseY, BACK, x, y, BTN_W_FULL, BTN_H, false);
+    }
+
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
     }
 
     private void renderButton(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, Component label,
@@ -156,8 +169,10 @@ public class RouteEditPopup {
         guiGraphics.centeredText(Minecraft.getInstance().font, label, x + w / 2, y + (h - 8) / 2, TEXT_COLOR);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!visible) return false;
+        double mouseX = event.x();
+        double mouseY = event.y();
 
         int px = (parent.width - WIDTH) / 2;
         int py = (parent.height - HEIGHT) / 2;
@@ -169,7 +184,7 @@ public class RouteEditPopup {
         }
 
         // Forward to EditBox for cursor repositioning
-        if (nameField != null) nameField.mouseClicked(mouseX, mouseY, 0);
+        if (nameField != null) nameField.mouseClicked(event, doubleClick);
 
         int x = px + 8;
         int y = py + 18 + 18; // after name field
@@ -201,25 +216,25 @@ public class RouteEditPopup {
         return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
     }
 
-    public boolean keyPressed(int keyCode) {
+    public boolean keyPressed(KeyEvent event) {
         if (!visible) return false;
 
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (event.isConfirmation()) {
             save();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.isEscape()) {
             close();
             return true;
         }
 
-        if (nameField != null) nameField.keyPressed(keyCode, 0, 0);
+        if (nameField != null) nameField.keyPressed(event);
         return true;
     }
 
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (!visible) return false;
-        if (nameField != null) nameField.charTyped(chr, modifiers);
+        if (nameField != null) nameField.charTyped(event);
         return true;
     }
 }

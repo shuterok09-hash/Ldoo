@@ -1,6 +1,7 @@
 package com.talhanation.recruits.client.gui.widgets;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -48,7 +49,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         if(!visible) return;
 
         if (isMouseOverDisplay(mouseX, mouseY)) {
@@ -67,7 +68,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
 
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().translate(0, 0); // Ensure the dropdown renders above other elements
-            RenderSystem.enableScissor((int) (this.getX() * Minecraft.getInstance().getWindow().getGuiScale()),
+            guiGraphics.enableScissor((int) (this.getX() * Minecraft.getInstance().getWindow().getGuiScale()),
                     (int) (Minecraft.getInstance().getWindow().getHeight() - (this.getY() + this.height + dropdownHeight) * Minecraft.getInstance().getWindow().getGuiScale()),
                     (int) (this.width * Minecraft.getInstance().getWindow().getGuiScale()),
                     (int) (dropdownHeight * Minecraft.getInstance().getWindow().getGuiScale()));
@@ -85,7 +86,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
                 guiGraphics.centeredText(Minecraft.getInstance().font, text, this.getX() + this.width / 2, optionY + (optionHeight - 8) / 2, optionTextColor);
             }
 
-            RenderSystem.disableScissor();
+            guiGraphics.disableScissor();
 
 
             // Render the scrollbar
@@ -106,7 +107,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
         // Do not use
     }
 
@@ -172,7 +173,7 @@ public class ScrollDropDownMenu<T> extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if(!visible) return false;
 
         if (isScrolling) {

@@ -1,5 +1,13 @@
 package com.talhanation.recruits.client.gui.worldmap;
 
+
+
+
+
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.worldmap.claim.ClaimInfoMenu;
@@ -108,9 +116,9 @@ public class WorldMapScreen extends Screen {
         net.minecraft.client.multiplayer.ClientLevel level = minecraft.level;
         if (level == null) return 64;
         ChunkPos chunk = new ChunkPos(worldX >> 4, worldZ >> 4);
-        if (level.getChunkSource().getChunk(chunk.x, chunk.z, false) == null) return 64;
+        if (level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) == null) return 64;
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, worldX, worldZ) - 1;
-        return Math.max(y, level.getMinBuildHeight());
+        return Math.max(y, level.getMinY());
     }
 
     public Player getPlayer() {
@@ -118,7 +126,7 @@ public class WorldMapScreen extends Screen {
     }
 
     public boolean isPlayerAdminAndCreative() {
-        return player.hasPermissions(2) && player.isCreative();
+        return player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR) && player.isCreative();
     }
 
     public boolean isPanningMap() {
@@ -174,9 +182,9 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         camera.rememberCurrentView();
-        super.resize(minecraft, width, height);
+        super.resize(width, height);
     }
 
     private void initRouteUI() {
@@ -237,7 +245,7 @@ public class WorldMapScreen extends Screen {
 
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
-        PoseStack overlayPose = guiGraphics.pose();
+        Matrix3x2fStack overlayPose = guiGraphics.pose();
         overlayPose.pushMatrix();
         try {
             overlayPose.translate(0.0F, 0.0F);
@@ -258,7 +266,7 @@ public class WorldMapScreen extends Screen {
 
     private void renderMapOverlays(
             GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, MapFramebufferPass.Frame frame) {
-        PoseStack pose = guiGraphics.pose();
+        Matrix3x2fStack pose = guiGraphics.pose();
         pose.pushMatrix();
         try {
             if (RecruitsClientConfig.WorldMapClaimFill.get()) {
@@ -288,10 +296,10 @@ public class WorldMapScreen extends Screen {
                     guiGraphics, font, player, offsetX, offsetZ, scale, settingsPanel.usePlayerArrow());
 
             if (selectedChunk != null && (selectedClaim == null || contextMenu.isVisible())) {
-                renderChunkOutline(guiGraphics, selectedChunk.x, selectedChunk.z, CHUNK_SELECTION_COLOR);
+                renderChunkOutline(guiGraphics, selectedChunk.x(), selectedChunk.z(), CHUNK_SELECTION_COLOR);
             }
 
-            if (hoveredChunk != null) renderChunkHighlight(guiGraphics, hoveredChunk.x, hoveredChunk.z);
+            if (hoveredChunk != null) renderChunkHighlight(guiGraphics, hoveredChunk.x(), hoveredChunk.z());
 
             if (selectedRoute != null) {
                 RouteRenderer.renderRoute(
@@ -306,7 +314,7 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // 1.20.2+: Screen#render calls renderBackground itself. The background is drawn at the start of
         // render() (renderMapBackground), it must not be painted again over the map.
     }
@@ -329,7 +337,7 @@ public class WorldMapScreen extends Screen {
         // the real surface Y. If not loaded, resolveSurfaceY would return the
         // fallback value (64) which could place the waypoint underground.
         if (minecraft.level == null
-                || minecraft.level.getChunkSource().getChunk(chunk.x, chunk.z, false) == null) return;
+                || minecraft.level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) == null) return;
 
         String name = Component.translatable(
                 "gui.recruits.map.waypoint.default_name",
@@ -342,7 +350,7 @@ public class WorldMapScreen extends Screen {
         if (minecraft.level == null) return false;
         ChunkPos chunk = new ChunkPos(worldX >> 4, worldZ >> 4);
         if (!mapCache.isChunkExplored(chunk)) return false;
-        return minecraft.level.getChunkSource().getChunk(chunk.x, chunk.z, false) != null;
+        return minecraft.level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) != null;
     }
 
     public void openWaypointEditPopup(double mouseX, double mouseY) {
@@ -404,7 +412,7 @@ public class WorldMapScreen extends Screen {
                 cachedReadoutBgX + cachedReadoutBgWidth,
                 cachedReadoutBgY + 20,
                 0x80000000);
-        guiGraphics.renderOutline(cachedReadoutBgX, cachedReadoutBgY, cachedReadoutBgWidth, 20, 0x40FFFFFF);
+        drawOutline(guiGraphics, cachedReadoutBgX, cachedReadoutBgY, cachedReadoutBgWidth, 20, 0x40FFFFFF);
         guiGraphics.text(font, cachedReadoutText, cachedReadoutBgX + 8, height - 25, 0xFFFFFF);
     }
 
@@ -454,16 +462,26 @@ public class WorldMapScreen extends Screen {
         return null;
     }
 
+    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
+    }
+
     // -------------------------------------------------------------------------
     // Input
     // -------------------------------------------------------------------------
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         // Popups get exclusive input
-        if (routeNamePopup.isVisible()) return routeNamePopup.mouseClicked(mouseX, mouseY);
-        if (routeEditPopup.isVisible()) return routeEditPopup.mouseClicked(mouseX, mouseY);
-        if (waypointEditPopup.isVisible()) return waypointEditPopup.mouseClicked(mouseX, mouseY);
+        if (routeNamePopup.isVisible()) return routeNamePopup.mouseClicked(event, doubleClick);
+        if (routeEditPopup.isVisible()) return routeEditPopup.mouseClicked(event, doubleClick);
+        if (waypointEditPopup.isVisible()) return waypointEditPopup.mouseClicked(event, doubleClick);
 
         if (settingsPanel.mouseClicked(mouseX, mouseY, button, width, height)) {
             hoveredChunk = null;
@@ -560,11 +578,14 @@ public class WorldMapScreen extends Screen {
             camera.beginPanDrag(mouseX, mouseY);
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (contextMenu.isVisible()) return false;
         if (button == 0) {
             if (isDraggingWaypoint && draggingWaypoint != null) {
@@ -587,8 +608,10 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(
-            double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (routeNamePopup.isVisible() || routeEditPopup.isVisible() || waypointEditPopup.isVisible())
             return true;
         if (isDraggingWaypoint && draggingWaypoint != null) {
@@ -609,7 +632,7 @@ public class WorldMapScreen extends Screen {
             return true;
         }
         if (claimInfoMenu.isVisible()) claimInfoMenu.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
@@ -646,12 +669,12 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (waypointEditPopup.isVisible()) return waypointEditPopup.keyPressed(keyCode);
-        if (routeEditPopup.isVisible()) return routeEditPopup.keyPressed(keyCode);
-        if (routeNamePopup.isVisible()) return routeNamePopup.keyPressed(keyCode);
+    public boolean keyPressed(KeyEvent event) {
+        if (waypointEditPopup.isVisible()) return waypointEditPopup.keyPressed(event);
+        if (routeEditPopup.isVisible()) return routeEditPopup.keyPressed(event);
+        if (routeNamePopup.isVisible()) return routeNamePopup.keyPressed(event);
 
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.isEscape()) {
             if (settingsPanel.isOpen()) {
                 settingsPanel.close();
                 return true;
@@ -670,7 +693,7 @@ public class WorldMapScreen extends Screen {
 
         if (!contextMenu.isVisible() && !claimInfoMenu.isVisible()) {
             double moveSpeed = 40.0 / scale;
-            switch (keyCode) {
+            switch (event.key()) {
                 case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> camera.panByScreenDelta(0.0, moveSpeed);
                 case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> camera.panByScreenDelta(0.0, -moveSpeed);
                 case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> camera.panByScreenDelta(moveSpeed, 0.0);
@@ -685,11 +708,11 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (waypointEditPopup.isVisible()) return waypointEditPopup.charTyped(chr);
-        if (routeEditPopup.isVisible()) return routeEditPopup.charTyped(chr, modifiers);
-        if (routeNamePopup.isVisible()) return routeNamePopup.charTyped(chr, modifiers);
-        return super.charTyped(chr, modifiers);
+    public boolean charTyped(CharacterEvent event) {
+        if (waypointEditPopup.isVisible()) return waypointEditPopup.charTyped(event);
+        if (routeEditPopup.isVisible()) return routeEditPopup.charTyped(event);
+        if (routeNamePopup.isVisible()) return routeNamePopup.charTyped(event);
+        return super.charTyped(event);
     }
 
     @Override
