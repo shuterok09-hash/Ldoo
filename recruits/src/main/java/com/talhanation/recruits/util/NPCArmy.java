@@ -4,7 +4,8 @@ package com.talhanation.recruits.util;
 import net.minecraft.core.UUIDUtil;
 import com.talhanation.recruits.compat.smallships.SmallShips;
 import com.talhanation.recruits.entities.*;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -228,30 +229,22 @@ public class NPCArmy {
         return cavalry;
     }
 
-    public void save(CompoundTag nbt) {
-        // Save recruit UUIDs
-        if(uuids != null){
-            ListTag recruitsTag = new ListTag();
-            for (UUID recruitId : uuids) {
-                CompoundTag recruitTag = new CompoundTag();
-                recruitTag.putIntArray("Recruit", UUIDUtil.uuidToIntArray(recruitId));
-                recruitsTag.add(recruitTag);
-            }
-            nbt.put("Recruits", recruitsTag);
+    public void save(ValueOutput output) {
+        if (uuids == null) return;
+        ValueOutput.ValueOutputList recruits = output.childrenList("Recruits");
+        for (UUID recruitId : uuids) {
+            ValueOutput recruit = recruits.addChild();
+            recruit.putIntArray("Recruit", UUIDUtil.uuidToIntArray(recruitId));
         }
-
     }
 
-    public static NPCArmy load(ServerLevel serverLevel, CompoundTag nbt) {
-        // Load recruit UUIDs
-        ListTag recruitsTag = nbt.getList("Recruits");
-        List<UUID> uuids = new ArrayList<>();
-        for (int i = 0; i < recruitsTag.size(); i++) {
-            CompoundTag recruitTag = recruitsTag.getCompoundOrEmpty(i);
-            uuids.add(UUIDUtil.uuidFromIntArray(recruitTag.getIntArray("Recruit").orElse(new int[4])));
+    public static NPCArmy load(ServerLevel serverLevel, ValueInput input) {
+        List<UUID> recruitUuids = new ArrayList<>();
+        for (ValueInput recruit : input.childrenListOrEmpty("Recruits")) {
+            recruit.getIntArray("Recruit")
+                    .ifPresent(uuid -> recruitUuids.add(UUIDUtil.uuidFromIntArray(uuid)));
         }
-
-        return new NPCArmy(serverLevel, null, uuids);
+        return new NPCArmy(serverLevel, null, recruitUuids);
     }
 
 

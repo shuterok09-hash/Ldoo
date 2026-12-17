@@ -15,6 +15,10 @@ import com.talhanation.recruits.util.RecruitCommanderUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -47,6 +51,12 @@ import java.util.*;
 
 
 public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity implements ICompanion {
+    private static final EntityDataSerializer<Optional<UUID>> ROUTE_UUID_SERIALIZER =
+            EntityDataSerializer.forValueType(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional));
+    static {
+        EntityDataSerializers.registerSerializer(ROUTE_UUID_SERIALIZER);
+    }
+
     private static final EntityDataAccessor<Integer> WAYPOINT_INDEX = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WAIT_TIME_IN_MIN = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CYCLE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BOOLEAN);
@@ -54,7 +64,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     private static final EntityDataAccessor<Byte> ENEMY_ACTION = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> PATROLLING_STATE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> INFO_MODE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Optional<UUID>> ROUTE_ID = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> ROUTE_ID = SynchedEntityData.defineId(AbstractLeaderEntity.class, ROUTE_UUID_SERIALIZER);
     public boolean returning;
     public boolean retreating;
     public int commandCooldown = 0;
@@ -93,7 +103,8 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
         builder.define(ROUTE_ID, Optional.empty());
     }
 
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    @Override
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt("waypoint_index", this.getWaypointIndex());
         nbt.putInt("wait_time_in_min", this.getWaitTimeInMin());
@@ -110,92 +121,83 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
         if (this.getRouteID() != null) nbt.putIntArray("routeId", UUIDUtil.uuidToIntArray(this.getRouteID()));
         nbt.putInt("waitForRecruitsUpkeepTime", this.waitForRecruitsUpkeepTime);
 
-        ListTag waypointItems = new ListTag();
+        ValueOutput.ValueOutputList waypointItems = nbt.childrenList("WaypointItems");
         for (int i = 0; i < WAYPOINT_ITEMS.size(); ++i) {
-            ItemStack itemstack = WAYPOINT_ITEMS.get(i);
-            if (!itemstack.isEmpty()) {
-                CompoundTag compoundnbt = new CompoundTag();
-                compoundnbt.putByte("WaypointItem", (byte) i);
-                compoundnbt = (CompoundTag) itemstack.save(this.registryAccess(), compoundnbt);
-                waypointItems.add(compoundnbt);
+            ItemStack itemStack = WAYPOINT_ITEMS.get(i);
+            if (!itemStack.isEmpty()) {
+                ValueOutput itemOutput = waypointItems.addChild();
+                itemOutput.putByte("WaypointItem", (byte) i);
+                itemOutput.store(ItemStack.MAP_CODEC, itemStack);
             }
         }
-        nbt.put("WaypointItems", waypointItems);
 
-        ListTag waypoints = new ListTag();
-        for(int i = 0; i < WAYPOINTS.size(); i++){
-            CompoundTag compoundnbt = new CompoundTag();
-            compoundnbt.putByte("Waypoint", (byte) i);
+        ValueOutput.ValueOutputList waypoints = nbt.childrenList("Waypoints");
+        for (int i = 0; i < WAYPOINTS.size(); i++) {
             BlockPos pos = WAYPOINTS.get(i);
-            compoundnbt.putDouble("PosX", pos.getX());
-            compoundnbt.putDouble("PosY", pos.getY());
-            compoundnbt.putDouble("PosZ", pos.getZ());
-
-            waypoints.add(compoundnbt);
+            ValueOutput waypoint = waypoints.addChild();
+            waypoint.putByte("Waypoint", (byte) i);
+            waypoint.putInt("PosX", pos.getX());
+            waypoint.putInt("PosY", pos.getY());
+            waypoint.putInt("PosZ", pos.getZ());
         }
-        nbt.put("Waypoints", waypoints);
 
-        ListTag waypointWaits = new ListTag();
-        for (int i = 0; i < WAYPOINT_WAIT_SECONDS.size(); i++) {
-            CompoundTag wt = new CompoundTag();
-            wt.putInt("WaitSec", WAYPOINT_WAIT_SECONDS.get(i));
-            waypointWaits.add(wt);
+        ValueOutput.ValueOutputList waypointWaits = nbt.childrenList("WaypointWaits");
+        for (int waitSeconds : WAYPOINT_WAIT_SECONDS) {
+            ValueOutput wait = waypointWaits.addChild();
+            wait.putInt("WaitSec", waitSeconds);
         }
-        nbt.put("WaypointWaits", waypointWaits);
 
-        CompoundTag armyTag = new CompoundTag();
-        if(army != null) army.save(armyTag);
-        nbt.put("ArmyData", armyTag);
+        if (army != null) army.save(nbt.child("ArmyData"));
     }
 
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    @Override
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
         this.setWaypointIndex(nbt.getIntOr("waypoint_index", 0));
         this.setWaitTimeInMin(nbt.getIntOr("wait_time_in_min", 0));
         this.setCycle(nbt.getBooleanOr("cycle", false));
-        this.setPatrolState(State.fromIndex(nbt.getByte("patrolState")));
-        this.prevState = State.fromIndex(nbt.getByte("prevPatrolState"));
+        this.setPatrolState(State.fromIndex(nbt.getByteOr("patrolState", (byte) 3)));
+        this.prevState = State.fromIndex(nbt.getByteOr("prevPatrolState", (byte) 3));
         this.returning = nbt.getBooleanOr("returning", false);
         this.retreating = nbt.getBooleanOr("retreating", false);
         this.waitingTime = nbt.getIntOr("waiting_time", 0);
         this.waitForRecruitsUpkeepTime = nbt.getIntOr("waitForRecruitsUpkeepTime", 0);
-        this.setInfoMode(nbt.getByte("infoMode"));
-        this.ownerName = nbt.getStringOr("ownerName", "");
-        this.setPatrolSpeed(nbt.getByte("patrolSpeed"));
-        this.setEnemyAction(nbt.getByte("enemyAction"));
-        if (nbt.getIntArray("routeId").isPresent()) UUIDUtil.uuidFromIntArray(this.setRouteID(nbt.getIntArray("routeId").orElse(new int[4])));
+        this.setInfoMode(nbt.getByteOr("infoMode", (byte) 0));
+        this.ownerName = nbt.getStringOr("OwnerName", "");
+        this.setPatrolSpeed(nbt.getByteOr("patrolSpeed", (byte) 0));
+        this.setEnemyAction(nbt.getByteOr("enemyAction", (byte) 0));
+        nbt.getIntArray("routeId").ifPresent(uuid -> this.setRouteID(UUIDUtil.uuidFromIntArray(uuid)));
 
-        ListTag waypointItems = nbt.getListOrEmpty("WaypointItems");
-        for (int i = 0; i < waypointItems.size(); ++i) {
-            CompoundTag compoundnbt = waypointItems.getCompoundOrEmpty(i);
-
-            ItemStack itemStack = ItemStack.parseOptional(this.registryAccess(), compoundnbt);
-            this.WAYPOINT_ITEMS.push(itemStack);
+        WAYPOINT_ITEMS.clear();
+        for (ValueInput itemInput : nbt.childrenListOrEmpty("WaypointItems")) {
+            ItemStack itemStack = itemInput.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY);
+            WAYPOINT_ITEMS.push(itemStack);
         }
 
-        ListTag waypoints = nbt.getListOrEmpty("Waypoints");
-        for (int i = 0; i < waypoints.size(); ++i) {
-            CompoundTag compoundnbt = waypoints.getCompoundOrEmpty(i);
+        WAYPOINTS.clear();
+        for (ValueInput waypoint : nbt.childrenListOrEmpty("Waypoints")) {
             BlockPos pos = new BlockPos(
-                    (int)compoundnbt.getDoubleOr("PosX", 0.0),
-                    (int)compoundnbt.getDoubleOr("PosY", 0.0),
-                    (int)compoundnbt.getDoubleOr("PosZ", 0.0));
-            this.WAYPOINTS.push(pos);
+                    waypoint.getIntOr("PosX", 0),
+                    waypoint.getIntOr("PosY", 0),
+                    waypoint.getIntOr("PosZ", 0));
+            WAYPOINTS.push(pos);
         }
 
         WAYPOINT_WAIT_SECONDS.clear();
-        ListTag waypointWaits = nbt.getListOrEmpty("WaypointWaits");
-        for (int i = 0; i < waypointWaits.size(); i++) {
-            WAYPOINT_WAIT_SECONDS.add(waypointWaits.getCompoundOrEmpty(i).getInt("WaitSec"));
+        for (ValueInput wait : nbt.childrenListOrEmpty("WaypointWaits")) {
+            WAYPOINT_WAIT_SECONDS.add(wait.getIntOr("WaitSec", 0));
         }
         while (WAYPOINT_WAIT_SECONDS.size() < WAYPOINTS.size()) WAYPOINT_WAIT_SECONDS.add(0);
 
-        if (nbt.contains("ArmyData") && !this.getCommandSenderWorld().isClientSide()) {
-            army = NPCArmy.load((ServerLevel) this.getCommandSenderWorld(), nbt.getCompoundOrEmpty("ArmyData"));
-            army.initRecruits(true);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            nbt.child("ArmyData").ifPresent(armyInput -> {
+                this.army = NPCArmy.load(serverLevel, armyInput);
+                this.army.initRecruits(true);
+            });
         }
     }
+
     private boolean retreatingMessage = false;
     private int checkEnemyTimer;
     private boolean checkForArmy = false;
@@ -833,11 +835,11 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource dmg, float amt) {
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource dmg, float amt) {
         if (this.getMaxHealth() * 0.25 > this.getHealth() && state != State.RETREATING) {
             this.state = State.RETREATING;
         }
-        return super.hurt(dmg, amt);
+        return super.hurtServer(serverLevel, dmg, amt);
     }
 
     public void openSpecialGUI(Player player) {

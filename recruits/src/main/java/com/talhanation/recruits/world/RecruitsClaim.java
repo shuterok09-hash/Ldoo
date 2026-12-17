@@ -226,7 +226,7 @@ public class RecruitsClaim {
         claim.isRemoved = nbt.getBooleanOr("isRemoved", false);
 
         if (nbt.contains("chunks")) {
-            ListTag chunkList = nbt.getList("chunks");
+            ListTag chunkList = nbt.getList("chunks").orElseGet(ListTag::new);
             for (Tag tag : chunkList) {
                 CompoundTag chunkTag = (CompoundTag) tag;
                 int x = chunkTag.getIntOr("x", 0);
@@ -244,7 +244,7 @@ public class RecruitsClaim {
 
         // Defending Parties
         if (nbt.contains("defendingParties")) {
-            ListTag defendingList = nbt.getList("defendingParties");
+            ListTag defendingList = nbt.getList("defendingParties").orElseGet(ListTag::new);
             for (Tag tag : defendingList) {
                 claim.defendingParties.add(RecruitsFaction.fromNBT((CompoundTag) tag));
             }
@@ -252,7 +252,7 @@ public class RecruitsClaim {
 
         // Attacking Parties
         if (nbt.contains("attackingParties")) {
-            ListTag attackingList = nbt.getList("attackingParties");
+            ListTag attackingList = nbt.getList("attackingParties").orElseGet(ListTag::new);
             for (Tag tag : attackingList) {
                 claim.attackingParties.add(RecruitsFaction.fromNBT((CompoundTag) tag));
             }
@@ -276,7 +276,7 @@ public class RecruitsClaim {
 
     public static List<RecruitsClaim> getListFromNBT(CompoundTag nbt) {
         List<RecruitsClaim> list = new ArrayList<>();
-        ListTag claimList = nbt.getList("Claims");
+        ListTag claimList = nbt.getList("Claims").orElseGet(ListTag::new);
 
         for (int i = 0; i < claimList.size(); i++) {
             CompoundTag claimTag = claimList.getCompoundOrEmpty(i);
