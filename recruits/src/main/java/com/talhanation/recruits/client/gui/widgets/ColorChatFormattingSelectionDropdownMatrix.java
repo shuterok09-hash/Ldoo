@@ -46,7 +46,7 @@ public class ColorChatFormattingSelectionDropdownMatrix extends AbstractWidget {
         guiGraphics.centeredText(Minecraft.getInstance().font, name, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, 0xFFFFFF);
 
 
-        int selectedColor = TextColor.fromLegacyFormat(selectedOption).getValue(); // Standard Weiß
+        int selectedColor = 0xFF000000 | TextColor.fromLegacyFormat(selectedOption).getValue(); // Standard Weiß
         guiGraphics.fillGradient(this.getX() + margin, this.getY() + margin, this.getX() + margin + colorSize, this.getY() + margin + colorSize, selectedColor, selectedColor);
 
         if (isOpen) {
@@ -61,7 +61,7 @@ public class ColorChatFormattingSelectionDropdownMatrix extends AbstractWidget {
                 int optionY = dropdownStartY + row * cellSize;
 
                 ChatFormatting chatFormatting = options.get(i);
-                int optionColor = TextColor.fromLegacyFormat(chatFormatting).getValue();
+                int optionColor = 0xFF000000 | TextColor.fromLegacyFormat(chatFormatting).getValue();
 
                 if (isMouseOverOption(mouseX, mouseY, optionX, optionY))
                     guiGraphics.fill(optionX, optionY, optionX + cellSize, optionY + cellSize, BG_FILL_HOVERED);
