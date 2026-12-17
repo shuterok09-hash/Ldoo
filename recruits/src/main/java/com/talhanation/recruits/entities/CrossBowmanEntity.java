@@ -83,11 +83,12 @@ public class CrossBowmanEntity extends AbstractRecruitEntity implements Crossbow
 
         this.setChargingCrossbow(nbt.getBooleanOr("isChargingCrossbow", false));
 
-        int posX = nbt.getIntOr("StrategicFirePosX", Integer.MIN_VALUE);\n        int posY = nbt.getIntOr("StrategicFirePosY", Integer.MIN_VALUE);\n        int posZ = nbt.getIntOr("StrategicFirePosZ", Integer.MIN_VALUE);\n        if (posX != Integer.MIN_VALUE && posY != Integer.MIN_VALUE && posZ != Integer.MIN_VALUE) {
+        int posX = nbt.getIntOr("StrategicFirePosX", Integer.MIN_VALUE);
+        int posY = nbt.getIntOr("StrategicFirePosY", Integer.MIN_VALUE);
+        int posZ = nbt.getIntOr("StrategicFirePosZ", Integer.MIN_VALUE);
+        if (posX != Integer.MIN_VALUE && posY != Integer.MIN_VALUE && posZ != Integer.MIN_VALUE) {
             this.setStrategicFirePos(new BlockPos (
-                    nbt.getIntOr("StrategicFirePosX", 0),
-                    nbt.getIntOr("StrategicFirePosY", 0),
-                    nbt.getIntOr("StrategicFirePosZ", 0)));
+                    posX, posY, posZ));
             this.setShouldStrategicFire(nbt.getBooleanOr("ShouldStrategicFire", false));
         }
     }
