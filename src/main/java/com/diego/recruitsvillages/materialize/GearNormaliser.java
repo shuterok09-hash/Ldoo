@@ -4,6 +4,10 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.compat.EpicKnightsCompat;
@@ -128,7 +132,7 @@ public final class GearNormaliser {
     private static void stow(AbstractRecruitEntity recruit, ItemStack stack) {
         ItemStack leftover = recruit.getInventory().addItem(stack);
         if (!leftover.isEmpty()) {
-            recruit.spawnAtLocation(leftover);
+            recruit.spawnAtLocation((ServerLevel)recruit.level(), leftover);
         }
         recruit.onInventoryChanged();
     }
@@ -137,8 +141,8 @@ public final class GearNormaliser {
         if (worn.getItem() != owed.getItem()) {
             return false;
         }
-        boolean wornDecorated = worn.getTagElement(DECORATION_TAG) != null;
-        boolean owedDecorated = owed.getTagElement(DECORATION_TAG) != null;
+        boolean wornDecorated = worn.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(DECORATION_TAG);
+        boolean owedDecorated = owed.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(DECORATION_TAG);
         return wornDecorated == owedDecorated;
     }
 

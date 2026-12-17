@@ -41,7 +41,7 @@ public final class MineShaft {
         }
         int rank = Math.max(1, Jobs.levelOf(slot));
         int depth = perLevel * rank;
-        int floor = level.getMinBuildHeight() + 6;
+        int floor = level.getMinY() + 6;
         int bottom = Math.max(floor, head.getY() - depth);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = head.getY() - 1; y >= bottom; --y) {
@@ -107,14 +107,14 @@ public final class MineShaft {
 
     private static void fillIfOpen(ServerLevel level, BlockPos pos) {
         boolean open;
-        if (pos.getY() <= level.getMinBuildHeight()) {
+        if (pos.getY() <= level.getMinY()) {
             return;
         }
         BlockState state = level.getBlockState(pos);
         if (state.is(Blocks.BEDROCK)) {
             return;
         }
-        boolean bl = open = state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced() || !state.isSolidRender((BlockGetter)level, pos);
+        boolean bl = open = state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced() || !state.isSolidRender();
         if (open) {
             level.setBlock(pos, Blocks.STONE.defaultBlockState(), 34);
         }

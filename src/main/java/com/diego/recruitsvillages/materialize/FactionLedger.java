@@ -5,6 +5,14 @@ package com.diego.recruitsvillages.materialize;
 
 
 
+
+
+
+
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.UUIDUtil;
 import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -52,26 +60,32 @@ public final class FactionLedger {
 
     public static ItemStack ledgerItem(FactionData faction) {
         ItemStack stack = new ItemStack((ItemLike)Items.LECTERN);
-        stack.setHoverName((Component)Component.literal((String)(faction.getName() + " Ledger")).withStyle(ChatFormatting.GOLD));
-        stack.getOrCreateTag().putIntArray(MARKER, UUIDUtil.uuidToIntArray(faction.getId()));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(faction.getName() + " Ledger").withStyle(ChatFormatting.GOLD));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putIntArray(MARKER, UUIDUtil.uuidToIntArray(faction.getId())));
         return stack;
     }
 
     private static void placeLedgerBook(ServerLevel level, FactionData faction, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.is(Blocks.LECTERN) || ((Boolean)state.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (!state.is(Blocks.LECTERN) || state.getValue(LecternBlock.HAS_BOOK)) {
             return;
         }
-        ItemStack book = new ItemStack((ItemLike)Items.WRITTEN_BOOK);
-        CompoundTag tag = book.getOrCreateTag();
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         String title = faction.getName() + " Ledger";
-        tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
-        tag.putString("author", faction.getName());
-        ListTag pages = new ListTag();
-        pages.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nRight-click this lectern to command your faction.")))));
-        tag.put("pages", (Tag)pages);
-        tag.putBoolean("resolved", true);
-        LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)pos, (BlockState)state, (ItemStack)book);
+        if (title.length() > 32) {
+            title = title.substring(0, 32);
+        }
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
+                Filterable.passThrough(title),
+                faction.getName(),
+                0,
+                List.of(Filterable.passThrough(Component.literal(
+                        "The ledger of " + faction.getName()
+                        + ".\n\nRight-click this lectern to command your faction."
+                ))),
+                true
+        ));
+        LecternBlock.tryPlaceBook(null, level, pos, state, book);
     }
 
     @Nullable
@@ -79,7 +93,7 @@ public final class FactionLedger {
         if (stack.isEmpty() || !stack.is(Items.LECTERN)) {
             return null;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         return tag != null && tag.getIntArray(MARKER).isPresent() ? UUIDUtil.uuidFromIntArray(tag.getIntArray(MARKER).orElse(new int[4])) : null;
     }
 
@@ -115,7 +129,7 @@ public final class FactionLedger {
             FactionLedger.refuse(event, placer, "Only " + faction.getName() + "'s owner can place its Ledger.");
             return;
         }
-        if (!RecruitsFactionBridge.ownsChunkAt(faction, new ChunkPos(pos))) {
+        if (!RecruitsFactionBridge.ownsChunkAt(faction, new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4))) {
             FactionLedger.refuse(event, placer, "The " + faction.getName() + " Ledger can only be placed inside your faction's claim. Claim a chunk here first.");
             return;
         }
@@ -185,7 +199,7 @@ public final class FactionLedger {
         }
         BlockPos pos = event.getPos();
         BlockState st = level2.getBlockState(pos);
-        if (st.is(Blocks.LECTERN) && ((Boolean)st.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (st.is(Blocks.LECTERN) && ((Boolean)st.getValue(LecternBlock.HAS_BOOK)).booleanValue()) {
             level2.setBlock(pos, (BlockState)st.setValue((Property)LecternBlock.HAS_BOOK, (Comparable)Boolean.valueOf(false)), 35);
         }
         level2.destroyBlock(pos, false);

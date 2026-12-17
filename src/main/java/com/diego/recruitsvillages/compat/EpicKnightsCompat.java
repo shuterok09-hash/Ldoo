@@ -63,7 +63,7 @@ public final class EpicKnightsCompat {
 
     private static Map<String, Kit> kits() {
         LinkedHashMap<String, Kit> out = new LinkedHashMap<String, Kit>();
-        for (String entry : (List)RecruitsVillagesConfig.EK_ARMOUR_SETS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_ARMOUR_SETS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0) continue;
             String type = entry.substring(0, eq).trim();
@@ -110,7 +110,7 @@ public final class EpicKnightsCompat {
 
     private static Map<String, String> weapons() {
         LinkedHashMap<String, String> out = new LinkedHashMap<String, String>();
-        for (String entry : (List)RecruitsVillagesConfig.EK_WEAPONS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_WEAPONS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0) continue;
             out.put(entry.substring(0, eq).trim(), entry.substring(eq + 1).trim());
@@ -120,7 +120,7 @@ public final class EpicKnightsCompat {
 
     private static Map<String, Integer> weaponCosts() {
         LinkedHashMap<String, Integer> out = new LinkedHashMap<String, Integer>();
-        for (String entry : (List)RecruitsVillagesConfig.EK_WEAPON_COSTS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_WEAPON_COSTS.get()) {
             int eq = entry.lastIndexOf(61);
             if (eq <= 0) continue;
             try {
@@ -134,7 +134,7 @@ public final class EpicKnightsCompat {
     }
 
     public static int tierOfMetal(String metal) {
-        for (String entry : (List)RecruitsVillagesConfig.EK_WEAPON_METALS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_WEAPON_METALS.get()) {
             int eq = entry.lastIndexOf(61);
             if (eq <= 0 || !entry.substring(eq + 1).trim().equalsIgnoreCase(metal)) continue;
             try {
@@ -148,7 +148,7 @@ public final class EpicKnightsCompat {
 
     @Nullable
     private static String metalName(int tier) {
-        for (String entry : (List)RecruitsVillagesConfig.EK_WEAPON_METALS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_WEAPON_METALS.get()) {
             int eq = entry.lastIndexOf(61);
             if (eq <= 0) continue;
             try {
@@ -188,7 +188,7 @@ public final class EpicKnightsCompat {
     }
 
     private static String decorationFor(String type) {
-        for (String entry : (List)RecruitsVillagesConfig.EK_DECORATIONS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.EK_DECORATIONS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             return entry.substring(eq + 1).trim();
@@ -231,7 +231,7 @@ public final class EpicKnightsCompat {
     }
 
     public static boolean biasesOre() {
-        return EpicKnightsCompat.installed() && !((List)RecruitsVillagesConfig.EK_ORE_OUTPUT.get()).isEmpty();
+        return EpicKnightsCompat.installed() && !((List<String>)RecruitsVillagesConfig.EK_ORE_OUTPUT.get()).isEmpty();
     }
 
     public static int storeMultiplier(String material) {
@@ -248,7 +248,7 @@ public final class EpicKnightsCompat {
             return null;
         }
         Identifier key = Identifier.tryParse((String)id);
-        Item item2 = item = key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
+        Item item2 = item = key == null ? null : BuiltInRegistries.ITEM.get(key).map(reference -> reference.value()).orElse(null);
         if (item == null && MISSING.add(id)) {
             RecruitsVillages.LOGGER.warn("Epic Knights: no such item '{}' \u2014 check the id in the config", (Object)id);
         }

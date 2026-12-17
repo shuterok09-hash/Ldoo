@@ -149,7 +149,7 @@ public final class MaterializeEvents {
 
     @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        MaterializeEvents.blockRecruitInteraction((PlayerInteractEvent)event, event.getTarget());
+        MaterializeEvents.blockRecruitInteraction(event, event.getTarget());
     }
 
     private static void blockRecruitInteraction(PlayerInteractEvent.EntityInteract event, Entity target) {
@@ -248,7 +248,7 @@ public final class MaterializeEvents {
     }
 
     private static double nearestPlayerDistSqr(ServerLevel level, BlockPos center) {
-        Vec3 c = center.getCenter();
+        Vec3 c = Vec3.atCenterOf(center);
         double best = Double.MAX_VALUE;
         for (ServerPlayer player : level.players()) {
             double d = player.distanceToSqr(c.x, c.y, c.z);

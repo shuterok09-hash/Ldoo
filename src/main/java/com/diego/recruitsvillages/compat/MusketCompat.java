@@ -4,6 +4,10 @@
 package com.diego.recruitsvillages.compat;
 
 
+
+
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -41,7 +45,7 @@ public final class MusketCompat {
             return null;
         }
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
-        return id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
+        return id == null ? null : BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null);
     }
 
     public static boolean armsMuskets(String type) {
@@ -97,7 +101,7 @@ public final class MusketCompat {
 
     private static ItemStack harden(ItemStack stack) {
         if (!stack.isEmpty() && ((Boolean)RecruitsVillagesConfig.MUSKET_UNBREAKABLE.get()).booleanValue()) {
-            stack.getOrCreateTag().putBoolean("Unbreakable", true);
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("Unbreakable", true));
             stack.setDamageValue(0);
         }
         return stack;
@@ -106,7 +110,7 @@ public final class MusketCompat {
     @Nullable
     private static Item resolve(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        return key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
+        return key == null ? null : BuiltInRegistries.ITEM.get(key).map(reference -> reference.value()).orElse(null);
     }
 
     private MusketCompat() {

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.minecraft.core.UUIDUtil;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.compat.EpicKnightsCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -332,7 +334,7 @@ public final class Smith {
             Entity display = Smith.display(level, faction, slot);
             if (display != null) {
                 level.sendParticles((ParticleOptions)ParticleTypes.END_ROD, display.getX(), display.getY() + 1.0, display.getZ(), 30, 0.3, 0.5, 0.3, 0.02);
-                level.playSound(null, display.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 1.0f, 0.8f);
+                level.playSound(null, display.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 1.0f, 0.8f);
             }
             if (entity != null) {
                 level.sendParticles((ParticleOptions)ParticleTypes.END_ROD, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
@@ -495,7 +497,7 @@ public final class Smith {
     }
 
     public static boolean isSmithDisplay(Entity entity) {
-        return (entity instanceof ArmorStand || entity instanceof ItemFrame) && entity.getPersistentData().hasUUID(DISPLAY_TAG);
+        return (entity instanceof ArmorStand || entity instanceof ItemFrame) && entity.getPersistentData().contains(DISPLAY_TAG);
     }
 
     private static void showPiece(ServerLevel level, FactionData faction, StructureSlot slot, int piece) {
@@ -512,7 +514,7 @@ public final class Smith {
             Item item = GearTiers.armour(tier, ORDER[piece]);
             if (item != null) {
                 stand.setItemSlot(ORDER[piece], new ItemStack((ItemLike)item));
-                level.playSound(null, stand.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 1.0f, 1.0f);
+                level.playSound(null, stand.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         } else if (display instanceof ItemFrame) {
             ItemFrame frame = (ItemFrame)display;
@@ -544,7 +546,7 @@ public final class Smith {
         boolean caught = false;
         for (BlockPos pos : Smith.stations(level, faction, slot).heat()) {
             BlockState state = level.getBlockState(pos);
-            if (!state.hasProperty((Property)BlockStateProperties.LIT) || (Boolean)state.get((Property)BlockStateProperties.LIT) == lit) continue;
+            if (!state.hasProperty((Property)BlockStateProperties.LIT) || (Boolean)state.getValue(BlockStateProperties.LIT) == lit) continue;
             level.setBlock(pos, (BlockState)state.setValue((Property)BlockStateProperties.LIT, (Comparable)Boolean.valueOf(lit)), 34);
             if (!lit || caught) continue;
             level.playSound(null, pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.9f, 1.0f);
@@ -558,7 +560,7 @@ public final class Smith {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (!state.hasProperty((Property)BarrelBlock.OPEN) || (Boolean)state.get((Property)BarrelBlock.OPEN) == open) {
+        if (!state.hasProperty((Property)BarrelBlock.OPEN) || (Boolean)state.getValue(BarrelBlock.OPEN) == open) {
             return;
         }
         level.setBlock(pos, (BlockState)state.setValue((Property)BarrelBlock.OPEN, (Comparable)Boolean.valueOf(open)), 34);
@@ -570,7 +572,7 @@ public final class Smith {
         if (!state.is(Blocks.WATER_CAULDRON)) {
             return;
         }
-        int layer = (Integer)state.get((Property)LayeredCauldronBlock.LEVEL);
+        int layer = (Integer)state.getValue(LayeredCauldronBlock.LEVEL);
         level.setBlock(pos, layer <= 1 ? Blocks.CAULDRON.defaultBlockState() : (BlockState)state.setValue((Property)LayeredCauldronBlock.LEVEL, (Comparable)Integer.valueOf(layer - 1)), 34);
     }
 
@@ -607,7 +609,7 @@ public final class Smith {
     }
 
     private static void claimDisplay(Entity display, FactionData faction) {
-        display.getPersistentData().putUUID(DISPLAY_TAG, faction.getId());
+        display.getPersistentData().putIntArray(DISPLAY_TAG, UUIDUtil.uuidToIntArray(faction.getId()));
         display.setInvulnerable(true);
         if (display instanceof ArmorStand) {
             ArmorStand stand = (ArmorStand)display;
@@ -662,7 +664,7 @@ public final class Smith {
     }
 
     private static boolean standable(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos.below()).isSolidRender((BlockGetter)level, pos.below()) && !level.getBlockState(pos).isSolidRender((BlockGetter)level, pos) && !level.getBlockState(pos.above()).isSolidRender((BlockGetter)level, pos.above());
+        return level.getBlockState(pos.below()).isSolidRender() && !level.getBlockState(pos).isSolidRender() && !level.getBlockState(pos.above()).isSolidRender();
     }
 
     @Nullable

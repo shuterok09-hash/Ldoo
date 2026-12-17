@@ -200,11 +200,11 @@ public final class RecruitGear {
         if (MusketCompat.armsMuskets(type)) {
             return MusketCompat.musket();
         }
-        for (String entry : (List)RecruitsVillagesConfig.RANGED_WEAPONS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.RANGED_WEAPONS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             Identifier id = Identifier.tryParse((String)entry.substring(eq + 1).trim());
-            return id == null ? null : (Item)BuiltInRegistries.ITEM.get(id);
+            return id == null ? null : BuiltInRegistries.ITEM.get(id).map(reference -> reference.value()).orElse(null);
         }
         return null;
     }

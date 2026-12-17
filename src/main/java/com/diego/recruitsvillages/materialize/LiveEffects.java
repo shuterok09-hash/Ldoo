@@ -121,7 +121,7 @@ public final class LiveEffects {
         if (!((Boolean)RecruitsVillagesConfig.LIVE_EFFECTS.get()).booleanValue()) {
             return;
         }
-        level.sendParticles((ParticleOptions)new ItemParticleOption(ParticleTypes.ITEM, food), pos.x, pos.y + 1.8, pos.z, 7, 0.2, 0.2, 0.2, 0.05);
+        level.sendParticles((ParticleOptions)new ItemParticleOption(ParticleTypes.ITEM, food.getItem()), pos.x, pos.y + 1.8, pos.z, 7, 0.2, 0.2, 0.2, 0.05);
         level.playSound(null, pos.x, pos.y, pos.z, (SoundEvent)SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.5f, 1.6f);
     }
 

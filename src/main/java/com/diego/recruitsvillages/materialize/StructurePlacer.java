@@ -383,7 +383,7 @@ public final class StructurePlacer {
     private static int facingShift(String type, Direction side) {
         Integer scoped = null;
         Integer general = null;
-        for (String entry : (List)RecruitsVillagesConfig.ENTRANCE_FACING_SHIFT.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.ENTRANCE_FACING_SHIFT.get()) {
             int value;
             int eq = entry.indexOf(61);
             if (eq <= 0) continue;
@@ -414,7 +414,7 @@ public final class StructurePlacer {
 
     private static int[] entranceSpec(String type) {
         int reach = (Integer)RecruitsVillagesConfig.PATH_END_OFFSET.get();
-        for (String entry : (List)RecruitsVillagesConfig.BUILDING_ENTRANCES.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.BUILDING_ENTRANCES.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
             String[] parts = entry.substring(eq + 1).split(",");
@@ -523,7 +523,7 @@ public final class StructurePlacer {
             stubs[i] = new Hub(gates[i].x() + gates[i].facing().getStepX() * 4, gates[i].z() + gates[i].facing().getStepZ() * 4);
         }
         ArrayList<Hub> endings = new ArrayList<Hub>();
-        ArrayList remaining = new ArrayList(doors);
+        ArrayList<RoadNode> remaining = new ArrayList<>(doors);
         ArrayList<List<Step>> network = new ArrayList<List<Step>>();
         while (!remaining.isEmpty()) {
             RoadNode to = null;
@@ -929,7 +929,7 @@ public final class StructurePlacer {
         int top;
         int y = top = StructurePlacer.terrainGround(level, x, z);
         boolean found = false;
-        for (int i = 0; i < 24 && y - 1 > level.getMinBuildHeight(); ++i) {
+        for (int i = 0; i < 24 && y - 1 > level.getMinY(); ++i) {
             BlockState st = level.getBlockState(new BlockPos(x, y - 1, z));
             if (!st.getFluidState().isEmpty() || StructurePlacer.naturalGround(st)) {
                 found = true;
@@ -955,7 +955,7 @@ public final class StructurePlacer {
         if (StructurePlacer.blocked(x, z, walls)) {
             return;
         }
-        if (y - 1 <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
+        if (y - 1 <= level.getMinY() || y >= level.getMaxBuildHeight()) {
             return;
         }
         int clear = 0;
@@ -1024,7 +1024,7 @@ public final class StructurePlacer {
 
     public static int terrainGround(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
-        int floor = level.getMinBuildHeight() + 1;
+        int floor = level.getMinY() + 1;
         for (int i = 0; i < 64 && y > floor; --y, ++i) {
             if (!StructurePlacer.naturalGround(level.getBlockState(new BlockPos(x, y - 1, z)))) continue;
             return y;

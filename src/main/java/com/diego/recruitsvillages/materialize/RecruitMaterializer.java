@@ -4,6 +4,10 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -93,7 +97,9 @@ public final class RecruitMaterializer {
             return null;
         }
         pos = SafeSpawn.forType(level, pos, faction.getCenterPos().getY(), unit.getType());
-        recruit.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
+        recruit.setPos(pos.x, pos.y, pos.z);
+        recruit.setYRot(level.getRandom().nextFloat() * 360.0f);
+        recruit.setXRot(0.0f);
         unit.setBody(recruit.getUUID(), recruit.blockPosition());
         recruit.initSpawn();
         recruit.setXpLevel(unit.getLevel());
@@ -184,7 +190,7 @@ public final class RecruitMaterializer {
         for (Map.Entry entry : spawned.entrySet()) {
             AbstractRecruitEntity r;
             Entity entity;
-            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.get());
+            RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
             if (unit == null || !((entity = level.getEntity((UUID)entry.getKey())) instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             unit.setLevel(r.getXpLevel());
             unit.setInventoryTag(RecruitMaterializer.saveState(r));
@@ -200,7 +206,9 @@ public final class RecruitMaterializer {
             if (stack.isEmpty()) continue;
             CompoundTag slot = new CompoundTag();
             slot.putByte("Slot", (byte)i);
-            stack.save(slot);
+            Tag encoded = ItemStack.CODEC.encodeStart(recruit.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack).result().orElse(null);
+            if (!(encoded instanceof CompoundTag stackTag)) continue;
+            slot.put("Stack", stackTag);
             items.add(slot);
         }
         CompoundTag tag = new CompoundTag();
@@ -215,9 +223,10 @@ public final class RecruitMaterializer {
         ListTag items = tag.getListOrEmpty("Items");
         for (int i = 0; i < items.size(); ++i) {
             CompoundTag slot = items.getCompoundOrEmpty(i);
-            int idx = slot.getByte("Slot") & 0xFF;
+            int idx = slot.getByte("Slot").orElse((byte)0) & 0xFF;
             if (idx >= inv.getContainerSize()) continue;
-            inv.setItem(idx, ItemStack.of((CompoundTag)slot));
+            CompoundTag stackTag = slot.getCompoundOrEmpty("Stack");
+            inv.setItem(idx, ItemStack.CODEC.parse(recruit.registryAccess().createSerializationContext(NbtOps.INSTANCE), stackTag).result().orElse(ItemStack.EMPTY));
         }
         for (EquipmentSlot es : EquipmentSlot.values()) {
             int idx = recruit.getInventorySlotIndex(es);
@@ -237,7 +246,7 @@ public final class RecruitMaterializer {
     public static AbstractRecruitEntity createRecruit(ServerLevel level, String type) {
         AbstractRecruitEntity r;
         EntityType<?> entityType = RecruitMaterializer.resolveType(type);
-        Entity entity = entityType.create((Level)level);
+        Entity entity = entityType.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (entity instanceof AbstractRecruitEntity) {
             AbstractRecruitEntity recruit = (AbstractRecruitEntity)entity;
             return recruit;
@@ -246,14 +255,14 @@ public final class RecruitMaterializer {
             entity.discard();
         }
         RecruitsVillages.LOGGER.warn("Type '{}' is not a recruit; falling back to recruits:recruit", (Object)type);
-        Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create((Level)level);
+        Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create(level, EntitySpawnReason.MOB_SUMMONED);
         return fallback instanceof AbstractRecruitEntity ? (r = (AbstractRecruitEntity)fallback) : null;
     }
 
     private static EntityType<?> resolveType(String type) {
         EntityType found;
         Identifier id = Identifier.tryParse((String)type);
-        if (id != null && (found = (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id)) != null) {
+        if (id != null && (found = BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null)) != null) {
             return found;
         }
         return (EntityType)ModEntityTypes.RECRUIT.get();

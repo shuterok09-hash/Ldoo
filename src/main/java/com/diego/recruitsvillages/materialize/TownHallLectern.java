@@ -4,6 +4,12 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+
+
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.core.component.DataComponents;
 import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -56,7 +62,7 @@ public final class TownHallLectern {
         }
         level.getPoiManager().remove(lectern);
         BlockState state = level.getBlockState(lectern);
-        if (((Boolean)state.get((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+        if (((Boolean)state.getValue(LecternBlock.HAS_BOOK)).booleanValue()) {
             return;
         }
         LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)lectern, (BlockState)state, (ItemStack)TownHallLectern.ledgerBook(faction));
@@ -159,16 +165,22 @@ public final class TownHallLectern {
         return faction.getCenterPos().getY();
     }
 
-    private static ItemStack ledgerBook(FactionData faction) {
-        ItemStack book = new ItemStack((ItemLike)Items.WRITTEN_BOOK);
-        CompoundTag tag = book.getOrCreateTag();
+    public static ItemStack ledgerBook(FactionData faction) {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         String title = faction.getName() + " Ledger";
-        tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
-        tag.putString("author", "Village Steward");
-        ListTag pages = new ListTag();
-        pages.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nThis lectern is the village terminal \u2014 right-click it to review the village.")))));
-        tag.put("pages", (Tag)pages);
-        tag.putBoolean("resolved", true);
+        if (title.length() > 32) {
+            title = title.substring(0, 32);
+        }
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
+                Filterable.passThrough(title),
+                "Village Steward",
+                0,
+                List.of(Filterable.passThrough(Component.literal(
+                        "The ledger of " + faction.getName()
+                        + ".\n\nThis lectern is the village terminal — right-click it to review the village."
+                ))),
+                true
+        ));
         return book;
     }
 

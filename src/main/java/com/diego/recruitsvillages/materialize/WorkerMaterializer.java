@@ -66,7 +66,9 @@ public final class WorkerMaterializer {
             return null;
         }
         Villager worker = (Villager)entity;
-        worker.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
+        worker.setPos(pos.x, pos.y, pos.z);
+        worker.setYRot(level.getRandom().nextFloat() * 360.0f);
+        worker.setXRot(0.0f);
         EventHooks.finalizeMobSpawn(worker, level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null);
         worker.setPersistenceRequired();
         worker.setCanPickUpLoot(false);
@@ -89,7 +91,7 @@ public final class WorkerMaterializer {
         WorkerMaterializer.stockAllEarnedTiers(level, worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
         Vec3 post = StructurePlacer.doorstepOf(level, faction, slot);
-        worker.moveTo(post.x, post.y, post.z, worker.getYRot(), worker.getXRot());
+        worker.setPos(post.x, post.y, post.z);
         return worker;
     }
 

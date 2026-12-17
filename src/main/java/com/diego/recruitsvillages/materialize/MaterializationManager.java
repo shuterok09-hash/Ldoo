@@ -143,7 +143,7 @@ public final class MaterializationManager {
             VILLAGER_TO_FACTION.put(mob.getUUID(), factionId);
         }
         for (Map.Entry entry : census.workers().entrySet()) {
-            for (Mob w : (List)entry.get()) {
+            for (Mob w : (List)entry.getValue()) {
                 active.workers().put(w.getUUID(), (UUID)entry.getKey());
                 WORKER_TO_FACTION.put(w.getUUID(), factionId);
             }
@@ -424,10 +424,10 @@ public final class MaterializationManager {
             ResourceKey<VillagerProfession> profession;
             if (!slot.isBuilt() || !slot.isWorkerAssigned() || !Jobs.isJobBuilding(slot.getType()) || (profession = WorkerMaterializer.professionFor(slot.getType())) == null) continue;
             staffed.add(slot.getId());
-            List atPost = census.workers().computeIfAbsent(slot.getId(), k -> new ArrayList());
+            List<Mob> atPost = census.workers().computeIfAbsent(slot.getId(), k -> new ArrayList<>());
             Villager holder = MaterializationManager.resolveHolder(level, slot, atPost);
             if (holder != null) {
-                for (Mob other : new ArrayList(atPost)) {
+                for (Mob other : new ArrayList<Mob>(atPost)) {
                     if (other == holder) continue;
                     atPost.remove(other);
                     other.discard();
@@ -448,7 +448,7 @@ public final class MaterializationManager {
             if (staffed.contains(e.getKey())) {
                 return false;
             }
-            for (Mob stray : (List)e.get()) {
+            for (Mob stray : (List)e.getValue()) {
                 stray.discard();
             }
             return true;
@@ -459,24 +459,22 @@ public final class MaterializationManager {
     private static Villager resolveHolder(ServerLevel level, StructureSlot slot, List<Mob> atPost) {
         UUID recorded = slot.getWorkerEntityId();
         if (recorded != null) {
-            Villager v;
-            Mob m2;
-            for (Mob m2 : atPost) {
-                if (!m2.getUUID().equals(recorded) || !m2.isAlive() || !(m2 instanceof Villager)) continue;
-                Villager v2 = (Villager)m2;
-                return v2;
+            for (Mob mob : atPost) {
+                if (mob.getUUID().equals(recorded) && mob.isAlive() && mob instanceof Villager villager) {
+                    return villager;
+                }
             }
-            m2 = level.getEntity(recorded);
-            if (m2 instanceof Villager && (v = (Villager)m2).isAlive()) {
-                return v;
+            Entity entity = level.getEntity(recorded);
+            if (entity instanceof Villager villager && villager.isAlive()) {
+                return villager;
             }
             return null;
         }
-        for (Mob m : atPost) {
-            if (!m.isAlive() || !(m instanceof Villager)) continue;
-            Villager v = (Villager)m;
-            slot.setWorkerEntityId(v.getUUID());
-            return v;
+        for (Mob mob : atPost) {
+            if (mob.isAlive() && mob instanceof Villager villager) {
+                slot.setWorkerEntityId(villager.getUUID());
+                return villager;
+            }
         }
         return null;
     }
@@ -529,7 +527,7 @@ public final class MaterializationManager {
     private static void promoteIfNeeded(ServerLevel level, FactionData faction, StructureSlot slot, Villager worker, ResourceKey<VillagerProfession> profession, boolean live, List<Mob> atPost) {
         int modelLevel = Jobs.levelOf(slot);
         if (WorkerMaterializer.shownLevel(worker) == modelLevel) {
-            WorkerMaterializer.applyRank(worker, profession, slot);
+            WorkerMaterializer.applyRank(level, worker, profession, slot);
             return;
         }
         Vec3 pos = worker.position();
@@ -641,7 +639,7 @@ public final class MaterializationManager {
             return;
         }
         UUID id = faction.getId();
-        List strays = level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && !e.getPersistentData().getIntArray(VILLAGER_FACTION_TAG).isPresent() && e.getCustomName() == null);
+        List<Mob> strays = level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && !e.getPersistentData().getIntArray(VILLAGER_FACTION_TAG).isPresent() && e.getCustomName() == null);
         if (strays.isEmpty()) {
             return;
         }

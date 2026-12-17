@@ -43,7 +43,7 @@ public final class Beds {
                 for (int y = (int)Math.floor(box.minY); y <= (int)Math.floor(box.maxY); ++y) {
                     cursor.set(x, y, z);
                     BlockState state = level.getBlockState((BlockPos)cursor);
-                    if (!state.is(BlockTags.BEDS) || !state.hasProperty((Property)BedBlock.OCCUPIED) || !((Boolean)state.get((Property)BedBlock.OCCUPIED)).booleanValue() || sleptIn.contains(cursor.immutable())) continue;
+                    if (!state.is(BlockTags.BEDS) || !state.hasProperty((Property)BedBlock.OCCUPIED) || !((Boolean)state.getValue(BedBlock.OCCUPIED)).booleanValue() || sleptIn.contains(cursor.immutable())) continue;
                     level.setBlock(cursor.immutable(), (BlockState)state.setValue((Property)BedBlock.OCCUPIED, (Comparable)Boolean.valueOf(false)), 35);
                     ++freed;
                 }

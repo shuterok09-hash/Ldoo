@@ -119,10 +119,10 @@ public final class SafeSpawn {
     }
 
     private static int landStandY(ServerLevel level, int x, int z, int baseY) {
-        int minY = level.getMinBuildHeight() + 1;
-        int maxY = level.getMaxBuildHeight() - 2;
+        int minY = level.getMinY() + 1;
+        int maxY = level.getMaxY() - 2;
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        boolean surfaceUsable = surface > level.getMinBuildHeight();
+        boolean surfaceUsable = surface > level.getMinY();
         int top = Math.min(maxY, Math.max(surfaceUsable ? surface : baseY, baseY) + 3);
         int bottom = Math.max(minY, Math.min(surfaceUsable ? surface : baseY, baseY) - 8);
         for (int y = top; y >= bottom; --y) {
@@ -140,10 +140,10 @@ public final class SafeSpawn {
     }
 
     private static int standY(ServerLevel level, int x, int z, int baseY) {
-        int minY = level.getMinBuildHeight() + 1;
-        int maxY = level.getMaxBuildHeight() - 2;
+        int minY = level.getMinY() + 1;
+        int maxY = level.getMaxY() - 2;
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        boolean surfaceUsable = surface > level.getMinBuildHeight();
+        boolean surfaceUsable = surface > level.getMinY();
         int top = Math.min(maxY, Math.max(surfaceUsable ? surface : baseY, baseY) + 3);
         int bottom = Math.max(minY, Math.min(surfaceUsable ? surface : baseY, baseY) - 6);
         for (int y = top; y >= bottom; --y) {

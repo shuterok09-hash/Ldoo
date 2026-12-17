@@ -4,6 +4,10 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.UUIDUtil;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -50,7 +54,7 @@ public final class FoodVisuals {
     private static final int PADDOCK_ANIMALS = 3;
     private static final int PATCH_RADIUS = 4;
     private static final int FLAGS = 34;
-    private static final Predicate<BlockState> FIELD_CENTRE = s -> s.is(Blocks.STONE_BRICK_WALL) && s.hasProperty((Property)BlockStateProperties.WATERLOGGED) && (Boolean)s.get((Property)BlockStateProperties.WATERLOGGED) != false;
+    private static final Predicate<BlockState> FIELD_CENTRE = s -> s.is(Blocks.STONE_BRICK_WALL) && s.hasProperty((Property)BlockStateProperties.WATERLOGGED) && s.getValue(BlockStateProperties.WATERLOGGED) != false;
     private static final Predicate<BlockState> PADDOCK_PAD = s -> s.is(Blocks.COARSE_DIRT);
     private static final Predicate<BlockState> SMOKER = s -> s.is(Blocks.SMOKER);
     private static final String PADDOCK_FACTION_TAG = "RVPaddockFaction";
@@ -200,8 +204,12 @@ public final class FoodVisuals {
         });
     }
 
+    private static EntityType<?> entityType(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(id)).map(reference -> reference.value()).orElseThrow();
+    }
+
     private static EntityType<?> animalType(int workerLevel) {
-        return workerLevel <= 4 ? EntityType.SHEEP : EntityType.COW;
+        return workerLevel <= 4 ? entityType("minecraft:sheep") : entityType("minecraft:cow");
     }
 
     private static void ensurePaddock(ServerLevel level, FactionData faction, StructureSlot slot, List<BlockPos> pens, EntityType<?> type) {
@@ -235,7 +243,7 @@ public final class FoodVisuals {
             live.add(slot.getId());
         }
         int removed = 0;
-        for (Animal a : level.getEntitiesOfClass(Animal.class, MaterializationManager.villageBox(faction), x -> x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).isPresent() && UUIDUtil.uuidFromIntArray(id.equals(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4]))))) {
+        for (Animal a : level.getEntitiesOfClass(Animal.class, MaterializationManager.villageBox(faction), x -> x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).isPresent() && id.equals(UUIDUtil.uuidFromIntArray(x.getPersistentData().getIntArray(PADDOCK_FACTION_TAG).orElse(new int[4]))))) {
             UUID slotId;
             UUID uUID = slotId = a.getPersistentData().getIntArray(PADDOCK_SLOT_TAG).isPresent() ? UUIDUtil.uuidFromIntArray(a.getPersistentData().getIntArray(PADDOCK_SLOT_TAG).orElse(new int[4])) : null;
             if (slotId != null && live.contains(slotId)) continue;
@@ -273,7 +281,7 @@ public final class FoodVisuals {
 
     @Nullable
     private static Animal spawnAnimal(ServerLevel level, EntityType<?> type, BlockPos pen) {
-        Entity e = type.create((Level)level);
+        Entity e = type.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (!(e instanceof Animal)) {
             if (e != null) {
                 e.discard();
@@ -281,15 +289,17 @@ public final class FoodVisuals {
             return null;
         }
         Animal animal = (Animal)e;
-        animal.moveTo((double)pen.getX() + 0.5, (double)(pen.getY() + 1), (double)pen.getZ() + 0.5, level.getRandom().nextFloat() * 360.0f, 0.0f);
-        animal.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(pen), MobSpawnType.MOB_SUMMONED, null, null);
+        animal.setPos((double)pen.getX() + 0.5, (double)(pen.getY() + 1), (double)pen.getZ() + 0.5);
+        animal.setYRot(level.getRandom().nextFloat() * 360.0f);
+        animal.setXRot(0.0f);
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(animal, level, level.getCurrentDifficultyAt(pen), EntitySpawnReason.MOB_SUMMONED, null);
         animal.setPersistenceRequired();
         level.addFreshEntity((Entity)animal);
         return animal;
     }
 
     private static SoundEvent deathSound(EntityType<?> type) {
-        return type == EntityType.COW ? SoundEvents.COW_DEATH : SoundEvents.SHEEP_DEATH;
+        return type == entityType("minecraft:cow") ? SoundEvents.COW_DEATH : SoundEvents.SHEEP_DEATH;
     }
 
     private static AABB paddockBox(List<BlockPos> pens) {

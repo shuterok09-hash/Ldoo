@@ -54,19 +54,11 @@ public final class FoodJobs {
 
     @Nullable
     public static Output output(String buildingType, int level) {
-        List table;
+        List<String> table;
         switch (buildingType) {
-            case "farm": {
-                List list = (List)RecruitsVillagesConfig.FARM_OUTPUT.get();
-                break;
-            }
-            case "butcher": {
-                List list = (List)RecruitsVillagesConfig.BUTCHER_OUTPUT.get();
-                break;
-            }
-            default: {
-                List list = table = null;
-            }
+            case "farm" -> table = (List<String>)RecruitsVillagesConfig.FARM_OUTPUT.get();
+            case "butcher" -> table = (List<String>)RecruitsVillagesConfig.BUTCHER_OUTPUT.get();
+            default -> table = null;
         }
         if (table == null || table.isEmpty()) {
             return null;

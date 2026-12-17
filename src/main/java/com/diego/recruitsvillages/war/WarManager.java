@@ -404,35 +404,43 @@ public final class WarManager {
     }
 
     private static void promptRecallSide(ServerLevel level, Set<UUID> participants, Set<UUID> personalForce, @Nullable BlockPos sharedHome, @Nullable BlockPos fallbackHome) {
-        List<UUID> mine;
-        HashSet<UUID> livingOwners = new HashSet<UUID>();
-        for (UUID pid : participants) {
-            BlockPos home;
-            ServerPlayer p = level.getServer().getPlayerList().getPlayer(pid);
-            if (p == null) continue;
-            BlockPos blockPos = home = sharedHome != null ? sharedHome : WarManager.ownerHome(level, p);
-            if (home == null) continue;
-            livingOwners.add(pid);
-            mine = new ArrayList();
-            for (UUID rid : personalForce) {
-                AbstractRecruitEntity r;
-                Entity entity = level.getEntity(rid);
-                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || r.getOwnerUUID() == null || !r.getOwnerUUID().equals(pid)) continue;
-                mine.add(rid);
+        HashSet<UUID> livingOwners = new HashSet<>();
+        for (UUID playerId : participants) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+            if (player == null) {
+                continue;
             }
-            PENDING_TPHOME.put(pid, new TpHomeOffer(home, (List<UUID>)mine, System.currentTimeMillis() + 300000L));
-            WarManager.promptTeleportHome(p);
+            BlockPos home = sharedHome != null ? sharedHome : WarManager.ownerHome(level, player);
+            if (home == null) {
+                continue;
+            }
+            livingOwners.add(playerId);
+            List<UUID> ownedTroops = new ArrayList<>();
+            for (UUID recruitId : personalForce) {
+                Entity entity = level.getEntity(recruitId);
+                if (entity instanceof AbstractRecruitEntity recruit
+                        && recruit.isAlive()
+                        && playerId.equals(recruit.getOwnerUUID())) {
+                    ownedTroops.add(recruitId);
+                }
+            }
+            PENDING_TPHOME.put(playerId, new TpHomeOffer(home, ownedTroops, System.currentTimeMillis() + 300000L));
+            WarManager.promptTeleportHome(player);
         }
         if (fallbackHome != null) {
             level.getChunk(fallbackHome.getX() >> 4, fallbackHome.getZ() >> 4);
         }
         int slot = 0;
-        for (UUID rid : personalForce) {
-            UUID owner;
-            AbstractRecruitEntity r;
-            mine = level.getEntity(rid);
-            if (!(mine instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)mine).isAlive() || (owner = r.getOwnerUUID()) != null && livingOwners.contains(owner) || fallbackHome == null) continue;
-            WarManager.teleportRecruitHome(level, r, fallbackHome, slot++);
+        for (UUID recruitId : personalForce) {
+            Entity entity = level.getEntity(recruitId);
+            if (!(entity instanceof AbstractRecruitEntity recruit) || !recruit.isAlive()) {
+                continue;
+            }
+            UUID owner = recruit.getOwnerUUID();
+            if ((owner != null && livingOwners.contains(owner)) || fallbackHome == null) {
+                continue;
+            }
+            WarManager.teleportRecruitHome(level, recruit, fallbackHome, slot++);
         }
     }
 

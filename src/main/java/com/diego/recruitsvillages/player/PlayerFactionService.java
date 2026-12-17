@@ -51,7 +51,9 @@ public final class PlayerFactionService {
         RecruitsGroup group = PlayerFactionService.resolveGroup(player, groupName);
         int hired = 0;
         for (int i = 0; i < count && Currency.has((Player)player, cost) && (recruit = RecruitMaterializer.createRecruit(level, type)) != null && Currency.take((Player)player, cost); ++i) {
-            recruit.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0f);
+            recruit.setPos(player.getX(), player.getY(), player.getZ());
+            recruit.setYRot(player.getYRot());
+            recruit.setXRot(0.0f);
             recruit.initSpawn();
             MusketCompat.arm(recruit, type);
             recruit.setXpLevel(1);

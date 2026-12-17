@@ -48,7 +48,7 @@ public final class CivilianMaterializer {
     @Nullable
     public static Mob spawnAt(ServerLevel level, Vec3 pos) {
         EntityType<?> type = CivilianMaterializer.resolveType();
-        Entity entity = type.create((Level)level);
+        Entity entity = type.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (!(entity instanceof Mob)) {
             if (entity != null) {
                 entity.discard();
@@ -57,8 +57,10 @@ public final class CivilianMaterializer {
             return null;
         }
         Mob civilian = (Mob)entity;
-        civilian.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
-        civilian.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);
+        civilian.setPos(pos.x, pos.y, pos.z);
+        civilian.setYRot(level.getRandom().nextFloat() * 360.0f);
+        civilian.setXRot(0.0f);
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(civilian, level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null);
         civilian.setPersistenceRequired();
         civilian.setCanPickUpLoot(false);
         level.addFreshEntity((Entity)civilian);
@@ -91,8 +93,8 @@ public final class CivilianMaterializer {
 
     private static EntityType<?> resolveType() {
         Identifier id = Identifier.tryParse((String)((String)RecruitsVillagesConfig.CIVILIAN_ENTITY_TYPE.get()));
-        EntityType found = id == null ? null : (EntityType)BuiltInRegistries.ENTITY_TYPE.get(id);
-        return found != null ? found : EntityType.VILLAGER;
+        EntityType found = id == null ? null : BuiltInRegistries.ENTITY_TYPE.get(id).map(reference -> reference.value()).orElse(null);
+        return found != null ? found : BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse("minecraft:villager")).map(reference -> reference.value()).orElseThrow();
     }
 
     private CivilianMaterializer() {

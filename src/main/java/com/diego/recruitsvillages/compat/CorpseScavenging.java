@@ -123,7 +123,7 @@ public final class CorpseScavenging {
     }
 
     private static void takeGear(AbstractRecruitEntity recruit, ItemStack corpseStack) {
-        EquipmentSlot slot = AbstractInventoryEntity.getEquipmentSlotForItem((ItemStack)corpseStack);
+        EquipmentSlot slot = recruit.getEquipmentSlotForItem(corpseStack);
         if (slot == EquipmentSlot.MAINHAND && CorpseScavenging.isRanged(recruit.getMainHandItem())) {
             return;
         }

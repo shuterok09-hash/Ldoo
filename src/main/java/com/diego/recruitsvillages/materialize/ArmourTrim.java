@@ -70,7 +70,7 @@ public final class ArmourTrim {
 
     public static String materialFor(FactionData faction) {
         DyeColor dye = ArmourTrim.dyeOf(faction);
-        for (String entry : (List)RecruitsVillagesConfig.TRIM_MATERIALS.get()) {
+        for (String entry : (List<String>)RecruitsVillagesConfig.TRIM_MATERIALS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equalsIgnoreCase(dye.getName())) continue;
             return entry.substring(eq + 1).trim();
@@ -87,7 +87,7 @@ public final class ArmourTrim {
         if (!faction.getTrimPattern().isEmpty()) {
             return faction.getTrimPattern();
         }
-        List all = (List)RecruitsVillagesConfig.TRIM_PATTERNS.get();
+        List<String> all = (List<String>)RecruitsVillagesConfig.TRIM_PATTERNS.get();
         if (all.isEmpty()) {
             return "minecraft:sentry";
         }
@@ -119,7 +119,7 @@ public final class ArmourTrim {
         if (key == null) {
             return null;
         }
-        return access.registryOrThrow(registry).getHolder(ResourceKey.create(registry, (Identifier)key)).orElse(null);
+        return access.lookupOrThrow(registry).get(ResourceKey.create(registry, key)).orElse(null);
     }
 
     private ArmourTrim() {

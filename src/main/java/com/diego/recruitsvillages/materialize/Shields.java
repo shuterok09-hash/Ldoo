@@ -4,6 +4,10 @@
 package com.diego.recruitsvillages.materialize;
 
 
+
+
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.compat.EpicKnightsCompat;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
@@ -78,7 +82,7 @@ public final class Shields {
             ListTag patterns = tag.getCompoundOrEmpty("BlockEntityTag").getListOrEmpty("Patterns");
             arms.put("Patterns", (Tag)patterns.copy());
         }
-        shield.getOrCreateTag().put("BlockEntityTag", (Tag)arms);
+        CustomData.update(DataComponents.CUSTOM_DATA, shield, tag -> tag.put("BlockEntityTag", (Tag)arms));
     }
 
     public static DyeColor baseColour(CompoundTag banner) {
@@ -99,7 +103,7 @@ public final class Shields {
 
     public static boolean isShield(String id) {
         Identifier key = Identifier.tryParse((String)id);
-        Item item = key == null ? null : (Item)BuiltInRegistries.ITEM.get(key);
+        Item item = key == null ? null : BuiltInRegistries.ITEM.get(key).map(reference -> reference.value()).orElse(null);
         return item instanceof ShieldItem;
     }
 

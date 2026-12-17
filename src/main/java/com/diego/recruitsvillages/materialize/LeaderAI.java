@@ -109,7 +109,7 @@ public final class LeaderAI {
         }
         if (((Boolean)RecruitsVillagesConfig.PATROL_ENABLED.get()).booleanValue()) {
             for (Map.Entry entry : LeaderAI.parties(units, army).entrySet()) {
-                List members = (List)entry.get();
+                List members = (List)entry.getValue();
                 AbstractRecruitEntity head = LeaderAI.partyHead(units, members);
                 if (head == null) continue;
                 if (members.stream().anyMatch(handled::contains)) continue;
