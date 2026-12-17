@@ -21,6 +21,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -38,7 +39,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.world.scores.TeamColor;
 
 public final class RecruitsFactionBridge {
     private static final ChatFormatting[] DYE_TO_CHAT = new ChatFormatting[]{ChatFormatting.WHITE, ChatFormatting.GOLD, ChatFormatting.LIGHT_PURPLE, ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.DARK_GRAY, ChatFormatting.GRAY, ChatFormatting.DARK_AQUA, ChatFormatting.DARK_PURPLE, ChatFormatting.BLUE, ChatFormatting.GOLD, ChatFormatting.DARK_GREEN, ChatFormatting.RED, ChatFormatting.BLACK};
@@ -90,10 +91,10 @@ public final class RecruitsFactionBridge {
             team = scoreboard.addPlayerTeam(teamName);
         }
         team.setDisplayName((Component)Component.literal((String)faction.getName()));
-        team.setColor(chat);
+        team.setColor(java.util.Optional.of(TeamColor.valueOf(chat.name())));
         team.setAllowFriendlyFire(false);
         if (FactionEvents.recruitsFactionManager.getFactionByStringID(teamName) == null) {
-            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), team.getColor());
+            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), chat);
             FactionEvents.recruitsFactionManager.save(server.overworld());
         }
         faction.setStringID(teamName);
@@ -111,7 +112,7 @@ public final class RecruitsFactionBridge {
         if (rf == null) {
             return;
         }
-        ChunkPos center = new ChunkPos(faction.getCenterPos());
+        ChunkPos center = ChunkPos.containing(faction.getCenterPos());
         RecruitsClaim current = ClaimEvents.recruitsClaimManager.getClaim(center);
         if (current != null && teamName.equals(current.getOwnerFactionStringID())) {
             return;
@@ -120,7 +121,7 @@ public final class RecruitsFactionBridge {
         int r = (Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get();
         for (int dx = -r; dx <= r; ++dx) {
             for (int dz = -r; dz <= r; ++dz) {
-                claim.addChunk(new ChunkPos(center.x + dx, center.z + dz));
+                claim.addChunk(new ChunkPos(center.x() + dx, center.z() + dz));
             }
         }
         claim.setCenter(center);
@@ -208,7 +209,7 @@ public final class RecruitsFactionBridge {
         if (rf == null) {
             return false;
         }
-        RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(new ChunkPos(village.getCenterPos()));
+        RecruitsClaim claim = ClaimEvents.recruitsClaimManager.getClaim(ChunkPos.containing(village.getCenterPos()));
         if (claim == null) {
             return false;
         }
@@ -283,7 +284,7 @@ public final class RecruitsFactionBridge {
         for (int dx = -dist; dx <= dist; ++dx) {
             for (int dz = -dist; dz <= dist; ++dz) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != dist) continue;
-                out.add(new ChunkPos(c.x + dx, c.z + dz));
+                out.add(new ChunkPos(c.x() + dx, c.z() + dz));
             }
         }
         return out;
@@ -336,8 +337,8 @@ public final class RecruitsFactionBridge {
 
     private static CompoundTag generateBanner(FactionData faction, DyeColor base) {
         Random rng = new Random(faction.getId().getMostSignificantBits() ^ faction.getId().getLeastSignificantBits());
-        Item bannerItem = (Item)NeoForgeRegistries.ITEMS.getValue(new Identifier("minecraft", base.getName() + "_banner"));
-        ItemStack stack = new ItemStack((ItemLike)(bannerItem != null ? bannerItem : Items.WHITE_BANNER));
+        Item bannerItem = (Item)BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", base.getName() + "_banner"));
+        ItemStack stack = new ItemStack((ItemLike)(bannerItem != Items.AIR ? bannerItem : Items.WHITE_BANNER));
         ListTag patterns = new ListTag();
         DyeColor prev = base;
         prev = RecruitsFactionBridge.addPattern(patterns, FIELD_PATTERNS[rng.nextInt(FIELD_PATTERNS.length)], RecruitsFactionBridge.differentColor(rng, prev));
