@@ -1,5 +1,5 @@
 package com.talhanation.recruits;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -298,12 +298,12 @@ public class FactionEvents {
     public static void notifyFactionMembers(ServerLevel level, RecruitsFaction recruitsFaction, int id, String notification){
         List<ServerPlayer> playersInTeam = FactionEvents.recruitsFactionManager.getPlayersInTeam(recruitsFaction.getStringID(), level);
         for (ServerPlayer teamPlayer : playersInTeam) {
-            NetUtils.sendTo(teamPlayer, new MessageToClientSetDiplomaticToast(id, recruitsFaction, notification));
+            RecruitsPacketUtils.sendTo(teamPlayer, new MessageToClientSetDiplomaticToast(id, recruitsFaction, notification));
         }
     }
 
     public static void notifyPlayer(ServerLevel level, RecruitsPlayerInfo playerInfo, int id, String notification){
-        NetUtils.sendTo((ServerPlayer) level.getPlayerByUUID(playerInfo.getUUID()), new MessageToClientSetToast(id, notification));
+        RecruitsPacketUtils.sendTo((ServerPlayer) level.getPlayerByUUID(playerInfo.getUUID()), new MessageToClientSetToast(id, notification));
     }
 
     public static void removeTeam(ServerLevel level, String teamName){
@@ -369,7 +369,7 @@ public class FactionEvents {
 
             serverSideUpdateTeam(level);
 
-            NetUtils.sendTo(playerToAdd, new MessageToClientSetDiplomaticToast(8, recruitsFaction));
+            RecruitsPacketUtils.sendTo(playerToAdd, new MessageToClientSetDiplomaticToast(8, recruitsFaction));
 
             notifyFactionMembers(level, recruitsFaction, 9, playerToAdd.getName().getString());
 
@@ -438,7 +438,7 @@ public class FactionEvents {
 
         if(recruitsFaction != null){
             if(recruitsFaction.addPlayerAsJoinRequest(player.getName().getString())){
-                NetUtils.sendTo(recruitsFactionManager.getTeamLeader(recruitsFaction, level), new MessageToClientSetDiplomaticToast(7, recruitsFaction, player.getName().getString()));
+                RecruitsPacketUtils.sendTo(recruitsFactionManager.getTeamLeader(recruitsFaction, level), new MessageToClientSetDiplomaticToast(7, recruitsFaction, player.getName().getString()));
                 recruitsFactionManager.broadcastFactionsToAll(level);
             }
         }
@@ -577,7 +577,7 @@ public class FactionEvents {
                     }
                     recruit.disband(oldOwner, true, true);
 
-                    NetUtils.sendTo(newOwner, new MessageToClientSetToast(0, oldOwner.getName().getString()));
+                    RecruitsPacketUtils.sendTo(newOwner, new MessageToClientSetToast(0, oldOwner.getName().getString()));
 
                     recruit.hire(newOwner, null, true);
 

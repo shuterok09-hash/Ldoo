@@ -1,5 +1,4 @@
 package com.talhanation.recruits.network;
-import de.maxhenkel.corelib.net.NetUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -93,7 +92,7 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
 
         String stringID = player.getTeam() != null ? player.getTeam().getName() : "";
         boolean canHire = RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(stringID, player.getUUID());
-        NetUtils.sendTo(player, new MessageToClientUpdateHireState(canHire));
+        RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateHireState(canHire));
     }
     public void createRecruit(ServerLevel serverLevel, Villager villager, VillagerNobleEntity villagerNoble, Player player, RecruitsGroup group){
         String string = resource.toString();

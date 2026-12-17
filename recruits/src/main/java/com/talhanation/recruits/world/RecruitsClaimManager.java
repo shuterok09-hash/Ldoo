@@ -1,5 +1,5 @@
 package com.talhanation.recruits.world;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.ClaimEvent;
 import com.talhanation.recruits.FactionEvents;
@@ -165,7 +165,7 @@ public class RecruitsClaimManager {
         if (claim == null || players == null || players.isEmpty()) return;
 
         for (ServerPlayer player : players) {
-            NetUtils.sendTo(player, new MessageToClientUpdateClaim(claim));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateClaim(claim));
         }
     }
 
@@ -173,7 +173,7 @@ public class RecruitsClaimManager {
         if (level == null || claim == null) return;
 
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            NetUtils.sendTo(player, new MessageToClientUpdateClaim(claim));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateClaim(claim));
         }
     }
 
@@ -211,7 +211,7 @@ public class RecruitsClaimManager {
 
     private void sendClaimBatch(
             ServerPlayer player, List<RecruitsClaim> claims, boolean resetClaims, boolean syncComplete) {
-        NetUtils.sendTo(player, new MessageToClientUpdateClaims(
+        RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateClaims(
                         claims,
                         RecruitsServerConfig.ClaimingCost.get(),
                         RecruitsServerConfig.ChunkCost.get(),

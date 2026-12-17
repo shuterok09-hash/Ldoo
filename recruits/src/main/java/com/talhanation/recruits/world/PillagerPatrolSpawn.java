@@ -13,11 +13,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.monster.Pillager;
-import net.minecraft.world.entity.monster.Vindicator;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.NaturalSpawner;
 
@@ -42,7 +42,7 @@ public class PillagerPatrolSpawn {
         if(timer > 0) --this.timer;
 
         if(this.timer <= 0){
-            if (this.world.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) {
+            if (this.world.getGameRules().get(GameRules.RULE_DO_PATROL_SPAWNING)) {
                 double rnd = random.nextInt(100);
 
                 if (rnd <= this.chance && this.attemptSpawnPatrol()){}//To avoid multiple method call
@@ -116,7 +116,7 @@ public class PillagerPatrolSpawn {
     public static Pillager createPillager(BlockPos upPos, BlockPos targetPos, ServerLevel world){
         Pillager pillager = EntityType.PILLAGER.create(world);
         pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
 
@@ -127,7 +127,7 @@ public class PillagerPatrolSpawn {
     public static Witch createWitch(BlockPos upPos, BlockPos targetPos, ServerLevel world) {
         Witch pillager = EntityType.WITCH.create(world);
         pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
         world.addFreshEntity(pillager);
@@ -137,7 +137,7 @@ public class PillagerPatrolSpawn {
     public static Vindicator createVindicator(BlockPos upPos, BlockPos targetPos, ServerLevel world){
         Vindicator pillager = EntityType.VINDICATOR.create(world);
         pillager.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        pillager.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         pillager.setPersistenceRequired();
         pillager.setPatrolTarget(targetPos);
         world.addFreshEntity(pillager);

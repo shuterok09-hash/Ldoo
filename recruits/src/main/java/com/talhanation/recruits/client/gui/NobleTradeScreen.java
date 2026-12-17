@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -127,7 +127,7 @@ public class NobleTradeScreen extends RecruitsScreenBase {
                     ClientManager.groupSelection = ClientManager.groups.indexOf(group);
                 }
         );
-        groupSelectionDropDownMenu.setBgFillSelected(FastColor.ARGB32.color(255, 139, 139, 139));
+        groupSelectionDropDownMenu.setBgFillSelected(ARGB.color(255, 139, 139, 139));
         addRenderableWidget(groupSelectionDropDownMenu);
 
         if(isPlayerFactionLeader() || isPlayerClaimLeader() || (player.hasPermissions(2) && player.isCreative())){

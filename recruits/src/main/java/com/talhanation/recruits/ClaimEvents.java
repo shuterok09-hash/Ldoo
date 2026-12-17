@@ -1,7 +1,7 @@
 package com.talhanation.recruits;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import de.maxhenkel.corelib.net.NetUtils;
 
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -87,7 +87,7 @@ public class ClaimEvents {
 
         if(event.getEntity() instanceof ServerPlayer player){
             ServerLevel overworld = player.getServer().overworld();
-            NetUtils.sendTo(player, new MessageToClientWorldMapIdentity(RecruitsWorldSaveData.get(overworld).getWorldId()));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientWorldMapIdentity(RecruitsWorldSaveData.get(overworld).getWorldId()));
             recruitsClaimManager.sendClaimsTo(player);
         }
     }

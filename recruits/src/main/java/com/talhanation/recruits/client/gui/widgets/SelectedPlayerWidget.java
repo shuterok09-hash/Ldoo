@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,8 +19,8 @@ import java.util.UUID;
 public class SelectedPlayerWidget extends AbstractWidget {
     private final int x, y, width, height;
     private final Button actionButton;
-    private final int PLAYER_NAME_COLOR = FastColor.ARGB32.color(255, 255, 255, 255);
-    private final int BACKGROUND_COLOR = FastColor.ARGB32.color(255, 0, 0, 0);
+    private final int PLAYER_NAME_COLOR = ARGB.color(255, 255, 255, 255);
+    private final int BACKGROUND_COLOR = ARGB.color(255, 0, 0, 0);
 
     private final Font font;
     @Nullable

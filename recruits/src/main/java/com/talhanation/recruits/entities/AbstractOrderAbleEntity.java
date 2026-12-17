@@ -26,11 +26,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.monster.*;
+import net.minecraft.world.entity.monster.illager.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
@@ -86,7 +86,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance diff, MobSpawnType reason, @Nullable SpawnGroupData spawnData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance diff, EntitySpawnReason reason, @Nullable SpawnGroupData spawnData) {
         return spawnData;
     }
 
@@ -362,7 +362,7 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
             }
             for (int i = 11; i < 15; ++i) {//11,12,13,14 = armor
                 ItemStack itemstack = this.inventory.getItem(i);
-                if ((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !itemstack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && itemstack.getItem() instanceof ArmorItem) {
+                if ((!(damageSource.is(DamageTypes.IN_FIRE) && (damageSource.is(DamageTypes.ON_FIRE))) || !itemstack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) && itemstack.has(net.minecraft.core.component.DataComponents.EQUIPPABLE)) {
                     itemstack.setDamageValue((int) damage);
                 }
             }

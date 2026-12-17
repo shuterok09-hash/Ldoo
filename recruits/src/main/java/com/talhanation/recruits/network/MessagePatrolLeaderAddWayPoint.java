@@ -1,5 +1,4 @@
 package com.talhanation.recruits.network;
-import de.maxhenkel.corelib.net.NetUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -67,7 +66,7 @@ public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLead
             player.sendSystemMessage(TEXT_NOT_WATER_WAYPOINT(captain.getName().getString()));
         } else {
             leaderEntity.addWaypoint(pos);
-            NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateLeaderScreen(leaderEntity.WAYPOINTS, leaderEntity.WAYPOINT_ITEMS, leaderEntity.getArmySize()));
+            RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateLeaderScreen(leaderEntity.WAYPOINTS, leaderEntity.WAYPOINT_ITEMS, leaderEntity.getArmySize()));
         }
     }
 

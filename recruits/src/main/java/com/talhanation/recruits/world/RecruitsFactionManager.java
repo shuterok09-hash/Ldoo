@@ -1,5 +1,5 @@
 package com.talhanation.recruits.world;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.FactionEvents;
@@ -164,7 +164,7 @@ public class RecruitsFactionManager {
             }
         }
 
-        NetUtils.sendTo(serverPlayer, new MessageToClientUpdateOnlinePlayers(playerInfoList));
+        RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateOnlinePlayers(playerInfoList));
     }
 
     public void broadcastFactionsToAll(ServerLevel serverLevel) {
@@ -212,7 +212,7 @@ public class RecruitsFactionManager {
             faction.getMembers().forEach(member -> member.setOnline(onlineNames.contains(member.getName())));
         }
 
-        NetUtils.sendTo(serverPlayer, new MessageToClientUpdateOwnFaction(faction));
+        RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateOwnFaction(faction));
     }
 
     public void broadcastFactionsToPlayer(Player player) {
@@ -223,7 +223,7 @@ public class RecruitsFactionManager {
             factionID = player.getTeam().getName();
         }
 
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateFactions(this.getFactions().stream().toList(),
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateFactions(this.getFactions().stream().toList(),
                         factionID,
                         RecruitsServerConfig.ShouldFactionEditingBeAllowed.get(),
                         RecruitsServerConfig.ShouldFactionManagingBeAllowed.get(),
@@ -255,7 +255,7 @@ public class RecruitsFactionManager {
         }
 
         for(ServerPlayer serverPlayer : serverLevel.getServer().getPlayerList().getPlayers()){
-            NetUtils.sendTo(serverPlayer, new MessageToClientUpdateOnlinePlayers(playerInfoList));
+            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateOnlinePlayers(playerInfoList));
         }
     }
 

@@ -1,5 +1,5 @@
 package com.talhanation.recruits.world;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.Main;
@@ -108,12 +108,12 @@ public class RecruitsTreatyManager {
 
         List<ServerPlayer> playersA = FactionEvents.recruitsFactionManager.getPlayersInTeam(factionAId, level);
         for (ServerPlayer player : playersA) {
-            NetUtils.sendTo(player, new MessageToClientSetDiplomaticToast(toastId, factionB));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientSetDiplomaticToast(toastId, factionB));
         }
 
         List<ServerPlayer> playersB = FactionEvents.recruitsFactionManager.getPlayersInTeam(factionBId, level);
         for (ServerPlayer player : playersB) {
-            NetUtils.sendTo(player, new MessageToClientSetDiplomaticToast(toastId, factionA));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientSetDiplomaticToast(toastId, factionA));
         }
     }
 
@@ -124,13 +124,13 @@ public class RecruitsTreatyManager {
     public void broadcastTreatiesToAll(ServerLevel level) {
         if (level == null) return;
         for (ServerPlayer player : level.players()) {
-            NetUtils.sendTo(player, new MessageToClientUpdateTreaties(treaties));
+            RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateTreaties(treaties));
         }
     }
 
     public void broadcastTreatiesToPlayer(ServerPlayer player) {
         if (player == null) return;
-        NetUtils.sendTo(player, new MessageToClientUpdateTreaties(treaties));
+        RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateTreaties(treaties));
     }
 
     public static CompoundTag mapToNbt(Map<String, Long> treaties) {

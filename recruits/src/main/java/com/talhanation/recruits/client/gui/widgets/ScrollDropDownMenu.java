@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -14,13 +14,13 @@ import java.util.function.Function;
 
 
 public class ScrollDropDownMenu<T> extends AbstractWidget {
-    private int bgFill = FastColor.ARGB32.color(255, 60, 60, 60);
-    private int bgFillHovered = FastColor.ARGB32.color(255, 100, 100, 100);
-    private int bgFillSelected = FastColor.ARGB32.color(255, 10, 10, 10);
-    private int displayColor = FastColor.ARGB32.color(255, 255, 255, 255);
-    private int optionTextColor = FastColor.ARGB32.color(255, 255, 255, 255);
-    private int scrollbarColor = FastColor.ARGB32.color(255, 100, 100, 100);
-    private int scrollbarHandleColor = FastColor.ARGB32.color(255, 150, 150, 150);
+    private int bgFill = ARGB.color(255, 60, 60, 60);
+    private int bgFillHovered = ARGB.color(255, 100, 100, 100);
+    private int bgFillSelected = ARGB.color(255, 10, 10, 10);
+    private int displayColor = ARGB.color(255, 255, 255, 255);
+    private int optionTextColor = ARGB.color(255, 255, 255, 255);
+    private int scrollbarColor = ARGB.color(255, 100, 100, 100);
+    private int scrollbarHandleColor = ARGB.color(255, 150, 150, 150);
 
     private final List<T> options;
     private final Consumer<T> onSelect;

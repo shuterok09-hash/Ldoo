@@ -1,5 +1,5 @@
 package com.talhanation.recruits.world;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -164,7 +164,7 @@ public class RecruitsGroupsManager {
     public void broadCastGroupsToPlayer(Player player) {
         if (player == null) return;
 
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateGroups(
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateGroups(
                         RecruitsGroup.listToNbt(getPlayerGroupsForClient(player))
                 ));
     }

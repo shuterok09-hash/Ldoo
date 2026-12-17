@@ -1,5 +1,4 @@
 package com.talhanation.recruits.network;
-import de.maxhenkel.corelib.net.NetUtils;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -47,7 +46,7 @@ public class MessagePatrolLeaderRemoveWayPoint implements Message<MessagePatrolL
         if (!leaderEntity.WAYPOINTS.isEmpty()) leaderEntity.WAYPOINTS.pop();
         if (!leaderEntity.WAYPOINT_ITEMS.isEmpty()) leaderEntity.WAYPOINT_ITEMS.pop();
 
-        NetUtils.sendTo(player, new MessageToClientUpdateLeaderScreen(leaderEntity.WAYPOINTS, leaderEntity.WAYPOINT_ITEMS, leaderEntity.getArmySize()));
+        RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateLeaderScreen(leaderEntity.WAYPOINTS, leaderEntity.WAYPOINT_ITEMS, leaderEntity.getArmySize()));
     }
 
     public MessagePatrolLeaderRemoveWayPoint fromBytes(RegistryFriendlyByteBuf buf) {

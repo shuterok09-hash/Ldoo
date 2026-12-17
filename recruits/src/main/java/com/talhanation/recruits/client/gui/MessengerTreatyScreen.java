@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.lwjgl.glfw.GLFW;
@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 public class MessengerTreatyScreen extends RecruitsScreenBase {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/gui_big.png");
-    private static final int FONT_COLOR_FIELD = FastColor.ARGB32.color(255, 255, 255, 255);
+    private static final int FONT_COLOR_FIELD = ARGB.color(255, 255, 255, 255);
 
     private static final Component TITLE = Component.translatable("gui.recruits.messenger.treaty_title");
     private static final Component BUTTON_SEND = Component.translatable("gui.recruits.messenger.send_treaty");

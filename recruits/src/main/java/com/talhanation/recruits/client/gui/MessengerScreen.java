@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.lwjgl.glfw.GLFW;
@@ -25,7 +25,7 @@ import org.lwjgl.glfw.GLFW;
 public class MessengerScreen extends RecruitsScreenBase {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/professions/blank_gui.png");
-    protected static final int PLAYER_NAME_COLOR = FastColor.ARGB32.color(255, 255, 255, 255);
+    protected static final int PLAYER_NAME_COLOR = ARGB.color(255, 255, 255, 255);
     private final Player player;
     public static RecruitsPlayerInfo playerInfo;
     private final MessengerEntity messenger;

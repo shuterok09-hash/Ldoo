@@ -1,5 +1,5 @@
 package com.talhanation.recruits.world;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 import com.talhanation.recruits.DiplomacyEvent;
 import com.talhanation.recruits.FactionEvents;
@@ -97,11 +97,11 @@ public class RecruitsDiplomacyManager {
         if(team != null && otherTeam != null){
             List<ServerPlayer> playersInTeam = FactionEvents.recruitsFactionManager.getPlayersInTeam(team.getStringID(), level);
             for (ServerPlayer player : playersInTeam) {
-                NetUtils.sendTo(player, new MessageToClientSetDiplomaticToast(relation.getByteValue(), otherTeam));
+                RecruitsPacketUtils.sendTo(player, new MessageToClientSetDiplomaticToast(relation.getByteValue(), otherTeam));
             }
             List<ServerPlayer> playersInTeam2 = FactionEvents.recruitsFactionManager.getPlayersInTeam(otherTeam.getStringID(), level);
             for (ServerPlayer player : playersInTeam2) {
-                NetUtils.sendTo(player, new MessageToClientSetDiplomaticToast(relation.getByteValue() + 4, team));
+                RecruitsPacketUtils.sendTo(player, new MessageToClientSetDiplomaticToast(relation.getByteValue() + 4, team));
             }
         }
     }
@@ -132,13 +132,13 @@ public class RecruitsDiplomacyManager {
 
     public void broadcastDiplomacyMapToPlayer(Player player) {
         if (player == null) return;
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateDiplomacyList(diplomacyMap));
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateDiplomacyList(diplomacyMap));
     }
 
     public void broadcastDiplomacyMapToAll(ServerLevel serverLevel) {
         if (serverLevel == null) return;
         for(ServerPlayer serverPlayer : serverLevel.players()){
-            NetUtils.sendTo(serverPlayer, new MessageToClientUpdateDiplomacyList(diplomacyMap));
+            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateDiplomacyList(diplomacyMap));
         }
     }
 
@@ -163,7 +163,7 @@ public class RecruitsDiplomacyManager {
         if (declaringFaction != null) {
             ServerPlayer embargoedPlayer = level.getServer().getPlayerList().getPlayer(embargoedPlayerUUID);
             if (embargoedPlayer != null) {
-                NetUtils.sendTo(embargoedPlayer, new MessageToClientSetDiplomaticToast(30, declaringFaction));
+                RecruitsPacketUtils.sendTo(embargoedPlayer, new MessageToClientSetDiplomaticToast(30, declaringFaction));
             }
         }
 
@@ -188,7 +188,7 @@ public class RecruitsDiplomacyManager {
         if (declaringFaction != null) {
             ServerPlayer embargoedPlayer = level.getServer().getPlayerList().getPlayer(embargoedPlayerUUID);
             if (embargoedPlayer != null) {
-                NetUtils.sendTo(embargoedPlayer, new MessageToClientSetDiplomaticToast(31, declaringFaction));
+                RecruitsPacketUtils.sendTo(embargoedPlayer, new MessageToClientSetDiplomaticToast(31, declaringFaction));
             }
         }
 
@@ -213,13 +213,13 @@ public class RecruitsDiplomacyManager {
 
     public void broadcastEmbargoesToPlayer(Player player) {
         if (player == null) return;
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateEmbargoes(embargoMap));
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateEmbargoes(embargoMap));
     }
 
     public void broadcastEmbargoesToAll(ServerLevel serverLevel) {
         if (serverLevel == null) return;
         for(ServerPlayer serverPlayer : serverLevel.players()){
-            NetUtils.sendTo(serverPlayer, new MessageToClientUpdateEmbargoes(embargoMap));
+            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateEmbargoes(embargoMap));
         }
     }
 

@@ -18,10 +18,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +33,6 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
 
@@ -293,54 +291,6 @@ public class VillagerEvents {
         }
     }
 
-    @SubscribeEvent
-    public void villagerTrades(VillagerTradesEvent event) {
-        // Trades are collected on server data load, before the server config is loaded (NeoForge throws on
-        // access then). Forge 1.20.1 fell back to the default value in that case - keep that behaviour.
-        boolean professionBlockTrades = RecruitsServerConfig.SERVER.isLoaded() ? RecruitsServerConfig.ShouldProfessionBlocksTrade.get() : RecruitsServerConfig.ShouldProfessionBlocksTrade.getDefault();
-        if(!professionBlockTrades) return;
-
-        if (event.getType() == VillagerProfession.ARMORER) {
-            Trade block_trade = new Trade(Items.EMERALD, 15, ModBlocks.RECRUIT_SHIELD_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-        if (event.getType() == VillagerProfession.WEAPONSMITH) {
-            Trade block_trade = new Trade(Items.EMERALD, 8, ModBlocks.RECRUIT_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-
-        if (event.getType() == VillagerProfession.FLETCHER) {
-            Trade block_trade = new Trade(Items.EMERALD, 10, ModBlocks.BOWMAN_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-
-        if (event.getType() == VillagerProfession.FLETCHER) {
-            Trade block_trade = new Trade(Items.EMERALD, 20, ModBlocks.CROSSBOWMAN_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-
-        if (event.getType() == VillagerProfession.CARTOGRAPHER) {
-            Trade block_trade = new Trade(Items.EMERALD, 30, ModBlocks.NOMAD_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-
-        if (event.getType() == VillagerProfession.BUTCHER) {
-            Trade block_trade = new Trade(Items.EMERALD, 30, ModBlocks.HORSEMAN_BLOCK.get(), 1, 2, 20);
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(2);
-            list.add(block_trade);
-            event.getTrades().put(2, list);
-        }
-    }
 
     private static void createRecruitIronGolem(LivingEntity entity){
         RecruitEntity recruit = ModEntityTypes.RECRUIT.get().create(entity.getCommandSenderWorld());
@@ -439,7 +389,7 @@ public class VillagerEvents {
     public static RecruitEntity createGuardLeader(BlockPos upPos, String name, ServerLevel world, Random random){
         RecruitEntity patrolLeader = ModEntityTypes.RECRUIT.get().create(world);
         patrolLeader.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        patrolLeader.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        patrolLeader.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         setGuardLeaderEquipment(patrolLeader);
         patrolLeader.setPersistenceRequired();
 
@@ -488,7 +438,7 @@ public class VillagerEvents {
     private static void createGuardRecruit(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
         RecruitEntity recruitEntity = ModEntityTypes.RECRUIT.get().create(world);
         recruitEntity.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        recruitEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        recruitEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         recruitEntity.setPersistenceRequired();
         recruitEntity.setEquipment();
         recruitEntity.setXpLevel(1 + random.nextInt(2));
@@ -510,7 +460,7 @@ public class VillagerEvents {
     private static void createGuardBowman(BlockPos upPos, RecruitEntity patrolLeader, ServerLevel world, Random random) {
         BowmanEntity bowman = ModEntityTypes.BOWMAN.get().create(world);
         bowman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        bowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        bowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         bowman.setEquipment();
         bowman.setPersistenceRequired();
 
@@ -531,7 +481,7 @@ public class VillagerEvents {
     private static void createGuardShieldman(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
         RecruitShieldmanEntity shieldmanEntity = ModEntityTypes.RECRUIT_SHIELDMAN.get().create(world);
         shieldmanEntity.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        shieldmanEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        shieldmanEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         shieldmanEntity.setEquipment();
         shieldmanEntity.setPersistenceRequired();
 
@@ -552,7 +502,7 @@ public class VillagerEvents {
     private static void createGuardHorseman(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
         HorsemanEntity horseman = ModEntityTypes.HORSEMAN.get().create(world);
         horseman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        horseman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        horseman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         horseman.setEquipment();
         horseman.setPersistenceRequired();
 
@@ -573,7 +523,7 @@ public class VillagerEvents {
     private static void createGuardNomad(BlockPos upPos, RecruitEntity patrolLeader, String name, ServerLevel world, Random random) {
         NomadEntity nomad = ModEntityTypes.NOMAD.get().create(world);
         nomad.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        nomad.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        nomad.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         nomad.setEquipment();
         nomad.setPersistenceRequired();
 
@@ -594,7 +544,7 @@ public class VillagerEvents {
     private static void createPatrolCrossbowman(BlockPos upPos, RecruitEntity patrolLeader, ServerLevel world, Random random) {
         CrossBowmanEntity crossBowman = ModEntityTypes.CROSSBOWMAN.get().create(world);
         crossBowman.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-        crossBowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.PATROL, null);
+        crossBowman.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.PATROL, null);
         crossBowman.setEquipment();
         crossBowman.setPersistenceRequired();
 
@@ -612,28 +562,4 @@ public class VillagerEvents {
         world.addFreshEntity(crossBowman);
     }
 
-    static class Trade implements VillagerTrades.ItemListing {
-        private final Item buyingItem;
-        private final Item sellingItem;
-        private final int buyingAmount;
-        private final int sellingAmount;
-        private final int maxUses;
-        private final int givenExp;
-        private final float priceMultiplier;
-
-        public Trade(ItemLike buyingItem, int buyingAmount, ItemLike sellingItem, int sellingAmount, int maxUses, int givenExp) {
-            this.buyingItem = buyingItem.asItem();
-            this.buyingAmount = buyingAmount;
-            this.sellingItem = sellingItem.asItem();
-            this.sellingAmount = sellingAmount;
-            this.maxUses = maxUses;
-            this.givenExp = givenExp;
-            this.priceMultiplier = 0.05F;
-        }
-
-        @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource random) {
-            return new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(this.buyingItem, this.buyingAmount), new ItemStack(sellingItem, sellingAmount), maxUses, givenExp, priceMultiplier);
-        }
-    }
 }

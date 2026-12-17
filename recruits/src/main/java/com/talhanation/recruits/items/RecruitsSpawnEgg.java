@@ -20,26 +20,25 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.world.scores.PlayerTeam;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 
-public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
+public class RecruitsSpawnEgg extends SpawnEggItem {
     private final Supplier<? extends EntityType<? extends AbstractRecruitEntity>> entityType;
 
-    public RecruitsSpawnEgg(Supplier<? extends EntityType<? extends AbstractRecruitEntity>> entityType, int primaryColor, int secondaryColor, Properties properties) {
-        super(entityType, primaryColor, secondaryColor, properties);
+    public RecruitsSpawnEgg(Supplier<? extends EntityType<? extends AbstractRecruitEntity>> entityType, int primaryColor, int secondaryColor, Item.Properties properties) {
+        // 26.2 stores the entity type in item properties; legacy per-item RGB tint arguments are retained for call-site compatibility.
+        super(properties.spawnEgg(entityType.get()));
         this.entityType = entityType;
     }
-    @Override
-    public @NotNull EntityType<?> getType(ItemStack stack){
+    private EntityType<?> getRecruitType(ItemStack stack){
         CompoundTag compound = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
         if(compound != null && compound.contains("EntityTag", 10)) {
             CompoundTag entityTag = compound.getCompoundOrEmpty("EntityTag");
@@ -59,7 +58,7 @@ public class RecruitsSpawnEgg extends DeferredSpawnEggItem {
         else{
             ItemStack stack = context.getItemInHand();
             BlockPos pos = context.getClickedPos();
-            EntityType<?> entitytype = this.getType(stack);
+            EntityType<?> entitytype = this.getRecruitType(stack);
             Entity entity = entitytype.create(world);
 
 

@@ -8,18 +8,18 @@ import com.talhanation.recruits.util.GameProfileUtils;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
 
 
 public class RecruitsPlayerEntry extends ListScreenEntryBase<RecruitsPlayerEntry> {
     protected static final int SKIN_SIZE = 24;
     protected static final int PADDING = 4;
-    protected static final int BG_FILL = FastColor.ARGB32.color(255, 60, 60, 60);
-    protected static final int BG_FILL_HOVERED = FastColor.ARGB32.color(255, 100, 100, 100);
-    protected static final int BG_FILL_SELECTED = FastColor.ARGB32.color(255, 10, 10, 10);
-    protected static final int PLAYER_NAME_COLOR = FastColor.ARGB32.color(255, 255, 255, 255);
-    protected static final int PLAYER_NAME_COLOR_OFFLINE = FastColor.ARGB32.color(255, 140, 140, 140);
+    protected static final int BG_FILL = ARGB.color(255, 60, 60, 60);
+    protected static final int BG_FILL_HOVERED = ARGB.color(255, 100, 100, 100);
+    protected static final int BG_FILL_SELECTED = ARGB.color(255, 10, 10, 10);
+    protected static final int PLAYER_NAME_COLOR = ARGB.color(255, 255, 255, 255);
+    protected static final int PLAYER_NAME_COLOR_OFFLINE = ARGB.color(255, 140, 140, 140);
 
     protected final Minecraft minecraft;
     protected final IPlayerSelection screen;
@@ -62,7 +62,7 @@ public class RecruitsPlayerEntry extends ListScreenEntryBase<RecruitsPlayerEntry
         RenderSystem.enableBlend();
         guiGraphics.blit(GameProfileUtils.getSkin(player.getUUID()), skinX, skinY, SKIN_SIZE, SKIN_SIZE, 40, 8, 8, 8, 64, 64);
         if (!player.isOnline()) {
-            guiGraphics.fill(skinX, skinY, skinX + SKIN_SIZE, skinY + SKIN_SIZE, FastColor.ARGB32.color(120, 0, 0, 0));
+            guiGraphics.fill(skinX, skinY, skinX + SKIN_SIZE, skinY + SKIN_SIZE, ARGB.color(120, 0, 0, 0));
         }
         RenderSystem.disableBlend();
         guiGraphics.text(minecraft.font, player.getName(), (float) textX, (float) textY, nameColor, false);

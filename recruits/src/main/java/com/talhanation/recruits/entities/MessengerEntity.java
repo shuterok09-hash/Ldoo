@@ -1,5 +1,5 @@
 package com.talhanation.recruits.entities;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 
 import com.talhanation.recruits.FactionEvents;
@@ -34,7 +34,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -160,7 +160,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
 
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyInstance, MobSpawnType reason, @Nullable SpawnGroupData data) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyInstance, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
         SpawnGroupData ilivingentitydata = super.finalizeSpawn(world, difficultyInstance, reason, data);
         ((AsyncGroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
 
@@ -223,9 +223,9 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
                 RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(team);
                 RecruitsPlayerInfo ownerPlayerInfo = new RecruitsPlayerInfo(this.getOwnerUUID(), this.getOwnerName(), faction);
 
-                NetUtils.sendTo(serverPlayer, new MessageToClientOpenTreatyAnswerScreen(MessengerEntity.this, this.getTreatyDurationHours(), ownerPlayerInfo));
+                RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientOpenTreatyAnswerScreen(MessengerEntity.this, this.getTreatyDurationHours(), ownerPlayerInfo));
             } else {
-                NetUtils.sendTo(serverPlayer, new MessageToClientOpenMessengerAnswerScreen(MessengerEntity.this, this.getMessage(), this.getTargetPlayerInfo()));
+                RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientOpenMessengerAnswerScreen(MessengerEntity.this, this.getMessage(), this.getTargetPlayerInfo()));
             }
             this.targetPlayerOpened = true;
         }
@@ -523,7 +523,7 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
             if(ownerTeam != null) target.sendSystemMessage(MESSENGER_ARRIVED_TEAM(this.getOwnerName(), ownerTeam.getDisplayName().getString()));
         }
 
-        NetUtils.sendTo(target, new MessageToClientSetToast(1, this.getOwnerName()));
+        RecruitsPacketUtils.sendTo(target, new MessageToClientSetToast(1, this.getOwnerName()));
     }
 
     private MutableComponent PLAYER_NOT_FOUND(){

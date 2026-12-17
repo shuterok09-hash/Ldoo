@@ -1,5 +1,5 @@
 package com.talhanation.recruits.entities;
-import de.maxhenkel.corelib.net.NetUtils;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
 
 
 import com.talhanation.recruits.FactionEvents;
@@ -137,7 +137,7 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
 
     }
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyInstance, MobSpawnType reason, @Nullable SpawnGroupData data) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyInstance, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
         RandomSource randomsource = world.getRandom();
         SpawnGroupData ilivingentitydata = super.finalizeSpawn(world, difficultyInstance, reason, data);
         ((AsyncGroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
@@ -197,8 +197,8 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
         String stringID = player.getTeam() != null ? player.getTeam().getName() : "";
 
         boolean canHire = RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(stringID, player.getUUID());
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateHireState(canHire));
-        NetUtils.sendTo((ServerPlayer) player, new MessageToClientOpenNobleTradeScreen(this.getUUID()));
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateHireState(canHire));
+        RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientOpenNobleTradeScreen(this.getUUID()));
     }
     public void addXpLevel(int level){
         super.addXpLevel(level);

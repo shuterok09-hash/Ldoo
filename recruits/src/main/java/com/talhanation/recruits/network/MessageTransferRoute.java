@@ -15,7 +15,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.Objects;
 import java.util.UUID;
 
-import de.maxhenkel.corelib.net.NetUtils;
 
 /**
  * Client → Server: player wants to transfer a route to another online player.
@@ -48,7 +47,7 @@ public class MessageTransferRoute implements Message<MessageTransferRoute> {
 
         ServerPlayer target = sender.getServer().getPlayerList().getPlayer(targetPlayerUUID);
         if (target == null) return;
-        NetUtils.sendTo(target, new MessageToClientReceiveRoute(route.toNBT()));
+        RecruitsPacketUtils.sendTo(target, new MessageToClientReceiveRoute(route.toNBT()));
     }
 
     @Override

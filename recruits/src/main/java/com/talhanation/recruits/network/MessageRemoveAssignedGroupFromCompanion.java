@@ -62,7 +62,7 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
             companionEntity.army = null;
             RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverPlayer);
 
-            de.maxhenkel.corelib.net.NetUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
+            de.maxhenkel.corelib.net.RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
         });
     }
 

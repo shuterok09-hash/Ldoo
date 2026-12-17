@@ -6,10 +6,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 
 public class BlackShowingTextField extends AbstractWidget {
-    protected static final int BG_FILL_SELECTED = FastColor.ARGB32.color(255, 10, 10, 10);
+    protected static final int BG_FILL_SELECTED = ARGB.color(255, 10, 10, 10);
     private final String text;
     private final int textXOffset;
     private final int textYOffset;

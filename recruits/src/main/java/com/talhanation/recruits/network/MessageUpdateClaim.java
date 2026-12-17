@@ -441,7 +441,7 @@ public class MessageUpdateClaim implements Message<MessageUpdateClaim> {
             reply.isRemoved = true;
         }
 
-        de.maxhenkel.corelib.net.NetUtils.sendTo(sender, new MessageToClientUpdateClaim(reply));
+        de.maxhenkel.corelib.net.RecruitsPacketUtils.sendTo(sender, new MessageToClientUpdateClaim(reply));
     }
 
     private static String safeClaimName(String name, String fallback) {
