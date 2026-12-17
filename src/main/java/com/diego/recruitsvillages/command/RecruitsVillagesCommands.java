@@ -61,22 +61,22 @@ public final class RecruitsVillagesCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvfaction").requires(cs -> cs.hasPermission(2))).then(Commands.literal((String)"found").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::found)))).then(Commands.literal((String)"create").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::found)))).then(Commands.literal((String)"list").executes(RecruitsVillagesCommands::list))).then(Commands.literal((String)"info").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::info)))).then(Commands.literal((String)"why").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::why)))).then(Commands.literal((String)"remove").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::remove)))).then(((LiteralArgumentBuilder)Commands.literal((String)"step").executes(ctx -> RecruitsVillagesCommands.step((CommandContext<CommandSourceStack>)ctx, 1))).then(Commands.argument((String)"count", (ArgumentType)IntegerArgumentType.integer((int)1, (int)500)).executes(ctx -> RecruitsVillagesCommands.step((CommandContext<CommandSourceStack>)ctx, IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count")))))).then(Commands.literal((String)"materialize").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::materialize)))).then(Commands.literal((String)"dematerialize").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::dematerialize)))).then(Commands.literal((String)"war").then(Commands.argument((String)"attacker", (ArgumentType)StringArgumentType.string()).then(Commands.argument((String)"defender", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::warAdmin))))).then(Commands.literal((String)"resolve").then(Commands.argument((String)"attacker", (ArgumentType)StringArgumentType.string()).then(Commands.argument((String)"defender", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::resolveAbstract)))));
+        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvfaction").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))).then(Commands.literal((String)"found").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::found)))).then(Commands.literal((String)"create").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::found)))).then(Commands.literal((String)"list").executes(RecruitsVillagesCommands::list))).then(Commands.literal((String)"info").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::info)))).then(Commands.literal((String)"why").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::why)))).then(Commands.literal((String)"remove").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::remove)))).then(((LiteralArgumentBuilder)Commands.literal((String)"step").executes(ctx -> RecruitsVillagesCommands.step((CommandContext<CommandSourceStack>)ctx, 1))).then(Commands.argument((String)"count", (ArgumentType)IntegerArgumentType.integer((int)1, (int)500)).executes(ctx -> RecruitsVillagesCommands.step((CommandContext<CommandSourceStack>)ctx, IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count")))))).then(Commands.literal((String)"materialize").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::materialize)))).then(Commands.literal((String)"dematerialize").then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::dematerialize)))).then(Commands.literal((String)"war").then(Commands.argument((String)"attacker", (ArgumentType)StringArgumentType.string()).then(Commands.argument((String)"defender", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::warAdmin))))).then(Commands.literal((String)"resolve").then(Commands.argument((String)"attacker", (ArgumentType)StringArgumentType.string()).then(Commands.argument((String)"defender", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::resolveAbstract)))));
         event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvwar").then(Commands.literal((String)"accept").executes(RecruitsVillagesCommands::warAccept))).then(Commands.literal((String)"decline").executes(RecruitsVillagesCommands::warDecline))).then(Commands.literal((String)"defend").executes(RecruitsVillagesCommands::warDefend))).then(Commands.argument((String)"target", (ArgumentType)StringArgumentType.string()).executes(RecruitsVillagesCommands::warRequest)));
-        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvfind").requires(cs -> cs.hasPermission(2))).executes(RecruitsVillagesCommands::find));
+        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvfind").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))).executes(RecruitsVillagesCommands::find));
         event.getDispatcher().register((LiteralArgumentBuilder)Commands.literal((String)"rvrelations").executes(RecruitsVillagesCommands::relations));
-        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvcleanup").requires(cs -> cs.hasPermission(2))).executes(ctx -> RecruitsVillagesCommands.cleanup((CommandContext<CommandSourceStack>)ctx, null))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(ctx -> RecruitsVillagesCommands.cleanup((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"name")))));
-        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvvillage").executes(ctx -> RecruitsVillagesCommands.village((CommandContext<CommandSourceStack>)ctx, null))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(ctx -> RecruitsVillagesCommands.village((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"name")))));
+        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvcleanup").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))).executes(ctx -> RecruitsVillagesCommands.cleanup((CommandContext<CommandSourceStack>)ctx, null))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(ctx -> RecruitsVillagesCommands.cleanup((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getString((CommandContext)ctx, (String)"name")))));
+        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvvillage").executes(ctx -> RecruitsVillagesCommands.village((CommandContext<CommandSourceStack>)ctx, null))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.string()).executes(ctx -> RecruitsVillagesCommands.village((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getString((CommandContext)ctx, (String)"name")))));
         event.getDispatcher().register((LiteralArgumentBuilder)Commands.literal((String)"rvjoin").executes(RecruitsVillagesCommands::join));
         event.getDispatcher().register((LiteralArgumentBuilder)Commands.literal((String)"rvguide").executes(RecruitsVillagesCommands::guide));
         event.getDispatcher().register((LiteralArgumentBuilder)Commands.literal((String)"rvgarrison").executes(RecruitsVillagesCommands::garrison));
         event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvtphome").then(Commands.literal((String)"yes").executes(ctx -> RecruitsVillagesCommands.teleportHome((CommandContext<CommandSourceStack>)ctx, true)))).then(Commands.literal((String)"no").executes(ctx -> RecruitsVillagesCommands.teleportHome((CommandContext<CommandSourceStack>)ctx, false))));
-        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvhire").executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, null, 1, null))).then(((RequiredArgumentBuilder)Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests(TYPE_SUGGESTIONS).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"type"), 1, null))).then(((RequiredArgumentBuilder)Commands.argument((String)"count", (ArgumentType)IntegerArgumentType.integer((int)1, (int)1000)).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"type"), IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count"), null))).then(Commands.argument((String)"group", (ArgumentType)StringArgumentType.greedyString()).suggests(GROUP_SUGGESTIONS).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"type"), IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count"), StringArgumentType.getStringOr((CommandContext, "")ctx, (String)"group")))))));
+        event.getDispatcher().register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"rvhire").executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, null, 1, null))).then(((RequiredArgumentBuilder)Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests(TYPE_SUGGESTIONS).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getString((CommandContext)ctx, (String)"type"), 1, null))).then(((RequiredArgumentBuilder)Commands.argument((String)"count", (ArgumentType)IntegerArgumentType.integer((int)1, (int)1000)).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getString((CommandContext)ctx, (String)"type"), IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count"), null))).then(Commands.argument((String)"group", (ArgumentType)StringArgumentType.greedyString()).suggests(GROUP_SUGGESTIONS).executes(ctx -> RecruitsVillagesCommands.hire((CommandContext<CommandSourceStack>)ctx, StringArgumentType.getString((CommandContext)ctx, (String)"type"), IntegerArgumentType.getInteger((CommandContext)ctx, (String)"count"), StringArgumentType.getString((CommandContext)ctx, (String)"group")))))));
     }
 
     private static int found(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
-        String name = StringArgumentType.getStringOr(ctx, (String, "")"name");
+        String name = StringArgumentType.getString(ctx, (String)"name");
         FactionData faction = VillageFounder.found(source.getServer().overworld(), name, BlockPos.containing((Position)source.getPosition()));
         MaterializationManager.materialize(source.getServer().overworld(), faction);
         source.sendSuccess(() -> Component.literal((String)("Founded '" + name + "' ")).withStyle(ChatFormatting.GREEN).append((Component)Component.literal((String)("(team " + faction.getStringID() + ", " + faction.getRecruitCount() + " recruits) at " + faction.getCenterPos().toShortString())).withStyle(ChatFormatting.GRAY)), true);
@@ -102,7 +102,7 @@ public final class RecruitsVillagesCommands {
         String name;
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(source.getServer());
-        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getStringOr(ctx, (String, "")"name"));
+        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getString(ctx, (String)"name"));
         if (f == null) {
             source.sendFailure((Component)Component.literal((String)("No faction named '" + name + "'.")));
             return 0;
@@ -156,7 +156,7 @@ public final class RecruitsVillagesCommands {
         String name;
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(source.getServer());
-        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getStringOr(ctx, (String, "")"name"));
+        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getString(ctx, (String)"name"));
         if (f == null) {
             source.sendFailure((Component)Component.literal((String)("No faction named '" + name + "'.")));
             return 0;
@@ -182,7 +182,7 @@ public final class RecruitsVillagesCommands {
         String name;
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(source.getServer());
-        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getStringOr(ctx, (String, "")"name"));
+        FactionData f = RecruitsVillagesCommands.findByName(data, name = StringArgumentType.getString(ctx, (String)"name"));
         if (f == null) {
             source.sendFailure((Component)Component.literal((String)("No faction named '" + name + "'.")));
             return 0;
@@ -215,8 +215,8 @@ public final class RecruitsVillagesCommands {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerLevel level = source.getServer().overworld();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
-        FactionData attacker = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"attacker"));
-        FactionData defender = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"defender"));
+        FactionData attacker = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"attacker"));
+        FactionData defender = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"defender"));
         if (attacker == null || defender == null) {
             source.sendFailure((Component)Component.literal((String)"Attacker or defender faction not found."));
             return 0;
@@ -237,8 +237,8 @@ public final class RecruitsVillagesCommands {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         ServerLevel level = source.getServer().overworld();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
-        FactionData attacker = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"attacker"));
-        FactionData defender = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"defender"));
+        FactionData attacker = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"attacker"));
+        FactionData defender = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"defender"));
         if (attacker == null || defender == null || attacker == defender) {
             source.sendFailure((Component)Component.literal((String)"Need two distinct existing factions."));
             return 0;
@@ -257,7 +257,7 @@ public final class RecruitsVillagesCommands {
             source.sendFailure((Component)Component.literal((String)"Join a village first \u2014 you declare war on its behalf."));
             return 0;
         }
-        FactionData defender = RecruitsVillagesCommands.findByName(LivingVillagesSavedData.get(level), StringArgumentType.getStringOr(ctx, (String, "")"target"));
+        FactionData defender = RecruitsVillagesCommands.findByName(LivingVillagesSavedData.get(level), StringArgumentType.getString(ctx, (String)"target"));
         if (defender == null) {
             source.sendFailure((Component)Component.literal((String)"Target village not found."));
             return 0;
@@ -418,9 +418,9 @@ public final class RecruitsVillagesCommands {
     private static int materialize(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(source.getServer());
-        FactionData f = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"name"));
+        FactionData f = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"name"));
         if (f == null) {
-            source.sendFailure((Component)Component.literal((String)("No faction named '" + StringArgumentType.getStringOr(ctx, (String, "")"name") + "'.")));
+            source.sendFailure((Component)Component.literal((String)("No faction named '" + StringArgumentType.getString(ctx, (String)"name") + "'.")));
             return 0;
         }
         if (MaterializationManager.isManaged(f.getId())) {
@@ -497,9 +497,9 @@ public final class RecruitsVillagesCommands {
     private static int dematerialize(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = (CommandSourceStack)ctx.getSource();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(source.getServer());
-        FactionData f = RecruitsVillagesCommands.findByName(data, StringArgumentType.getStringOr(ctx, (String, "")"name"));
+        FactionData f = RecruitsVillagesCommands.findByName(data, StringArgumentType.getString(ctx, (String)"name"));
         if (f == null) {
-            source.sendFailure((Component)Component.literal((String)("No faction named '" + StringArgumentType.getStringOr(ctx, (String, "")"name") + "'.")));
+            source.sendFailure((Component)Component.literal((String)("No faction named '" + StringArgumentType.getString(ctx, (String)"name") + "'.")));
             return 0;
         }
         if (!MaterializationManager.isManaged(f.getId())) {
