@@ -10,21 +10,24 @@ import com.diego.recruitsvillages.materialize.CivilianMaterializer;
 import com.diego.recruitsvillages.materialize.MaterializationManager;
 import com.diego.recruitsvillages.materialize.StructurePlacer;
 import com.diego.recruitsvillages.sim.Jobs;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.item.trading.VillagerTrades;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.item.trading.TradeSet;
+import com.diego.recruitsvillages.mixin.AbstractVillagerTradeInvoker;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
@@ -35,7 +38,7 @@ public final class WorkerMaterializer {
     private static final int COMMIT_XP = 1;
 
     @Nullable
-    public static VillagerProfession professionFor(String buildingType) {
+    public static ResourceKey<VillagerProfession> professionFor(String buildingType) {
         return switch (buildingType) {
             case "farm" -> VillagerProfession.FARMER;
             case "butcher" -> VillagerProfession.BUTCHER;
@@ -48,7 +51,7 @@ public final class WorkerMaterializer {
 
     @Nullable
     public static Villager spawn(ServerLevel level, FactionData faction, StructureSlot slot) {
-        VillagerProfession profession = WorkerMaterializer.professionFor(slot.getType());
+        ResourceKey<VillagerProfession> profession = WorkerMaterializer.professionFor(slot.getType());
         if (profession == null) {
             return null;
         }
@@ -63,11 +66,11 @@ public final class WorkerMaterializer {
         }
         Villager worker = (Villager)entity;
         worker.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
-        worker.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);
+        worker.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), EntitySpawnReason.MOB_SUMMONED, null, null);
         worker.setPersistenceRequired();
         worker.setCanPickUpLoot(false);
         WorkerMaterializer.applyRank(worker, profession, slot);
-        WorkerMaterializer.stockAllEarnedTiers(worker, profession, Jobs.levelOf(slot));
+        WorkerMaterializer.stockAllEarnedTiers(level, worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
         level.addFreshEntity((Entity)worker);
         return worker;
@@ -89,11 +92,14 @@ public final class WorkerMaterializer {
         return worker;
     }
 
-    public static void applyRank(Villager worker, VillagerProfession profession, StructureSlot slot) {
+    public static void applyRank(ServerLevel level, Villager worker, ResourceKey<VillagerProfession> profession, StructureSlot slot) {
         int level = Jobs.levelOf(slot);
         VillagerData data = worker.getVillagerData();
-        if (data.getProfession() != profession || data.getLevel() != level) {
-            worker.setVillagerData(data.setProfession(profession).setLevel(level));
+        Holder<VillagerProfession> professionHolder = level.registryAccess()
+                .lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(profession);
+        if (!data.profession().is(profession) || data.level() != level) {
+            worker.setVillagerData(data.withProfession(professionHolder).withLevel(level));
         }
         if (worker.getVillagerXp() != 1) {
             worker.setVillagerXp(1);
@@ -101,32 +107,26 @@ public final class WorkerMaterializer {
     }
 
     public static int shownLevel(Villager worker) {
-        return worker.getVillagerData().getLevel();
+        return worker.getVillagerData().level();
     }
 
-    private static void stockAllEarnedTiers(Villager worker, VillagerProfession profession, int level) {
-        Int2ObjectMap byTier = (Int2ObjectMap)VillagerTrades.TRADES.get(profession);
-        if (byTier == null || byTier.isEmpty()) {
-            return;
-        }
+    private static void stockAllEarnedTiers(ServerLevel level, Villager worker,
+                                               ResourceKey<VillagerProfession> profession, int villagerLevel) {
+        Holder<VillagerProfession> professionHolder = level.registryAccess()
+                .lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(profession);
         MerchantOffers offers = worker.getOffers();
         offers.clear();
-        RandomSource random = worker.getRandom();
-        for (int tier = 1; tier <= level; ++tier) {
-            VillagerTrades.ItemListing[] listings = (VillagerTrades.ItemListing[])byTier.get(tier);
-            if (listings == null) continue;
-            WorkerMaterializer.addTierOffers(offers, listings, random, worker);
+        for (int tier = 1; tier <= villagerLevel; tier++) {
+            ResourceKey<TradeSet> tradeSet = professionHolder.value().getTrades(tier);
+            if (tradeSet != null) {
+                ((AbstractVillagerTradeInvoker) worker)
+                        .recruitsvillages$addOffersFromTradeSet(level, offers, tradeSet);
+            }
         }
-    }
-
-    private static void addTierOffers(MerchantOffers offers, VillagerTrades.ItemListing[] listings, RandomSource random, Villager worker) {
-        ArrayList<VillagerTrades.ItemListing> pool = new ArrayList<VillagerTrades.ItemListing>(List.of(listings));
-        int added = 0;
-        while (added < 2 && !pool.isEmpty()) {
-            MerchantOffer offer = ((VillagerTrades.ItemListing)pool.remove(random.nextInt(pool.size()))).getOffer((Entity)worker, random);
-            if (offer == null) continue;
-            offers.add(WorkerMaterializer.noProgress(offer));
-            ++added;
+        // Keep the original mod behavior: villager trade offers do not grant profession XP.
+        for (int i = 0; i < offers.size(); i++) {
+            offers.set(i, WorkerMaterializer.noProgress(offers.get(i)));
         }
     }
 
@@ -134,9 +134,18 @@ public final class WorkerMaterializer {
         if (offer.getXp() == 0) {
             return offer;
         }
-        CompoundTag tag = offer.createTag();
-        tag.putInt("xp", 0);
-        return new MerchantOffer(tag);
+        MerchantOffer result = new MerchantOffer(
+                offer.getItemCostA(),
+                offer.getItemCostB(),
+                offer.getResult().copy(),
+                offer.getUses(),
+                offer.getMaxUses(),
+                0,
+                offer.getPriceMultiplier(),
+                offer.getDemand()
+        );
+        result.setSpecialPriceDiff(offer.getSpecialPriceDiff());
+        return result;
     }
 
     private WorkerMaterializer() {
