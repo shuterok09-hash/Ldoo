@@ -46,36 +46,36 @@ public final class FactionLedger {
     private static final String MARKER = "RVLedgerFaction";
 
     public static ItemStack ledgerItem(FactionData faction) {
-        ItemStack stack = new ItemStack((ItemLike)Items.f_42774_);
-        stack.m_41714_((Component)Component.m_237113_((String)(faction.getName() + " Ledger")).m_130940_(ChatFormatting.GOLD));
-        stack.m_41784_().m_128362_(MARKER, faction.getId());
+        ItemStack stack = new ItemStack((ItemLike)Items.LECTERN);
+        stack.setHoverName((Component)Component.literal((String)(faction.getName() + " Ledger")).withStyle(ChatFormatting.GOLD));
+        stack.getOrCreateTag().putUUID(MARKER, faction.getId());
         return stack;
     }
 
     private static void placeLedgerBook(ServerLevel level, FactionData faction, BlockPos pos) {
-        BlockState state = level.m_8055_(pos);
-        if (!state.m_60713_(Blocks.f_50624_) || ((Boolean)state.m_61143_((Property)LecternBlock.f_54467_)).booleanValue()) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(Blocks.LECTERN) || ((Boolean)state.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
             return;
         }
-        ItemStack book = new ItemStack((ItemLike)Items.f_42615_);
-        CompoundTag tag = book.m_41784_();
+        ItemStack book = new ItemStack((ItemLike)Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
         String title = faction.getName() + " Ledger";
-        tag.m_128359_("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
-        tag.m_128359_("author", faction.getName());
+        tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
+        tag.putString("author", faction.getName());
         ListTag pages = new ListTag();
-        pages.add((Object)StringTag.m_129297_((String)Component.Serializer.m_130703_((Component)Component.m_237113_((String)("The ledger of " + faction.getName() + ".\n\nRight-click this lectern to command your faction.")))));
-        tag.m_128365_("pages", (Tag)pages);
-        tag.m_128379_("resolved", true);
-        LecternBlock.m_269125_(null, (Level)level, (BlockPos)pos, (BlockState)state, (ItemStack)book);
+        pages.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nRight-click this lectern to command your faction.")))));
+        tag.put("pages", (Tag)pages);
+        tag.putBoolean("resolved", true);
+        LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)pos, (BlockState)state, (ItemStack)book);
     }
 
     @Nullable
     private static UUID ledgerFactionId(ItemStack stack) {
-        if (stack.m_41619_() || !stack.m_150930_(Items.f_42774_)) {
+        if (stack.isEmpty() || !stack.is(Items.LECTERN)) {
             return null;
         }
-        CompoundTag tag = stack.m_41783_();
-        return tag != null && tag.m_128403_(MARKER) ? tag.m_128342_(MARKER) : null;
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.hasUUID(MARKER) ? tag.getUUID(MARKER) : null;
     }
 
     @SubscribeEvent
@@ -83,7 +83,7 @@ public final class FactionLedger {
         if (!((Boolean)RecruitsVillagesConfig.FACTION_LEDGER_ENABLED.get()).booleanValue()) {
             return;
         }
-        if (!event.getPlacedBlock().m_60713_(Blocks.f_50624_)) {
+        if (!event.getPlacedBlock().is(Blocks.LECTERN)) {
             return;
         }
         LevelAccessor levelAccessor = event.getLevel();
@@ -106,7 +106,7 @@ public final class FactionLedger {
             FactionLedger.refuse(event, placer, "This Ledger's faction no longer exists.");
             return;
         }
-        if (!placer.m_20148_().equals(faction.getOwnerUuid())) {
+        if (!placer.getUUID().equals(faction.getOwnerUuid())) {
             FactionLedger.refuse(event, placer, "Only " + faction.getName() + "'s owner can place its Ledger.");
             return;
         }
@@ -116,20 +116,20 @@ public final class FactionLedger {
         }
         faction.setLedgerPos(pos);
         faction.setCenterPos(pos);
-        LivingVillagesSavedData.get(level).m_77762_();
+        LivingVillagesSavedData.get(level).setDirty();
         FactionLedger.placeLedgerBook(level, faction, pos);
-        placer.m_213846_((Component)Component.m_237113_((String)("Ledger placed \u2014 right-click it to open " + faction.getName() + "'s screen.")).m_130940_(ChatFormatting.GREEN));
+        placer.sendSystemMessage((Component)Component.literal((String)("Ledger placed \u2014 right-click it to open " + faction.getName() + "'s screen.")).withStyle(ChatFormatting.GREEN));
     }
 
     @Nullable
     private static UUID heldLedgerFactionId(Player placer) {
-        UUID main = FactionLedger.ledgerFactionId(placer.m_21120_(InteractionHand.MAIN_HAND));
-        return main != null ? main : FactionLedger.ledgerFactionId(placer.m_21120_(InteractionHand.OFF_HAND));
+        UUID main = FactionLedger.ledgerFactionId(placer.getItemInHand(InteractionHand.MAIN_HAND));
+        return main != null ? main : FactionLedger.ledgerFactionId(placer.getItemInHand(InteractionHand.OFF_HAND));
     }
 
     private static void refuse(BlockEvent.EntityPlaceEvent event, Player placer, String reason) {
         event.setCanceled(true);
-        placer.m_213846_((Component)Component.m_237113_((String)reason).m_130940_(ChatFormatting.RED));
+        placer.sendSystemMessage((Component)Component.literal((String)reason).withStyle(ChatFormatting.RED));
     }
 
     @SubscribeEvent
@@ -175,22 +175,22 @@ public final class FactionLedger {
         }
         event.setCanceled(true);
         Player breaker = event.getEntity();
-        if (breaker == null || !breaker.m_20148_().equals(faction.getOwnerUuid())) {
+        if (breaker == null || !breaker.getUUID().equals(faction.getOwnerUuid())) {
             return;
         }
         BlockPos pos = event.getPos();
-        BlockState st = level2.m_8055_(pos);
-        if (st.m_60713_(Blocks.f_50624_) && ((Boolean)st.m_61143_((Property)LecternBlock.f_54467_)).booleanValue()) {
-            level2.m_7731_(pos, (BlockState)st.m_61124_((Property)LecternBlock.f_54467_, (Comparable)Boolean.valueOf(false)), 35);
+        BlockState st = level2.getBlockState(pos);
+        if (st.is(Blocks.LECTERN) && ((Boolean)st.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
+            level2.setBlock(pos, (BlockState)st.setValue((Property)LecternBlock.HAS_BOOK, (Comparable)Boolean.valueOf(false)), 35);
         }
-        level2.m_46961_(pos, false);
+        level2.destroyBlock(pos, false);
         ItemStack item = FactionLedger.ledgerItem(faction);
-        if (!breaker.m_150109_().m_36054_(item)) {
-            breaker.m_36176_(item, false);
+        if (!breaker.getInventory().add(item)) {
+            breaker.drop(item, false);
         }
         faction.setLedgerPos(null);
-        LivingVillagesSavedData.get(level2).m_77762_();
-        breaker.m_213846_((Component)Component.m_237113_((String)("You collected the " + faction.getName() + " Ledger.")).m_130940_(ChatFormatting.GRAY));
+        LivingVillagesSavedData.get(level2).setDirty();
+        breaker.sendSystemMessage((Component)Component.literal((String)("You collected the " + faction.getName() + " Ledger.")).withStyle(ChatFormatting.GRAY));
     }
 
     @SubscribeEvent
@@ -220,7 +220,7 @@ public final class FactionLedger {
 
     @Nullable
     private static FactionData ledgerFactionAt(ServerLevel level, BlockPos pos) {
-        if (!level.m_8055_(pos).m_60713_(Blocks.f_50624_)) {
+        if (!level.getBlockState(pos).is(Blocks.LECTERN)) {
             return null;
         }
         for (FactionData f : LivingVillagesSavedData.get(level).getFactions()) {

@@ -71,50 +71,50 @@ public final class MaterializationManager {
     private static final long REHIRE_WARN_TICKS = 200L;
 
     public static void tagUnit(Entity entity, UUID factionId, UUID unitId) {
-        entity.getPersistentData().m_128362_(UNIT_FACTION_TAG, factionId);
-        entity.getPersistentData().m_128362_(UNIT_ID_TAG, unitId);
+        entity.getPersistentData().putUUID(UNIT_FACTION_TAG, factionId);
+        entity.getPersistentData().putUUID(UNIT_ID_TAG, unitId);
     }
 
     @Nullable
     private static UUID taggedUnitOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        if (!d.m_128403_(UNIT_FACTION_TAG) || !factionId.equals(d.m_128342_(UNIT_FACTION_TAG))) {
+        if (!d.hasUUID(UNIT_FACTION_TAG) || !factionId.equals(d.getUUID(UNIT_FACTION_TAG))) {
             return null;
         }
-        return d.m_128403_(UNIT_ID_TAG) ? d.m_128342_(UNIT_ID_TAG) : null;
+        return d.hasUUID(UNIT_ID_TAG) ? d.getUUID(UNIT_ID_TAG) : null;
     }
 
     public static void tagVillager(Entity entity, UUID factionId) {
-        entity.getPersistentData().m_128362_(VILLAGER_FACTION_TAG, factionId);
+        entity.getPersistentData().putUUID(VILLAGER_FACTION_TAG, factionId);
     }
 
     public static void tagWorker(Entity entity, UUID factionId, UUID slotId) {
         MaterializationManager.tagVillager(entity, factionId);
-        entity.getPersistentData().m_128362_(WORKER_SLOT_TAG, slotId);
+        entity.getPersistentData().putUUID(WORKER_SLOT_TAG, slotId);
     }
 
     private static boolean isTaggedVillagerOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        return d.m_128403_(VILLAGER_FACTION_TAG) && factionId.equals(d.m_128342_(VILLAGER_FACTION_TAG));
+        return d.hasUUID(VILLAGER_FACTION_TAG) && factionId.equals(d.getUUID(VILLAGER_FACTION_TAG));
     }
 
     @Nullable
     private static UUID workerSlotOf(Entity entity) {
         CompoundTag d = entity.getPersistentData();
-        return d.m_128403_(WORKER_SLOT_TAG) ? d.m_128342_(WORKER_SLOT_TAG) : null;
+        return d.hasUUID(WORKER_SLOT_TAG) ? d.getUUID(WORKER_SLOT_TAG) : null;
     }
 
     public static AABB villageBox(FactionData faction) {
         int half = Math.max(Math.max(((Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get() * 2 + 1) * 8, (Integer)RecruitsVillagesConfig.PLOT_FLATTEN_RADIUS.get()), Math.max((Integer)RecruitsVillagesConfig.VILLAGE_BUILD_RADIUS.get(), (Integer)RecruitsVillagesConfig.LEADER_DEFENCE_RANGE.get())) + 16;
         BlockPos c = faction.getCenterPos();
-        return new AABB((double)(c.m_123341_() - half), (double)(c.m_123342_() - 32), (double)(c.m_123343_() - half), (double)(c.m_123341_() + half), (double)(c.m_123342_() + 32), (double)(c.m_123343_() + half));
+        return new AABB((double)(c.getX() - half), (double)(c.getY() - 32), (double)(c.getZ() - half), (double)(c.getX() + half), (double)(c.getY() + 32), (double)(c.getZ() + half));
     }
 
     private static Census census(ServerLevel level, FactionData faction) {
         LinkedHashMap<UUID, List<Mob>> workers = new LinkedHashMap<UUID, List<Mob>>();
         ArrayList<Mob> jobless = new ArrayList<Mob>();
         UUID id = faction.getId();
-        for (Mob m : level.m_6443_(Mob.class, MaterializationManager.villageBox(faction), e -> e.m_6084_() && MaterializationManager.isTaggedVillagerOf((Entity)e, id))) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && MaterializationManager.isTaggedVillagerOf((Entity)e, id))) {
             UUID slot = MaterializationManager.workerSlotOf((Entity)m);
             if (slot != null) {
                 workers.computeIfAbsent(slot, k -> new ArrayList()).add(m);
@@ -136,13 +136,13 @@ public final class MaterializationManager {
         active.workers().clear();
         UUID factionId = faction.getId();
         for (Mob mob : census.jobless()) {
-            active.villagers().add(mob.m_20148_());
-            VILLAGER_TO_FACTION.put(mob.m_20148_(), factionId);
+            active.villagers().add(mob.getUUID());
+            VILLAGER_TO_FACTION.put(mob.getUUID(), factionId);
         }
         for (Map.Entry entry : census.workers().entrySet()) {
             for (Mob w : (List)entry.getValue()) {
-                active.workers().put(w.m_20148_(), (UUID)entry.getKey());
-                WORKER_TO_FACTION.put(w.m_20148_(), factionId);
+                active.workers().put(w.getUUID(), (UUID)entry.getKey());
+                WORKER_TO_FACTION.put(w.getUUID(), factionId);
             }
         }
     }
@@ -226,14 +226,14 @@ public final class MaterializationManager {
             return false;
         }
         RecruitMaterializer.reenlist(level, faction, unit, recruit);
-        active.spawned().put(recruit.m_20148_(), unitId);
-        ENTITY_TO_FACTION.put(recruit.m_20148_(), faction.getId());
+        active.spawned().put(recruit.getUUID(), unitId);
+        ENTITY_TO_FACTION.put(recruit.getUUID(), faction.getId());
         return true;
     }
 
     public static boolean standDown(ServerLevel level, AbstractRecruitEntity recruit) {
         RecruitUnit unit;
-        UUID entityId = recruit.m_20148_();
+        UUID entityId = recruit.getUUID();
         UUID factionId = ENTITY_TO_FACTION.get(entityId);
         if (factionId == null) {
             return false;
@@ -245,7 +245,7 @@ public final class MaterializationManager {
             RecruitMaterializer.standDown(level, unit, recruit);
         } else {
             Mounts.discard(level, recruit);
-            recruit.m_146870_();
+            recruit.discard();
         }
         if (active != null) {
             active.spawned().remove(entityId);
@@ -301,13 +301,13 @@ public final class MaterializationManager {
         if (active != null) {
             for (UUID entityId : new ArrayList<UUID>(active.spawned().keySet())) {
                 ENTITY_TO_FACTION.remove(entityId);
-                Entity entity = active.level().m_8791_(entityId);
+                Entity entity = active.level().getEntity(entityId);
                 if (entity instanceof AbstractRecruitEntity) {
                     AbstractRecruitEntity r = (AbstractRecruitEntity)entity;
                     Mounts.discard(active.level(), r);
                 }
                 if (entity == null) continue;
-                entity.m_146870_();
+                entity.discard();
             }
             active.spawned().clear();
         }
@@ -408,8 +408,8 @@ public final class MaterializationManager {
         for (Map.Entry<UUID, UUID> e : active.spawned().entrySet()) {
             RecruitUnit unit;
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(e.getKey());
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_() || (unit = MaterializationManager.unitOf(faction, e.getKey())) == null) continue;
+            Entity entity = level.getEntity(e.getKey());
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || (unit = MaterializationManager.unitOf(faction, e.getKey())) == null) continue;
             MusketCompat.ensureArmed(r, unit.getType());
         }
     }
@@ -427,7 +427,7 @@ public final class MaterializationManager {
                 for (Mob other : new ArrayList(atPost)) {
                     if (other == holder) continue;
                     atPost.remove(other);
-                    other.m_146870_();
+                    other.discard();
                     RecruitsVillages.LOGGER.debug("Faction '{}': removed a duplicate {} worker", (Object)faction.getName(), (Object)slot.getType());
                 }
                 MaterializationManager.promoteIfNeeded(level, faction, slot, holder, profession, live, atPost);
@@ -446,7 +446,7 @@ public final class MaterializationManager {
                 return false;
             }
             for (Mob stray : (List)e.getValue()) {
-                stray.m_146870_();
+                stray.discard();
             }
             return true;
         });
@@ -459,20 +459,20 @@ public final class MaterializationManager {
             Villager v;
             Mob m2;
             for (Mob m2 : atPost) {
-                if (!m2.m_20148_().equals(recorded) || !m2.m_6084_() || !(m2 instanceof Villager)) continue;
+                if (!m2.getUUID().equals(recorded) || !m2.isAlive() || !(m2 instanceof Villager)) continue;
                 Villager v2 = (Villager)m2;
                 return v2;
             }
-            m2 = level.m_8791_(recorded);
-            if (m2 instanceof Villager && (v = (Villager)m2).m_6084_()) {
+            m2 = level.getEntity(recorded);
+            if (m2 instanceof Villager && (v = (Villager)m2).isAlive()) {
                 return v;
             }
             return null;
         }
         for (Mob m : atPost) {
-            if (!m.m_6084_() || !(m instanceof Villager)) continue;
+            if (!m.isAlive() || !(m instanceof Villager)) continue;
             Villager v = (Villager)m;
-            slot.setWorkerEntityId(v.m_20148_());
+            slot.setWorkerEntityId(v.getUUID());
             return v;
         }
         return null;
@@ -496,7 +496,7 @@ public final class MaterializationManager {
         Villager hired = null;
         if (live && (spare = MaterializationManager.takeJobless(census)) instanceof Villager) {
             Villager v = (Villager)spare;
-            faction.forgetCivilianBody(v.m_20148_());
+            faction.forgetCivilianBody(v.getUUID());
             hired = WorkerMaterializer.employ(level, faction, slot, v);
         }
         if (hired == null) {
@@ -505,9 +505,9 @@ public final class MaterializationManager {
         if (hired == null) {
             return null;
         }
-        slot.setWorkerEntityId(hired.m_20148_());
+        slot.setWorkerEntityId(hired.getUUID());
         if (live) {
-            LiveEffects.workerHired(level, hired.m_20182_(), profession == VillagerProfession.f_35590_);
+            LiveEffects.workerHired(level, hired.position(), profession == VillagerProfession.FARMER);
             RecruitsVillages.LOGGER.info("Faction '{}': a villager took the {} job (level {})", new Object[]{faction.getName(), slot.getType(), Jobs.levelOf(slot)});
         }
         MaterializationManager.warnOnRepeatHire(level, faction, slot, census);
@@ -515,7 +515,7 @@ public final class MaterializationManager {
     }
 
     private static void warnOnRepeatHire(ServerLevel level, FactionData faction, StructureSlot slot, Census census) {
-        long now = level.m_46467_();
+        long now = level.getGameTime();
         Long last = LAST_HIRE.put(slot.getId(), now);
         if (last == null || now - last > 200L) {
             return;
@@ -529,16 +529,16 @@ public final class MaterializationManager {
             WorkerMaterializer.applyRank(worker, profession, slot);
             return;
         }
-        Vec3 pos = worker.m_20182_();
+        Vec3 pos = worker.position();
         atPost.clear();
-        worker.m_146870_();
+        worker.discard();
         slot.setWorkerEntityId(null);
         Villager promoted = WorkerMaterializer.spawn(level, faction, slot);
         if (promoted == null) {
             return;
         }
         atPost.add((Mob)promoted);
-        slot.setWorkerEntityId(promoted.m_20148_());
+        slot.setWorkerEntityId(promoted.getUUID());
         if (live) {
             LiveEffects.workerLevelUp(level, pos);
         }
@@ -570,8 +570,8 @@ public final class MaterializationManager {
                 Vec3 vec3 = pos = hs != null ? hs : RecruitMaterializer.ringPos(level, faction.getCenterPos(), slot, target.size());
             }
             if (!MaterializationManager.chunkLoaded(level, pos) || (recruit = RecruitMaterializer.spawnUnitAt(level, faction, unit, pos)) == null) continue;
-            active.spawned().put(recruit.m_20148_(), unit.getId());
-            ENTITY_TO_FACTION.put(recruit.m_20148_(), faction.getId());
+            active.spawned().put(recruit.getUUID(), unit.getId());
+            ENTITY_TO_FACTION.put(recruit.getUUID(), faction.getId());
             ++spawnedCount;
             if (converted) {
                 LiveEffects.civilianConverted(level, pos);
@@ -588,7 +588,7 @@ public final class MaterializationManager {
     private static Mob takeJobless(Census census) {
         List<Mob> jobless = census.jobless();
         for (int i = 0; i < jobless.size(); ++i) {
-            if (!jobless.get(i).m_6084_()) continue;
+            if (!jobless.get(i).isAlive()) continue;
             return jobless.remove(i);
         }
         return null;
@@ -601,10 +601,10 @@ public final class MaterializationManager {
             return null;
         }
         Mob villager = jobless.remove(0);
-        Vec3 pos = villager.m_20182_();
-        faction.forgetCivilianBody(villager.m_20148_());
-        VILLAGER_TO_FACTION.remove(villager.m_20148_());
-        villager.m_146870_();
+        Vec3 pos = villager.position();
+        faction.forgetCivilianBody(villager.getUUID());
+        VILLAGER_TO_FACTION.remove(villager.getUUID());
+        villager.discard();
         return pos;
     }
 
@@ -625,10 +625,10 @@ public final class MaterializationManager {
         }
         for (int i = 0; i < surplus; ++i) {
             Mob extra = jobless.remove(jobless.size() - 1);
-            VILLAGER_TO_FACTION.remove(extra.m_20148_());
-            active.villagers().remove(extra.m_20148_());
-            faction.forgetCivilianBody(extra.m_20148_());
-            extra.m_146870_();
+            VILLAGER_TO_FACTION.remove(extra.getUUID());
+            active.villagers().remove(extra.getUUID());
+            faction.forgetCivilianBody(extra.getUUID());
+            extra.discard();
         }
         RecruitsVillages.LOGGER.info("Faction '{}': removed {} villager(s) the model does not have", (Object)faction.getName(), (Object)surplus);
     }
@@ -638,7 +638,7 @@ public final class MaterializationManager {
             return;
         }
         UUID id = faction.getId();
-        List strays = level.m_6443_(Mob.class, MaterializationManager.villageBox(faction), e -> e.m_6084_() && !e.m_6162_() && e.m_6095_() == CivilianMaterializer.civilianType() && !e.getPersistentData().m_128403_(VILLAGER_FACTION_TAG) && e.m_7770_() == null);
+        List strays = level.getEntitiesOfClass(Mob.class, MaterializationManager.villageBox(faction), e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && !e.getPersistentData().hasUUID(VILLAGER_FACTION_TAG) && e.getCustomName() == null);
         if (strays.isEmpty()) {
             return;
         }
@@ -648,13 +648,13 @@ public final class MaterializationManager {
         for (Mob stray : strays) {
             if (taken < room) {
                 MaterializationManager.tagVillager((Entity)stray, id);
-                stray.m_21530_();
-                faction.recordCivilianBody(stray.m_20148_(), stray.m_20183_());
+                stray.setPersistenceRequired();
+                faction.recordCivilianBody(stray.getUUID(), stray.blockPosition());
                 jobless.add(stray);
                 ++taken;
                 continue;
             }
-            stray.m_146870_();
+            stray.discard();
             ++removed;
         }
         RecruitsVillages.LOGGER.info("Faction '{}': {} villager(s) found on its ground with no owner - {} taken in, {} removed", new Object[]{faction.getName(), strays.size(), taken, removed});
@@ -667,10 +667,10 @@ public final class MaterializationManager {
         for (UUID bodyId : new ArrayList<UUID>(record.keySet())) {
             Mob m;
             BlockPos at = record.get(bodyId);
-            Entity entity = level.m_8791_(bodyId);
-            if (entity instanceof Mob && (m = (Mob)entity).m_6084_() && MaterializationManager.isTaggedVillagerOf((Entity)m, faction.getId())) {
+            Entity entity = level.getEntity(bodyId);
+            if (entity instanceof Mob && (m = (Mob)entity).isAlive() && MaterializationManager.isTaggedVillagerOf((Entity)m, faction.getId())) {
                 here.add(m);
-                record.put(bodyId, m.m_20183_());
+                record.put(bodyId, m.blockPosition());
                 continue;
             }
             if (at != null && !Chunks.entitiesLoaded(level, at)) {
@@ -680,8 +680,8 @@ public final class MaterializationManager {
             record.remove(bodyId);
         }
         for (Mob m : census.jobless()) {
-            if (record.containsKey(m.m_20148_())) continue;
-            record.put(m.m_20148_(), m.m_20183_());
+            if (record.containsKey(m.getUUID())) continue;
+            record.put(m.getUUID(), m.blockPosition());
             here.add(m);
         }
         int want = Population.joblessLive(faction);
@@ -689,9 +689,9 @@ public final class MaterializationManager {
         int removed = 0;
         while (have > want && !here.isEmpty()) {
             Mob extra = (Mob)here.remove(here.size() - 1);
-            record.remove(extra.m_20148_());
-            VILLAGER_TO_FACTION.remove(extra.m_20148_());
-            extra.m_146870_();
+            record.remove(extra.getUUID());
+            VILLAGER_TO_FACTION.remove(extra.getUUID());
+            extra.discard();
             --have;
             ++removed;
         }
@@ -705,7 +705,7 @@ public final class MaterializationManager {
             Vec3 vec3 = pos = hs != null ? hs : RecruitMaterializer.ringPos(level, faction.getCenterPos(), here.size(), Math.max(1, want));
             if (!MaterializationManager.chunkLoaded(level, pos) || (civilian = CivilianMaterializer.spawnAt(level, pos)) == null) break;
             MaterializationManager.tagVillager((Entity)civilian, faction.getId());
-            record.put(civilian.m_20148_(), civilian.m_20183_());
+            record.put(civilian.getUUID(), civilian.blockPosition());
             here.add(civilian);
             if (live) {
                 LiveEffects.civilianSpawned(level, pos);
@@ -722,9 +722,9 @@ public final class MaterializationManager {
     public static Cleaned cleanup(ServerLevel level, FactionData faction) {
         void var9_13;
         AABB box = MaterializationManager.villageBox(faction);
-        for (int cx = (int)Math.floor(box.f_82288_) >> 4; cx <= (int)Math.floor(box.f_82291_) >> 4; ++cx) {
-            for (int cz = (int)Math.floor(box.f_82290_) >> 4; cz <= (int)Math.floor(box.f_82293_) >> 4; ++cz) {
-                level.m_6325_(cx, cz);
+        for (int cx = (int)Math.floor(box.minX) >> 4; cx <= (int)Math.floor(box.maxX) >> 4; ++cx) {
+            for (int cz = (int)Math.floor(box.minZ) >> 4; cz <= (int)Math.floor(box.maxZ) >> 4; ++cz) {
+                level.getChunk(cx, cz);
             }
         }
         boolean loaded = MaterializationManager.villageReadable(level, faction);
@@ -737,12 +737,12 @@ public final class MaterializationManager {
             rosterBodies.add(recruitUnit.getBodyId());
         }
         String team = faction.getStringID();
-        for (AbstractRecruitEntity r : level.m_6443_(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && (e.m_5647_() == null || team != null && team.equals(e.m_5647_().m_5758_())))) {
-            UUID id = r.m_20148_();
+        for (AbstractRecruitEntity r : level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && (e.getTeam() == null || team != null && team.equals(e.getTeam().getName())))) {
+            UUID id = r.getUUID();
             if (trackedSoldiers.contains(id) || rosterBodies.contains(id) || ENTITY_TO_FACTION.containsKey(id) || MaterializationManager.adoptStray(level, faction, r)) continue;
             MaterializationManager.forgetSoldierBody(faction, id);
             Mounts.discard(level, r);
-            r.m_146870_();
+            r.discard();
             ++soldiers;
         }
         boolean bl = false;
@@ -751,38 +751,38 @@ public final class MaterializationManager {
         ArrayList<Mob> ours = new ArrayList<Mob>();
         ArrayList<Mob> unowned = new ArrayList<Mob>();
         UUID id = faction.getId();
-        for (Mob m : level.m_6443_(Mob.class, box, e -> e.m_6084_() && !e.m_6162_() && e.m_6095_() == CivilianMaterializer.civilianType() && e.m_7770_() == null)) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, box, e -> e.isAlive() && !e.isBaby() && e.getType() == CivilianMaterializer.civilianType() && e.getCustomName() == null)) {
             if (MaterializationManager.isTaggedVillagerOf((Entity)m, id)) {
                 if (MaterializationManager.workerSlotOf((Entity)m) != null) continue;
                 ours.add(m);
                 continue;
             }
-            if (m.getPersistentData().m_128403_(VILLAGER_FACTION_TAG)) continue;
+            if (m.getPersistentData().hasUUID(VILLAGER_FACTION_TAG)) continue;
             unowned.add(m);
         }
         for (Mob stray : unowned) {
             void var9_12;
-            stray.m_146870_();
+            stray.discard();
             ++var9_12;
         }
         if (loaded) {
             while (ours.size() > keep) {
                 Mob extra = (Mob)ours.remove(ours.size() - 1);
-                record.remove(extra.m_20148_());
-                VILLAGER_TO_FACTION.remove(extra.m_20148_());
+                record.remove(extra.getUUID());
+                VILLAGER_TO_FACTION.remove(extra.getUUID());
                 if (active != null) {
-                    active.villagers().remove(extra.m_20148_());
+                    active.villagers().remove(extra.getUUID());
                 }
-                extra.m_146870_();
+                extra.discard();
                 ++var9_13;
             }
-            record.keySet().retainAll(ours.stream().map(Entity::m_20148_).collect(Collectors.toSet()));
+            record.keySet().retainAll(ours.stream().map(Entity::getUUID).collect(Collectors.toSet()));
         }
         for (Mob m : ours) {
-            record.put(m.m_20148_(), m.m_20183_());
+            record.put(m.getUUID(), m.blockPosition());
         }
         int livestock = FoodVisuals.clearStrayLivestock(level, faction);
-        LivingVillagesSavedData.get(level).m_77762_();
+        LivingVillagesSavedData.get(level).setDirty();
         RecruitsVillages.LOGGER.info("Cleanup '{}': removed {} villager(s), {} soldier(s), {} animal(s){}", new Object[]{faction.getName(), (int)var9_13, soldiers, livestock, loaded ? "" : " (village only partly readable)"});
         return new Cleaned((int)var9_13, soldiers, livestock, loaded);
     }
@@ -796,7 +796,7 @@ public final class MaterializationManager {
     }
 
     public static List<AbstractRecruitEntity> liveRecruits(ServerLevel level, FactionData faction) {
-        return level.m_6443_(AbstractRecruitEntity.class, MaterializationManager.villageBox(faction), r -> r.m_6084_() && faction.getId().equals(ENTITY_TO_FACTION.get(r.m_20148_())));
+        return level.getEntitiesOfClass(AbstractRecruitEntity.class, MaterializationManager.villageBox(faction), r -> r.isAlive() && faction.getId().equals(ENTITY_TO_FACTION.get(r.getUUID())));
     }
 
     public static boolean isOnVillageGrounds(LevelAccessor level, BlockPos pos) {
@@ -805,7 +805,7 @@ public final class MaterializationManager {
         }
         ServerLevel server = (ServerLevel)level;
         for (FactionData faction : LivingVillagesSavedData.get(server).getFactions()) {
-            if (faction.isPlayerFaction() || !MaterializationManager.villageBox(faction).m_82393_((double)pos.m_123341_() + 0.5, (double)pos.m_123342_() + 0.5, (double)pos.m_123343_() + 0.5)) continue;
+            if (faction.isPlayerFaction() || !MaterializationManager.villageBox(faction).contains((double)pos.getX() + 0.5, (double)pos.getY() + 0.5, (double)pos.getZ() + 0.5)) continue;
             return true;
         }
         return false;
@@ -832,7 +832,7 @@ public final class MaterializationManager {
             RecruitsVillages.LOGGER.info("Faction '{}': the {} worker died; the post is vacant", (Object)faction.getName(), (Object)slot.getType());
             break;
         }
-        LivingVillagesSavedData.get(active.level()).m_77762_();
+        LivingVillagesSavedData.get(active.level()).setDirty();
     }
 
     public static void onVillagerDeath(UUID entityId) {
@@ -849,7 +849,7 @@ public final class MaterializationManager {
         if (faction != null) {
             faction.forgetCivilianBody(entityId);
             faction.addCivilians(-1);
-            LivingVillagesSavedData.get(active.level()).m_77762_();
+            LivingVillagesSavedData.get(active.level()).setDirty();
         }
     }
 
@@ -870,8 +870,8 @@ public final class MaterializationManager {
                 claimedUnits.add(unit.getId());
                 continue;
             }
-            Entity entity = level.m_8791_(bodyId);
-            if (entity instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).m_6084_()) {
+            Entity entity = level.getEntity(bodyId);
+            if (entity instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).isAlive()) {
                 RecruitMaterializer.reenlist(level, faction, unit, r);
                 adopted.put(bodyId, unit.getId());
                 claimedUnits.add(unit.getId());
@@ -884,21 +884,21 @@ public final class MaterializationManager {
             }
             unit.clearBody();
         }
-        for (AbstractRecruitEntity r : level.m_45976_(AbstractRecruitEntity.class, MaterializationManager.villageBox(faction))) {
+        for (AbstractRecruitEntity r : level.getEntitiesOfClass(AbstractRecruitEntity.class, MaterializationManager.villageBox(faction))) {
             UUID unitId = MaterializationManager.taggedUnitOf((Entity)r, faction.getId());
-            if (unitId == null || ENTITY_TO_FACTION.containsKey(r.m_20148_()) || adopted.containsKey(r.m_20148_())) continue;
+            if (unitId == null || ENTITY_TO_FACTION.containsKey(r.getUUID()) || adopted.containsKey(r.getUUID())) continue;
             RecruitUnit unit = (RecruitUnit)roster.get(unitId);
-            if (!r.m_6084_() || unit == null || !claimedUnits.add(unitId)) {
-                if (unit != null && r.m_20148_().equals(unit.getBodyId())) {
+            if (!r.isAlive() || unit == null || !claimedUnits.add(unitId)) {
+                if (unit != null && r.getUUID().equals(unit.getBodyId())) {
                     unit.clearBody();
                 }
                 Mounts.discard(level, r);
-                r.m_146870_();
+                r.discard();
                 ++discarded;
                 continue;
             }
             RecruitMaterializer.reenlist(level, faction, unit, r);
-            adopted.put(r.m_20148_(), unitId);
+            adopted.put(r.getUUID(), unitId);
         }
         if (!adopted.isEmpty() || discarded > 0 || unseen > 0) {
             RecruitsVillages.LOGGER.info("Materialize '{}': adopted {} existing soldier(s), {} still out of view, discarded {} duplicate(s)", new Object[]{faction.getName(), adopted.size(), unseen, discarded});
@@ -918,12 +918,12 @@ public final class MaterializationManager {
         AABB box = MaterializationManager.villageBox(faction);
         Set<UUID> tracked = active.spawned().keySet();
         int removed = 0;
-        for (AbstractRecruitEntity r : level.m_6443_(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && (e.m_5647_() == null || team.equals(e.m_5647_().m_5758_())))) {
-            UUID id = r.m_20148_();
+        for (AbstractRecruitEntity r : level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && (e.getTeam() == null || team.equals(e.getTeam().getName())))) {
+            UUID id = r.getUUID();
             if (tracked.contains(id) || ENTITY_TO_FACTION.containsKey(id) || MaterializationManager.adoptStray(level, faction, r)) continue;
             MaterializationManager.forgetSoldierBody(faction, id);
             Mounts.discard(level, r);
-            r.m_146870_();
+            r.discard();
             ++removed;
         }
         if (removed > 0) {
@@ -956,11 +956,11 @@ public final class MaterializationManager {
         }
         for (UUID workerId : active.workers().keySet()) {
             WORKER_TO_FACTION.remove(workerId);
-            Entity worker = active.level().m_8791_(workerId);
+            Entity worker = active.level().getEntity(workerId);
             if (worker == null) continue;
-            worker.m_146870_();
+            worker.discard();
         }
-        LivingVillagesSavedData.get(active.level()).m_77762_();
+        LivingVillagesSavedData.get(active.level()).setDirty();
     }
 
     public static void onRecruitDeath(UUID entityId) {
@@ -986,7 +986,7 @@ public final class MaterializationManager {
                     MaterializationManager.promoteNewLeader(active, faction);
                 }
             }
-            LivingVillagesSavedData.get(active.level()).m_77762_();
+            LivingVillagesSavedData.get(active.level()).setDirty();
         }
     }
 
@@ -999,7 +999,7 @@ public final class MaterializationManager {
             return;
         }
         UUID entityId = MaterializationManager.entityIdForUnit(faction.getId(), newLeaderUnit);
-        AbstractRecruitEntity r = entityId != null && (entity = active.level().m_8791_(entityId)) instanceof AbstractRecruitEntity ? (e = (AbstractRecruitEntity)entity) : null;
+        AbstractRecruitEntity r = entityId != null && (entity = active.level().getEntity(entityId)) instanceof AbstractRecruitEntity ? (e = (AbstractRecruitEntity)entity) : null;
         LeaderAI.commission(faction, newLeaderUnit, r);
         if (r != null) {
             LeaderAI.dressLeader(r, faction);
@@ -1014,13 +1014,13 @@ public final class MaterializationManager {
         Patrol.forget(faction.getId());
         for (UUID entityId : active.spawned().keySet()) {
             ENTITY_TO_FACTION.remove(entityId);
-            Entity entity = active.level().m_8791_(entityId);
+            Entity entity = active.level().getEntity(entityId);
             if (entity instanceof AbstractRecruitEntity) {
                 AbstractRecruitEntity r = (AbstractRecruitEntity)entity;
                 Mounts.discard(active.level(), r);
             }
             if (entity == null) continue;
-            entity.m_146870_();
+            entity.discard();
         }
         CivilianMaterializer.discard(active.level(), active.villagers());
         for (UUID villagerId : active.villagers()) {

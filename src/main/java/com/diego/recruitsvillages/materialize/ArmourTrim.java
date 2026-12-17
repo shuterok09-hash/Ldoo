@@ -34,16 +34,16 @@ public final class ArmourTrim {
     }
 
     public static void apply(ServerLevel level, FactionData faction, ItemStack armour) {
-        if (!ArmourTrim.active() || armour.m_41619_()) {
+        if (!ArmourTrim.active() || armour.isEmpty()) {
             return;
         }
-        RegistryAccess access = level.m_9598_();
-        Holder material = ArmourTrim.holder(access, Registries.f_266076_, ArmourTrim.materialFor(faction));
-        Holder pattern = ArmourTrim.holder(access, Registries.f_266063_, ArmourTrim.patternFor(level, faction));
+        RegistryAccess access = level.registryAccess();
+        Holder material = ArmourTrim.holder(access, Registries.TRIM_MATERIAL, ArmourTrim.materialFor(faction));
+        Holder pattern = ArmourTrim.holder(access, Registries.TRIM_PATTERN, ArmourTrim.patternFor(level, faction));
         if (material == null || pattern == null) {
             return;
         }
-        ArmorTrim.m_266570_((RegistryAccess)access, (ItemStack)armour, (ArmorTrim)new ArmorTrim(material, pattern));
+        ArmorTrim.setTrim((RegistryAccess)access, (ItemStack)armour, (ArmorTrim)new ArmorTrim(material, pattern));
     }
 
     public static void dress(ServerLevel level, FactionData faction, AbstractRecruitEntity recruit) {
@@ -51,10 +51,10 @@ public final class ArmourTrim {
             return;
         }
         for (EquipmentSlot slot : GearTiers.armourSlots()) {
-            ItemStack worn = recruit.m_6844_(slot);
-            if (worn.m_41619_()) continue;
+            ItemStack worn = recruit.getItemBySlot(slot);
+            if (worn.isEmpty()) continue;
             ArmourTrim.apply(level, faction, worn);
-            recruit.m_8061_(slot, worn);
+            recruit.setItemSlot(slot, worn);
         }
     }
 
@@ -71,7 +71,7 @@ public final class ArmourTrim {
         DyeColor dye = ArmourTrim.dyeOf(faction);
         for (String entry : (List)RecruitsVillagesConfig.TRIM_MATERIALS.get()) {
             int eq = entry.indexOf(61);
-            if (eq <= 0 || !entry.substring(0, eq).trim().equalsIgnoreCase(dye.m_41065_())) continue;
+            if (eq <= 0 || !entry.substring(0, eq).trim().equalsIgnoreCase(dye.getName())) continue;
             return entry.substring(eq + 1).trim();
         }
         return "minecraft:iron";
@@ -107,18 +107,18 @@ public final class ArmourTrim {
             chosen = (String)all.get(Math.floorMod(faction.getId().hashCode(), all.size()));
         }
         faction.setTrimPattern(chosen);
-        store.m_77762_();
+        store.setDirty();
         RecruitsVillages.LOGGER.info("Faction '{}' takes the {} trim in {}", new Object[]{faction.getName(), chosen, ours});
         return chosen;
     }
 
     @Nullable
     private static <T> Holder<T> holder(RegistryAccess access, ResourceKey<Registry<T>> registry, String id) {
-        ResourceLocation key = ResourceLocation.m_135820_((String)id);
+        ResourceLocation key = ResourceLocation.tryParse((String)id);
         if (key == null) {
             return null;
         }
-        return access.m_175515_(registry).m_203636_(ResourceKey.m_135785_(registry, (ResourceLocation)key)).orElse(null);
+        return access.registryOrThrow(registry).getHolder(ResourceKey.create(registry, (ResourceLocation)key)).orElse(null);
     }
 
     private ArmourTrim() {

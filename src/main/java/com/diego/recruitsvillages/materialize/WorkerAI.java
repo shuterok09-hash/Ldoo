@@ -72,8 +72,8 @@ public final class WorkerAI {
         for (Map.Entry<UUID, UUID> e : workers.entrySet()) {
             StructureSlot slot;
             Mob worker;
-            entity = level.m_8791_(e.getKey());
-            if (!(entity instanceof Mob) || !(worker = (Mob)entity).m_6084_() || (slot = WorkerAI.slotOf(faction, e.getValue())) == null) continue;
+            entity = level.getEntity(e.getKey());
+            if (!(entity instanceof Mob) || !(worker = (Mob)entity).isAlive() || (slot = WorkerAI.slotOf(faction, e.getValue())) == null) continue;
             if (threatened) {
                 WorkerAI.shelter(faction, houses, worker);
                 continue;
@@ -87,8 +87,8 @@ public final class WorkerAI {
         if (threatened) {
             for (UUID id : MaterializationManager.trackedVillagers(faction.getId())) {
                 Mob villager;
-                entity = level.m_8791_(id);
-                if (!(entity instanceof Mob) || !(villager = (Mob)entity).m_6084_()) continue;
+                entity = level.getEntity(id);
+                if (!(entity instanceof Mob) || !(villager = (Mob)entity).isAlive()) continue;
                 WorkerAI.shelter(faction, houses, villager);
             }
         }
@@ -130,36 +130,36 @@ public final class WorkerAI {
             WorkerAI.leash(villager, faction.getCenterPos(), 3.0);
             return;
         }
-        Vec3 home = houses.get(Math.floorMod(villager.m_20148_().hashCode(), houses.size()));
-        WorkerAI.leash(villager, BlockPos.m_274446_((Position)home), 3.0);
+        Vec3 home = houses.get(Math.floorMod(villager.getUUID().hashCode(), houses.size()));
+        WorkerAI.leash(villager, BlockPos.containing((Position)home), 3.0);
     }
 
     private static void leash(Mob villager, BlockPos post, double tether) {
         double dz;
-        double dx = villager.m_20185_() - ((double)post.m_123341_() + 0.5);
-        if (dx * dx + (dz = villager.m_20189_() - ((double)post.m_123343_() + 0.5)) * dz <= tether * tether) {
+        double dx = villager.getX() - ((double)post.getX() + 0.5);
+        if (dx * dx + (dz = villager.getZ() - ((double)post.getZ() + 0.5)) * dz <= tether * tether) {
             WorkerAI.release(villager);
             return;
         }
-        Brain brain = villager.m_6274_();
-        Optional current = brain.m_21952_(MemoryModuleType.f_26370_);
-        if (current.isPresent() && post.equals((Object)((WalkTarget)current.get()).m_26420_().m_6675_())) {
-            ISSUED.put(villager.m_20148_(), post);
+        Brain brain = villager.getBrain();
+        Optional current = brain.getMemory(MemoryModuleType.WALK_TARGET);
+        if (current.isPresent() && post.equals((Object)((WalkTarget)current.get()).getTarget().currentBlockPosition())) {
+            ISSUED.put(villager.getUUID(), post);
             return;
         }
-        brain.m_21879_(MemoryModuleType.f_26370_, (Object)new WalkTarget(post, 0.5f, 0));
-        ISSUED.put(villager.m_20148_(), post);
+        brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)new WalkTarget(post, 0.5f, 0));
+        ISSUED.put(villager.getUUID(), post);
     }
 
     private static void release(Mob villager) {
-        BlockPos ours = ISSUED.remove(villager.m_20148_());
+        BlockPos ours = ISSUED.remove(villager.getUUID());
         if (ours == null) {
             return;
         }
-        Brain brain = villager.m_6274_();
-        Optional current = brain.m_21952_(MemoryModuleType.f_26370_);
-        if (current.isPresent() && ours.equals((Object)((WalkTarget)current.get()).m_26420_().m_6675_())) {
-            brain.m_21936_(MemoryModuleType.f_26370_);
+        Brain brain = villager.getBrain();
+        Optional current = brain.getMemory(MemoryModuleType.WALK_TARGET);
+        if (current.isPresent() && ours.equals((Object)((WalkTarget)current.get()).getTarget().currentBlockPosition())) {
+            brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         }
     }
 

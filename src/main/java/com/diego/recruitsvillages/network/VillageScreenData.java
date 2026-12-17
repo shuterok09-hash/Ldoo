@@ -134,7 +134,7 @@ public final class VillageScreenData {
             if (v2.getFactionId().equals(ourFactionId) || VillageScreenData.isAlly(ourTeam, v2.getStringID())) continue;
             candidates.add(v2);
         }
-        candidates.sort(Comparator.comparingDouble(v -> v.getCenterPos().m_123331_((Vec3i)faction.getCenterPos())));
+        candidates.sort(Comparator.comparingDouble(v -> v.getCenterPos().distSqr((Vec3i)faction.getCenterPos())));
         ArrayList<OpenVillageScreenMessage.WarTargetInfo> out = new ArrayList<OpenVillageScreenMessage.WarTargetInfo>();
         for (int i = 0; i < candidates.size() && out.size() < 5; ++i) {
             FactionData v3 = (FactionData)candidates.get(i);
@@ -183,9 +183,9 @@ public final class VillageScreenData {
     }
 
     private static String displayName(String typeId) {
-        ResourceLocation id = ResourceLocation.m_135820_((String)typeId);
+        ResourceLocation id = ResourceLocation.tryParse((String)typeId);
         EntityType type = id == null ? null : (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(id);
-        return type != null ? type.m_20676_().getString() : typeId;
+        return type != null ? type.getDescription().getString() : typeId;
     }
 
     private static OpenVillageScreenMessage.VillageInfo infoOf(ServerLevel level, FactionData v, @Nullable ServerPlayer viewer) {
@@ -206,14 +206,14 @@ public final class VillageScreenData {
     private static List<OpenVillageScreenMessage.RecruitInfo> personalRoster(ServerLevel level, ServerPlayer viewer) {
         ArrayList<OpenVillageScreenMessage.RecruitInfo> out = new ArrayList<OpenVillageScreenMessage.RecruitInfo>();
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get() + 32.0;
-        AABB box = new AABB(viewer.m_20183_()).m_82400_(r);
+        AABB box = new AABB(viewer.blockPosition()).inflate(r);
         EquipmentSlot[] slots = GearTiers.armourSlots();
-        for (AbstractRecruitEntity e : level.m_6443_(AbstractRecruitEntity.class, box, x -> x.getIsOwned() && x.getOwnerUUID() != null && x.getOwnerUUID().equals(viewer.m_20148_()) && x.m_6084_())) {
+        for (AbstractRecruitEntity e : level.getEntitiesOfClass(AbstractRecruitEntity.class, box, x -> x.getIsOwned() && x.getOwnerUUID() != null && x.getOwnerUUID().equals(viewer.getUUID()) && x.isAlive())) {
             String[] armour = new String[slots.length];
             for (int i = 0; i < slots.length; ++i) {
-                armour[i] = VillageScreenData.idOf(e.m_6844_(slots[i]));
+                armour[i] = VillageScreenData.idOf(e.getItemBySlot(slots[i]));
             }
-            out.add(new OpenVillageScreenMessage.RecruitInfo(EntityType.m_20613_((EntityType)e.m_6095_()).toString(), e.getXpLevel(), armour, VillageScreenData.idOf(e.m_21205_()), false, 0, -1, ""));
+            out.add(new OpenVillageScreenMessage.RecruitInfo(EntityType.getKey((EntityType)e.getType()).toString(), e.getXpLevel(), armour, VillageScreenData.idOf(e.getMainHandItem()), false, 0, -1, ""));
         }
         return out;
     }
@@ -284,9 +284,9 @@ public final class VillageScreenData {
             AbstractRecruitEntity entity = VillageScreenData.liveEntityFor(level, v, u2);
             if (entity != null) {
                 for (i = 0; i < slots.length; ++i) {
-                    armour[i] = VillageScreenData.idOf(entity.m_6844_(slots[i]));
+                    armour[i] = VillageScreenData.idOf(entity.getItemBySlot(slots[i]));
                 }
-                weaponId = VillageScreenData.idOf(entity.m_21205_());
+                weaponId = VillageScreenData.idOf(entity.getMainHandItem());
             } else {
                 for (i = 0; i < slots.length; ++i) {
                     armour[i] = VillageScreenData.idOf(GearTiers.armour(u2.getArmourTier(), slots[i]));
@@ -313,14 +313,14 @@ public final class VillageScreenData {
         AbstractRecruitEntity r;
         Entity entity;
         UUID entityId = MaterializationManager.entityIdForUnit(v.getId(), u.getId());
-        if (entityId != null && (entity = level.m_8791_(entityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).m_6084_()) {
+        if (entityId != null && (entity = level.getEntity(entityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).isAlive()) {
             return r;
         }
         return null;
     }
 
     private static String idOf(ItemStack stack) {
-        return stack.m_41619_() ? "" : String.valueOf(ForgeRegistries.ITEMS.getKey((Object)stack.m_41720_()));
+        return stack.isEmpty() ? "" : String.valueOf(ForgeRegistries.ITEMS.getKey((Object)stack.getItem()));
     }
 
     private static String idOf(@Nullable Item item) {

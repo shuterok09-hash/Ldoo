@@ -79,7 +79,7 @@ public final class FoodJobs {
             return null;
         }
         int count = (Integer)RecruitsVillagesConfig.BUTCHER_LEATHER_OUTPUT.get();
-        return count <= 0 ? null : new Output(Items.f_42454_, count);
+        return count <= 0 ? null : new Output(Items.LEATHER, count);
     }
 
     public static List<Output> materialOutputs(FactionData f) {
@@ -135,9 +135,9 @@ public final class FoodJobs {
         if (eq <= 0) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.m_135820_((String)entry.substring(0, eq).trim());
+        ResourceLocation id = ResourceLocation.tryParse((String)entry.substring(0, eq).trim());
         Item item2 = item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
-        if (item == null || item == Items.f_41852_) {
+        if (item == null || item == Items.AIR) {
             RecruitsVillages.LOGGER.warn("Unknown item in {} output config: '{}'", (Object)buildingType, (Object)entry);
             return null;
         }

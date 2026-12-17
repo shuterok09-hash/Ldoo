@@ -49,17 +49,17 @@ public final class NaturalGeneration {
         if (server == null) {
             return;
         }
-        ServerLevel level = server.m_129783_();
-        if (level.m_6907_().isEmpty()) {
+        ServerLevel level = server.overworld();
+        if (level.players().isEmpty()) {
             return;
         }
         int spacing = (Integer)RecruitsVillagesConfig.VILLAGE_SPACING_CHUNKS.get();
         int separation = Math.min((Integer)RecruitsVillagesConfig.VILLAGE_SEPARATION_CHUNKS.get(), spacing - 1);
         int scanR = (Integer)RecruitsVillagesConfig.GEN_SCAN_RADIUS_CHUNKS.get();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(server);
-        for (ServerPlayer player : level.m_6907_()) {
-            int pcx = player.m_20183_().m_123341_() >> 4;
-            int pcz = player.m_20183_().m_123343_() >> 4;
+        for (ServerPlayer player : level.players()) {
+            int pcx = player.blockPosition().getX() >> 4;
+            int pcz = player.blockPosition().getZ() >> 4;
             int rxMin = Math.floorDiv(pcx - scanR, spacing);
             int rxMax = Math.floorDiv(pcx + scanR, spacing);
             int rzMin = Math.floorDiv(pcz - scanR, spacing);
@@ -74,24 +74,24 @@ public final class NaturalGeneration {
     }
 
     private static void tryRegion(ServerLevel level, LivingVillagesSavedData data, int regionX, int regionZ, int spacing, int separation) {
-        long seed = level.m_7328_() ^ (long)((Integer)RecruitsVillagesConfig.VILLAGE_SALT.get()).intValue();
+        long seed = level.getSeed() ^ (long)((Integer)RecruitsVillagesConfig.VILLAGE_SALT.get()).intValue();
         long cellSeed = seed ^ (long)regionX * 341873128712L ^ (long)regionZ * 132897987541L;
         Random rng = new Random(cellSeed);
         int range = Math.max(1, spacing - separation);
         int candChunkX = regionX * spacing + rng.nextInt(range);
         int candChunkZ = regionZ * spacing + rng.nextInt(range);
-        ServerChunkCache chunks = level.m_7726_();
+        ServerChunkCache chunks = level.getChunkSource();
         int rr = (Integer)RecruitsVillagesConfig.CREATE_RENDER_RADIUS_CHUNKS.get();
         for (int dx = -rr; dx <= rr; ++dx) {
             for (int dz = -rr; dz <= rr; ++dz) {
-                if (chunks.m_5563_(candChunkX + dx, candChunkZ + dz)) continue;
+                if (chunks.hasChunk(candChunkX + dx, candChunkZ + dz)) continue;
                 return;
             }
         }
         data.markRegionProcessed(regionX, regionZ);
         int cx = (candChunkX << 4) + 8;
         int cz = (candChunkZ << 4) + 8;
-        int cy = level.m_6924_(Heightmap.Types.OCEAN_FLOOR, cx, cz);
+        int cy = level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx, cz);
         BlockPos center = new BlockPos(cx, cy, cz);
         if (!NaturalGeneration.isSuitable(level, data, center)) {
             return;
@@ -99,7 +99,7 @@ public final class NaturalGeneration {
         String name = VillageNames.forRegion(regionX, regionZ);
         FactionData faction = VillageFounder.found(level, name, center, true);
         NaturalGeneration.applyCatchupProgress(level, data, faction);
-        RecruitsVillages.LOGGER.info("Natural generation founded '{}' at {} (region {},{})", new Object[]{name, center.m_123344_(), regionX, regionZ});
+        RecruitsVillages.LOGGER.info("Natural generation founded '{}' at {} (region {},{})", new Object[]{name, center.toShortString(), regionX, regionZ});
     }
 
     private static void applyCatchupProgress(ServerLevel level, LivingVillagesSavedData data, FactionData faction) {
@@ -125,12 +125,12 @@ public final class NaturalGeneration {
     }
 
     private static boolean isSuitable(ServerLevel level, LivingVillagesSavedData data, BlockPos center) {
-        Holder biome = level.m_204166_(center);
+        Holder biome = level.getBiome(center);
         boolean biomeOk = false;
         for (String entry : (List)RecruitsVillagesConfig.GEN_BIOME_TAGS.get()) {
             String id = entry.startsWith("#") ? entry.substring(1) : entry;
-            ResourceLocation rl = ResourceLocation.m_135820_((String)id);
-            if (rl == null || !biome.m_203656_(TagKey.m_203882_((ResourceKey)Registries.f_256952_, (ResourceLocation)rl)) && !biome.m_203565_(ResourceKey.m_135785_((ResourceKey)Registries.f_256952_, (ResourceLocation)rl))) continue;
+            ResourceLocation rl = ResourceLocation.tryParse((String)id);
+            if (rl == null || !biome.is(TagKey.create((ResourceKey)Registries.BIOME, (ResourceLocation)rl)) && !biome.is(ResourceKey.create((ResourceKey)Registries.BIOME, (ResourceLocation)rl))) continue;
             biomeOk = true;
             break;
         }
@@ -145,8 +145,8 @@ public final class NaturalGeneration {
         for (int[] p : pts) {
             int z;
             int worldTop;
-            int x = center.m_123341_() + p[0];
-            if (!level.m_6425_(new BlockPos(x, (worldTop = level.m_6924_(Heightmap.Types.WORLD_SURFACE, x, z = center.m_123343_() + p[1])) - 1, z)).m_76178_()) {
+            int x = center.getX() + p[0];
+            if (!level.getFluidState(new BlockPos(x, (worldTop = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z = center.getZ() + p[1])) - 1, z)).isEmpty()) {
                 return false;
             }
             int g = StructurePlacer.terrainGround(level, x, z);
@@ -159,7 +159,7 @@ public final class NaturalGeneration {
         double minDist = (Double)RecruitsVillagesConfig.GEN_MIN_VILLAGE_DISTANCE.get();
         double minDistSqr = minDist * minDist;
         for (FactionData f : data.getFactions()) {
-            if (f.isPlayerFaction() || !(center.m_123331_((Vec3i)f.getCenterPos()) < minDistSqr)) continue;
+            if (f.isPlayerFaction() || !(center.distSqr((Vec3i)f.getCenterPos()) < minDistSqr)) continue;
             return false;
         }
         return true;

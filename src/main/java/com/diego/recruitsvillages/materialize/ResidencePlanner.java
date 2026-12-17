@@ -24,9 +24,9 @@ public final class ResidencePlanner {
             BlockPos pos;
             if (!s.isBuilt() || !s.isPlaced() || !s.getType().equals("house") || (pos = StructurePlacer.positionOf(faction, s)) == null) continue;
             Vec3i size = StructurePlacer.footprintOf(level, "house");
-            double radius = (double)Math.max(size.m_123341_(), size.m_123343_()) / 2.0 + 2.0;
+            double radius = (double)Math.max(size.getX(), size.getZ()) / 2.0 + 2.0;
             for (int i = 0; i < beds; ++i) {
-                slots.add(SafeSpawn.ring(level, pos, i, beds, radius, pos.m_123342_()));
+                slots.add(SafeSpawn.ring(level, pos, i, beds, radius, pos.getY()));
             }
         }
         return slots;
@@ -39,9 +39,9 @@ public final class ResidencePlanner {
         }
         BlockPos th = ResidencePlanner.townHallPos(faction);
         Vec3i size = StructurePlacer.footprintOf(level, "town_hall");
-        double radius = (double)Math.max(size.m_123341_(), size.m_123343_()) / 2.0 + 3.0;
+        double radius = (double)Math.max(size.getX(), size.getZ()) / 2.0 + 3.0;
         for (int i = 0; i < count; ++i) {
-            slots.add(SafeSpawn.ring(level, th, i, Math.max(count, 4), radius, th.m_123342_()));
+            slots.add(SafeSpawn.ring(level, th, i, Math.max(count, 4), radius, th.getY()));
         }
         return slots;
     }

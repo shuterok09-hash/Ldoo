@@ -38,13 +38,13 @@ public final class CorpseCompat {
         if (!AVAILABLE) {
             return List.of();
         }
-        return level.m_6443_(Entity.class, box, CorpseCompat::isCorpse);
+        return level.getEntitiesOfClass(Entity.class, box, CorpseCompat::isCorpse);
     }
 
     public static int clearCorpsesIn(ServerLevel level, AABB box) {
         int n = 0;
         for (Entity corpse : CorpseCompat.corpsesIn(level, box)) {
-            corpse.m_146870_();
+            corpse.discard();
             ++n;
         }
         return n;

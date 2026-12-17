@@ -50,10 +50,10 @@ public final class PlayerFactionEvents {
         faction.setBannerData(rf.getBanner());
         data.putFaction(faction);
         ItemStack ledger = FactionLedger.ledgerItem(faction);
-        if (!creator.m_150109_().m_36054_(ledger)) {
-            creator.m_36176_(ledger, false);
+        if (!creator.getInventory().add(ledger)) {
+            creator.drop(ledger, false);
         }
-        creator.m_213846_((Component)Component.m_237113_((String)("You founded " + faction.getName() + ". Place its Ledger inside your claim to command your faction.")).m_130940_(ChatFormatting.GOLD));
+        creator.sendSystemMessage((Component)Component.literal((String)("You founded " + faction.getName() + ". Place its Ledger inside your claim to command your faction.")).withStyle(ChatFormatting.GOLD));
         RecruitsVillages.LOGGER.info("Mirrored player faction '{}' (team {}, owner {})", new Object[]{faction.getName(), faction.getStringID(), owner});
     }
 

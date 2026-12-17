@@ -53,7 +53,7 @@ public final class RecruitMaterializer {
             Vec3 pos;
             RecruitUnit unit = toSpawn.get(i);
             if (alreadyEmbodied.contains(unit.getId()) || unit.getBodyId() != null || !Chunks.entitiesLoaded(level, pos = i <= guards && !townHall.isEmpty() ? townHall.get(Math.min(i, townHall.size() - 1)) : (!houseQueue.isEmpty() ? houseQueue.poll() : RecruitMaterializer.ringPos(level, center, i, toSpawn.size()))) || (recruit = RecruitMaterializer.spawnUnitAt(level, faction, unit, pos)) == null) continue;
-            spawned.put(recruit.m_20148_(), unit.getId());
+            spawned.put(recruit.getUUID(), unit.getId());
         }
         RecruitsVillages.LOGGER.info("Materialized {} of {} recruit(s) for faction '{}' (bed limit {})", new Object[]{spawned.size(), faction.getRoster().size(), faction.getName(), limit});
         return spawned;
@@ -90,9 +90,9 @@ public final class RecruitMaterializer {
         if (recruit == null) {
             return null;
         }
-        pos = SafeSpawn.forType(level, pos, faction.getCenterPos().m_123342_(), unit.getType());
-        recruit.m_7678_(pos.f_82479_, pos.f_82480_, pos.f_82481_, level.m_213780_().m_188501_() * 360.0f, 0.0f);
-        unit.setBody(recruit.m_20148_(), recruit.m_20183_());
+        pos = SafeSpawn.forType(level, pos, faction.getCenterPos().getY(), unit.getType());
+        recruit.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
+        unit.setBody(recruit.getUUID(), recruit.blockPosition());
         recruit.initSpawn();
         recruit.setXpLevel(unit.getLevel());
         recruit.setGroupUUID(faction.getId());
@@ -115,13 +115,13 @@ public final class RecruitMaterializer {
         Shields.apply(recruit, unit, faction);
         ArmourTrim.dress(level, faction, recruit);
         MaterializationManager.tagUnit((Entity)recruit, faction.getId(), unit.getId());
-        level.m_7967_((Entity)recruit);
+        level.addFreshEntity((Entity)recruit);
         RecruitsFactionBridge.assignRecruit(level, faction, recruit);
         return recruit;
     }
 
     public static void reenlist(ServerLevel level, FactionData faction, RecruitUnit unit, AbstractRecruitEntity recruit) {
-        unit.setBody(recruit.m_20148_(), recruit.m_20183_());
+        unit.setBody(recruit.getUUID(), recruit.blockPosition());
         recruit.setXpLevel(unit.getLevel());
         recruit.setGroupUUID(faction.getId());
         RecruitMaterializer.forbidSleep(recruit);
@@ -145,8 +145,8 @@ public final class RecruitMaterializer {
         int resolved = 0;
         for (Map.Entry<UUID, UUID> entry : spawned.entrySet()) {
             AbstractRecruitEntity recruit;
-            Entity entity = level.m_8791_(entry.getKey());
-            if (!(entity instanceof AbstractRecruitEntity) || !(recruit = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(entry.getKey());
+            if (!(entity instanceof AbstractRecruitEntity) || !(recruit = (AbstractRecruitEntity)entity).isAlive()) continue;
             RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
             if (unit != null) {
                 unit.setLevel(recruit.getXpLevel());
@@ -156,7 +156,7 @@ public final class RecruitMaterializer {
                 unit.clearBody();
             }
             Mounts.discard(level, recruit);
-            recruit.m_146870_();
+            recruit.discard();
             ++resolved;
         }
         int n = spawned.size() - resolved;
@@ -168,7 +168,7 @@ public final class RecruitMaterializer {
         unit.setInventoryTag(RecruitMaterializer.saveState(recruit));
         unit.clearBody();
         Mounts.discard(level, recruit);
-        recruit.m_146870_();
+        recruit.discard();
     }
 
     public static void syncToModel(ServerLevel level, FactionData faction, Map<UUID, UUID> spawned) {
@@ -183,74 +183,74 @@ public final class RecruitMaterializer {
             AbstractRecruitEntity r;
             Entity entity;
             RecruitUnit unit = (RecruitUnit)byUnit.get(entry.getValue());
-            if (unit == null || !((entity = level.m_8791_((UUID)entry.getKey())) instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            if (unit == null || !((entity = level.getEntity((UUID)entry.getKey())) instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             unit.setLevel(r.getXpLevel());
             unit.setInventoryTag(RecruitMaterializer.saveState(r));
-            unit.noteBodyAt(r.m_20183_());
+            unit.noteBodyAt(r.blockPosition());
         }
     }
 
     private static CompoundTag saveState(AbstractRecruitEntity recruit) {
         SimpleContainer inv = recruit.getInventory();
         ListTag items = new ListTag();
-        for (int i = 0; i < inv.m_6643_(); ++i) {
-            ItemStack stack = inv.m_8020_(i);
-            if (stack.m_41619_()) continue;
+        for (int i = 0; i < inv.getContainerSize(); ++i) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) continue;
             CompoundTag slot = new CompoundTag();
-            slot.m_128344_("Slot", (byte)i);
-            stack.m_41739_(slot);
+            slot.putByte("Slot", (byte)i);
+            stack.save(slot);
             items.add((Object)slot);
         }
         CompoundTag tag = new CompoundTag();
-        tag.m_128365_("Items", (Tag)items);
-        tag.m_128350_("Hunger", recruit.getHunger());
+        tag.put("Items", (Tag)items);
+        tag.putFloat("Hunger", recruit.getHunger());
         return tag;
     }
 
     private static void restoreState(AbstractRecruitEntity recruit, CompoundTag tag) {
         SimpleContainer inv = recruit.getInventory();
-        inv.m_6211_();
-        ListTag items = tag.m_128437_("Items", 10);
+        inv.clearContent();
+        ListTag items = tag.getList("Items", 10);
         for (int i = 0; i < items.size(); ++i) {
-            CompoundTag slot = items.m_128728_(i);
-            int idx = slot.m_128445_("Slot") & 0xFF;
-            if (idx >= inv.m_6643_()) continue;
-            inv.m_6836_(idx, ItemStack.m_41712_((CompoundTag)slot));
+            CompoundTag slot = items.getCompound(i);
+            int idx = slot.getByte("Slot") & 0xFF;
+            if (idx >= inv.getContainerSize()) continue;
+            inv.setItem(idx, ItemStack.of((CompoundTag)slot));
         }
         for (EquipmentSlot es : EquipmentSlot.values()) {
             int idx = recruit.getInventorySlotIndex(es);
-            if (idx < 0 || idx >= inv.m_6643_()) continue;
-            recruit.m_8061_(es, inv.m_8020_(idx));
+            if (idx < 0 || idx >= inv.getContainerSize()) continue;
+            recruit.setItemSlot(es, inv.getItem(idx));
         }
         recruit.onInventoryChanged();
-        recruit.setHunger(tag.m_128457_("Hunger"));
+        recruit.setHunger(tag.getFloat("Hunger"));
     }
 
     public static void forbidSleep(AbstractRecruitEntity recruit) {
         recruit.setShouldRest(false);
-        recruit.f_21345_.m_262460_(goal -> goal instanceof RestGoal);
+        recruit.goalSelector.removeAllGoals(goal -> goal instanceof RestGoal);
     }
 
     @Nullable
     public static AbstractRecruitEntity createRecruit(ServerLevel level, String type) {
         AbstractRecruitEntity r;
         EntityType<?> entityType = RecruitMaterializer.resolveType(type);
-        Entity entity = entityType.m_20615_((Level)level);
+        Entity entity = entityType.create((Level)level);
         if (entity instanceof AbstractRecruitEntity) {
             AbstractRecruitEntity recruit = (AbstractRecruitEntity)entity;
             return recruit;
         }
         if (entity != null) {
-            entity.m_146870_();
+            entity.discard();
         }
         RecruitsVillages.LOGGER.warn("Type '{}' is not a recruit; falling back to recruits:recruit", (Object)type);
-        Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).m_20615_((Level)level);
+        Entity fallback = ((EntityType)ModEntityTypes.RECRUIT.get()).create((Level)level);
         return fallback instanceof AbstractRecruitEntity ? (r = (AbstractRecruitEntity)fallback) : null;
     }
 
     private static EntityType<?> resolveType(String type) {
         EntityType found;
-        ResourceLocation id = ResourceLocation.m_135820_((String)type);
+        ResourceLocation id = ResourceLocation.tryParse((String)type);
         if (id != null && (found = (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(id)) != null) {
             return found;
         }

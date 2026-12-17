@@ -34,12 +34,12 @@ extends SavedData {
     private final List<Betrayal> betrayals = new ArrayList<Betrayal>();
 
     public static LivingVillagesSavedData get(MinecraftServer server) {
-        ServerLevel overworld = server.m_129783_();
-        return (LivingVillagesSavedData)overworld.m_8895_().m_164861_(LivingVillagesSavedData::load, LivingVillagesSavedData::new, DATA_NAME);
+        ServerLevel overworld = server.overworld();
+        return (LivingVillagesSavedData)overworld.getDataStorage().computeIfAbsent(LivingVillagesSavedData::load, LivingVillagesSavedData::new, DATA_NAME);
     }
 
     public static LivingVillagesSavedData get(ServerLevel level) {
-        return LivingVillagesSavedData.get(level.m_7654_());
+        return LivingVillagesSavedData.get(level.getServer());
     }
 
     public Collection<FactionData> getFactions() {
@@ -53,14 +53,14 @@ extends SavedData {
 
     public void putFaction(FactionData faction) {
         this.factions.put(faction.getId(), faction);
-        this.m_77762_();
+        this.setDirty();
     }
 
     @Nullable
     public FactionData removeFaction(UUID id) {
         FactionData removed = this.factions.remove(id);
         if (removed != null) {
-            this.m_77762_();
+            this.setDirty();
         }
         return removed;
     }
@@ -75,7 +75,7 @@ extends SavedData {
 
     public void tickElapsed() {
         ++this.elapsedSteps;
-        this.m_77762_();
+        this.setDirty();
     }
 
     public static long regionKey(int regionX, int regionZ) {
@@ -88,7 +88,7 @@ extends SavedData {
 
     public void markRegionProcessed(int regionX, int regionZ) {
         if (this.processedRegions.add(LivingVillagesSavedData.regionKey(regionX, regionZ))) {
-            this.m_77762_();
+            this.setDirty();
         }
     }
 
@@ -97,13 +97,13 @@ extends SavedData {
         while (this.battleLog.size() > 20) {
             this.battleLog.remove(0);
         }
-        this.m_77762_();
+        this.setDirty();
     }
 
     public void recordBetrayal(UUID victim, UUID betrayer, long gameTime) {
         this.betrayals.removeIf(bt -> bt.victim().equals(victim) && bt.betrayer().equals(betrayer));
         this.betrayals.add(new Betrayal(victim, betrayer, gameTime));
-        this.m_77762_();
+        this.setDirty();
     }
 
     public long betrayedAt(UUID victim, UUID betrayer) {
@@ -141,62 +141,62 @@ extends SavedData {
         return members;
     }
 
-    public CompoundTag m_7176_(CompoundTag tag) {
-        tag.m_128405_("DataVersion", 2);
+    public CompoundTag save(CompoundTag tag) {
+        tag.putInt("DataVersion", 2);
         ListTag list = new ListTag();
         for (FactionData f : this.factions.values()) {
             list.add((Object)f.toNBT());
         }
-        tag.m_128365_("Factions", (Tag)list);
+        tag.put("Factions", (Tag)list);
         long[] regions = new long[this.processedRegions.size()];
         int i = 0;
         for (long key : this.processedRegions) {
             regions[i++] = key;
         }
-        tag.m_128388_("ProcessedRegions", regions);
+        tag.putLongArray("ProcessedRegions", regions);
         ListTag battles = new ListTag();
         for (BattleRecord r : this.battleLog) {
             battles.add((Object)r.toNBT());
         }
-        tag.m_128365_("BattleLog", (Tag)battles);
+        tag.put("BattleLog", (Tag)battles);
         ListTag betrayed = new ListTag();
         for (Betrayal bt : this.betrayals) {
             CompoundTag t = new CompoundTag();
-            t.m_128362_("Victim", bt.victim());
-            t.m_128362_("Betrayer", bt.betrayer());
-            t.m_128356_("At", bt.gameTime());
+            t.putUUID("Victim", bt.victim());
+            t.putUUID("Betrayer", bt.betrayer());
+            t.putLong("At", bt.gameTime());
             betrayed.add((Object)t);
         }
-        tag.m_128365_("Betrayals", (Tag)betrayed);
-        tag.m_128356_("ElapsedSteps", this.elapsedSteps);
+        tag.put("Betrayals", (Tag)betrayed);
+        tag.putLong("ElapsedSteps", this.elapsedSteps);
         return tag;
     }
 
     public static LivingVillagesSavedData load(CompoundTag tag) {
         int version;
-        int n = version = tag.m_128441_("DataVersion") ? tag.m_128451_("DataVersion") : 0;
+        int n = version = tag.contains("DataVersion") ? tag.getInt("DataVersion") : 0;
         if (version != 2) {
             tag = LivingVillagesSavedData.migrate(tag, version);
         }
         LivingVillagesSavedData data = new LivingVillagesSavedData();
-        ListTag list = tag.m_128437_("Factions", 10);
+        ListTag list = tag.getList("Factions", 10);
         for (int i = 0; i < list.size(); ++i) {
-            FactionData f = FactionData.fromNBT(list.m_128728_(i));
+            FactionData f = FactionData.fromNBT(list.getCompound(i));
             data.factions.put(f.getId(), f);
         }
-        for (long key : tag.m_128467_("ProcessedRegions")) {
+        for (long key : tag.getLongArray("ProcessedRegions")) {
             data.processedRegions.add(key);
         }
-        ListTag battles = tag.m_128437_("BattleLog", 10);
+        ListTag battles = tag.getList("BattleLog", 10);
         for (int i = 0; i < battles.size(); ++i) {
-            data.battleLog.add(BattleRecord.fromNBT(battles.m_128728_(i)));
+            data.battleLog.add(BattleRecord.fromNBT(battles.getCompound(i)));
         }
-        ListTag betrayed = tag.m_128437_("Betrayals", 10);
+        ListTag betrayed = tag.getList("Betrayals", 10);
         for (int i = 0; i < betrayed.size(); ++i) {
-            CompoundTag t = betrayed.m_128728_(i);
-            data.betrayals.add(new Betrayal(t.m_128342_("Victim"), t.m_128342_("Betrayer"), t.m_128454_("At")));
+            CompoundTag t = betrayed.getCompound(i);
+            data.betrayals.add(new Betrayal(t.getUUID("Victim"), t.getUUID("Betrayer"), t.getLong("At")));
         }
-        data.elapsedSteps = tag.m_128454_("ElapsedSteps");
+        data.elapsedSteps = tag.getLong("ElapsedSteps");
         return data;
     }
 
@@ -209,15 +209,15 @@ extends SavedData {
     }
 
     private static void shiftWeaponTiersForGold(CompoundTag tag) {
-        ListTag factions = tag.m_128437_("Factions", 10);
+        ListTag factions = tag.getList("Factions", 10);
         int moved = 0;
         for (int i = 0; i < factions.size(); ++i) {
-            ListTag roster = factions.m_128728_(i).m_128437_("Roster", 10);
+            ListTag roster = factions.getCompound(i).getList("Roster", 10);
             for (int j = 0; j < roster.size(); ++j) {
                 int tier;
-                CompoundTag unit = roster.m_128728_(j);
-                if (!unit.m_128441_("WeaponTier") || (tier = unit.m_128451_("WeaponTier")) < 2) continue;
-                unit.m_128405_("WeaponTier", tier + 1);
+                CompoundTag unit = roster.getCompound(j);
+                if (!unit.contains("WeaponTier") || (tier = unit.getInt("WeaponTier")) < 2) continue;
+                unit.putInt("WeaponTier", tier + 1);
                 ++moved;
             }
         }
@@ -260,16 +260,16 @@ extends SavedData {
 
         CompoundTag toNBT() {
             CompoundTag t = new CompoundTag();
-            t.m_128356_("Time", this.gameTime);
-            t.m_128362_("AtkId", this.attackerFactionId);
-            t.m_128359_("AtkName", this.attackerName);
-            t.m_128362_("DefId", this.defenderFactionId);
-            t.m_128359_("DefName", this.defenderName);
-            t.m_128379_("AtkWon", this.attackerWon);
-            t.m_128405_("AtkLost", this.attackerLost);
-            t.m_128405_("DefLost", this.defenderLost);
-            t.m_128365_("AtkVillages", (Tag)BattleRecord.sidesToNBT(this.attackerVillages));
-            t.m_128365_("DefVillages", (Tag)BattleRecord.sidesToNBT(this.defenderVillages));
+            t.putLong("Time", this.gameTime);
+            t.putUUID("AtkId", this.attackerFactionId);
+            t.putString("AtkName", this.attackerName);
+            t.putUUID("DefId", this.defenderFactionId);
+            t.putString("DefName", this.defenderName);
+            t.putBoolean("AtkWon", this.attackerWon);
+            t.putInt("AtkLost", this.attackerLost);
+            t.putInt("DefLost", this.defenderLost);
+            t.put("AtkVillages", (Tag)BattleRecord.sidesToNBT(this.attackerVillages));
+            t.put("DefVillages", (Tag)BattleRecord.sidesToNBT(this.defenderVillages));
             return t;
         }
 
@@ -277,8 +277,8 @@ extends SavedData {
             ListTag list = new ListTag();
             for (Side s : sides) {
                 CompoundTag st = new CompoundTag();
-                st.m_128359_("Name", s.name);
-                st.m_128405_("N", s.committed);
+                st.putString("Name", s.name);
+                st.putInt("N", s.committed);
                 list.add((Object)st);
             }
             return list;
@@ -286,16 +286,16 @@ extends SavedData {
 
         private static List<Side> sidesFromNBT(CompoundTag t, String key) {
             ArrayList<Side> out = new ArrayList<Side>();
-            ListTag list = t.m_128437_(key, 10);
+            ListTag list = t.getList(key, 10);
             for (int i = 0; i < list.size(); ++i) {
-                CompoundTag st = list.m_128728_(i);
-                out.add(new Side(st.m_128461_("Name"), st.m_128451_("N")));
+                CompoundTag st = list.getCompound(i);
+                out.add(new Side(st.getString("Name"), st.getInt("N")));
             }
             return out;
         }
 
         static BattleRecord fromNBT(CompoundTag t) {
-            return new BattleRecord(t.m_128454_("Time"), t.m_128342_("AtkId"), t.m_128461_("AtkName"), t.m_128342_("DefId"), t.m_128461_("DefName"), t.m_128471_("AtkWon"), t.m_128451_("AtkLost"), t.m_128451_("DefLost"), BattleRecord.sidesFromNBT(t, "AtkVillages"), BattleRecord.sidesFromNBT(t, "DefVillages"));
+            return new BattleRecord(t.getLong("Time"), t.getUUID("AtkId"), t.getString("AtkName"), t.getUUID("DefId"), t.getString("DefName"), t.getBoolean("AtkWon"), t.getInt("AtkLost"), t.getInt("DefLost"), BattleRecord.sidesFromNBT(t, "AtkVillages"), BattleRecord.sidesFromNBT(t, "DefVillages"));
         }
 
         public static final class Side {

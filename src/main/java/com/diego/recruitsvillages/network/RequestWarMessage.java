@@ -39,28 +39,28 @@ public final class RequestWarMessage {
     }
 
     public static void encode(RequestWarMessage m, FriendlyByteBuf buf) {
-        buf.m_130077_(m.targetVillageId);
-        buf.m_130130_(m.groups.size());
+        buf.writeUUID(m.targetVillageId);
+        buf.writeVarInt(m.groups.size());
         for (String g : m.groups) {
-            buf.m_130070_(g);
+            buf.writeUtf(g);
         }
-        buf.m_130130_(m.supportVillageIds.size());
+        buf.writeVarInt(m.supportVillageIds.size());
         for (UUID id : m.supportVillageIds) {
-            buf.m_130077_(id);
+            buf.writeUUID(id);
         }
     }
 
     public static RequestWarMessage decode(FriendlyByteBuf buf) {
-        UUID target = buf.m_130259_();
-        int gN = buf.m_130242_();
+        UUID target = buf.readUUID();
+        int gN = buf.readVarInt();
         ArrayList<String> groups = new ArrayList<String>(gN);
         for (int i = 0; i < gN; ++i) {
-            groups.add(buf.m_130277_());
+            groups.add(buf.readUtf());
         }
-        int sN = buf.m_130242_();
+        int sN = buf.readVarInt();
         ArrayList<UUID> support = new ArrayList<UUID>(sN);
         for (int i = 0; i < sN; ++i) {
-            support.add(buf.m_130259_());
+            support.add(buf.readUUID());
         }
         return new RequestWarMessage(target, groups, support);
     }
@@ -74,11 +74,11 @@ public final class RequestWarMessage {
             if (player == null) {
                 return;
             }
-            ServerLevel level = player.m_284548_();
+            ServerLevel level = player.serverLevel();
             LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
             FactionData own = PlayerFactionService.factionOfPlayer(level, player);
             if (own == null) {
-                player.m_213846_((Component)Component.m_237113_((String)"You must be a member of a faction to request war.").m_130940_(ChatFormatting.RED));
+                player.sendSystemMessage((Component)Component.literal((String)"You must be a member of a faction to request war.").withStyle(ChatFormatting.RED));
                 return;
             }
             FactionData target = data.getFaction(m.targetVillageId);
@@ -89,7 +89,7 @@ public final class RequestWarMessage {
                 return;
             }
             if (RequestWarMessage.isAlly(own.getStringID(), target.getStringID())) {
-                player.m_213846_((Component)Component.m_237113_((String)"You can't declare war on an ally.").m_130940_(ChatFormatting.RED));
+                player.sendSystemMessage((Component)Component.literal((String)"You can't declare war on an ally.").withStyle(ChatFormatting.RED));
                 return;
             }
             HashSet<UUID> groupUuids = new HashSet<UUID>();
@@ -101,7 +101,7 @@ public final class RequestWarMessage {
                 }
             }
             if (!(started = WarManager.declareWar(level, own, target, player, groupUuids, support = new HashSet<UUID>(m.supportVillageIds)))) {
-                player.m_213846_((Component)Component.m_237113_((String)"Can't declare war right now \u2014 a war may already be under way, or you were repelled from this target recently.").m_130940_(ChatFormatting.RED));
+                player.sendSystemMessage((Component)Component.literal((String)"Can't declare war right now \u2014 a war may already be under way, or you were repelled from this target recently.").withStyle(ChatFormatting.RED));
             }
             RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)VillageScreenData.build(level, data, own, true, player));
         });

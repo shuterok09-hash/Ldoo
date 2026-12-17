@@ -64,314 +64,314 @@ public final class OpenVillageScreenMessage {
     }
 
     public static void encode(OpenVillageScreenMessage m, FriendlyByteBuf buf) {
-        buf.m_130070_(m.factionName);
-        buf.m_130130_(m.openedIndex);
+        buf.writeUtf(m.factionName);
+        buf.writeVarInt(m.openedIndex);
         buf.writeBoolean(m.refresh);
-        buf.m_130130_(m.villages.size());
+        buf.writeVarInt(m.villages.size());
         for (VillageInfo v : m.villages) {
-            buf.m_130077_(v.id);
-            buf.m_130070_(v.name);
+            buf.writeUUID(v.id);
+            buf.writeUtf(v.name);
             buf.writeBoolean(v.capital);
-            buf.m_130130_(v.civilians);
-            buf.m_130130_(v.jobless);
-            buf.m_130130_(v.recruits);
-            buf.m_130130_(v.capacity);
-            buf.m_130130_(v.emeralds);
-            buf.m_130130_(v.leather);
+            buf.writeVarInt(v.civilians);
+            buf.writeVarInt(v.jobless);
+            buf.writeVarInt(v.recruits);
+            buf.writeVarInt(v.capacity);
+            buf.writeVarInt(v.emeralds);
+            buf.writeVarInt(v.leather);
             for (int rate : v.taxRates) {
-                buf.m_130130_(rate);
+                buf.writeVarInt(rate);
             }
-            buf.m_130130_(v.taxProgress);
-            buf.m_130130_(v.taxInterval);
+            buf.writeVarInt(v.taxProgress);
+            buf.writeVarInt(v.taxInterval);
             buf.writeInt(v.taxEtaSeconds);
-            buf.m_130130_(v.workers.size());
+            buf.writeVarInt(v.workers.size());
             for (WorkerInfo w : v.workers) {
-                buf.m_130070_(w.job);
-                buf.m_130070_(w.itemId);
-                buf.m_130130_(w.count);
-                buf.m_130130_(w.level);
-                buf.m_130130_(w.xp);
-                buf.m_130130_(w.xpFloor);
+                buf.writeUtf(w.job);
+                buf.writeUtf(w.itemId);
+                buf.writeVarInt(w.count);
+                buf.writeVarInt(w.level);
+                buf.writeVarInt(w.xp);
+                buf.writeVarInt(w.xpFloor);
                 buf.writeInt(w.xpForNext);
             }
-            buf.m_130130_(v.materials.size());
+            buf.writeVarInt(v.materials.size());
             for (MaterialInfo m2 : v.materials) {
-                buf.m_130070_(m2.itemId);
-                buf.m_130130_(m2.count);
+                buf.writeUtf(m2.itemId);
+                buf.writeVarInt(m2.count);
             }
-            buf.m_130130_(v.stock.size());
+            buf.writeVarInt(v.stock.size());
             for (MaterialInfo m2 : v.stock) {
-                buf.m_130070_(m2.itemId);
-                buf.m_130130_(m2.count);
+                buf.writeUtf(m2.itemId);
+                buf.writeVarInt(m2.count);
             }
-            buf.m_130130_(v.maxTreasury);
-            buf.m_130130_(v.workBonus);
-            buf.m_130130_(v.roster.size());
+            buf.writeVarInt(v.maxTreasury);
+            buf.writeVarInt(v.workBonus);
+            buf.writeVarInt(v.roster.size());
             for (RecruitInfo r : v.roster) {
-                buf.m_130070_(r.typeId);
-                buf.m_130130_(r.level);
-                buf.m_130130_(r.armourIds.length);
+                buf.writeUtf(r.typeId);
+                buf.writeVarInt(r.level);
+                buf.writeVarInt(r.armourIds.length);
                 for (String id : r.armourIds) {
-                    buf.m_130070_(id);
+                    buf.writeUtf(id);
                 }
-                buf.m_130070_(r.weaponId);
+                buf.writeUtf(r.weaponId);
                 buf.writeBoolean(r.leader);
-                buf.m_130130_(r.role);
+                buf.writeVarInt(r.role);
                 buf.writeInt(r.party);
-                buf.m_130070_(r.title);
+                buf.writeUtf(r.title);
             }
-            buf.m_130070_(v.buildType);
-            buf.m_130130_(v.buildProgress);
-            buf.m_130130_(v.buildThreshold);
-            buf.m_130130_(v.buildCost);
-            buf.m_130130_(v.buildChunkCost);
+            buf.writeUtf(v.buildType);
+            buf.writeVarInt(v.buildProgress);
+            buf.writeVarInt(v.buildThreshold);
+            buf.writeVarInt(v.buildCost);
+            buf.writeVarInt(v.buildChunkCost);
             buf.writeInt(v.buildEtaSeconds);
             buf.writeBoolean(v.buildBlocked);
-            buf.m_130130_(v.buildShortfall);
+            buf.writeVarInt(v.buildShortfall);
             buf.writeBoolean(v.buildNoSpace);
             buf.writeInt(v.houseLimit);
-            buf.m_130130_(v.builtTypes.size());
+            buf.writeVarInt(v.builtTypes.size());
             for (String t : v.builtTypes) {
-                buf.m_130070_(t);
+                buf.writeUtf(t);
             }
-            buf.m_130130_(v.harvestProgress);
-            buf.m_130130_(v.harvestInterval);
+            buf.writeVarInt(v.harvestProgress);
+            buf.writeVarInt(v.harvestInterval);
             buf.writeInt(v.harvestEtaSeconds);
             buf.writeBoolean(v.smith.present);
             buf.writeBoolean(v.smith.active);
-            buf.m_130130_(v.smith.ticks);
-            buf.m_130130_(v.smith.total);
-            buf.m_130130_(v.smith.stepTicks);
-            buf.m_130130_(v.smith.piece);
-            buf.m_130130_(v.smith.leather);
-            buf.m_130130_(v.smith.leatherPerSet);
+            buf.writeVarInt(v.smith.ticks);
+            buf.writeVarInt(v.smith.total);
+            buf.writeVarInt(v.smith.stepTicks);
+            buf.writeVarInt(v.smith.piece);
+            buf.writeVarInt(v.smith.leather);
+            buf.writeVarInt(v.smith.leatherPerSet);
             buf.writeBoolean(v.smith.allArmoured);
-            buf.m_130130_(v.popProgress);
-            buf.m_130130_(v.popInterval);
+            buf.writeVarInt(v.popProgress);
+            buf.writeVarInt(v.popInterval);
             buf.writeInt(v.popEtaSeconds);
             buf.writeBoolean(v.playerFaction);
         }
         buf.writeBoolean(m.member);
-        buf.m_130130_(m.battleLog.size());
+        buf.writeVarInt(m.battleLog.size());
         for (BattleInfo bi : m.battleLog) {
-            buf.m_130070_(bi.opponent);
+            buf.writeUtf(bi.opponent);
             buf.writeBoolean(bi.attacked);
             buf.writeBoolean(bi.won);
-            buf.m_130070_(bi.attackerFaction);
-            buf.m_130070_(bi.defenderFaction);
-            buf.m_130130_(bi.attackerLost);
-            buf.m_130130_(bi.defenderLost);
-            buf.m_130130_(bi.attackerVillages.size());
+            buf.writeUtf(bi.attackerFaction);
+            buf.writeUtf(bi.defenderFaction);
+            buf.writeVarInt(bi.attackerLost);
+            buf.writeVarInt(bi.defenderLost);
+            buf.writeVarInt(bi.attackerVillages.size());
             Object object = bi.attackerVillages.iterator();
             while (object.hasNext()) {
                 BattleInfo.Side s = (BattleInfo.Side)object.next();
-                buf.m_130070_(s.name);
-                buf.m_130130_(s.committed);
+                buf.writeUtf(s.name);
+                buf.writeVarInt(s.committed);
             }
-            buf.m_130130_(bi.defenderVillages.size());
+            buf.writeVarInt(bi.defenderVillages.size());
             for (BattleInfo.Side s : bi.defenderVillages) {
-                buf.m_130070_(s.name);
-                buf.m_130130_(s.committed);
+                buf.writeUtf(s.name);
+                buf.writeVarInt(s.committed);
             }
         }
         buf.writeInt(m.allyScore);
         buf.writeInt(m.enemyScore);
-        buf.m_130130_(m.relations.size());
+        buf.writeVarInt(m.relations.size());
         for (RelationInfo ri : m.relations) {
-            buf.m_130070_(ri.name);
-            buf.m_130079_(ri.banner);
-            buf.m_130130_(ri.status);
+            buf.writeUtf(ri.name);
+            buf.writeNbt(ri.banner);
+            buf.writeVarInt(ri.status);
             buf.writeInt(ri.score);
             buf.writeInt(ri.theirScore);
-            buf.m_130130_(ri.modifiers.size());
+            buf.writeVarInt(ri.modifiers.size());
             for (ModifierInfo mi : ri.modifiers) {
-                buf.m_130070_(mi.label);
+                buf.writeUtf(mi.label);
                 buf.writeInt(mi.value);
             }
         }
-        buf.m_130130_(m.warTargets.size());
+        buf.writeVarInt(m.warTargets.size());
         for (WarTargetInfo wt : m.warTargets) {
-            buf.m_130077_(wt.villageId);
-            buf.m_130070_(wt.villageName);
-            buf.m_130070_(wt.factionName);
+            buf.writeUUID(wt.villageId);
+            buf.writeUtf(wt.villageName);
+            buf.writeUtf(wt.factionName);
         }
-        buf.m_130130_(m.hireOptions.size());
+        buf.writeVarInt(m.hireOptions.size());
         for (HireOptionInfo ho : m.hireOptions) {
-            buf.m_130070_(ho.type);
-            buf.m_130070_(ho.displayName);
-            buf.m_130130_(ho.cost);
+            buf.writeUtf(ho.type);
+            buf.writeUtf(ho.displayName);
+            buf.writeVarInt(ho.cost);
         }
-        buf.m_130130_(m.groups.size());
+        buf.writeVarInt(m.groups.size());
         for (String g : m.groups) {
-            buf.m_130070_(g);
+            buf.writeUtf(g);
         }
-        buf.m_130130_(m.commitGroups.size());
+        buf.writeVarInt(m.commitGroups.size());
         for (CommitGroupInfo cg : m.commitGroups) {
-            buf.m_130070_(cg.name);
-            buf.m_130130_(cg.count);
+            buf.writeUtf(cg.name);
+            buf.writeVarInt(cg.count);
         }
-        buf.m_130130_(m.supportVillages.size());
+        buf.writeVarInt(m.supportVillages.size());
         for (SupportVillageInfo sv : m.supportVillages) {
-            buf.m_130077_(sv.id);
-            buf.m_130070_(sv.name);
-            buf.m_130130_(sv.recruits);
+            buf.writeUUID(sv.id);
+            buf.writeUtf(sv.name);
+            buf.writeVarInt(sv.recruits);
         }
-        buf.m_130070_(m.warStage);
-        buf.m_130130_(m.warCooldownSeconds);
-        buf.m_130130_(m.warCooldownTotal);
+        buf.writeUtf(m.warStage);
+        buf.writeVarInt(m.warCooldownSeconds);
+        buf.writeVarInt(m.warCooldownTotal);
         buf.writeBoolean(m.defendPrompt);
-        buf.m_130070_(m.defendVillage);
-        buf.m_130070_(m.currencyId);
+        buf.writeUtf(m.defendVillage);
+        buf.writeUtf(m.currencyId);
     }
 
     public static OpenVillageScreenMessage decode(FriendlyByteBuf buf) {
-        String factionName = buf.m_130277_();
-        int openedIndex = buf.m_130242_();
+        String factionName = buf.readUtf();
+        int openedIndex = buf.readVarInt();
         boolean refresh = buf.readBoolean();
-        int count = buf.m_130242_();
+        int count = buf.readVarInt();
         ArrayList<VillageInfo> villages = new ArrayList<VillageInfo>(count);
         for (int i = 0; i < count; ++i) {
-            UUID id = buf.m_130259_();
-            String name = buf.m_130277_();
+            UUID id = buf.readUUID();
+            String name = buf.readUtf();
             boolean capital = buf.readBoolean();
-            int civilians = buf.m_130242_();
-            int jobless = buf.m_130242_();
-            int recruits = buf.m_130242_();
-            int capacity = buf.m_130242_();
-            int emeralds = buf.m_130242_();
-            int leather = buf.m_130242_();
+            int civilians = buf.readVarInt();
+            int jobless = buf.readVarInt();
+            int recruits = buf.readVarInt();
+            int capacity = buf.readVarInt();
+            int emeralds = buf.readVarInt();
+            int leather = buf.readVarInt();
             int[] taxRates = new int[6];
             for (int j = 0; j < 6; ++j) {
-                taxRates[j] = buf.m_130242_();
+                taxRates[j] = buf.readVarInt();
             }
-            int taxProgress = buf.m_130242_();
-            int taxInterval = buf.m_130242_();
+            int taxProgress = buf.readVarInt();
+            int taxInterval = buf.readVarInt();
             int taxEta = buf.readInt();
-            int workerCount = buf.m_130242_();
+            int workerCount = buf.readVarInt();
             ArrayList<WorkerInfo> workers = new ArrayList<WorkerInfo>(workerCount);
             for (int j = 0; j < workerCount; ++j) {
-                workers.add(new WorkerInfo(buf.m_130277_(), buf.m_130277_(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.readInt()));
+                workers.add(new WorkerInfo(buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt()));
             }
-            int materialCount = buf.m_130242_();
+            int materialCount = buf.readVarInt();
             ArrayList<MaterialInfo> materials = new ArrayList<MaterialInfo>(materialCount);
             for (int j = 0; j < materialCount; ++j) {
-                materials.add(new MaterialInfo(buf.m_130277_(), buf.m_130242_()));
+                materials.add(new MaterialInfo(buf.readUtf(), buf.readVarInt()));
             }
-            int stockCount = buf.m_130242_();
+            int stockCount = buf.readVarInt();
             ArrayList<MaterialInfo> stock = new ArrayList<MaterialInfo>(stockCount);
             for (int j = 0; j < stockCount; ++j) {
-                stock.add(new MaterialInfo(buf.m_130277_(), buf.m_130242_()));
+                stock.add(new MaterialInfo(buf.readUtf(), buf.readVarInt()));
             }
-            int maxTreasury = buf.m_130242_();
-            int workBonus = buf.m_130242_();
-            int rosterCount = buf.m_130242_();
+            int maxTreasury = buf.readVarInt();
+            int workBonus = buf.readVarInt();
+            int rosterCount = buf.readVarInt();
             ArrayList<RecruitInfo> roster = new ArrayList<RecruitInfo>(rosterCount);
             for (int j = 0; j < rosterCount; ++j) {
-                String typeId = buf.m_130277_();
-                int level = buf.m_130242_();
-                int armourCount = buf.m_130242_();
+                String typeId = buf.readUtf();
+                int level = buf.readVarInt();
+                int armourCount = buf.readVarInt();
                 String[] armour = new String[armourCount];
                 for (int k = 0; k < armourCount; ++k) {
-                    armour[k] = buf.m_130277_();
+                    armour[k] = buf.readUtf();
                 }
-                roster.add(new RecruitInfo(typeId, level, armour, buf.m_130277_(), buf.readBoolean(), buf.m_130242_(), buf.readInt(), buf.m_130277_()));
+                roster.add(new RecruitInfo(typeId, level, armour, buf.readUtf(), buf.readBoolean(), buf.readVarInt(), buf.readInt(), buf.readUtf()));
             }
-            String buildType = buf.m_130277_();
-            int buildProgress = buf.m_130242_();
-            int buildThreshold = buf.m_130242_();
-            int buildCost = buf.m_130242_();
-            int buildChunkCost = buf.m_130242_();
+            String buildType = buf.readUtf();
+            int buildProgress = buf.readVarInt();
+            int buildThreshold = buf.readVarInt();
+            int buildCost = buf.readVarInt();
+            int buildChunkCost = buf.readVarInt();
             int buildEta = buf.readInt();
             boolean buildBlocked = buf.readBoolean();
-            int buildShortfall = buf.m_130242_();
+            int buildShortfall = buf.readVarInt();
             boolean buildNoSpace = buf.readBoolean();
             int houseLimit = buf.readInt();
-            int builtCount = buf.m_130242_();
+            int builtCount = buf.readVarInt();
             ArrayList<String> builtTypes = new ArrayList<String>(builtCount);
             for (int j = 0; j < builtCount; ++j) {
-                builtTypes.add(buf.m_130277_());
+                builtTypes.add(buf.readUtf());
             }
-            int harvestProgress = buf.m_130242_();
-            int harvestInterval = buf.m_130242_();
+            int harvestProgress = buf.readVarInt();
+            int harvestInterval = buf.readVarInt();
             int harvestEta = buf.readInt();
-            SmithInfo smith = new SmithInfo(buf.readBoolean(), buf.readBoolean(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.m_130242_(), buf.readBoolean());
-            int popProgress = buf.m_130242_();
-            int popInterval = buf.m_130242_();
+            SmithInfo smith = new SmithInfo(buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+            int popProgress = buf.readVarInt();
+            int popInterval = buf.readVarInt();
             int popEta = buf.readInt();
             boolean playerFaction = buf.readBoolean();
             villages.add(new VillageInfo(id, name, capital, civilians, jobless, recruits, capacity, emeralds, leather, workers, materials, stock, maxTreasury, workBonus, roster, taxRates, taxProgress, taxInterval, taxEta, buildType, buildProgress, buildThreshold, buildCost, buildChunkCost, buildEta, buildBlocked, buildShortfall, buildNoSpace, houseLimit, builtTypes, harvestProgress, harvestInterval, harvestEta, popProgress, popInterval, popEta, playerFaction, smith));
         }
         boolean member = buf.readBoolean();
-        int battleCount = buf.m_130242_();
+        int battleCount = buf.readVarInt();
         ArrayList<BattleInfo> battleLog = new ArrayList<BattleInfo>(battleCount);
         for (int i = 0; i < battleCount; ++i) {
-            String opponent = buf.m_130277_();
+            String opponent = buf.readUtf();
             boolean attacked = buf.readBoolean();
             boolean won = buf.readBoolean();
-            String attackerFaction = buf.m_130277_();
-            String defenderFaction = buf.m_130277_();
-            int attackerLost = buf.m_130242_();
-            int defenderLost = buf.m_130242_();
-            int atkN = buf.m_130242_();
+            String attackerFaction = buf.readUtf();
+            String defenderFaction = buf.readUtf();
+            int attackerLost = buf.readVarInt();
+            int defenderLost = buf.readVarInt();
+            int atkN = buf.readVarInt();
             ArrayList<BattleInfo.Side> atkVillages = new ArrayList<BattleInfo.Side>(atkN);
             for (int j = 0; j < atkN; ++j) {
-                atkVillages.add(new BattleInfo.Side(buf.m_130277_(), buf.m_130242_()));
+                atkVillages.add(new BattleInfo.Side(buf.readUtf(), buf.readVarInt()));
             }
-            int defN = buf.m_130242_();
+            int defN = buf.readVarInt();
             ArrayList<BattleInfo.Side> defVillages = new ArrayList<BattleInfo.Side>(defN);
             for (int j = 0; j < defN; ++j) {
-                defVillages.add(new BattleInfo.Side(buf.m_130277_(), buf.m_130242_()));
+                defVillages.add(new BattleInfo.Side(buf.readUtf(), buf.readVarInt()));
             }
             battleLog.add(new BattleInfo(opponent, attacked, won, attackerFaction, defenderFaction, attackerLost, defenderLost, atkVillages, defVillages));
         }
         int allyScore = buf.readInt();
         int enemyScore = buf.readInt();
-        int relationCount = buf.m_130242_();
+        int relationCount = buf.readVarInt();
         ArrayList<RelationInfo> relations = new ArrayList<RelationInfo>(relationCount);
         for (int i = 0; i < relationCount; ++i) {
-            String rname = buf.m_130277_();
-            CompoundTag banner = buf.m_130260_();
-            int status = buf.m_130242_();
+            String rname = buf.readUtf();
+            CompoundTag banner = buf.readNbt();
+            int status = buf.readVarInt();
             int score = buf.readInt();
             int theirScore = buf.readInt();
-            int modCount = buf.m_130242_();
+            int modCount = buf.readVarInt();
             ArrayList<ModifierInfo> mods = new ArrayList<ModifierInfo>(modCount);
             for (int j = 0; j < modCount; ++j) {
-                mods.add(new ModifierInfo(buf.m_130277_(), buf.readInt()));
+                mods.add(new ModifierInfo(buf.readUtf(), buf.readInt()));
             }
             relations.add(new RelationInfo(rname, banner, status, score, theirScore, mods));
         }
-        int targetCount = buf.m_130242_();
+        int targetCount = buf.readVarInt();
         ArrayList<WarTargetInfo> warTargets = new ArrayList<WarTargetInfo>(targetCount);
         for (int i = 0; i < targetCount; ++i) {
-            warTargets.add(new WarTargetInfo(buf.m_130259_(), buf.m_130277_(), buf.m_130277_()));
+            warTargets.add(new WarTargetInfo(buf.readUUID(), buf.readUtf(), buf.readUtf()));
         }
-        int hireCount = buf.m_130242_();
+        int hireCount = buf.readVarInt();
         ArrayList<HireOptionInfo> hireOptions = new ArrayList<HireOptionInfo>(hireCount);
         for (int i = 0; i < hireCount; ++i) {
-            hireOptions.add(new HireOptionInfo(buf.m_130277_(), buf.m_130277_(), buf.m_130242_()));
+            hireOptions.add(new HireOptionInfo(buf.readUtf(), buf.readUtf(), buf.readVarInt()));
         }
-        int groupCount = buf.m_130242_();
+        int groupCount = buf.readVarInt();
         ArrayList<String> groups = new ArrayList<String>(groupCount);
         for (int i = 0; i < groupCount; ++i) {
-            groups.add(buf.m_130277_());
+            groups.add(buf.readUtf());
         }
-        int commitCount = buf.m_130242_();
+        int commitCount = buf.readVarInt();
         ArrayList<CommitGroupInfo> commitGroups = new ArrayList<CommitGroupInfo>(commitCount);
         for (int i = 0; i < commitCount; ++i) {
-            commitGroups.add(new CommitGroupInfo(buf.m_130277_(), buf.m_130242_()));
+            commitGroups.add(new CommitGroupInfo(buf.readUtf(), buf.readVarInt()));
         }
-        int supportCount = buf.m_130242_();
+        int supportCount = buf.readVarInt();
         ArrayList<SupportVillageInfo> supportVillages = new ArrayList<SupportVillageInfo>(supportCount);
         for (int i = 0; i < supportCount; ++i) {
-            supportVillages.add(new SupportVillageInfo(buf.m_130259_(), buf.m_130277_(), buf.m_130242_()));
+            supportVillages.add(new SupportVillageInfo(buf.readUUID(), buf.readUtf(), buf.readVarInt()));
         }
-        String warStage = buf.m_130277_();
-        int warCooldownSeconds = buf.m_130242_();
-        int warCooldownTotal = buf.m_130242_();
+        String warStage = buf.readUtf();
+        int warCooldownSeconds = buf.readVarInt();
+        int warCooldownTotal = buf.readVarInt();
         boolean defendPrompt = buf.readBoolean();
-        String defendVillage = buf.m_130277_();
-        String currencyId = buf.m_130277_();
+        String defendVillage = buf.readUtf();
+        String currencyId = buf.readUtf();
         return new OpenVillageScreenMessage(factionName, openedIndex, refresh, villages, member, battleLog, relations, allyScore, enemyScore, warTargets, hireOptions, groups, commitGroups, supportVillages, warStage, warCooldownSeconds, warCooldownTotal, defendPrompt, defendVillage, currencyId);
     }
 

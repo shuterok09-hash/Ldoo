@@ -37,7 +37,7 @@ public final class PlayerFactionService {
         if (rf == null) {
             return false;
         }
-        FactionEvents.addPlayerToTeam((ServerPlayer)player, (ServerLevel)level, (String)faction.getStringID(), (String)player.m_6302_());
+        FactionEvents.addPlayerToTeam((ServerPlayer)player, (ServerLevel)level, (String)faction.getStringID(), (String)player.getScoreboardName());
         return true;
     }
 
@@ -47,24 +47,24 @@ public final class PlayerFactionService {
         if (cost < 0) {
             return 0;
         }
-        PlayerTeam team = faction.getStringID().isEmpty() ? null : level.m_6188_().m_83489_(faction.getStringID());
+        PlayerTeam team = faction.getStringID().isEmpty() ? null : level.getScoreboard().getPlayerTeam(faction.getStringID());
         RecruitsGroup group = PlayerFactionService.resolveGroup(player, groupName);
         int hired = 0;
         for (int i = 0; i < count && Currency.has((Player)player, cost) && (recruit = RecruitMaterializer.createRecruit(level, type)) != null && Currency.take((Player)player, cost); ++i) {
-            recruit.m_7678_(player.m_20185_(), player.m_20186_(), player.m_20189_(), player.m_146908_(), 0.0f);
+            recruit.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0f);
             recruit.initSpawn();
             MusketCompat.arm(recruit, type);
             recruit.setXpLevel(1);
             recruit.setShouldRest(false);
-            recruit.setOwnerUUID(Optional.of(player.m_20148_()));
+            recruit.setOwnerUUID(Optional.of(player.getUUID()));
             recruit.setIsOwned(true);
-            level.m_7967_((Entity)recruit);
+            level.addFreshEntity((Entity)recruit);
             if (team != null) {
                 FactionEvents.addRecruitToTeam((AbstractRecruitEntity)recruit, (Team)team, (ServerLevel)level);
             }
             if (group != null) {
                 recruit.setGroupUUID(group.getUUID());
-                RecruitEvents.recruitsGroupsManager.addMember(group.getUUID(), recruit.m_20148_(), level);
+                RecruitEvents.recruitsGroupsManager.addMember(group.getUUID(), recruit.getUUID(), level);
             }
             ++hired;
         }
@@ -97,11 +97,11 @@ public final class PlayerFactionService {
 
     @Nullable
     public static FactionData factionOfPlayer(ServerLevel level, ServerPlayer player) {
-        Team team = player.m_5647_();
+        Team team = player.getTeam();
         if (team == null) {
             return null;
         }
-        String teamName = team.m_5758_();
+        String teamName = team.getName();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
         for (FactionData f : data.getFactions()) {
             if (!teamName.equals(f.getStringID())) continue;
@@ -117,7 +117,7 @@ public final class PlayerFactionService {
         FactionData best = null;
         double bestSqr = Double.MAX_VALUE;
         for (FactionData f : LivingVillagesSavedData.get(level).getFactions()) {
-            double d = player.m_20275_((double)f.getCenterPos().m_123341_() + 0.5, (double)f.getCenterPos().m_123342_(), (double)f.getCenterPos().m_123343_() + 0.5);
+            double d = player.distanceToSqr((double)f.getCenterPos().getX() + 0.5, (double)f.getCenterPos().getY(), (double)f.getCenterPos().getZ() + 0.5);
             if (!(d <= rangeSqr) || !(d < bestSqr)) continue;
             bestSqr = d;
             best = f;

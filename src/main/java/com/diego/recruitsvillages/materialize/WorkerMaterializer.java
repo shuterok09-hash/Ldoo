@@ -37,11 +37,11 @@ public final class WorkerMaterializer {
     @Nullable
     public static VillagerProfession professionFor(String buildingType) {
         return switch (buildingType) {
-            case "farm" -> VillagerProfession.f_35590_;
-            case "butcher" -> VillagerProfession.f_35587_;
-            case "armoursmith" -> VillagerProfession.f_35586_;
-            case "weaponsmith" -> VillagerProfession.f_35599_;
-            case "mine" -> VillagerProfession.f_35595_;
+            case "farm" -> VillagerProfession.FARMER;
+            case "butcher" -> VillagerProfession.BUTCHER;
+            case "armoursmith" -> VillagerProfession.ARMORER;
+            case "weaponsmith" -> VillagerProfession.WEAPONSMITH;
+            case "mine" -> VillagerProfession.MASON;
             default -> null;
         };
     }
@@ -53,65 +53,65 @@ public final class WorkerMaterializer {
             return null;
         }
         Vec3 pos = StructurePlacer.doorstepOf(level, faction, slot);
-        Entity entity = CivilianMaterializer.civilianType().m_20615_((Level)level);
+        Entity entity = CivilianMaterializer.civilianType().create((Level)level);
         if (!(entity instanceof Villager)) {
             if (entity != null) {
-                entity.m_146870_();
+                entity.discard();
             }
             RecruitsVillages.LOGGER.warn("Civilian entity type is not a villager; '{}' cannot be staffed", (Object)slot.getType());
             return null;
         }
         Villager worker = (Villager)entity;
-        worker.m_7678_(pos.f_82479_, pos.f_82480_, pos.f_82481_, level.m_213780_().m_188501_() * 360.0f, 0.0f);
-        worker.m_6518_((ServerLevelAccessor)level, level.m_6436_(BlockPos.m_274446_((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);
-        worker.m_21530_();
-        worker.m_21553_(false);
+        worker.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
+        worker.finalizeSpawn((ServerLevelAccessor)level, level.getCurrentDifficultyAt(BlockPos.containing((Position)pos)), MobSpawnType.MOB_SUMMONED, null, null);
+        worker.setPersistenceRequired();
+        worker.setCanPickUpLoot(false);
         WorkerMaterializer.applyRank(worker, profession, slot);
         WorkerMaterializer.stockAllEarnedTiers(worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
-        level.m_7967_((Entity)worker);
+        level.addFreshEntity((Entity)worker);
         return worker;
     }
 
     @Nullable
     public static Villager employ(ServerLevel level, FactionData faction, StructureSlot slot, Villager worker) {
         VillagerProfession profession = WorkerMaterializer.professionFor(slot.getType());
-        if (profession == null || !worker.m_6084_()) {
+        if (profession == null || !worker.isAlive()) {
             return null;
         }
-        worker.m_21530_();
-        worker.m_21553_(false);
+        worker.setPersistenceRequired();
+        worker.setCanPickUpLoot(false);
         WorkerMaterializer.applyRank(worker, profession, slot);
         WorkerMaterializer.stockAllEarnedTiers(worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
         Vec3 post = StructurePlacer.doorstepOf(level, faction, slot);
-        worker.m_7678_(post.f_82479_, post.f_82480_, post.f_82481_, worker.m_146908_(), worker.m_146909_());
+        worker.moveTo(post.x, post.y, post.z, worker.getYRot(), worker.getXRot());
         return worker;
     }
 
     public static void applyRank(Villager worker, VillagerProfession profession, StructureSlot slot) {
         int level = Jobs.levelOf(slot);
-        VillagerData data = worker.m_7141_();
-        if (data.m_35571_() != profession || data.m_35576_() != level) {
-            worker.m_34375_(data.m_35565_(profession).m_35561_(level));
+        VillagerData data = worker.getVillagerData();
+        if (data.getProfession() != profession || data.getLevel() != level) {
+            worker.setVillagerData(data.setProfession(profession).setLevel(level));
         }
-        if (worker.m_7809_() != 1) {
-            worker.m_35546_(1);
+        if (worker.getVillagerXp() != 1) {
+            worker.setVillagerXp(1);
         }
     }
 
     public static int shownLevel(Villager worker) {
-        return worker.m_7141_().m_35576_();
+        return worker.getVillagerData().getLevel();
     }
 
     private static void stockAllEarnedTiers(Villager worker, VillagerProfession profession, int level) {
-        Int2ObjectMap byTier = (Int2ObjectMap)VillagerTrades.f_35627_.get(profession);
+        Int2ObjectMap byTier = (Int2ObjectMap)VillagerTrades.TRADES.get(profession);
         if (byTier == null || byTier.isEmpty()) {
             return;
         }
-        MerchantOffers offers = worker.m_6616_();
+        MerchantOffers offers = worker.getOffers();
         offers.clear();
-        RandomSource random = worker.m_217043_();
+        RandomSource random = worker.getRandom();
         for (int tier = 1; tier <= level; ++tier) {
             VillagerTrades.ItemListing[] listings = (VillagerTrades.ItemListing[])byTier.get(tier);
             if (listings == null) continue;
@@ -123,7 +123,7 @@ public final class WorkerMaterializer {
         ArrayList<VillagerTrades.ItemListing> pool = new ArrayList<VillagerTrades.ItemListing>(List.of(listings));
         int added = 0;
         while (added < 2 && !pool.isEmpty()) {
-            MerchantOffer offer = ((VillagerTrades.ItemListing)pool.remove(random.m_188503_(pool.size()))).m_213663_((Entity)worker, random);
+            MerchantOffer offer = ((VillagerTrades.ItemListing)pool.remove(random.nextInt(pool.size()))).getOffer((Entity)worker, random);
             if (offer == null) continue;
             offers.add((Object)WorkerMaterializer.noProgress(offer));
             ++added;
@@ -131,11 +131,11 @@ public final class WorkerMaterializer {
     }
 
     private static MerchantOffer noProgress(MerchantOffer offer) {
-        if (offer.m_45379_() == 0) {
+        if (offer.getXp() == 0) {
             return offer;
         }
-        CompoundTag tag = offer.m_45384_();
-        tag.m_128405_("xp", 0);
+        CompoundTag tag = offer.createTag();
+        tag.putInt("xp", 0);
         return new MerchantOffer(tag);
     }
 

@@ -24,21 +24,21 @@ public final class JoinChatEvents {
             return;
         }
         ServerPlayer player = event.getPlayer();
-        Level level = player.m_9236_();
+        Level level = player.level();
         if (!(level instanceof ServerLevel)) {
             return;
         }
         ServerLevel level2 = (ServerLevel)level;
         FactionData faction = PlayerFactionService.nearestVillage(level2, player);
         if (faction == null) {
-            player.m_213846_((Component)Component.m_237113_((String)"There is no village here to join.").m_130940_(ChatFormatting.GRAY));
+            player.sendSystemMessage((Component)Component.literal((String)"There is no village here to join.").withStyle(ChatFormatting.GRAY));
             return;
         }
         boolean joined = PlayerFactionService.join(player, level2, faction);
         if (joined) {
-            player.m_213846_((Component)Component.m_237113_((String)("You have joined " + faction.getName() + "!")).m_130940_(ChatFormatting.GREEN));
+            player.sendSystemMessage((Component)Component.literal((String)("You have joined " + faction.getName() + "!")).withStyle(ChatFormatting.GREEN));
         } else {
-            player.m_213846_((Component)Component.m_237113_((String)(faction.getName() + " cannot accept you right now.")).m_130940_(ChatFormatting.RED));
+            player.sendSystemMessage((Component)Component.literal((String)(faction.getName() + " cannot accept you right now.")).withStyle(ChatFormatting.RED));
         }
     }
 

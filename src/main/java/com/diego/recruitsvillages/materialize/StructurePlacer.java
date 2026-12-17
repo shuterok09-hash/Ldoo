@@ -71,12 +71,12 @@ public final class StructurePlacer {
 
     private static BlockState placeholderBlock(String type) {
         return switch (type) {
-            case "town_hall" -> Blocks.f_50074_.m_49966_();
-            case "house" -> Blocks.f_50705_.m_49966_();
-            case "farm" -> Blocks.f_50335_.m_49966_();
-            case "barracks" -> Blocks.f_50222_.m_49966_();
-            case "market" -> Blocks.f_50268_.m_49966_();
-            default -> Blocks.f_50076_.m_49966_();
+            case "town_hall" -> Blocks.GOLD_BLOCK.defaultBlockState();
+            case "house" -> Blocks.OAK_PLANKS.defaultBlockState();
+            case "farm" -> Blocks.HAY_BLOCK.defaultBlockState();
+            case "barracks" -> Blocks.STONE_BRICKS.defaultBlockState();
+            case "market" -> Blocks.EMERALD_BLOCK.defaultBlockState();
+            default -> Blocks.BRICKS.defaultBlockState();
         };
     }
 
@@ -92,7 +92,7 @@ public final class StructurePlacer {
             StructurePlacer.drawPaths(level, faction);
         }
         if (dirty) {
-            LivingVillagesSavedData.get(level).m_77762_();
+            LivingVillagesSavedData.get(level).setDirty();
         }
     }
 
@@ -130,36 +130,36 @@ public final class StructurePlacer {
             int x;
             boolean isTownHall = slot.getType().equals("town_hall");
             if (isTownHall) {
-                x = center.m_123341_();
-                z = center.m_123343_();
+                x = center.getX();
+                z = center.getZ();
                 front = StructurePlacer.authoredFacing("town_hall");
             } else {
                 int[] cell = cells.get(gridIndex++);
-                x = center.m_123341_() + cell[0] * spacing;
-                z = center.m_123343_() + cell[1] * spacing;
+                x = center.getX() + cell[0] * spacing;
+                z = center.getZ() + cell[1] * spacing;
                 front = (Boolean)RecruitsVillagesConfig.NATURAL_ORIENTATION.get() != false ? StructurePlacer.facingNearestAxis(cell[0], cell[1]) : StructurePlacer.towardTownHall(cell[0], cell[1]);
             }
             Rotation rotation = StructurePlacer.rotationToFace(StructurePlacer.templateOf(slot), front);
             if (!slot.isBuilt() || slot.isPlaced()) continue;
-            slot.setFacing(front.m_122416_());
+            slot.setFacing(front.get2DDataValue());
             if (!StructurePlacer.fundChunks(level, faction, x, z, StructurePlacer.footprintOf(level, slot.getType()))) {
                 if (!slot.getType().equals("house")) continue;
                 unplaceableHouses.add(slot);
                 continue;
             }
-            BlockPos pos = new BlockPos(x, center.m_123342_(), z);
+            BlockPos pos = new BlockPos(x, center.getY(), z);
             if (slot.hasPlacedPos()) {
                 StructurePlacer.clearOldBuilding(level, slot, pos);
             }
             Vec3i size = StructurePlacer.placeStructure(level, pos, StructurePlacer.templateOf(slot), rotation);
             MineShaft.dig(level, faction, slot, pos, size);
             slot.setPlaced(true);
-            slot.setPlacedPos(x, center.m_123342_(), z);
+            slot.setPlacedPos(x, center.getY(), z);
             dirty = true;
             if (withEffects) {
                 LiveEffects.structureRaised(level, pos, size);
             }
-            RecruitsVillages.LOGGER.info("Placed '{}' for faction '{}' at {}", new Object[]{slot.getType(), faction.getName(), pos.m_123344_()});
+            RecruitsVillages.LOGGER.info("Placed '{}' for faction '{}' at {}", new Object[]{slot.getType(), faction.getName(), pos.toShortString()});
         }
         if (StructurePlacer.reconcileUnplaceableHouses(faction, unplaceableHouses)) {
             dirty = true;
@@ -187,8 +187,8 @@ public final class StructurePlacer {
             int fHalf = StructurePlacer.half(footprint);
             boolean hadPos = slot.hasPlacedPos();
             if (slot.getType().equals("town_hall")) {
-                px = center.m_123341_();
-                pz = center.m_123343_();
+                px = center.getX();
+                pz = center.getZ();
                 padY = StructurePlacer.localGroundY(level, px, pz, footprint);
             } else if (hadPos) {
                 px = slot.getPlacedX();
@@ -221,8 +221,8 @@ public final class StructurePlacer {
                 continue;
             }
             StructurePlacer.fitPad(level, px, pz, padY, footprint, occupied);
-            Direction front = slot.getType().equals("town_hall") ? StructurePlacer.authoredFacing("town_hall") : ((Boolean)RecruitsVillagesConfig.NATURAL_ORIENTATION.get() != false ? StructurePlacer.facingNearestAxis(px - center.m_123341_(), pz - center.m_123343_()) : StructurePlacer.towardTownHall(px - center.m_123341_(), pz - center.m_123343_()));
-            slot.setFacing(front.m_122416_());
+            Direction front = slot.getType().equals("town_hall") ? StructurePlacer.authoredFacing("town_hall") : ((Boolean)RecruitsVillagesConfig.NATURAL_ORIENTATION.get() != false ? StructurePlacer.facingNearestAxis(px - center.getX(), pz - center.getZ()) : StructurePlacer.towardTownHall(px - center.getX(), pz - center.getZ()));
+            slot.setFacing(front.get2DDataValue());
             Rotation rotation = StructurePlacer.rotationToFace(StructurePlacer.templateOf(slot), front);
             BlockPos pos = new BlockPos(px, padY, pz);
             if (hadPos) {
@@ -239,7 +239,7 @@ public final class StructurePlacer {
             if (withEffects) {
                 LiveEffects.structureRaised(level, pos, size);
             }
-            RecruitsVillages.LOGGER.info("Placed '{}' for faction '{}' at {}", new Object[]{slot.getType(), faction.getName(), pos.m_123344_()});
+            RecruitsVillages.LOGGER.info("Placed '{}' for faction '{}' at {}", new Object[]{slot.getType(), faction.getName(), pos.toShortString()});
         }
         if (StructurePlacer.reconcileUnplaceableHouses(faction, unplaceableHouses)) {
             dirty = true;
@@ -248,7 +248,7 @@ public final class StructurePlacer {
     }
 
     private static int half(Vec3i size) {
-        return Math.max(size.m_123341_(), size.m_123343_()) / 2;
+        return Math.max(size.getX(), size.getZ()) / 2;
     }
 
     @Nullable
@@ -262,8 +262,8 @@ public final class StructurePlacer {
             for (int i = 0; i < steps; ++i) {
                 int z;
                 double a = angle0 + Math.PI * 2 * (double)i / (double)steps;
-                int x = center.m_123341_() + (int)Math.round((double)r * Math.cos(a));
-                if (!StructurePlacer.spacedFrom(x, z = center.m_123343_() + (int)Math.round((double)r * Math.sin(a)), fHalf, occupied, gap) || !StructurePlacer.validSpot(level, x, z, footprint) || !RecruitsFactionBridge.spotClaimable(faction, x, z, footprint)) continue;
+                int x = center.getX() + (int)Math.round((double)r * Math.cos(a));
+                if (!StructurePlacer.spacedFrom(x, z = center.getZ() + (int)Math.round((double)r * Math.sin(a)), fHalf, occupied, gap) || !StructurePlacer.validSpot(level, x, z, footprint) || !RecruitsFactionBridge.spotClaimable(faction, x, z, footprint)) continue;
                 return new int[]{x, z};
             }
         }
@@ -311,8 +311,8 @@ public final class StructurePlacer {
     }
 
     private static boolean validSpot(ServerLevel level, int cx, int cz, Vec3i footprint) {
-        int hx = footprint.m_123341_() / 2 + 1;
-        int hz = footprint.m_123343_() / 2 + 1;
+        int hx = footprint.getX() / 2 + 1;
+        int hz = footprint.getZ() / 2 + 1;
         int[][] pts = new int[][]{{0, 0}, {hx, 0}, {-hx, 0}, {0, hz}, {0, -hz}, {hx, hz}, {hx, -hz}, {-hx, hz}, {-hx, -hz}};
         int min = Integer.MAX_VALUE;
         int max = Integer.MIN_VALUE;
@@ -320,7 +320,7 @@ public final class StructurePlacer {
             int x = cx + p[0];
             int z = cz + p[1];
             int g = StructurePlacer.terrainGround(level, x, z);
-            if (!level.m_6425_(new BlockPos(x, g, z)).m_76178_() || !level.m_6425_(new BlockPos(x, g - 1, z)).m_76178_()) {
+            if (!level.getFluidState(new BlockPos(x, g, z)).isEmpty() || !level.getFluidState(new BlockPos(x, g - 1, z)).isEmpty()) {
                 return false;
             }
             min = Math.min(min, g);
@@ -346,7 +346,7 @@ public final class StructurePlacer {
             }
             int[] cell = cells.get(gridIndex++);
             if (slot != target) continue;
-            return center.m_7918_(cell[0] * spacing, 0, cell[1] * spacing);
+            return center.offset(cell[0] * spacing, 0, cell[1] * spacing);
         }
         return null;
     }
@@ -365,19 +365,19 @@ public final class StructurePlacer {
         Direction front = StructurePlacer.frontOf(faction, slot);
         int[] spec = StructurePlacer.entranceSpec(slot.getType());
         Direction side = switch (spec[0]) {
-            case 1 -> front.m_122424_();
-            case 2 -> front.m_122427_();
-            case 3 -> front.m_122428_();
-            case 4 -> StructurePlacer.towardTownHall(pos.m_123341_() - center.m_123341_(), pos.m_123343_() - center.m_123343_());
+            case 1 -> front.getOpposite();
+            case 2 -> front.getClockWise();
+            case 3 -> front.getCounterClockWise();
+            case 4 -> StructurePlacer.towardTownHall(pos.getX() - center.getX(), pos.getZ() - center.getZ());
             default -> front;
         };
-        Direction along = side.m_122427_();
+        Direction along = side.getClockWise();
         int shift = spec[1] + StructurePlacer.facingShift(slot.getType(), side);
         Vec3i size = StructurePlacer.worldFootprint(level, faction, slot);
-        int toWall = (side.m_122434_() == Direction.Axis.X ? size.m_123341_() : size.m_123343_()) / 2 + spec[2];
-        int x = pos.m_123341_() + side.m_122429_() * toWall + along.m_122429_() * shift;
-        int z = pos.m_123343_() + side.m_122431_() * toWall + along.m_122431_() * shift;
-        return new Entrance(x, pos.m_123342_(), z, side);
+        int toWall = (side.getAxis() == Direction.Axis.X ? size.getX() : size.getZ()) / 2 + spec[2];
+        int x = pos.getX() + side.getStepX() * toWall + along.getStepX() * shift;
+        int z = pos.getZ() + side.getStepZ() * toWall + along.getStepZ() * shift;
+        return new Entrance(x, pos.getY(), z, side);
     }
 
     private static int facingShift(String type, Direction side) {
@@ -390,7 +390,7 @@ public final class StructurePlacer {
             String key = entry.substring(0, eq).trim();
             int colon = key.indexOf(58);
             String forType = colon > 0 ? key.substring(0, colon).trim() : null;
-            Direction dir = Direction.m_122402_((String)key.substring(colon + 1).trim().toLowerCase(Locale.ROOT));
+            Direction dir = Direction.byName((String)key.substring(colon + 1).trim().toLowerCase(Locale.ROOT));
             if (dir != side) continue;
             try {
                 value = Integer.parseInt(entry.substring(eq + 1).trim());
@@ -447,21 +447,21 @@ public final class StructurePlacer {
 
     public static Direction frontOf(FactionData faction, StructureSlot slot) {
         if (slot.hasFacing()) {
-            return Direction.m_122407_((int)slot.getFacing());
+            return Direction.from2DDataValue((int)slot.getFacing());
         }
         if (slot.getType().equals("town_hall")) {
             return StructurePlacer.authoredFacing("town_hall");
         }
         if (faction.isTerrainFit() && ((Boolean)RecruitsVillagesConfig.NATURAL_ORIENTATION.get()).booleanValue()) {
             long seed = slot.getId().getMostSignificantBits() ^ slot.getId().getLeastSignificantBits();
-            return Direction.m_122407_((int)new Random(seed).nextInt(4));
+            return Direction.from2DDataValue((int)new Random(seed).nextInt(4));
         }
         BlockPos pos = StructurePlacer.positionOf(faction, slot);
         BlockPos center = faction.getCenterPos();
         if (pos == null) {
             pos = center;
         }
-        return StructurePlacer.towardTownHall(pos.m_123341_() - center.m_123341_(), pos.m_123343_() - center.m_123343_());
+        return StructurePlacer.towardTownHall(pos.getX() - center.getX(), pos.getZ() - center.getZ());
     }
 
     @Nullable
@@ -474,16 +474,16 @@ public final class StructurePlacer {
             return null;
         }
         Vec3i size = StructurePlacer.worldFootprint(level, faction, slot);
-        int hx = size.m_123341_() / 2;
-        int hz = size.m_123343_() / 2;
-        return new AABB((double)(pos.m_123341_() - hx), (double)pos.m_123342_(), (double)(pos.m_123343_() - hz), (double)(pos.m_123341_() - hx + size.m_123341_()), (double)(pos.m_123342_() + size.m_123342_()), (double)(pos.m_123343_() - hz + size.m_123343_()));
+        int hx = size.getX() / 2;
+        int hz = size.getZ() / 2;
+        return new AABB((double)(pos.getX() - hx), (double)pos.getY(), (double)(pos.getZ() - hz), (double)(pos.getX() - hx + size.getX()), (double)(pos.getY() + size.getY()), (double)(pos.getZ() - hz + size.getZ()));
     }
 
     private static Vec3i worldFootprint(ServerLevel level, FactionData faction, StructureSlot slot) {
         Vec3i size = StructurePlacer.footprintOf(level, slot.getType());
         Rotation rot = StructurePlacer.rotationToFace(slot.getType(), StructurePlacer.frontOf(faction, slot));
         boolean quarter = rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90;
-        return quarter ? new Vec3i(size.m_123343_(), size.m_123342_(), size.m_123341_()) : size;
+        return quarter ? new Vec3i(size.getZ(), size.getY(), size.getX()) : size;
     }
 
     private static void drawPaths(ServerLevel level, FactionData faction) {
@@ -493,10 +493,10 @@ public final class StructurePlacer {
         BlockPos center = faction.getCenterPos();
         Vec3i th = StructurePlacer.footprintOf(level, "town_hall");
         int hallReach = StructurePlacer.entranceReach("town_hall");
-        int hx = th.m_123341_() / 2 + hallReach;
-        int hz = th.m_123343_() / 2 + hallReach;
+        int hx = th.getX() / 2 + hallReach;
+        int hz = th.getZ() / 2 + hallReach;
         Walls none = new Walls(0, 0, -1, -1);
-        RoadNode[] gates = new RoadNode[]{new RoadNode(center.m_123341_(), center.m_123343_() - hz, Direction.NORTH, 3, -1, none, hallReach), new RoadNode(center.m_123341_(), center.m_123343_() + hz, Direction.SOUTH, 3, -1, none, hallReach), new RoadNode(center.m_123341_() + hx, center.m_123343_(), Direction.EAST, 3, -1, none, hallReach), new RoadNode(center.m_123341_() - hx, center.m_123343_(), Direction.WEST, 3, -1, none, hallReach)};
+        RoadNode[] gates = new RoadNode[]{new RoadNode(center.getX(), center.getZ() - hz, Direction.NORTH, 3, -1, none, hallReach), new RoadNode(center.getX(), center.getZ() + hz, Direction.SOUTH, 3, -1, none, hallReach), new RoadNode(center.getX() + hx, center.getZ(), Direction.EAST, 3, -1, none, hallReach), new RoadNode(center.getX() - hx, center.getZ(), Direction.WEST, 3, -1, none, hallReach)};
         ArrayList<Walls> walls = new ArrayList<Walls>();
         ArrayList<RoadNode> doors = new ArrayList<RoadNode>();
         int hallIndex = -1;
@@ -504,7 +504,7 @@ public final class StructurePlacer {
         for (StructureSlot s : faction.getStructures()) {
             if (!s.isPlaced()) continue;
             Vec3i size = StructurePlacer.worldFootprint(level, faction, s);
-            Walls tight = new Walls(s.getPlacedX(), s.getPlacedZ(), size.m_123341_() / 2, size.m_123343_() / 2);
+            Walls tight = new Walls(s.getPlacedX(), s.getPlacedZ(), size.getX() / 2, size.getZ() / 2);
             walls.add(new Walls(tight.x(), tight.z(), tight.hx() + 1, tight.hz() + 1));
             if (s.getType().equals("town_hall")) {
                 hallIndex = walls.size() - 1;
@@ -520,7 +520,7 @@ public final class StructurePlacer {
         Hub[] stubs = new Hub[4];
         boolean[] opened = new boolean[4];
         for (int i = 0; i < 4; ++i) {
-            stubs[i] = new Hub(gates[i].x() + gates[i].facing().m_122429_() * 4, gates[i].z() + gates[i].facing().m_122431_() * 4);
+            stubs[i] = new Hub(gates[i].x() + gates[i].facing().getStepX() * 4, gates[i].z() + gates[i].facing().getStepZ() * 4);
         }
         ArrayList<Hub> endings = new ArrayList<Hub>();
         ArrayList remaining = new ArrayList(doors);
@@ -552,7 +552,7 @@ public final class StructurePlacer {
             if (gate >= 0) {
                 ArrayList<Step> trunk = new ArrayList<Step>();
                 StructurePlacer.appendRun(trunk, gates[gate].x(), gates[gate].z(), from.x(), from.z(), 3);
-                StructurePlacer.paveLine(level, StructurePlacer.openFor(walls, hallIndex, hallWalls, gates[gate].facing().m_122434_() == Direction.Axis.X, hallReach), trunk, trunk.size());
+                StructurePlacer.paveLine(level, StructurePlacer.openFor(walls, hallIndex, hallWalls, gates[gate].facing().getAxis() == Direction.Axis.X, hallReach), trunk, trunk.size());
                 network.add(trunk);
                 endings.add(from);
                 opened[gate] = true;
@@ -570,7 +570,7 @@ public final class StructurePlacer {
         int gap = (Integer)RecruitsVillagesConfig.LAMP_BUILDING_GAP.get();
         int spacing = (Integer)RecruitsVillagesConfig.LAMP_SPACING.get();
         Vec3i size = StructurePlacer.footprintOf(level, LAMPPOST);
-        int half = Math.max(size.m_123341_(), size.m_123343_()) / 2;
+        int half = Math.max(size.getX(), size.getZ()) / 2;
         int offset = 2 + half;
         ArrayList<BlockPos> placed = new ArrayList<BlockPos>();
         for (List<Step> line : network) {
@@ -616,7 +616,7 @@ public final class StructurePlacer {
             return null;
         }
         for (BlockPos p : placed) {
-            if (Math.abs(x - p.m_123341_()) >= spacing || Math.abs(z - p.m_123343_()) >= spacing) continue;
+            if (Math.abs(x - p.getX()) >= spacing || Math.abs(z - p.getZ()) >= spacing) continue;
             return null;
         }
         int top = base = StructurePlacer.terrainGround(level, x, z);
@@ -627,14 +627,14 @@ public final class StructurePlacer {
                     return null;
                 }
                 top = Math.max(top, gy);
-                if (!level.m_8055_(new BlockPos(x + dx, gy, z + dz)).m_60819_().m_76178_()) {
+                if (!level.getBlockState(new BlockPos(x + dx, gy, z + dz)).getFluidState().isEmpty()) {
                     return null;
                 }
-                BlockState under = level.m_8055_(new BlockPos(x + dx, gy - 1, z + dz));
-                if (!under.m_60819_().m_76178_() || !StructurePlacer.naturalGround(under)) {
+                BlockState under = level.getBlockState(new BlockPos(x + dx, gy - 1, z + dz));
+                if (!under.getFluidState().isEmpty() || !StructurePlacer.naturalGround(under)) {
                     return null;
                 }
-                if (!under.m_60713_(Blocks.f_152481_)) continue;
+                if (!under.is(Blocks.DIRT_PATH)) continue;
                 return null;
             }
         }
@@ -647,8 +647,8 @@ public final class StructurePlacer {
             for (int dz = -radius; dz <= radius; ++dz) {
                 if (StructurePlacer.blocked(x + dx, z + dz, walls)) continue;
                 for (int dy = 0; dy <= 8; ++dy) {
-                    m.m_122178_(x + dx, y + dy, z + dz);
-                    if (!level.m_8055_((BlockPos)m).m_60713_(Blocks.f_50681_)) continue;
+                    m.set(x + dx, y + dy, z + dz);
+                    if (!level.getBlockState((BlockPos)m).is(Blocks.LANTERN)) continue;
                     return true;
                 }
             }
@@ -657,13 +657,13 @@ public final class StructurePlacer {
     }
 
     private static void underpinLamp(ServerLevel level, int x, int y, int z, int half) {
-        BlockState grass = Blocks.f_50440_.m_49966_();
-        BlockState dirt = Blocks.f_50493_.m_49966_();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
         for (int dx = -half; dx <= half; ++dx) {
             for (int dz = -half; dz <= half; ++dz) {
                 BlockPos p;
-                for (int fy = y - 1; fy >= y - 1 - 4 && StructurePlacer.buryable(level.m_8055_(p = new BlockPos(x + dx, fy, z + dz))); --fy) {
-                    level.m_7731_(p, fy == y - 1 ? grass : dirt, 34);
+                for (int fy = y - 1; fy >= y - 1 - 4 && StructurePlacer.buryable(level.getBlockState(p = new BlockPos(x + dx, fy, z + dz))); --fy) {
+                    level.setBlock(p, fy == y - 1 ? grass : dirt, 34);
                 }
             }
         }
@@ -678,8 +678,8 @@ public final class StructurePlacer {
     }
 
     private static Hub drawRoad(ServerLevel level, Hub from, RoadNode to, List<Walls> walls, List<List<Step>> network) {
-        boolean doorOnX = to.facing().m_122434_() == Direction.Axis.X;
-        int out = doorOnX ? to.facing().m_122429_() : to.facing().m_122431_();
+        boolean doorOnX = to.facing().getAxis() == Direction.Axis.X;
+        int out = doorOnX ? to.facing().getStepX() : to.facing().getStepZ();
         int hubA = doorOnX ? from.x() : from.z();
         int hubB = doorOnX ? from.z() : from.x();
         int doorB = doorOnX ? to.z() : to.x();
@@ -888,7 +888,7 @@ public final class StructurePlacer {
     }
 
     private static boolean isRoadSurface(ServerLevel level, int x, int y, int z) {
-        return level.m_8055_(new BlockPos(x, y - 1, z)).m_60713_(Blocks.f_152481_);
+        return level.getBlockState(new BlockPos(x, y - 1, z)).is(Blocks.DIRT_PATH);
     }
 
     private static void healDivots(int[] y, boolean[] laid) {
@@ -929,9 +929,9 @@ public final class StructurePlacer {
         int top;
         int y = top = StructurePlacer.terrainGround(level, x, z);
         boolean found = false;
-        for (int i = 0; i < 24 && y - 1 > level.m_141937_(); ++i) {
-            BlockState st = level.m_8055_(new BlockPos(x, y - 1, z));
-            if (!st.m_60819_().m_76178_() || StructurePlacer.naturalGround(st)) {
+        for (int i = 0; i < 24 && y - 1 > level.getMinBuildHeight(); ++i) {
+            BlockState st = level.getBlockState(new BlockPos(x, y - 1, z));
+            if (!st.getFluidState().isEmpty() || StructurePlacer.naturalGround(st)) {
                 found = true;
                 break;
             }
@@ -940,14 +940,14 @@ public final class StructurePlacer {
         if (!found) {
             y = top;
         }
-        if (!level.m_8055_(new BlockPos(x, y, z)).m_60819_().m_76178_()) {
-            return level.m_6924_(Heightmap.Types.WORLD_SURFACE, x, z);
+        if (!level.getBlockState(new BlockPos(x, y, z)).getFluidState().isEmpty()) {
+            return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         }
         return y;
     }
 
     private static boolean naturalGround(BlockState st) {
-        return st.m_204336_(BlockTags.f_144274_) || st.m_204336_(BlockTags.f_13029_) || st.m_204336_(BlockTags.f_13061_) || st.m_204336_(BlockTags.f_198156_) || st.m_60713_(Blocks.f_49994_) || st.m_60713_(Blocks.f_50129_) || st.m_60713_(Blocks.f_50127_) || st.m_60713_(Blocks.f_152481_) || st.m_60713_(Blocks.f_50093_);
+        return st.is(BlockTags.DIRT) || st.is(BlockTags.SAND) || st.is(BlockTags.BASE_STONE_OVERWORLD) || st.is(BlockTags.TERRACOTTA) || st.is(Blocks.GRAVEL) || st.is(Blocks.CLAY) || st.is(Blocks.SNOW_BLOCK) || st.is(Blocks.DIRT_PATH) || st.is(Blocks.FARMLAND);
     }
 
     private static void paveAt(ServerLevel level, int x, int z, int y, int dig, List<Walls> walls) {
@@ -955,28 +955,28 @@ public final class StructurePlacer {
         if (StructurePlacer.blocked(x, z, walls)) {
             return;
         }
-        if (y - 1 <= level.m_141937_() || y >= level.m_151558_()) {
+        if (y - 1 <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
             return;
         }
         int clear = 0;
-        for (int hy = y; hy < y + 3 + dig && hy < level.m_151558_(); ++hy) {
+        for (int hy = y; hy < y + 3 + dig && hy < level.getMaxBuildHeight(); ++hy) {
             BlockPos p2 = new BlockPos(x, hy, z);
-            BlockState st = level.m_8055_(p2);
-            if (st.m_60795_()) {
+            BlockState st = level.getBlockState(p2);
+            if (st.isAir()) {
                 if (++clear < 3) continue;
                 break;
             }
             clear = 0;
-            if (st.m_204336_(BlockTags.f_13106_) || st.m_204336_(BlockTags.f_13035_)) continue;
-            if (!StructurePlacer.naturalGround(st) && !st.m_247087_()) break;
-            level.m_7731_(p2, Blocks.f_50016_.m_49966_(), 34);
+            if (st.is(BlockTags.LOGS) || st.is(BlockTags.LEAVES)) continue;
+            if (!StructurePlacer.naturalGround(st) && !st.canBeReplaced()) break;
+            level.setBlock(p2, Blocks.AIR.defaultBlockState(), 34);
         }
-        boolean bridging = !level.m_8055_(new BlockPos(x, y - 1, z)).m_60819_().m_76178_();
+        boolean bridging = !level.getBlockState(new BlockPos(x, y - 1, z)).getFluidState().isEmpty();
         int fillMax = bridging ? 16 : 3;
-        for (int fy = y - 1; fy >= y - 1 - fillMax && StructurePlacer.buryable(level.m_8055_(p = new BlockPos(x, fy, z))); --fy) {
-            level.m_7731_(p, Blocks.f_50493_.m_49966_(), 34);
+        for (int fy = y - 1; fy >= y - 1 - fillMax && StructurePlacer.buryable(level.getBlockState(p = new BlockPos(x, fy, z))); --fy) {
+            level.setBlock(p, Blocks.DIRT.defaultBlockState(), 34);
         }
-        level.m_7731_(new BlockPos(x, y - 1, z), Blocks.f_152481_.m_49966_(), 34);
+        level.setBlock(new BlockPos(x, y - 1, z), Blocks.DIRT_PATH.defaultBlockState(), 34);
     }
 
     public static String templateOf(StructureSlot slot) {
@@ -1007,12 +1007,12 @@ public final class StructurePlacer {
     }
 
     public static Vec3i footprintOf(ServerLevel level, String type) {
-        return level.m_215082_().m_230407_(new ResourceLocation("recruitsvillages", type)).map(StructureTemplate::m_163801_).orElse(PLACEHOLDER_SIZE);
+        return level.getStructureManager().get(new ResourceLocation("recruitsvillages", type)).map(StructureTemplate::getSize).orElse(PLACEHOLDER_SIZE);
     }
 
     private static int localGroundY(ServerLevel level, int x, int z, Vec3i size) {
-        int hx = Math.max(1, size.m_123341_() / 2);
-        int hz = Math.max(1, size.m_123343_() / 2);
+        int hx = Math.max(1, size.getX() / 2);
+        int hz = Math.max(1, size.getZ() / 2);
         int[] h = new int[]{StructurePlacer.ground(level, x, z), StructurePlacer.ground(level, x - hx, z - hz), StructurePlacer.ground(level, x + hx, z - hz), StructurePlacer.ground(level, x - hx, z + hz), StructurePlacer.ground(level, x + hx, z + hz)};
         Arrays.sort(h);
         return h[h.length / 2];
@@ -1023,24 +1023,24 @@ public final class StructurePlacer {
     }
 
     public static int terrainGround(ServerLevel level, int x, int z) {
-        int y = level.m_6924_(Heightmap.Types.OCEAN_FLOOR, x, z);
-        int floor = level.m_141937_() + 1;
+        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        int floor = level.getMinBuildHeight() + 1;
         for (int i = 0; i < 64 && y > floor; --y, ++i) {
-            if (!StructurePlacer.naturalGround(level.m_8055_(new BlockPos(x, y - 1, z)))) continue;
+            if (!StructurePlacer.naturalGround(level.getBlockState(new BlockPos(x, y - 1, z)))) continue;
             return y;
         }
-        return level.m_6924_(Heightmap.Types.OCEAN_FLOOR, x, z);
+        return level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
     }
 
     private static void fitPad(ServerLevel level, int cx, int cz, int padY, Vec3i size, List<Placed> placed) {
         int apron = 2;
-        int hx = size.m_123341_() / 2 + apron;
-        int hz = size.m_123343_() / 2 + apron;
+        int hx = size.getX() / 2 + apron;
+        int hz = size.getZ() / 2 + apron;
         int clear = (Integer)RecruitsVillagesConfig.PLOT_CLEAR_HEIGHT.get();
         int maxFoundation = 16;
-        BlockState grass = Blocks.f_50440_.m_49966_();
-        BlockState dirt = Blocks.f_50493_.m_49966_();
-        BlockState air = Blocks.f_50016_.m_49966_();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
         StructurePlacer.clearTrees(level, cx, cz, padY, size, placed);
         for (int dx = -hx; dx <= hx; ++dx) {
             for (int dz = -hz; dz <= hz; ++dz) {
@@ -1048,14 +1048,14 @@ public final class StructurePlacer {
                 int y;
                 int x = cx + dx;
                 int z = cz + dz;
-                level.m_7731_(new BlockPos(x, padY - 1, z), grass, 34);
-                for (y = padY - 2; y >= padY - 1 - maxFoundation && StructurePlacer.buryable(level.m_8055_(p = new BlockPos(x, y, z))); --y) {
-                    level.m_7731_(p, dirt, 34);
+                level.setBlock(new BlockPos(x, padY - 1, z), grass, 34);
+                for (y = padY - 2; y >= padY - 1 - maxFoundation && StructurePlacer.buryable(level.getBlockState(p = new BlockPos(x, y, z))); --y) {
+                    level.setBlock(p, dirt, 34);
                 }
                 for (y = padY; y < padY + clear; ++y) {
                     p = new BlockPos(x, y, z);
-                    if (level.m_8055_(p).m_60795_()) continue;
-                    level.m_7731_(p, air, 34);
+                    if (level.getBlockState(p).isAir()) continue;
+                    level.setBlock(p, air, 34);
                 }
             }
         }
@@ -1068,13 +1068,13 @@ public final class StructurePlacer {
             return;
         }
         int apron = 2;
-        int hx = size.m_123341_() / 2 + apron;
-        int hz = size.m_123343_() / 2 + apron;
+        int hx = size.getX() / 2 + apron;
+        int hz = size.getZ() / 2 + apron;
         int clear = (Integer)RecruitsVillagesConfig.PLOT_CLEAR_HEIGHT.get();
         int maxFoundation = 16;
-        BlockState grass = Blocks.f_50440_.m_49966_();
-        BlockState dirt = Blocks.f_50493_.m_49966_();
-        BlockState air = Blocks.f_50016_.m_49966_();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (int dx = -(hx + rampMax); dx <= hx + rampMax; ++dx) {
             for (int dz = -(hz + rampMax); dz <= hz + rampMax; ++dz) {
                 BlockPos p;
@@ -1085,14 +1085,14 @@ public final class StructurePlacer {
                 int x;
                 int outset = Math.max(Math.abs(dx) - hx, Math.abs(dz) - hz);
                 if (outset <= 0 || outset > rampMax || StructurePlacer.inPlaced(x = cx + dx, z = cz + dz, placed) || (ringAirY = padY - outset) <= (naturalAir = StructurePlacer.terrainGround(level, x, z))) continue;
-                level.m_7731_(new BlockPos(x, ringAirY - 1, z), grass, 34);
-                for (y = ringAirY - 2; y >= ringAirY - 1 - maxFoundation && StructurePlacer.buryable(level.m_8055_(p = new BlockPos(x, y, z))); --y) {
-                    level.m_7731_(p, dirt, 34);
+                level.setBlock(new BlockPos(x, ringAirY - 1, z), grass, 34);
+                for (y = ringAirY - 2; y >= ringAirY - 1 - maxFoundation && StructurePlacer.buryable(level.getBlockState(p = new BlockPos(x, y, z))); --y) {
+                    level.setBlock(p, dirt, 34);
                 }
                 for (y = ringAirY; y < padY + clear; ++y) {
                     p = new BlockPos(x, y, z);
-                    if (level.m_8055_(p).m_60795_()) continue;
-                    level.m_7731_(p, air, 34);
+                    if (level.getBlockState(p).isAir()) continue;
+                    level.setBlock(p, air, 34);
                 }
             }
         }
@@ -1102,8 +1102,8 @@ public final class StructurePlacer {
         int dz;
         int dx;
         int apron = 2;
-        int hx = size.m_123341_() / 2 + apron;
-        int hz = size.m_123343_() / 2 + apron;
+        int hx = size.getX() / 2 + apron;
+        int hz = size.getZ() / 2 + apron;
         int rampMax = (Integer)RecruitsVillagesConfig.TERRAIN_RAMP_MAX.get();
         HashSet<Long> graded = new HashSet<Long>();
         for (dx = -hx; dx <= hx; ++dx) {
@@ -1134,13 +1134,13 @@ public final class StructurePlacer {
             for (int y = yLow; y <= yTop; ++y) {
                 BlockPos trunkLog;
                 BlockPos p = new BlockPos(x, y, z);
-                BlockState st = level.m_8055_(p);
-                if (st.m_204336_(BlockTags.f_13106_)) {
+                BlockState st = level.getBlockState(p);
+                if (st.is(BlockTags.LOGS)) {
                     if (removed.contains(p)) continue;
                     StructurePlacer.collectTrunk(level, p, removed, placed);
                     continue;
                 }
-                if (!st.m_204336_(BlockTags.f_13035_) || (trunkLog = StructurePlacer.trunkOfLeaf(level, p, placed)) == null || removed.contains(trunkLog)) continue;
+                if (!st.is(BlockTags.LEAVES) || (trunkLog = StructurePlacer.trunkOfLeaf(level, p, placed)) == null || removed.contains(trunkLog)) continue;
                 StructurePlacer.collectTrunk(level, trunkLog, removed, placed);
             }
         }
@@ -1152,10 +1152,10 @@ public final class StructurePlacer {
         int minZ = Integer.MAX_VALUE;
         int maxZ = Integer.MIN_VALUE;
         for (BlockPos p : removed) {
-            minX = Math.min(minX, p.m_123341_());
-            maxX = Math.max(maxX, p.m_123341_());
-            minZ = Math.min(minZ, p.m_123343_());
-            maxZ = Math.max(maxZ, p.m_123343_());
+            minX = Math.min(minX, p.getX());
+            maxX = Math.max(maxX, p.getX());
+            minZ = Math.min(minZ, p.getZ());
+            maxZ = Math.max(maxZ, p.getZ());
         }
         int ex = 20;
         ArrayList<BlockPos> allLogs = new ArrayList<BlockPos>();
@@ -1164,15 +1164,15 @@ public final class StructurePlacer {
                 if (StructurePlacer.inPlaced(x, z, placed)) continue;
                 for (int y = yLow; y <= yTop; ++y) {
                     BlockPos p = new BlockPos(x, y, z);
-                    if (!level.m_8055_(p).m_204336_(BlockTags.f_13106_)) continue;
+                    if (!level.getBlockState(p).is(BlockTags.LOGS)) continue;
                     allLogs.add(p);
                 }
             }
         }
         StructurePlacer.clearOwnedLeaves(level, allLogs, removed, placed);
-        BlockState air = Blocks.f_50016_.m_49966_();
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (BlockPos p : removed) {
-            level.m_7731_(p, air, 34);
+            level.setBlock(p, air, 34);
         }
     }
 
@@ -1181,7 +1181,7 @@ public final class StructurePlacer {
         queue.add(start);
         while (!queue.isEmpty() && logs.size() < 4096) {
             BlockPos p = (BlockPos)queue.poll();
-            if (logs.contains(p) || StructurePlacer.inPlaced(p.m_123341_(), p.m_123343_(), placed) || !level.m_8055_(p).m_204336_(BlockTags.f_13106_)) continue;
+            if (logs.contains(p) || StructurePlacer.inPlaced(p.getX(), p.getZ(), placed) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
             logs.add(p);
             for (BlockPos n : StructurePlacer.neighbours26(p)) {
                 queue.add(n);
@@ -1198,12 +1198,12 @@ public final class StructurePlacer {
         while (!queue.isEmpty()) {
             BlockPos p = (BlockPos)queue.poll();
             for (BlockPos n : StructurePlacer.neighbours26(p)) {
-                if (StructurePlacer.chebyshev(n, leaf) > 10 || !seen.add(n) || StructurePlacer.inPlaced(n.m_123341_(), n.m_123343_(), placed)) continue;
-                BlockState st = level.m_8055_(n);
-                if (st.m_204336_(BlockTags.f_13106_)) {
+                if (StructurePlacer.chebyshev(n, leaf) > 10 || !seen.add(n) || StructurePlacer.inPlaced(n.getX(), n.getZ(), placed)) continue;
+                BlockState st = level.getBlockState(n);
+                if (st.is(BlockTags.LOGS)) {
                     return n;
                 }
-                if (!st.m_204336_(BlockTags.f_13035_)) continue;
+                if (!st.is(BlockTags.LEAVES)) continue;
                 queue.add(n);
             }
         }
@@ -1218,7 +1218,7 @@ public final class StructurePlacer {
             for (BlockPos log : allLogs) {
                 if (removed.contains(log) != removedPass) continue;
                 for (BlockPos n : StructurePlacer.neighbours26(log)) {
-                    if (!level.m_8055_(n).m_204336_(BlockTags.f_13035_) || ownedByRemoved.putIfAbsent(n, removedPass) != null) continue;
+                    if (!level.getBlockState(n).is(BlockTags.LEAVES) || ownedByRemoved.putIfAbsent(n, removedPass) != null) continue;
                     depth.put(n, 1);
                     queue.add(n);
                 }
@@ -1230,16 +1230,16 @@ public final class StructurePlacer {
             if (d >= 10) continue;
             boolean rem = (Boolean)ownedByRemoved.get(p);
             for (BlockPos n : StructurePlacer.neighbours26(p)) {
-                if (ownedByRemoved.containsKey(n) || !level.m_8055_(n).m_204336_(BlockTags.f_13035_)) continue;
+                if (ownedByRemoved.containsKey(n) || !level.getBlockState(n).is(BlockTags.LEAVES)) continue;
                 ownedByRemoved.put(n, rem);
                 depth.put(n, d + 1);
                 queue.add(n);
             }
         }
-        BlockState air = Blocks.f_50016_.m_49966_();
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (Map.Entry e : ownedByRemoved.entrySet()) {
-            if (!((Boolean)e.getValue()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).m_123341_(), ((BlockPos)e.getKey()).m_123343_(), placed)) continue;
-            level.m_7731_((BlockPos)e.getKey(), air, 34);
+            if (!((Boolean)e.getValue()).booleanValue() || StructurePlacer.inPlaced(((BlockPos)e.getKey()).getX(), ((BlockPos)e.getKey()).getZ(), placed)) continue;
+            level.setBlock((BlockPos)e.getKey(), air, 34);
         }
     }
 
@@ -1269,7 +1269,7 @@ public final class StructurePlacer {
             for (int dy = -1; dy <= 1; ++dy) {
                 for (int dz = -1; dz <= 1; ++dz) {
                     if (dx == 0 && dy == 0 && dz == 0) continue;
-                    out.add(p.m_7918_(dx, dy, dz));
+                    out.add(p.offset(dx, dy, dz));
                 }
             }
         }
@@ -1277,26 +1277,26 @@ public final class StructurePlacer {
     }
 
     private static int chebyshev(BlockPos a, BlockPos b) {
-        return Math.max(Math.abs(a.m_123341_() - b.m_123341_()), Math.max(Math.abs(a.m_123342_() - b.m_123342_()), Math.abs(a.m_123343_() - b.m_123343_())));
+        return Math.max(Math.abs(a.getX() - b.getX()), Math.max(Math.abs(a.getY() - b.getY()), Math.abs(a.getZ() - b.getZ())));
     }
 
     private static boolean buryable(BlockState state) {
-        if (state.m_60795_() || !state.m_60819_().m_76178_() || state.m_247087_()) {
+        if (state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced()) {
             return true;
         }
-        return state.m_60713_(Blocks.f_50440_) || state.m_60713_(Blocks.f_50599_) || state.m_60713_(Blocks.f_50195_) || state.m_60713_(Blocks.f_152481_) || state.m_60713_(Blocks.f_50125_) || state.m_60713_(Blocks.f_50127_);
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK);
     }
 
     private static void flatten(ServerLevel level, BlockPos center) {
         int r = (Integer)RecruitsVillagesConfig.PLOT_FLATTEN_RADIUS.get();
         int clear = (Integer)RecruitsVillagesConfig.PLOT_CLEAR_HEIGHT.get();
-        BlockState floor = Blocks.f_50440_.m_49966_();
-        BlockState air = Blocks.f_50016_.m_49966_();
+        BlockState floor = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (int dx = -r; dx <= r; ++dx) {
             for (int dz = -r; dz <= r; ++dz) {
-                level.m_7731_(center.m_7918_(dx, -1, dz), floor, 34);
+                level.setBlock(center.offset(dx, -1, dz), floor, 34);
                 for (int dy = 0; dy < clear; ++dy) {
-                    level.m_7731_(center.m_7918_(dx, dy, dz), air, 34);
+                    level.setBlock(center.offset(dx, dy, dz), air, 34);
                 }
             }
         }
@@ -1304,14 +1304,14 @@ public final class StructurePlacer {
 
     private static void clearOldBuilding(ServerLevel level, StructureSlot slot, BlockPos center) {
         Vec3i box = StructurePlacer.largestDesign(level, slot);
-        int half = Math.max(box.m_123341_(), box.m_123343_()) / 2 + 1;
+        int half = Math.max(box.getX(), box.getZ()) / 2 + 1;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dy = box.m_123342_(); dy >= 0; --dy) {
+        for (int dy = box.getY(); dy >= 0; --dy) {
             for (int dx = -half; dx <= half; ++dx) {
                 for (int dz = -half; dz <= half; ++dz) {
-                    m.m_122178_(center.m_123341_() + dx, center.m_123342_() + dy, center.m_123343_() + dz);
-                    if (level.m_8055_((BlockPos)m).m_60795_()) continue;
-                    level.m_7731_((BlockPos)m, Blocks.f_50016_.m_49966_(), 34);
+                    m.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (level.getBlockState((BlockPos)m).isAir()) continue;
+                    level.setBlock((BlockPos)m, Blocks.AIR.defaultBlockState(), 34);
                 }
             }
         }
@@ -1337,24 +1337,24 @@ public final class StructurePlacer {
         int z = 0;
         for (String design : designs) {
             Vec3i size = StructurePlacer.footprintOf(level, design);
-            x = Math.max(x, size.m_123341_());
-            y = Math.max(y, size.m_123342_());
-            z = Math.max(z, size.m_123343_());
+            x = Math.max(x, size.getX());
+            y = Math.max(y, size.getY());
+            z = Math.max(z, size.getZ());
         }
         return new Vec3i(x, y, z);
     }
 
     private static Vec3i placeStructure(ServerLevel level, BlockPos cellCenter, String type, Rotation rotation) {
         ResourceLocation id = new ResourceLocation("recruitsvillages", type);
-        Optional template = level.m_215082_().m_230407_(id);
+        Optional template = level.getStructureManager().get(id);
         if (template.isPresent()) {
             StructureTemplate tmpl = (StructureTemplate)template.get();
-            Vec3i size = tmpl.m_163801_();
-            BlockPos pivot = new BlockPos(size.m_123341_() / 2, 0, size.m_123343_() / 2);
-            BlockPos corner = cellCenter.m_7918_(-size.m_123341_() / 2, 0, -size.m_123343_() / 2);
-            StructurePlaceSettings settings = new StructurePlaceSettings().m_74379_(rotation).m_74377_(Mirror.NONE).m_74385_(pivot).m_74392_(false);
-            tmpl.m_230328_((ServerLevelAccessor)level, corner, corner, settings, level.m_213780_(), 34);
-            Beds.clearIn(level, new AABB((double)corner.m_123341_(), (double)corner.m_123342_(), (double)corner.m_123343_(), (double)(corner.m_123341_() + size.m_123341_()), (double)(corner.m_123342_() + size.m_123342_()), (double)(corner.m_123343_() + size.m_123343_())));
+            Vec3i size = tmpl.getSize();
+            BlockPos pivot = new BlockPos(size.getX() / 2, 0, size.getZ() / 2);
+            BlockPos corner = cellCenter.offset(-size.getX() / 2, 0, -size.getZ() / 2);
+            StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).setRotationPivot(pivot).setIgnoreEntities(false);
+            tmpl.placeInWorld((ServerLevelAccessor)level, corner, corner, settings, level.getRandom(), 34);
+            Beds.clearIn(level, new AABB((double)corner.getX(), (double)corner.getY(), (double)corner.getZ(), (double)(corner.getX() + size.getX()), (double)(corner.getY() + size.getY()), (double)(corner.getZ() + size.getZ())));
             return size;
         }
         StructurePlacer.placePlaceholder(level, cellCenter, type);
@@ -1383,7 +1383,7 @@ public final class StructurePlacer {
     private static Rotation rotationToFace(String type, Direction want) {
         Direction authored = StructurePlacer.authoredFacing(type);
         for (Rotation r : Rotation.values()) {
-            if (r.m_55954_(authored) != want) continue;
+            if (r.rotate(authored) != want) continue;
             return r;
         }
         return Rotation.NONE;
@@ -1406,8 +1406,8 @@ public final class StructurePlacer {
         for (String entry : (List)RecruitsVillagesConfig.TEMPLATE_FACING.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
-            Direction dir = Direction.m_122402_((String)entry.substring(eq + 1).trim().toLowerCase(Locale.ROOT));
-            if (dir != null && dir.m_122434_().m_122479_()) {
+            Direction dir = Direction.byName((String)entry.substring(eq + 1).trim().toLowerCase(Locale.ROOT));
+            if (dir != null && dir.getAxis().isHorizontal()) {
                 return dir;
             }
             RecruitsVillages.LOGGER.warn("Bad templateFacing entry '{}' \u2014 expected north/south/east/west", (Object)entry);
@@ -1419,11 +1419,11 @@ public final class StructurePlacer {
         BlockState block = StructurePlacer.placeholderBlock(type);
         for (int dx = -2; dx <= 2; ++dx) {
             for (int dz = -2; dz <= 2; ++dz) {
-                level.m_7731_(cellCenter.m_7918_(dx, 0, dz), block, 34);
+                level.setBlock(cellCenter.offset(dx, 0, dz), block, 34);
             }
         }
         for (int dy = 1; dy <= 3; ++dy) {
-            level.m_7731_(cellCenter.m_7918_(0, dy, 0), block, 34);
+            level.setBlock(cellCenter.offset(0, dy, 0), block, 34);
         }
     }
 

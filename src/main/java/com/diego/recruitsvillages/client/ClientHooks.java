@@ -15,11 +15,11 @@ import net.minecraft.client.gui.screens.Screen;
 
 public final class ClientHooks {
     public static void openVillageScreen(OpenVillageScreenMessage m) {
-        Minecraft.m_91087_().m_91152_((Screen)new VillageScreen(m));
+        Minecraft.getInstance().setScreen((Screen)new VillageScreen(m));
     }
 
     public static void updateVillageScreen(OpenVillageScreenMessage m) {
-        Screen screen = Minecraft.m_91087_().f_91080_;
+        Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof VillageScreen) {
             VillageScreen screen2 = (VillageScreen)screen;
             screen2.updateData(m);
@@ -31,17 +31,17 @@ public final class ClientHooks {
     }
 
     public static void openRelationsScreen(OpenRelationsMessage m) {
-        Screen screen = Minecraft.m_91087_().f_91080_;
+        Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof RelationsScreen) {
             RelationsScreen screen2 = (RelationsScreen)screen;
             screen2.accept(m);
         } else if (!m.refresh) {
-            Minecraft.m_91087_().m_91152_((Screen)new RelationsScreen(m));
+            Minecraft.getInstance().setScreen((Screen)new RelationsScreen(m));
         }
     }
 
     public static void openGuide(boolean creative) {
-        Minecraft.m_91087_().m_91152_((Screen)new GuideScreen(creative));
+        Minecraft.getInstance().setScreen((Screen)new GuideScreen(creative));
     }
 
     private ClientHooks() {

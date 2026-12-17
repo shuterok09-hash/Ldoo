@@ -39,43 +39,43 @@ public final class TutorialBook {
             return;
         }
         ServerPlayer player2 = (ServerPlayer)player;
-        CompoundTag persisted = player2.getPersistentData().m_128469_("PlayerPersisted");
-        if (persisted.m_128471_(GIVEN_FLAG)) {
+        CompoundTag persisted = player2.getPersistentData().getCompound("PlayerPersisted");
+        if (persisted.getBoolean(GIVEN_FLAG)) {
             return;
         }
-        persisted.m_128379_(GIVEN_FLAG, true);
-        player2.getPersistentData().m_128365_("PlayerPersisted", (Tag)persisted);
+        persisted.putBoolean(GIVEN_FLAG, true);
+        player2.getPersistentData().put("PlayerPersisted", (Tag)persisted);
         ItemStack guide = TutorialBook.guideItem();
-        if (!player2.m_150109_().m_36054_(guide)) {
-            player2.m_36176_(guide, false);
+        if (!player2.getInventory().add(guide)) {
+            player2.drop(guide, false);
         }
-        player2.m_213846_((Component)Component.m_237113_((String)"You have been given a guide to Living Villages \u2014 right-click it, or type /rvguide.").m_130940_(ChatFormatting.GRAY));
+        player2.sendSystemMessage((Component)Component.literal((String)"You have been given a guide to Living Villages \u2014 right-click it, or type /rvguide.").withStyle(ChatFormatting.GRAY));
     }
 
     public static ItemStack guideItem() {
-        ItemStack stack = new ItemStack((ItemLike)Items.f_42517_);
-        stack.m_41714_((Component)Component.m_237113_((String)"Guide to Living Villages").m_130940_(ChatFormatting.GOLD).m_130938_(s -> s.m_131155_(Boolean.valueOf(false))));
-        stack.m_41784_().m_128379_(GUIDE_TAG, true);
+        ItemStack stack = new ItemStack((ItemLike)Items.BOOK);
+        stack.setHoverName((Component)Component.literal((String)"Guide to Living Villages").withStyle(ChatFormatting.GOLD).withStyle(s -> s.withItalic(Boolean.valueOf(false))));
+        stack.getOrCreateTag().putBoolean(GUIDE_TAG, true);
         TutorialBook.addLore(stack, "Right-click to open.");
         return stack;
     }
 
     private static void addLore(ItemStack stack, String ... lines) {
-        CompoundTag display = stack.m_41698_("display");
-        ListTag lore = display.m_128437_("Lore", 8);
+        CompoundTag display = stack.getOrCreateTagElement("display");
+        ListTag lore = display.getList("Lore", 8);
         for (String line : lines) {
-            lore.add((Object)StringTag.m_129297_((String)Component.Serializer.m_130703_((Component)Component.m_237113_((String)line).m_130940_(ChatFormatting.GRAY).m_130938_(s -> s.m_131155_(Boolean.valueOf(false))))));
+            lore.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)line).withStyle(ChatFormatting.GRAY).withStyle(s -> s.withItalic(Boolean.valueOf(false))))));
         }
-        display.m_128365_("Lore", (Tag)lore);
+        display.put("Lore", (Tag)lore);
     }
 
     public static boolean isGuide(ItemStack stack) {
-        return stack.m_150930_(Items.f_42517_) && stack.m_41782_() && stack.m_41783_().m_128471_(GUIDE_TAG);
+        return stack.is(Items.BOOK) && stack.hasTag() && stack.getTag().getBoolean(GUIDE_TAG);
     }
 
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (event.getLevel().f_46443_) {
+        if (event.getLevel().isClientSide) {
             return;
         }
         if (!TutorialBook.isGuide(event.getItemStack())) {
@@ -92,7 +92,7 @@ public final class TutorialBook {
     }
 
     public static void open(ServerPlayer player) {
-        boolean creative = player.f_8941_.m_9290_() == GameType.CREATIVE;
+        boolean creative = player.gameMode.getGameModeForPlayer() == GameType.CREATIVE;
         RVNetwork.sendTo(player, new OpenGuideMessage(creative));
     }
 

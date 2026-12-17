@@ -148,7 +148,7 @@ public final class WarManager {
             int called = (int)Math.ceil((double)present.size() * frac);
             Set muster = war.musterByVillage.computeIfAbsent(villageId, k -> new HashSet());
             for (int i = 0; i < present.size() && i < called; ++i) {
-                UUID id = present.get(i).m_20148_();
+                UUID id = present.get(i).getUUID();
                 muster.add(id);
                 ENTITY_MUSTER.put(id, war);
             }
@@ -213,8 +213,8 @@ public final class WarManager {
             FactionData v = WarManager.data(level).getFaction(id);
             if (v == null) continue;
             BlockPos c = v.getCenterPos();
-            for (ServerPlayer p : level.m_6907_()) {
-                if (!(p.m_20275_((double)c.m_123341_() + 0.5, (double)c.m_123342_(), (double)c.m_123343_() + 0.5) <= rSq)) continue;
+            for (ServerPlayer p : level.players()) {
+                if (!(p.distanceToSqr((double)c.getX() + 0.5, (double)c.getY(), (double)c.getZ() + 0.5) <= rSq)) continue;
                 return true;
             }
         }
@@ -246,7 +246,7 @@ public final class WarManager {
         boolean bl = respectCooldown = initiator == null || (Boolean)RecruitsVillagesConfig.PLAYER_WAR_RESPECTS_COOLDOWN.get() != false;
         if (respectCooldown && WarManager.onDeclareCooldown(level, attacker)) {
             if (initiator != null) {
-                initiator.m_213846_((Component)Component.m_237113_((String)"Your faction is still regrouping from its last war \u2014 you can't declare another yet.").m_130940_(ChatFormatting.YELLOW));
+                initiator.sendSystemMessage((Component)Component.literal((String)"Your faction is still regrouping from its last war \u2014 you can't declare another yet.").withStyle(ChatFormatting.YELLOW));
             }
             return false;
         }
@@ -257,10 +257,10 @@ public final class WarManager {
         RecruitsFactionBridge.ensureFaction(level, defender);
         FactionData defenderCapital = WarManager.data(level).getCapital(defender);
         if (Relations.status(attackerCapital, defenderCapital) == 1) {
-            WarManager.data(level).recordBetrayal(defenderCapital.getId(), attackerCapital.getId(), level.m_46467_());
-            WarManager.broadcast(level, (Component)Component.m_237113_((String)(attackerCapital.getName() + " has broken its alliance with " + defenderCapital.getName() + "!")).m_130940_(ChatFormatting.RED));
+            WarManager.data(level).recordBetrayal(defenderCapital.getId(), attackerCapital.getId(), level.getGameTime());
+            WarManager.broadcast(level, (Component)Component.literal((String)(attackerCapital.getName() + " has broken its alliance with " + defenderCapital.getName() + "!")).withStyle(ChatFormatting.RED));
         }
-        War war = new War(attacker.getId(), attackerCapital.getId(), defender.getId(), initiator == null ? null : initiator.m_20148_());
+        War war = new War(attacker.getId(), attackerCapital.getId(), defender.getId(), initiator == null ? null : initiator.getUUID());
         for (FactionData v : WarManager.data(level).getFactionVillages(attacker)) {
             war.attackerVillages.add(v.getId());
         }
@@ -277,10 +277,10 @@ public final class WarManager {
             war.supportVillages.addAll(supportVillages);
             war.restrictSupport = true;
         }
-        war.battlePos = BlockPos.m_274446_((Position)SafeSpawn.around(level, WarManager.anchorOf(defender), 0, 1));
+        war.battlePos = BlockPos.containing((Position)SafeSpawn.around(level, WarManager.anchorOf(defender), 0, 1));
         war.deadlineMillis = System.currentTimeMillis() + (long)((Integer)RecruitsVillagesConfig.ACCEPT_WINDOW_SECONDS.get()).intValue() * 1000L;
         if (initiator != null) {
-            war.participants.add(initiator.m_20148_());
+            war.participants.add(initiator.getUUID());
         }
         WARS.add(war);
         WarManager.musterAttackers(level, war);
@@ -296,11 +296,11 @@ public final class WarManager {
             return;
         }
         int seconds = (Integer)RecruitsVillagesConfig.ACCEPT_WINDOW_SECONDS.get();
-        MutableComponent yes = Component.m_237113_((String)"[Yes]").m_130938_(s -> s.m_131140_(ChatFormatting.GREEN).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar accept")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)"Deploy with your army when the timer ends"))));
-        MutableComponent no = Component.m_237113_((String)"[No]").m_130938_(s -> s.m_131140_(ChatFormatting.RED).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar decline")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)"Sit this one out"))));
-        MutableComponent prompt = Component.m_237113_((String)("Your army goes to war with " + defender.getName() + " in " + seconds + "s. Join? ")).m_130940_(ChatFormatting.GOLD).m_7220_((Component)yes).m_7220_((Component)Component.m_237113_((String)" ")).m_7220_((Component)no);
+        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar accept")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Deploy with your army when the timer ends"))));
+        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar decline")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Sit this one out"))));
+        MutableComponent prompt = Component.literal((String)("Your army goes to war with " + defender.getName() + " in " + seconds + "s. Join? ")).withStyle(ChatFormatting.GOLD).append((Component)yes).append((Component)Component.literal((String)" ")).append((Component)no);
         for (ServerPlayer member : FactionEvents.recruitsFactionManager.getPlayersInTeam(attacker.getStringID(), level)) {
-            member.m_213846_((Component)prompt);
+            member.sendSystemMessage((Component)prompt);
         }
     }
 
@@ -308,17 +308,17 @@ public final class WarManager {
         if (FactionEvents.recruitsFactionManager == null) {
             return;
         }
-        MutableComponent help = Component.m_237113_((String)"[Help defend]").m_130938_(s -> s.m_131140_(ChatFormatting.AQUA).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar defend")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)("Teleport to " + defenderVillage.getName() + " and help defend it")))));
-        MutableComponent prompt = Component.m_237113_((String)(defenderVillage.getName() + " is under attack! ")).m_130940_(ChatFormatting.RED).m_7220_((Component)help);
+        MutableComponent help = Component.literal((String)"[Help defend]").withStyle(s -> s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvwar defend")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)("Teleport to " + defenderVillage.getName() + " and help defend it")))));
+        MutableComponent prompt = Component.literal((String)(defenderVillage.getName() + " is under attack! ")).withStyle(ChatFormatting.RED).append((Component)help);
         for (ServerPlayer member : FactionEvents.recruitsFactionManager.getPlayersInTeam(defenderVillage.getStringID(), level)) {
-            member.m_213846_((Component)prompt);
+            member.sendSystemMessage((Component)prompt);
         }
     }
 
     @Nullable
     private static War defendableWarFor(ServerLevel level, ServerPlayer player) {
         String team;
-        String string = team = player.m_5647_() == null ? null : player.m_5647_().m_5758_();
+        String string = team = player.getTeam() == null ? null : player.getTeam().getName();
         if (team == null || team.isEmpty()) {
             return null;
         }
@@ -366,26 +366,26 @@ public final class WarManager {
         MaterializationManager.materialize(level, defVillage);
         BlockPos hall = WarManager.anchorOf(defVillage);
         List<AbstractRecruitEntity> troops = WarManager.personalRecruits(level, player);
-        war.defenceParticipants.add(player.m_20148_());
+        war.defenceParticipants.add(player.getUUID());
         Vec3 pp = SafeSpawn.around(level, hall, 0, 2);
-        player.m_8999_(level, pp.f_82479_, pp.f_82480_, pp.f_82481_, player.m_146908_(), player.m_146909_());
+        player.teleportTo(level, pp.x, pp.y, pp.z, player.getYRot(), player.getXRot());
         int claimRadius = ((Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get() * 2 + 1) * 8;
         int slot = 1;
         int deployed = 0;
         for (AbstractRecruitEntity r : troops) {
             if (groups != null && !WarManager.inGroupSet(r, groups)) continue;
             Vec3 pos = SafeSpawn.around(level, hall, slot++, slot + 1);
-            r.m_6021_(pos.f_82479_, pos.f_82480_, pos.f_82481_);
+            r.teleportTo(pos.x, pos.y, pos.z);
             Mounts.follow(level, r);
-            war.defencePersonalForce.add(r.m_20148_());
-            war.defenderForce.add(r.m_20148_());
-            ENTITY_WAR.put(r.m_20148_(), war);
-            r.m_21446_(hall, claimRadius);
+            war.defencePersonalForce.add(r.getUUID());
+            war.defenderForce.add(r.getUUID());
+            ENTITY_WAR.put(r.getUUID(), war);
+            r.restrictTo(hall, claimRadius);
             r.setMovePos(hall);
             r.setShouldMovePos(true);
             ++deployed;
         }
-        player.m_213846_((Component)Component.m_237113_((String)("You joined the defence of " + defVillage.getName() + " with " + deployed + " troop(s)!")).m_130940_(ChatFormatting.AQUA));
+        player.sendSystemMessage((Component)Component.literal((String)("You joined the defence of " + defVillage.getName() + " with " + deployed + " troop(s)!")).withStyle(ChatFormatting.AQUA));
     }
 
     private static boolean inGroupSet(AbstractRecruitEntity recruit, Set<UUID> groups) {
@@ -406,7 +406,7 @@ public final class WarManager {
         HashSet<UUID> livingOwners = new HashSet<UUID>();
         for (UUID pid : participants) {
             BlockPos home;
-            ServerPlayer p = level.m_7654_().m_6846_().m_11259_(pid);
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(pid);
             if (p == null) continue;
             BlockPos blockPos = home = sharedHome != null ? sharedHome : WarManager.ownerHome(level, p);
             if (home == null) continue;
@@ -414,30 +414,30 @@ public final class WarManager {
             mine = new ArrayList();
             for (UUID rid : personalForce) {
                 AbstractRecruitEntity r;
-                Entity entity = level.m_8791_(rid);
-                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_() || r.getOwnerUUID() == null || !r.getOwnerUUID().equals(pid)) continue;
+                Entity entity = level.getEntity(rid);
+                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || r.getOwnerUUID() == null || !r.getOwnerUUID().equals(pid)) continue;
                 mine.add(rid);
             }
             PENDING_TPHOME.put(pid, new TpHomeOffer(home, (List<UUID>)mine, System.currentTimeMillis() + 300000L));
             WarManager.promptTeleportHome(p);
         }
         if (fallbackHome != null) {
-            level.m_6325_(fallbackHome.m_123341_() >> 4, fallbackHome.m_123343_() >> 4);
+            level.getChunk(fallbackHome.getX() >> 4, fallbackHome.getZ() >> 4);
         }
         int slot = 0;
         for (UUID rid : personalForce) {
             UUID owner;
             AbstractRecruitEntity r;
-            mine = level.m_8791_(rid);
-            if (!(mine instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)mine).m_6084_() || (owner = r.getOwnerUUID()) != null && livingOwners.contains(owner) || fallbackHome == null) continue;
+            mine = level.getEntity(rid);
+            if (!(mine instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)mine).isAlive() || (owner = r.getOwnerUUID()) != null && livingOwners.contains(owner) || fallbackHome == null) continue;
             WarManager.teleportRecruitHome(level, r, fallbackHome, slot++);
         }
     }
 
     private static void promptTeleportHome(ServerPlayer p) {
-        MutableComponent yes = Component.m_237113_((String)"[Yes]").m_130938_(s -> s.m_131140_(ChatFormatting.GREEN).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome yes")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)"Teleport you and your troops home"))));
-        MutableComponent no = Component.m_237113_((String)"[No]").m_130938_(s -> s.m_131140_(ChatFormatting.RED).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome no")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)"Stay here with your troops"))));
-        p.m_213846_((Component)Component.m_237113_((String)"Would you like to teleport back to your home faction? ").m_130940_(ChatFormatting.GOLD).m_7220_((Component)yes).m_7220_((Component)Component.m_237113_((String)" ")).m_7220_((Component)no));
+        MutableComponent yes = Component.literal((String)"[Yes]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome yes")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Teleport you and your troops home"))));
+        MutableComponent no = Component.literal((String)"[No]").withStyle(s -> s.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvtphome no")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)"Stay here with your troops"))));
+        p.sendSystemMessage((Component)Component.literal((String)"Would you like to teleport back to your home faction? ").withStyle(ChatFormatting.GOLD).append((Component)yes).append((Component)Component.literal((String)" ")).append((Component)no));
     }
 
     @Nullable
@@ -448,18 +448,18 @@ public final class WarManager {
 
     private static void teleportRecruitHome(ServerLevel level, AbstractRecruitEntity r, BlockPos home, int slot) {
         Vec3 pos = SafeSpawn.around(level, home, slot, slot + 1);
-        r.m_6021_(pos.f_82479_, pos.f_82480_, pos.f_82481_);
+        r.teleportTo(pos.x, pos.y, pos.z);
         Mounts.follow(level, r);
         WarManager.clearWarState(r);
     }
 
     public static boolean teleportHome(ServerLevel level, ServerPlayer player, boolean yes) {
-        TpHomeOffer offer = PENDING_TPHOME.remove(player.m_20148_());
+        TpHomeOffer offer = PENDING_TPHOME.remove(player.getUUID());
         if (offer == null) {
             return false;
         }
         if (!yes) {
-            player.m_213846_((Component)Component.m_237113_((String)"You stay with your troops.").m_130940_(ChatFormatting.GRAY));
+            player.sendSystemMessage((Component)Component.literal((String)"You stay with your troops.").withStyle(ChatFormatting.GRAY));
             return true;
         }
         if (System.currentTimeMillis() > offer.expiryMillis()) {
@@ -469,18 +469,18 @@ public final class WarManager {
         ArrayList<AbstractRecruitEntity> troops = new ArrayList<AbstractRecruitEntity>();
         for (UUID uUID : offer.recruitIds()) {
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(uUID);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(uUID);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             troops.add(r);
         }
-        level.m_6325_(home.m_123341_() >> 4, home.m_123343_() >> 4);
+        level.getChunk(home.getX() >> 4, home.getZ() >> 4);
         int slot = 1;
         for (AbstractRecruitEntity r : troops) {
             WarManager.teleportRecruitHome(level, r, home, slot++);
         }
         Vec3 vec3 = SafeSpawn.around(level, home, 0, 2);
-        player.m_8999_(level, vec3.f_82479_, vec3.f_82480_, vec3.f_82481_, player.m_146908_(), player.m_146909_());
-        player.m_213846_((Component)Component.m_237113_((String)"Teleported home with your troops.").m_130940_(ChatFormatting.GREEN));
+        player.teleportTo(level, vec3.x, vec3.y, vec3.z, player.getYRot(), player.getXRot());
+        player.sendSystemMessage((Component)Component.literal((String)"Teleported home with your troops.").withStyle(ChatFormatting.GREEN));
         return true;
     }
 
@@ -489,8 +489,8 @@ public final class WarManager {
         if (war == null) {
             return false;
         }
-        war.participants.add(player.m_20148_());
-        player.m_213846_((Component)Component.m_237113_((String)"You'll deploy with the army when the timer ends.").m_130940_(ChatFormatting.GREEN));
+        war.participants.add(player.getUUID());
+        player.sendSystemMessage((Component)Component.literal((String)"You'll deploy with the army when the timer ends.").withStyle(ChatFormatting.GREEN));
         return true;
     }
 
@@ -499,15 +499,15 @@ public final class WarManager {
         if (war == null) {
             return false;
         }
-        war.participants.remove(player.m_20148_());
-        player.m_213846_((Component)Component.m_237113_((String)"You sit this war out.").m_130940_(ChatFormatting.GRAY));
+        war.participants.remove(player.getUUID());
+        player.sendSystemMessage((Component)Component.literal((String)"You sit this war out.").withStyle(ChatFormatting.GRAY));
         return true;
     }
 
     @Nullable
     private static War pendingWarForMember(ServerLevel level, ServerPlayer player) {
         String teamName;
-        String string = teamName = player.m_5647_() == null ? null : player.m_5647_().m_5758_();
+        String string = teamName = player.getTeam() == null ? null : player.getTeam().getName();
         if (teamName == null) {
             return null;
         }
@@ -540,8 +540,8 @@ public final class WarManager {
             }
             war.attackerForce.removeIf(id -> WarManager.pruneIfGone(level, id));
             war.defenderForce.removeIf(id -> WarManager.pruneIfGone(level, id));
-            war.participants.removeIf(pid -> level.m_7654_().m_6846_().m_11259_(pid) == null);
-            war.defenceParticipants.removeIf(pid -> level.m_7654_().m_6846_().m_11259_(pid) == null);
+            war.participants.removeIf(pid -> level.getServer().getPlayerList().getPlayer(pid) == null);
+            war.defenceParticipants.removeIf(pid -> level.getServer().getPlayerList().getPlayer(pid) == null);
             if (!WarManager.settled(war, now)) continue;
             int floor = (Integer)RecruitsVillagesConfig.WAR_RETREAT_RECRUITS.get();
             if (war.attackerForce.size() < floor) {
@@ -597,13 +597,13 @@ public final class WarManager {
 
     private static boolean pruneIfGone(ServerLevel level, UUID id) {
         LivingEntity le;
-        Entity entity = level.m_8791_(id);
-        if (entity instanceof LivingEntity && (le = (LivingEntity)entity).m_6084_()) {
-            LAST_SEEN.put(id, le.m_20183_());
+        Entity entity = level.getEntity(id);
+        if (entity instanceof LivingEntity && (le = (LivingEntity)entity).isAlive()) {
+            LAST_SEEN.put(id, le.blockPosition());
             return false;
         }
         BlockPos last = LAST_SEEN.get(id);
-        if (last != null && !level.m_7726_().m_5563_(last.m_123341_() >> 4, last.m_123343_() >> 4)) {
+        if (last != null && !level.getChunkSource().hasChunk(last.getX() >> 4, last.getZ() >> 4)) {
             return false;
         }
         if (entity != null) {
@@ -644,15 +644,15 @@ public final class WarManager {
         }
         MaterializationManager.materialize(level, defender);
         BlockPos target = WarManager.anchorOf(defender);
-        war.battlePos = BlockPos.m_274446_((Position)SafeSpawn.around(level, target, 0, 1));
+        war.battlePos = BlockPos.containing((Position)SafeSpawn.around(level, target, 0, 1));
         double edgeRadius = (Boolean)RecruitsVillagesConfig.SIEGE_SPAWN_AT_CLAIM_EDGE.get() != false ? WarManager.claimEdgeRadius(defender) + (double)((Integer)RecruitsVillagesConfig.SIEGE_SPAWN_OUTSET_BLOCKS.get()).intValue() : 0.0;
         int siegeMaxRise = (Integer)RecruitsVillagesConfig.SIEGE_SPAWN_MAX_RISE.get();
         double contingentSpread = 0.7;
         Set besiegedForce = war.defenderByVillage.computeIfAbsent(war.defender, k -> new HashSet());
         for (AbstractRecruitEntity d : WarManager.factionRecruits(level, defender)) {
-            war.defenderForce.add(d.m_20148_());
-            besiegedForce.add(d.m_20148_());
-            ENTITY_WAR.put(d.m_20148_(), war);
+            war.defenderForce.add(d.getUUID());
+            besiegedForce.add(d.getUUID());
+            ENTITY_WAR.put(d.getUUID(), war);
         }
         int slot = 0;
         int contingentIndex = 0;
@@ -665,12 +665,12 @@ public final class WarManager {
             WarManager.floatLeaderFirst(village, present);
             Set called = war.musterByVillage.getOrDefault(villageId, Set.of());
             if (!called.isEmpty()) {
-                present.sort(Comparator.comparingInt(r -> called.contains(r.m_20148_()) ? 0 : 1));
+                present.sort(Comparator.comparingInt(r -> called.contains(r.getUUID()) ? 0 : 1));
             }
             BlockPos villageApproach = target;
             if (edgeRadius > 0.0) {
                 BlockPos raw = WarManager.edgeApproachPoint(target, village.getCenterPos(), edgeRadius, (double)contingentIndex * contingentSpread);
-                villageApproach = BlockPos.m_274446_((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
+                villageApproach = BlockPos.containing((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
             }
             if (present.isEmpty() && !MaterializationManager.isMaterialized(villageId)) {
                 present = WarManager.raiseContingent(level, village, WarManager.notionalCommitment(village, frac), villageApproach);
@@ -682,9 +682,9 @@ public final class WarManager {
             for (int i = 0; i < present.size() && i < committed; ++i) {
                 AbstractRecruitEntity recruit = present.get(i);
                 WarManager.deployTo(level, recruit, target, villageApproach, localSlot++);
-                war.attackerForce.add(recruit.m_20148_());
-                villageForce.add(recruit.m_20148_());
-                ENTITY_WAR.put(recruit.m_20148_(), war);
+                war.attackerForce.add(recruit.getUUID());
+                villageForce.add(recruit.getUUID());
+                ENTITY_WAR.put(recruit.getUUID(), war);
             }
             ++contingentIndex;
             RecruitsVillages.LOGGER.info("startBattle: village '{}' fields {} recruit(s), committing {}", new Object[]{village.getName(), present.size(), committed});
@@ -694,20 +694,20 @@ public final class WarManager {
         BlockPos playerApproach = target;
         if (edgeRadius > 0.0) {
             BlockPos raw = WarManager.edgeApproachPoint(target, attacker.getCenterPos(), edgeRadius, 0.0);
-            playerApproach = BlockPos.m_274446_((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
+            playerApproach = BlockPos.containing((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
         }
         for (UUID playerId : war.participants) {
-            ServerPlayer player = level.m_7654_().m_6846_().m_11259_(playerId);
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
             if (player == null) continue;
             for (AbstractRecruitEntity owned : WarManager.personalRecruits(level, player)) {
                 if (war.restrictGroups && !WarManager.inCommittedGroup(owned, war)) continue;
                 WarManager.deployTo(level, owned, target, playerApproach, slot++);
-                war.attackerForce.add(owned.m_20148_());
-                war.personalForce.add(owned.m_20148_());
-                ENTITY_WAR.put(owned.m_20148_(), war);
+                war.attackerForce.add(owned.getUUID());
+                war.personalForce.add(owned.getUUID());
+                ENTITY_WAR.put(owned.getUUID(), war);
             }
             Vec3 pp = SafeSpawn.around(level, playerApproach, slot++, slot + 1);
-            player.m_8999_(level, pp.f_82479_, pp.f_82480_, pp.f_82481_, player.m_146908_(), player.m_146909_());
+            player.teleportTo(level, pp.x, pp.y, pp.z, player.getYRot(), player.getXRot());
         }
         if (war.attackerForce.isEmpty() && war.participants.isEmpty()) {
             RecruitsVillages.LOGGER.warn("War on '{}': attacker '{}' put nobody in the field \u2014 settling on the model instead of scoring an empty assault as a repel", (Object)defender.getName(), (Object)attacker.getName());
@@ -719,7 +719,7 @@ public final class WarManager {
         war.active = true;
         war.activeSinceMillis = System.currentTimeMillis();
         RecruitsVillages.LOGGER.info("Battle begins: '{}' committed {} recruit(s) + {} member(s) vs '{}' ({} defenders)", new Object[]{attacker.getName(), war.attackerForce.size(), war.participants.size(), defender.getName(), war.defenderForce.size()});
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)("The battle for " + defender.getName() + " has begun!")).m_130940_(ChatFormatting.RED));
+        WarManager.broadcast(level, (Component)Component.literal((String)("The battle for " + defender.getName() + " has begun!")).withStyle(ChatFormatting.RED));
         LiveEffects.warHorn(level, war.battlePos != null ? war.battlePos : defender.getCenterPos());
         if (war.attackerForce.isEmpty() && war.participants.isEmpty()) {
             WarManager.endWar(level, war);
@@ -741,7 +741,7 @@ public final class WarManager {
             BlockPos arrival = target;
             if (edgeRadius > 0.0) {
                 BlockPos raw = WarManager.edgeApproachPoint(target, village.getCenterPos(), edgeRadius, (double)contingentIndex * contingentSpread);
-                arrival = BlockPos.m_274446_((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
+                arrival = BlockPos.containing((Position)SafeSpawn.musterPoint(level, raw, target, siegeMaxRise));
             }
             if (present.isEmpty() && !MaterializationManager.isMaterialized(villageId)) {
                 present = WarManager.raiseContingent(level, village, WarManager.notionalCommitment(village, frac), arrival);
@@ -753,10 +753,10 @@ public final class WarManager {
             for (int i = 0; i < present.size() && i < sent; ++i) {
                 AbstractRecruitEntity recruit = present.get(i);
                 WarManager.deployTo(level, recruit, target, arrival, edgeRadius > 0.0 ? localSlot++ : slot++);
-                war.defenderForce.add(recruit.m_20148_());
-                villageForce.add(recruit.m_20148_());
-                reportForce.add(recruit.m_20148_());
-                ENTITY_WAR.put(recruit.m_20148_(), war);
+                war.defenderForce.add(recruit.getUUID());
+                villageForce.add(recruit.getUUID());
+                reportForce.add(recruit.getUUID());
+                ENTITY_WAR.put(recruit.getUUID(), war);
             }
             ++contingentIndex;
             RecruitsVillages.LOGGER.info("Village '{}' sends {} reinforcement(s) to defend '{}'{}", new Object[]{village.getName(), Math.min(sent, present.size()), defender.getName(), edgeRadius > 0.0 ? " (arriving from the field)" : ""});
@@ -766,11 +766,11 @@ public final class WarManager {
 
     private static void deployTo(ServerLevel level, AbstractRecruitEntity recruit, BlockPos moveTarget, BlockPos spawnCenter, int slot) {
         Vec3 pos = SafeSpawn.around(level, spawnCenter, slot, Math.max(1, slot + 1));
-        pos = SafeSpawn.forType(level, pos, spawnCenter.m_123342_(), WarManager.typeKeyOf(recruit));
-        recruit.m_6021_(pos.f_82479_, pos.f_82480_, pos.f_82481_);
+        pos = SafeSpawn.forType(level, pos, spawnCenter.getY(), WarManager.typeKeyOf(recruit));
+        recruit.teleportTo(pos.x, pos.y, pos.z);
         Mounts.follow(level, recruit);
         int reach = Math.max(((Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get() * 2 + 1) * 8, (int)Math.ceil(WarManager.horizontalDistance(spawnCenter, moveTarget)) + 16);
-        recruit.m_21446_(moveTarget, reach);
+        recruit.restrictTo(moveTarget, reach);
         recruit.setShouldHoldPos(false);
         recruit.setMovePos(moveTarget);
         recruit.setShouldMovePos(true);
@@ -787,28 +787,28 @@ public final class WarManager {
                 side.add(v.getId());
             }
             RecruitsVillages.LOGGER.info("War: '{}' answers its alliance with '{}'", (Object)other.getName(), (Object)capital.getName());
-            WarManager.broadcast(level, (Component)Component.m_237113_((String)(other.getName() + " marches to honour its alliance with " + capital.getName() + ".")).m_130940_(ChatFormatting.GRAY));
+            WarManager.broadcast(level, (Component)Component.literal((String)(other.getName() + " marches to honour its alliance with " + capital.getName() + ".")).withStyle(ChatFormatting.GRAY));
         }
     }
 
     private static String typeKeyOf(AbstractRecruitEntity recruit) {
-        ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.m_6095_());
+        ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey((Object)recruit.getType());
         return key == null ? "" : key.toString();
     }
 
     private static BlockPos edgeApproachPoint(BlockPos defenderHall, BlockPos attackerCenter, double edgeRadius, double angleOffset) {
-        double dx = attackerCenter.m_123341_() - defenderHall.m_123341_();
-        double dz = attackerCenter.m_123343_() - defenderHall.m_123343_();
+        double dx = attackerCenter.getX() - defenderHall.getX();
+        double dz = attackerCenter.getZ() - defenderHall.getZ();
         double base = dx == 0.0 && dz == 0.0 ? 0.0 : Math.atan2(dz, dx);
         double a = base + angleOffset;
-        int x = defenderHall.m_123341_() + (int)Math.round(Math.cos(a) * edgeRadius);
-        int z = defenderHall.m_123343_() + (int)Math.round(Math.sin(a) * edgeRadius);
-        return new BlockPos(x, defenderHall.m_123342_(), z);
+        int x = defenderHall.getX() + (int)Math.round(Math.cos(a) * edgeRadius);
+        int z = defenderHall.getZ() + (int)Math.round(Math.sin(a) * edgeRadius);
+        return new BlockPos(x, defenderHall.getY(), z);
     }
 
     private static double horizontalDistance(BlockPos a, BlockPos b) {
-        double dx = a.m_123341_() - b.m_123341_();
-        double dz = a.m_123343_() - b.m_123343_();
+        double dx = a.getX() - b.getX();
+        double dz = a.getZ() - b.getZ();
         return Math.sqrt(dx * dx + dz * dz);
     }
 
@@ -843,7 +843,7 @@ public final class WarManager {
             if (raised.size() >= count) break;
             if (MaterializationManager.entityIdForUnit(village.getId(), unit.getId()) != null || (recruit = RecruitMaterializer.spawnUnitAt(level, village, unit, pos = SafeSpawn.around(level, muster, slot++, count))) == null) continue;
             if (!MaterializationManager.adoptStray(level, village, recruit)) {
-                recruit.m_146870_();
+                recruit.discard();
                 continue;
             }
             raised.add(recruit);
@@ -861,7 +861,7 @@ public final class WarManager {
             ChunkPos c = new ChunkPos(defender.getCenterPos());
             int maxD = 0;
             for (ChunkPos cp : claim.getClaimedChunks()) {
-                maxD = Math.max(maxD, Math.max(Math.abs(cp.f_45578_ - c.f_45578_), Math.abs(cp.f_45579_ - c.f_45579_)));
+                maxD = Math.max(maxD, Math.max(Math.abs(cp.x - c.x), Math.abs(cp.z - c.z)));
             }
             chunks = Math.max(chunks, maxD);
         }
@@ -884,8 +884,8 @@ public final class WarManager {
         int recalled = WarManager.teleportGroupHome(level, store, war.committedByVillage, claimRadius) + WarManager.teleportGroupHome(level, store, war.reinforcementsByVillage, claimRadius);
         for (UUID id : war.defenderForce) {
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(id);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(id);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             WarManager.clearWarState(r);
         }
         WarManager.promptRecall(level, war);
@@ -905,18 +905,18 @@ public final class WarManager {
             int stoodDown = 0;
             for (UUID id : e.getValue()) {
                 AbstractRecruitEntity r;
-                Entity entity = level.m_8791_(id);
-                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+                Entity entity = level.getEntity(id);
+                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
                 if (!homeCanHold) {
                     if (!MaterializationManager.standDown(level, r)) continue;
                     ++stoodDown;
                     continue;
                 }
                 Vec3 pos = SafeSpawn.around(level, home, slot, slot + 1);
-                r.m_6021_(pos.f_82479_, pos.f_82480_, pos.f_82481_);
+                r.teleportTo(pos.x, pos.y, pos.z);
                 Mounts.follow(level, r);
                 WarManager.clearWarState(r);
-                r.m_21446_(home, claimRadius);
+                r.restrictTo(home, claimRadius);
                 r.setMovePos(home);
                 r.setShouldMovePos(true);
                 ++slot;
@@ -933,23 +933,23 @@ public final class WarManager {
     }
 
     private static List<AbstractRecruitEntity> personalRecruits(ServerLevel level, ServerPlayer player) {
-        Predicate<AbstractRecruitEntity> owned = r -> r.getIsOwned() && r.getOwnerUUID() != null && r.getOwnerUUID().equals(player.m_20148_());
+        Predicate<AbstractRecruitEntity> owned = r -> r.getIsOwned() && r.getOwnerUUID() != null && r.getOwnerUUID().equals(player.getUUID());
         LinkedHashMap<UUID, AbstractRecruitEntity> found = new LinkedHashMap<UUID, AbstractRecruitEntity>();
-        for (AbstractRecruitEntity r2 : level.m_6443_(AbstractRecruitEntity.class, player.m_20191_().m_82400_(64.0), owned)) {
-            found.put(r2.m_20148_(), r2);
+        for (AbstractRecruitEntity r2 : level.getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox().inflate(64.0), owned)) {
+            found.put(r2.getUUID(), r2);
         }
         FactionData fac = PlayerFactionService.factionOfPlayer(level, player);
-        if (fac != null && !fac.getCenterPos().equals((Object)BlockPos.f_121853_)) {
+        if (fac != null && !fac.getCenterPos().equals((Object)BlockPos.ZERO)) {
             BlockPos c = fac.getCenterPos();
             int chr = (Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get();
             for (int dx = -chr; dx <= chr; ++dx) {
                 for (int dz = -chr; dz <= chr; ++dz) {
-                    level.m_6325_((c.m_123341_() >> 4) + dx, (c.m_123343_() >> 4) + dz);
+                    level.getChunk((c.getX() >> 4) + dx, (c.getZ() >> 4) + dz);
                 }
             }
-            AABB box = new AABB(c).m_82400_((double)((chr * 2 + 1) * 8) + 16.0);
-            for (AbstractRecruitEntity r3 : level.m_6443_(AbstractRecruitEntity.class, box, owned)) {
-                found.put(r3.m_20148_(), r3);
+            AABB box = new AABB(c).inflate((double)((chr * 2 + 1) * 8) + 16.0);
+            for (AbstractRecruitEntity r3 : level.getEntitiesOfClass(AbstractRecruitEntity.class, box, owned)) {
+                found.put(r3.getUUID(), r3);
             }
         }
         return new ArrayList<AbstractRecruitEntity>(found.values());
@@ -962,13 +962,13 @@ public final class WarManager {
         String team = faction.getStringID();
         BlockPos c = faction.getCenterPos();
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get() + 32.0;
-        AABB box = new AABB((double)c.m_123341_() - r, (double)c.m_123342_() - r, (double)c.m_123343_() - r, (double)c.m_123341_() + r, (double)c.m_123342_() + r, (double)c.m_123343_() + r);
-        List found = level.m_6443_(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && e.m_5647_() != null && team.equals(e.m_5647_().m_5758_()));
+        AABB box = new AABB((double)c.getX() - r, (double)c.getY() - r, (double)c.getZ() - r, (double)c.getX() + r, (double)c.getY() + r, (double)c.getZ() + r);
+        List found = level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> !e.getIsOwned() && e.getTeam() != null && team.equals(e.getTeam().getName()));
         ArrayList<AbstractRecruitEntity> real = new ArrayList<AbstractRecruitEntity>();
         int adopted = 0;
         int ghosts = 0;
         for (AbstractRecruitEntity e2 : found) {
-            if (MaterializationManager.factionOf(e2.m_20148_()) != null) {
+            if (MaterializationManager.factionOf(e2.getUUID()) != null) {
                 real.add(e2);
                 continue;
             }
@@ -978,7 +978,7 @@ public final class WarManager {
                 continue;
             }
             Mounts.discard(level, e2);
-            e2.m_146870_();
+            e2.discard();
             ++ghosts;
         }
         if (adopted > 0 || ghosts > 0) {
@@ -1098,26 +1098,26 @@ public final class WarManager {
             war.defenderVillages.add(v.getId());
         }
         BlockPos target = WarManager.anchorOf(defender);
-        war.battlePos = BlockPos.m_274446_((Position)SafeSpawn.around(level, target, 0, 1));
+        war.battlePos = BlockPos.containing((Position)SafeSpawn.around(level, target, 0, 1));
         WARS.add(war);
         Set besieged = war.defenderByVillage.computeIfAbsent(defender.getId(), k -> new HashSet());
         for (AbstractRecruitEntity d : WarManager.factionRecruits(level, defender)) {
-            war.defenderForce.add(d.m_20148_());
-            besieged.add(d.m_20148_());
-            ENTITY_WAR.put(d.m_20148_(), war);
+            war.defenderForce.add(d.getUUID());
+            besieged.add(d.getUUID());
+            ENTITY_WAR.put(d.getUUID(), war);
         }
         for (AbstractRecruitEntity a : WarManager.teamRecruitsNear(level, defender, attackerCapital.getStringID())) {
-            war.attackerForce.add(a.m_20148_());
-            ENTITY_WAR.put(a.m_20148_(), war);
+            war.attackerForce.add(a.getUUID());
+            ENTITY_WAR.put(a.getUUID(), war);
         }
         for (ServerPlayer p : WarManager.teamPlayersNear(level, defender, attackerCapital.getStringID())) {
-            war.participants.add(p.m_20148_());
+            war.participants.add(p.getUUID());
         }
         int slot = WarManager.deployedCount(war);
         double edgeRadius = WarManager.claimEdgeRadius(defender) + (double)((Integer)RecruitsVillagesConfig.SIEGE_SPAWN_OUTSET_BLOCKS.get()).intValue();
         WarManager.sendReinforcements(level, war, defender, target, edgeRadius, (Integer)RecruitsVillagesConfig.SIEGE_SPAWN_MAX_RISE.get(), slot);
         RecruitsVillages.LOGGER.info("Adopted an undeclared siege: '{}' is attacking '{}'", (Object)attackerCapital.getName(), (Object)defender.getName());
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(defender.getName() + " is under attack by " + attackerCapital.getName() + "!")).m_130940_(ChatFormatting.RED));
+        WarManager.broadcast(level, (Component)Component.literal((String)(defender.getName() + " is under attack by " + attackerCapital.getName() + "!")).withStyle(ChatFormatting.RED));
         LiveEffects.ringTownHallBell(level, defender.getCenterPos());
     }
 
@@ -1182,9 +1182,9 @@ public final class WarManager {
     private static UUID attackingPlayer(ServerLevel level, FactionData village, String team) {
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get();
         BlockPos c = village.getCenterPos();
-        for (ServerPlayer p : level.m_6907_()) {
-            if (p.m_5647_() == null || !team.equals(p.m_5647_().m_5758_()) || !(p.m_20275_((double)c.m_123341_() + 0.5, (double)c.m_123342_(), (double)c.m_123343_() + 0.5) <= r * r)) continue;
-            return p.m_20148_();
+        for (ServerPlayer p : level.players()) {
+            if (p.getTeam() == null || !team.equals(p.getTeam().getName()) || !(p.distanceToSqr((double)c.getX() + 0.5, (double)c.getY(), (double)c.getZ() + 0.5) <= r * r)) continue;
+            return p.getUUID();
         }
         return null;
     }
@@ -1192,16 +1192,16 @@ public final class WarManager {
     private static List<AbstractRecruitEntity> teamRecruitsNear(ServerLevel level, FactionData village, String team) {
         BlockPos c = village.getCenterPos();
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get();
-        AABB box = new AABB((double)c.m_123341_() - r, (double)c.m_123342_() - r, (double)c.m_123343_() - r, (double)c.m_123341_() + r, (double)c.m_123342_() + r, (double)c.m_123343_() + r);
-        return level.m_6443_(AbstractRecruitEntity.class, box, e -> e.m_5647_() != null && team.equals(e.m_5647_().m_5758_()));
+        AABB box = new AABB((double)c.getX() - r, (double)c.getY() - r, (double)c.getZ() - r, (double)c.getX() + r, (double)c.getY() + r, (double)c.getZ() + r);
+        return level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> e.getTeam() != null && team.equals(e.getTeam().getName()));
     }
 
     private static List<ServerPlayer> teamPlayersNear(ServerLevel level, FactionData village, String team) {
         ArrayList<ServerPlayer> out = new ArrayList<ServerPlayer>();
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get();
         BlockPos c = village.getCenterPos();
-        for (ServerPlayer p : level.m_6907_()) {
-            if (p.m_5647_() == null || !team.equals(p.m_5647_().m_5758_()) || !(p.m_20275_((double)c.m_123341_() + 0.5, (double)c.m_123342_(), (double)c.m_123343_() + 0.5) <= r * r)) continue;
+        for (ServerPlayer p : level.players()) {
+            if (p.getTeam() == null || !team.equals(p.getTeam().getName()) || !(p.distanceToSqr((double)c.getX() + 0.5, (double)c.getY(), (double)c.getZ() + 0.5) <= r * r)) continue;
             out.add(p);
         }
         return out;
@@ -1258,7 +1258,7 @@ public final class WarManager {
             }
             int cleared = 0;
             for (BlockPos center : cleanup.centers()) {
-                AABB box = new AABB(center).m_82377_((double)half, 48.0, (double)half);
+                AABB box = new AABB(center).inflate((double)half, 48.0, (double)half);
                 cleared += CorpseCompat.clearCorpsesIn(cleanup.level(), box);
             }
             if (cleared > 0) {
@@ -1278,7 +1278,7 @@ public final class WarManager {
         String attackerName = WarManager.data(level).getCapital(attacker).getName();
         LiveEffects.repelHorn(level, WarManager.anchorOf(defender));
         RecruitsVillages.LOGGER.info("War over: '{}' repelled '{}'", (Object)defender.getName(), (Object)attackerName);
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(defender.getName() + " repelled the attack from " + attackerName + "!")).m_130940_(ChatFormatting.YELLOW));
+        WarManager.broadcast(level, (Component)Component.literal((String)(defender.getName() + " repelled the attack from " + attackerName + "!")).withStyle(ChatFormatting.YELLOW));
     }
 
     private static void occupy(ServerLevel level, War war) {
@@ -1304,8 +1304,8 @@ public final class WarManager {
             ArrayList<AbstractRecruitEntity> survivors = new ArrayList<AbstractRecruitEntity>();
             for (UUID id : e.getValue()) {
                 AbstractRecruitEntity r;
-                Entity entity = level.m_8791_(id);
-                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_() || r.getIsOwned()) continue;
+                Entity entity = level.getEntity(id);
+                if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || r.getIsOwned()) continue;
                 survivors.add(r);
             }
             if (survivors.isEmpty()) continue;
@@ -1316,22 +1316,22 @@ public final class WarManager {
             int returnSlot = 0;
             for (AbstractRecruitEntity r : survivors) {
                 UUID movedUnit;
-                boolean isLeader = r.m_20148_().equals(leaderEntityId);
+                boolean isLeader = r.getUUID().equals(leaderEntityId);
                 WarManager.clearWarState(r);
                 boolean canStay = !isLeader && assigned < stayCount && garrisoned < garrisonCap;
-                UUID uUID = movedUnit = canStay ? MaterializationManager.transferEntity(r.m_20148_(), villageId, conquered.getId()) : null;
+                UUID uUID = movedUnit = canStay ? MaterializationManager.transferEntity(r.getUUID(), villageId, conquered.getId()) : null;
                 if (movedUnit != null) {
                     WarManager.moveUnit(village, conquered, movedUnit);
                     r.setGroupUUID(conquered.getId());
-                    r.m_21446_(conquered.getCenterPos(), claimRadius);
+                    r.restrictTo(conquered.getCenterPos(), claimRadius);
                     ++assigned;
                     ++garrisoned;
                     continue;
                 }
                 Vec3 hp = SafeSpawn.around(level, villageHome, returnSlot++, returnSlot + 1);
-                r.m_6021_(hp.f_82479_, hp.f_82480_, hp.f_82481_);
+                r.teleportTo(hp.x, hp.y, hp.z);
                 Mounts.follow(level, r);
-                r.m_21446_(villageHome, claimRadius);
+                r.restrictTo(villageHome, claimRadius);
                 r.setMovePos(villageHome);
                 r.setShouldMovePos(true);
             }
@@ -1343,7 +1343,7 @@ public final class WarManager {
             Entity entity;
             conquered.setLeaderRef(conquered.getRoster().get(0).getId());
             UUID newLeaderEid = MaterializationManager.entityIdForUnit(conquered.getId(), conquered.getLeaderRef());
-            AbstractRecruitEntity r = newLeaderEid != null && (entity = level.m_8791_(newLeaderEid)) instanceof AbstractRecruitEntity ? (e = (AbstractRecruitEntity)entity) : null;
+            AbstractRecruitEntity r = newLeaderEid != null && (entity = level.getEntity(newLeaderEid)) instanceof AbstractRecruitEntity ? (e = (AbstractRecruitEntity)entity) : null;
             LeaderAI.commission(conquered, conquered.getLeaderRef(), r);
             if (r != null) {
                 LeaderAI.dressLeader(r, conquered);
@@ -1353,7 +1353,7 @@ public final class WarManager {
         }
         WarManager.joinFaction(level, store, conquered, capital, false);
         WarManager.moveResources(conquered, capital, (Double)RecruitsVillagesConfig.CONQUEST_CAPITAL_RESOURCE_CUT.get());
-        store.m_77762_();
+        store.setDirty();
         MaterializationManager.reconcileGarrison(level, conquered);
         LiveEffects.queueTask(20, () -> MaterializationManager.reconcileGarrison(level, conquered));
         WarManager.payBonus(level, war.initiator, conquered, spoils);
@@ -1361,7 +1361,7 @@ public final class WarManager {
         WarManager.promptRecall(level, war);
         LiveEffects.conquestHorn(level, WarManager.anchorOf(conquered));
         RecruitsVillages.LOGGER.info("Conquest: faction '{}' occupied '{}' ({} recruit(s) garrisoned)", new Object[]{capital.getName(), conquered.getName(), garrisoned});
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(capital.getName() + " has conquered " + conquered.getName() + "!")).m_130940_(ChatFormatting.RED));
+        WarManager.broadcast(level, (Component)Component.literal((String)(capital.getName() + " has conquered " + conquered.getName() + "!")).withStyle(ChatFormatting.RED));
     }
 
     private static void occupyAbstract(ServerLevel level, FactionData attackerVillage, FactionData conquered) {
@@ -1389,9 +1389,9 @@ public final class WarManager {
         }
         WarManager.joinFaction(level, store, conquered, capital, true);
         WarManager.moveResources(conquered, capital, (Double)RecruitsVillagesConfig.CONQUEST_CAPITAL_RESOURCE_CUT.get());
-        store.m_77762_();
+        store.setDirty();
         RecruitsVillages.LOGGER.info("Abstract conquest: faction '{}' occupied '{}'", (Object)capital.getName(), (Object)conquered.getName());
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(capital.getName() + " has conquered " + conquered.getName() + "!")).m_130940_(ChatFormatting.RED));
+        WarManager.broadcast(level, (Component)Component.literal((String)(capital.getName() + " has conquered " + conquered.getName() + "!")).withStyle(ChatFormatting.RED));
     }
 
     private static void joinFaction(ServerLevel level, LivingVillagesSavedData store, FactionData conquered, FactionData capital, boolean transferClaim) {
@@ -1473,7 +1473,7 @@ public final class WarManager {
             return;
         }
         for (int i = 0; i < present.size(); ++i) {
-            if (!present.get(i).m_20148_().equals(leaderEntityId)) continue;
+            if (!present.get(i).getUUID().equals(leaderEntityId)) continue;
             present.add(0, present.remove(i));
             return;
         }
@@ -1483,20 +1483,20 @@ public final class WarManager {
         if (initiator == null) {
             return;
         }
-        ServerPlayer player = level.m_7654_().m_6846_().m_11259_(initiator);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(initiator);
         int bonus = (int)Math.round((double)spoils * (Double)RecruitsVillagesConfig.WAR_LOOT_FRACTION.get());
         if (player == null || bonus <= 0) {
             return;
         }
         Currency.give((Player)player, bonus);
-        player.m_213846_((Component)Component.m_237113_((String)("+" + bonus + " " + Currency.item().m_41466_().getString() + " looted from the conquest of " + loser.getName() + "!")).m_130940_(ChatFormatting.GREEN));
+        player.sendSystemMessage((Component)Component.literal((String)("+" + bonus + " " + Currency.item().getDescription().getString() + " looted from the conquest of " + loser.getName() + "!")).withStyle(ChatFormatting.GREEN));
     }
 
     private static void offerGarrison(ServerLevel level, War war, FactionData conquered) {
         if (war.initiator == null) {
             return;
         }
-        ServerPlayer player = level.m_7654_().m_6846_().m_11259_(war.initiator);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(war.initiator);
         if (player == null) {
             return;
         }
@@ -1510,15 +1510,15 @@ public final class WarManager {
         }
         ArrayList<UUID> ids = new ArrayList<UUID>();
         for (AbstractRecruitEntity r : survivors) {
-            ids.add(r.m_20148_());
+            ids.add(r.getUUID());
         }
-        PENDING_GARRISON.put(player.m_20148_(), new GarrisonOffer(conquered.getId(), cap, System.currentTimeMillis() + 120000L, ids));
-        MutableComponent leave = Component.m_237113_((String)("[Leave " + cap + " to hold " + conquered.getName() + "]")).m_130938_(s -> s.m_131140_(ChatFormatting.GREEN).m_131142_(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvgarrison")).m_131144_(new HoverEvent(HoverEvent.Action.f_130831_, (Object)Component.m_237113_((String)("Transfer up to " + cap + " of your own troops to garrison " + conquered.getName())))));
-        player.m_213846_((Component)Component.m_237113_((String)("Hold " + conquered.getName() + "? ")).m_130940_(ChatFormatting.GOLD).m_7220_((Component)leave));
+        PENDING_GARRISON.put(player.getUUID(), new GarrisonOffer(conquered.getId(), cap, System.currentTimeMillis() + 120000L, ids));
+        MutableComponent leave = Component.literal((String)("[Leave " + cap + " to hold " + conquered.getName() + "]")).withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rvgarrison")).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)Component.literal((String)("Transfer up to " + cap + " of your own troops to garrison " + conquered.getName())))));
+        player.sendSystemMessage((Component)Component.literal((String)("Hold " + conquered.getName() + "? ")).withStyle(ChatFormatting.GOLD).append((Component)leave));
     }
 
     public static int acceptGarrison(ServerLevel level, ServerPlayer player) {
-        GarrisonOffer offer = PENDING_GARRISON.remove(player.m_20148_());
+        GarrisonOffer offer = PENDING_GARRISON.remove(player.getUUID());
         if (offer == null) {
             return -1;
         }
@@ -1534,16 +1534,16 @@ public final class WarManager {
         for (UUID id : offer.recruitIds()) {
             AbstractRecruitEntity r;
             if (moved >= offer.cap() || village.getRecruitCount() >= bedCap) break;
-            Entity entity = level.m_8791_(id);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_() || !r.getIsOwned() || r.getOwnerUUID() == null || !r.getOwnerUUID().equals(player.m_20148_())) continue;
+            Entity entity = level.getEntity(id);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive() || !r.getIsOwned() || r.getOwnerUUID() == null || !r.getOwnerUUID().equals(player.getUUID())) continue;
             village.getRoster().add(RecruitUnit.create(WarManager.entityTypeId(r), Math.max(1, r.getXpLevel()), 0, 1));
             WarManager.releaseFromGroups(level, player, r);
             Mounts.discard(level, r);
-            r.m_146870_();
+            r.discard();
             ++moved;
         }
         if (moved > 0) {
-            WarManager.data(level).m_77762_();
+            WarManager.data(level).setDirty();
             if (MaterializationManager.isManaged(village.getId())) {
                 MaterializationManager.liveSync(village);
             }
@@ -1556,7 +1556,7 @@ public final class WarManager {
         if (RecruitEvents.recruitsGroupsManager == null) {
             return;
         }
-        UUID recruitId = r.m_20148_();
+        UUID recruitId = r.getUUID();
         for (RecruitsGroup g : RecruitEvents.recruitsGroupsManager.getPlayerGroups((Player)player)) {
             if (g.members == null || !g.members.contains(recruitId)) continue;
             RecruitEvents.recruitsGroupsManager.removeMember(g.getUUID(), recruitId, level);
@@ -1566,12 +1566,12 @@ public final class WarManager {
 
     private static List<AbstractRecruitEntity> ownedRecruitsNear(ServerLevel level, ServerPlayer player, BlockPos center) {
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get() + 32.0;
-        AABB box = new AABB(center).m_82400_(r);
-        return level.m_6443_(AbstractRecruitEntity.class, box, e -> e.getIsOwned() && e.getOwnerUUID() != null && e.getOwnerUUID().equals(player.m_20148_()) && e.m_6084_());
+        AABB box = new AABB(center).inflate(r);
+        return level.getEntitiesOfClass(AbstractRecruitEntity.class, box, e -> e.getIsOwned() && e.getOwnerUUID() != null && e.getOwnerUUID().equals(player.getUUID()) && e.isAlive());
     }
 
     private static String entityTypeId(AbstractRecruitEntity r) {
-        return EntityType.m_20613_((EntityType)r.m_6095_()).toString();
+        return EntityType.getKey((EntityType)r.getType()).toString();
     }
 
     public static void considerAiWars(ServerLevel level) {
@@ -1597,7 +1597,7 @@ public final class WarManager {
             double bestSq = Double.MAX_VALUE;
             for (FactionData defender : factions) {
                 double d;
-                if (attacker == defender || engaged.contains(defender.getId()) || defender.getFactionId().equals(attacker.getFactionId()) || WarManager.isAtWar(defender.getId()) || defender.isPlayerFaction() || ((Boolean)RecruitsVillagesConfig.AI_WAR_REQUIRES_ENEMY.get()).booleanValue() && Relations.status(attackerCap, WarManager.data(level).getCapital(defender)) != 2 || (d = attacker.getCenterPos().m_123331_((Vec3i)defender.getCenterPos())) > rangeSq || d >= bestSq || ratio > 0.0 && AbstractCombat.effectivePower(attacker) < ratio * Math.max(1.0, AbstractCombat.effectivePower(defender))) continue;
+                if (attacker == defender || engaged.contains(defender.getId()) || defender.getFactionId().equals(attacker.getFactionId()) || WarManager.isAtWar(defender.getId()) || defender.isPlayerFaction() || ((Boolean)RecruitsVillagesConfig.AI_WAR_REQUIRES_ENEMY.get()).booleanValue() && Relations.status(attackerCap, WarManager.data(level).getCapital(defender)) != 2 || (d = attacker.getCenterPos().distSqr((Vec3i)defender.getCenterPos())) > rangeSq || d >= bestSq || ratio > 0.0 && AbstractCombat.effectivePower(attacker) < ratio * Math.max(1.0, AbstractCombat.effectivePower(defender))) continue;
                 best = defender;
                 bestSq = d;
             }
@@ -1620,7 +1620,7 @@ public final class WarManager {
         }
         ABSTRACT_SIEGES.add(new AbstractSiege(attacker.getId(), defender.getId(), AbstractCombat.committedCount(attacker), AbstractCombat.committedCount(defender)));
         String attackerName = WarManager.data(level).getCapital(attacker).getName();
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(attackerName + " is laying siege to " + defender.getName() + "!")).m_130940_(ChatFormatting.GOLD));
+        WarManager.broadcast(level, (Component)Component.literal((String)(attackerName + " is laying siege to " + defender.getName() + "!")).withStyle(ChatFormatting.GOLD));
     }
 
     public static void tickAbstractSieges(ServerLevel level) {
@@ -1650,7 +1650,7 @@ public final class WarManager {
             }
             WarManager.removeWeakest(atk, aLoss);
             WarManager.removeWeakest(def, dLoss);
-            WarManager.data(level).m_77762_();
+            WarManager.data(level).setDirty();
             if (def.getRecruitCount() <= 0) {
                 ABSTRACT_SIEGES.remove(s);
                 WarManager.recordAbstractBattle(level, atk, def, true, s.aStart, s.aStart - atk.getRecruitCount(), s.dStart, s.dStart);
@@ -1664,7 +1664,7 @@ public final class WarManager {
             WarManager.restAfterWar(level, atk);
             String attackerName = WarManager.data(level).getCapital(atk).getName();
             RecruitsVillages.LOGGER.info("Abstract siege: '{}' broke off its attack on '{}'", (Object)attackerName, (Object)def.getName());
-            WarManager.broadcast(level, (Component)Component.m_237113_((String)(def.getName() + " held off " + attackerName + "!")).m_130940_(ChatFormatting.YELLOW));
+            WarManager.broadcast(level, (Component)Component.literal((String)(def.getName() + " held off " + attackerName + "!")).withStyle(ChatFormatting.YELLOW));
         }
     }
 
@@ -1735,10 +1735,10 @@ public final class WarManager {
             WarManager.applyCasualties(attacker, loserLoss);
             WarManager.applyCasualties(defender, winnerLoss);
             WarManager.recordAbstractBattle(level, attacker, defender, false, aCommitted, aBefore - attacker.getRecruitCount(), dCommitted, dBefore - defender.getRecruitCount());
-            WarManager.data(level).m_77762_();
+            WarManager.data(level).setDirty();
             String attackerName = WarManager.data(level).getCapital(attacker).getName();
             RecruitsVillages.LOGGER.info("Abstract war: '{}' repelled '{}'", (Object)defender.getName(), (Object)attackerName);
-            WarManager.broadcast(level, (Component)Component.m_237113_((String)(defender.getName() + " repelled " + attackerName + " (resolved abstractly).")).m_130940_(ChatFormatting.YELLOW));
+            WarManager.broadcast(level, (Component)Component.literal((String)(defender.getName() + " repelled " + attackerName + " (resolved abstractly).")).withStyle(ChatFormatting.YELLOW));
         }
     }
 
@@ -1753,13 +1753,13 @@ public final class WarManager {
 
     private static double variance(ServerLevel level) {
         double v = (Double)RecruitsVillagesConfig.COMBAT_VARIANCE.get();
-        return 1.0 - v + level.m_213780_().m_188500_() * (2.0 * v);
+        return 1.0 - v + level.getRandom().nextDouble() * (2.0 * v);
     }
 
     private static boolean playerNear(ServerLevel level, FactionData f) {
         double r = (Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get();
-        for (ServerPlayer p : level.m_6907_()) {
-            if (!(p.m_20275_((double)f.getCenterPos().m_123341_() + 0.5, (double)f.getCenterPos().m_123342_(), (double)f.getCenterPos().m_123343_() + 0.5) <= r * r)) continue;
+        for (ServerPlayer p : level.players()) {
+            if (!(p.distanceToSqr((double)f.getCenterPos().getX() + 0.5, (double)f.getCenterPos().getY(), (double)f.getCenterPos().getZ() + 0.5) <= r * r)) continue;
             return true;
         }
         return false;
@@ -1809,7 +1809,7 @@ public final class WarManager {
         if (!cap.isPlayerFaction()) {
             cap.setWarStage(FactionData.WarStage.GROWING);
         }
-        WarManager.data(level).m_77762_();
+        WarManager.data(level).setDirty();
     }
 
     private static void updateWarStage(ServerLevel level, FactionData capital) {
@@ -1877,8 +1877,8 @@ public final class WarManager {
         int n = 0;
         for (UUID id : ids) {
             LivingEntity le;
-            Entity entity = level.m_8791_(id);
-            if (!(entity instanceof LivingEntity) || !(le = (LivingEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(id);
+            if (!(entity instanceof LivingEntity) || !(le = (LivingEntity)entity).isAlive()) continue;
             ++n;
         }
         return n;
@@ -1893,7 +1893,7 @@ public final class WarManager {
     }
 
     private static void logBattleRecord(ServerLevel level, FactionData attackerCap, FactionData defenderCap, boolean attackerWon, int attackerLost, int defenderLost, List<LivingVillagesSavedData.BattleRecord.Side> atkSides, List<LivingVillagesSavedData.BattleRecord.Side> defSides) {
-        WarManager.data(level).logBattle(new LivingVillagesSavedData.BattleRecord(level.m_46467_(), attackerCap.getFactionId(), attackerCap.getName(), defenderCap.getFactionId(), defenderCap.getName(), attackerWon, attackerLost, defenderLost, atkSides, defSides));
+        WarManager.data(level).logBattle(new LivingVillagesSavedData.BattleRecord(level.getGameTime(), attackerCap.getFactionId(), attackerCap.getName(), defenderCap.getFactionId(), defenderCap.getName(), attackerWon, attackerLost, defenderLost, atkSides, defSides));
     }
 
     private static BlockPos anchorOf(FactionData faction) {
@@ -1906,12 +1906,12 @@ public final class WarManager {
 
     private static void announce(ServerLevel level, FactionData attacker, FactionData defender) {
         String attackerName = WarManager.data(level).getCapital(attacker).getName();
-        WarManager.broadcast(level, (Component)Component.m_237113_((String)(attackerName + " has declared war on " + defender.getName() + "!")).m_130940_(ChatFormatting.GOLD));
+        WarManager.broadcast(level, (Component)Component.literal((String)(attackerName + " has declared war on " + defender.getName() + "!")).withStyle(ChatFormatting.GOLD));
     }
 
     private static void broadcast(ServerLevel level, Component message) {
-        for (ServerPlayer p : level.m_7654_().m_6846_().m_11314_()) {
-            p.m_213846_(message);
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+            p.sendSystemMessage(message);
         }
     }
 

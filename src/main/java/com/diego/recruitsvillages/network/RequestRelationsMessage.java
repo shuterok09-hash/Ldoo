@@ -25,21 +25,21 @@ public class RequestRelationsMessage {
     public static void encode(RequestRelationsMessage m, FriendlyByteBuf buf) {
         buf.writeBoolean(m.factionId != null);
         if (m.factionId != null) {
-            buf.m_130077_(m.factionId);
+            buf.writeUUID(m.factionId);
         }
     }
 
     public static RequestRelationsMessage decode(FriendlyByteBuf buf) {
-        return new RequestRelationsMessage(buf.readBoolean() ? buf.m_130259_() : null);
+        return new RequestRelationsMessage(buf.readBoolean() ? buf.readUUID() : null);
     }
 
     public static void handle(RequestRelationsMessage m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ((NetworkEvent.Context)ctx.get()).getSender();
-            if (player == null || !player.m_7500_()) {
+            if (player == null || !player.isCreative()) {
                 return;
             }
-            ServerLevel level = player.m_284548_();
+            ServerLevel level = player.serverLevel();
             RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)OpenRelationsMessage.build(level, m.factionId, true));
         });
         ctx.get().setPacketHandled(true);

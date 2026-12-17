@@ -97,11 +97,11 @@ public final class FoodProduction {
             if (share <= 0) continue;
             AbstractRecruitEntity recruit = army.get(i);
             ItemStack food = new ItemStack((ItemLike)item, share);
-            ItemStack leftover = recruit.getInventory().m_19173_(food.m_41777_());
-            undelivered += leftover.m_41613_();
+            ItemStack leftover = recruit.getInventory().addItem(food.copy());
+            undelivered += leftover.getCount();
             recruit.onInventoryChanged();
             if (!visible) continue;
-            LiveEffects.foodDelivered(level, recruit.m_20182_(), food);
+            LiveEffects.foodDelivered(level, recruit.position(), food);
         }
         return undelivered;
     }
@@ -119,9 +119,9 @@ public final class FoodProduction {
         while (it.hasNext()) {
             Item item;
             Map.Entry<String, Integer> entry = it.next();
-            ResourceLocation id = ResourceLocation.m_135820_((String)entry.getKey());
+            ResourceLocation id = ResourceLocation.tryParse((String)entry.getKey());
             Item item2 = item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
-            if (item == null || item == Items.f_41852_) {
+            if (item == null || item == Items.AIR) {
                 it.remove();
                 continue;
             }
@@ -144,8 +144,8 @@ public final class FoodProduction {
         ArrayList<AbstractRecruitEntity> army = new ArrayList<AbstractRecruitEntity>();
         for (UUID entityId : MaterializationManager.spawnedEntities(faction.getId())) {
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(entityId);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(entityId);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             army.add(r);
         }
         return army;

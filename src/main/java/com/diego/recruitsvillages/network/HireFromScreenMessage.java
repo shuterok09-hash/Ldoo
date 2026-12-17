@@ -30,12 +30,12 @@ public final class HireFromScreenMessage {
     }
 
     public static void encode(HireFromScreenMessage m, FriendlyByteBuf buf) {
-        buf.m_130070_(m.type);
-        buf.m_130070_(m.group);
+        buf.writeUtf(m.type);
+        buf.writeUtf(m.group);
     }
 
     public static HireFromScreenMessage decode(FriendlyByteBuf buf) {
-        return new HireFromScreenMessage(buf.m_130277_(), buf.m_130277_());
+        return new HireFromScreenMessage(buf.readUtf(), buf.readUtf());
     }
 
     public static void handle(HireFromScreenMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
@@ -45,11 +45,11 @@ public final class HireFromScreenMessage {
             if (player == null) {
                 return;
             }
-            ServerLevel level = player.m_284548_();
+            ServerLevel level = player.serverLevel();
             LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
             FactionData own = PlayerFactionService.factionOfPlayer(level, player);
             if (own == null) {
-                player.m_213846_((Component)Component.m_237113_((String)"You must be a member of a faction to hire.").m_130940_(ChatFormatting.RED));
+                player.sendSystemMessage((Component)Component.literal((String)"You must be a member of a faction to hire.").withStyle(ChatFormatting.RED));
                 return;
             }
             String full = Economy.resolveRecruit(m.type);
@@ -59,10 +59,10 @@ public final class HireFromScreenMessage {
             int cost = Economy.recruitCost(full);
             int hired = PlayerFactionService.hire(player, level, own, full, 1, m.group);
             if (hired > 0) {
-                level.m_5594_(null, player.m_20183_(), SoundEvents.f_11871_, SoundSource.PLAYERS, 0.7f, 1.2f);
-                player.m_213846_((Component)Component.m_237113_((String)("Hired a " + m.type + " for " + cost + " emeralds.")).m_130940_(ChatFormatting.GREEN));
+                level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.7f, 1.2f);
+                player.sendSystemMessage((Component)Component.literal((String)("Hired a " + m.type + " for " + cost + " emeralds.")).withStyle(ChatFormatting.GREEN));
             } else {
-                player.m_213846_((Component)Component.m_237113_((String)("Not enough emeralds to hire a " + m.type + " (" + cost + " needed).")).m_130940_(ChatFormatting.RED));
+                player.sendSystemMessage((Component)Component.literal((String)("Not enough emeralds to hire a " + m.type + " (" + cost + " needed).")).withStyle(ChatFormatting.RED));
             }
             RVNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), (Object)VillageScreenData.build(level, data, own, true, player));
         });

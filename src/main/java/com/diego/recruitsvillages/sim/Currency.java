@@ -15,9 +15,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public final class Currency {
     public static Item item() {
-        ResourceLocation id = ResourceLocation.m_135820_((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
+        ResourceLocation id = ResourceLocation.tryParse((String)((String)RecruitsVillagesConfig.CURRENCY_ITEM.get()));
         Item item = id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
-        return item == null || item == Items.f_41852_ ? Items.f_42616_ : item;
+        return item == null || item == Items.AIR ? Items.EMERALD : item;
     }
 
     public static String id() {
@@ -27,12 +27,12 @@ public final class Currency {
 
     public static int count(Player player) {
         Item coin = Currency.item();
-        Inventory inv = player.m_150109_();
+        Inventory inv = player.getInventory();
         int total = 0;
-        for (int i = 0; i < inv.m_6643_(); ++i) {
-            ItemStack stack = inv.m_8020_(i);
-            if (!stack.m_150930_(coin)) continue;
-            total += stack.m_41613_();
+        for (int i = 0; i < inv.getContainerSize(); ++i) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.is(coin)) continue;
+            total += stack.getCount();
         }
         return total;
     }
@@ -49,13 +49,13 @@ public final class Currency {
             return false;
         }
         Item coin = Currency.item();
-        Inventory inv = player.m_150109_();
+        Inventory inv = player.getInventory();
         int owed = amount;
-        for (int i = 0; i < inv.m_6643_() && owed > 0; ++i) {
-            ItemStack stack = inv.m_8020_(i);
-            if (!stack.m_150930_(coin)) continue;
-            int taken = Math.min(owed, stack.m_41613_());
-            stack.m_41774_(taken);
+        for (int i = 0; i < inv.getContainerSize() && owed > 0; ++i) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.is(coin)) continue;
+            int taken = Math.min(owed, stack.getCount());
+            stack.shrink(taken);
             owed -= taken;
         }
         return owed == 0;
@@ -65,10 +65,10 @@ public final class Currency {
         int portion;
         Item coin = Currency.item();
         for (int remaining = amount; remaining > 0; remaining -= portion) {
-            portion = Math.min(remaining, coin.m_7968_().m_41741_());
+            portion = Math.min(remaining, coin.getDefaultInstance().getMaxStackSize());
             ItemStack stack = new ItemStack((ItemLike)coin, portion);
-            if (player.m_150109_().m_36054_(stack)) continue;
-            player.m_36176_(stack, false);
+            if (player.getInventory().add(stack)) continue;
+            player.drop(stack, false);
         }
     }
 

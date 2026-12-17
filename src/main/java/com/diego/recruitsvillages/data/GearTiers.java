@@ -20,16 +20,16 @@ public final class GearTiers {
             case EquipmentSlot.HEAD -> {
                 switch (tier) {
                     case 1: {
-                        yield Items.f_42407_;
+                        yield Items.LEATHER_HELMET;
                     }
                     case 2: {
-                        yield Items.f_42476_;
+                        yield Items.GOLDEN_HELMET;
                     }
                     case 3: {
-                        yield Items.f_42468_;
+                        yield Items.IRON_HELMET;
                     }
                     case 4: {
-                        yield Items.f_42472_;
+                        yield Items.DIAMOND_HELMET;
                     }
                 }
                 yield null;
@@ -37,16 +37,16 @@ public final class GearTiers {
             case EquipmentSlot.CHEST -> {
                 switch (tier) {
                     case 1: {
-                        yield Items.f_42408_;
+                        yield Items.LEATHER_CHESTPLATE;
                     }
                     case 2: {
-                        yield Items.f_42477_;
+                        yield Items.GOLDEN_CHESTPLATE;
                     }
                     case 3: {
-                        yield Items.f_42469_;
+                        yield Items.IRON_CHESTPLATE;
                     }
                     case 4: {
-                        yield Items.f_42473_;
+                        yield Items.DIAMOND_CHESTPLATE;
                     }
                 }
                 yield null;
@@ -54,16 +54,16 @@ public final class GearTiers {
             case EquipmentSlot.LEGS -> {
                 switch (tier) {
                     case 1: {
-                        yield Items.f_42462_;
+                        yield Items.LEATHER_LEGGINGS;
                     }
                     case 2: {
-                        yield Items.f_42478_;
+                        yield Items.GOLDEN_LEGGINGS;
                     }
                     case 3: {
-                        yield Items.f_42470_;
+                        yield Items.IRON_LEGGINGS;
                     }
                     case 4: {
-                        yield Items.f_42474_;
+                        yield Items.DIAMOND_LEGGINGS;
                     }
                 }
                 yield null;
@@ -71,16 +71,16 @@ public final class GearTiers {
             case EquipmentSlot.FEET -> {
                 switch (tier) {
                     case 1: {
-                        yield Items.f_42463_;
+                        yield Items.LEATHER_BOOTS;
                     }
                     case 2: {
-                        yield Items.f_42479_;
+                        yield Items.GOLDEN_BOOTS;
                     }
                     case 3: {
-                        yield Items.f_42471_;
+                        yield Items.IRON_BOOTS;
                     }
                     case 4: {
-                        yield Items.f_42475_;
+                        yield Items.DIAMOND_BOOTS;
                     }
                 }
                 yield null;
@@ -95,23 +95,23 @@ public final class GearTiers {
         if (axe) {
             switch (tier) {
                 case 1: {
-                    item = Items.f_42423_;
+                    item = Items.WOODEN_AXE;
                     break;
                 }
                 case 2: {
-                    item = Items.f_42433_;
+                    item = Items.GOLDEN_AXE;
                     break;
                 }
                 case 3: {
-                    item = Items.f_42428_;
+                    item = Items.STONE_AXE;
                     break;
                 }
                 case 4: {
-                    item = Items.f_42386_;
+                    item = Items.IRON_AXE;
                     break;
                 }
                 case 5: {
-                    item = Items.f_42391_;
+                    item = Items.DIAMOND_AXE;
                     break;
                 }
                 default: {
@@ -122,23 +122,23 @@ public final class GearTiers {
         } else {
             switch (tier) {
                 case 1: {
-                    item = Items.f_42420_;
+                    item = Items.WOODEN_SWORD;
                     break;
                 }
                 case 2: {
-                    item = Items.f_42430_;
+                    item = Items.GOLDEN_SWORD;
                     break;
                 }
                 case 3: {
-                    item = Items.f_42425_;
+                    item = Items.STONE_SWORD;
                     break;
                 }
                 case 4: {
-                    item = Items.f_42383_;
+                    item = Items.IRON_SWORD;
                     break;
                 }
                 case 5: {
-                    item = Items.f_42388_;
+                    item = Items.DIAMOND_SWORD;
                     break;
                 }
                 default: {

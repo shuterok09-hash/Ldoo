@@ -76,12 +76,12 @@ public final class MaterializeEvents {
         if (server == null) {
             return;
         }
-        ServerLevel overworld = server.m_129783_();
+        ServerLevel overworld = server.overworld();
         LivingVillagesSavedData data = LivingVillagesSavedData.get(server);
         if (data.size() == 0) {
             return;
         }
-        double renderRadius = (double)server.m_6846_().m_11312_() * 16.0;
+        double renderRadius = (double)server.getPlayerList().getViewDistance() * 16.0;
         double radius = Math.max((Double)RecruitsVillagesConfig.MATERIALIZE_RADIUS.get(), renderRadius);
         double demat = radius + (Double)RecruitsVillagesConfig.DEMATERIALIZE_BUFFER.get();
         double radiusSqr = radius * radius;
@@ -108,15 +108,15 @@ public final class MaterializeEvents {
     public static void onLivingDeath(LivingDeathEvent event) {
         MaterializeEvents.creditKill(event);
         if (event.getEntity() instanceof AbstractRecruitEntity) {
-            MaterializationManager.onRecruitDeath(event.getEntity().m_20148_());
+            MaterializationManager.onRecruitDeath(event.getEntity().getUUID());
         } else {
-            MaterializationManager.onWorkerDeath(event.getEntity().m_20148_());
-            MaterializationManager.onVillagerDeath(event.getEntity().m_20148_());
+            MaterializationManager.onWorkerDeath(event.getEntity().getUUID());
+            MaterializationManager.onVillagerDeath(event.getEntity().getUUID());
         }
     }
 
     private static void creditKill(LivingDeathEvent event) {
-        Entity entity = event.getSource().m_7639_();
+        Entity entity = event.getSource().getEntity();
         if (!(entity instanceof AbstractRecruitEntity)) {
             return;
         }
@@ -124,12 +124,12 @@ public final class MaterializeEvents {
         if (killer.getIsOwned()) {
             return;
         }
-        Level level = killer.m_9236_();
+        Level level = killer.level();
         if (!(level instanceof ServerLevel)) {
             return;
         }
         ServerLevel level2 = (ServerLevel)level;
-        UUID factionId = MaterializationManager.factionOf(killer.m_20148_());
+        UUID factionId = MaterializationManager.factionOf(killer.getUUID());
         if (factionId == null) {
             return;
         }
@@ -137,7 +137,7 @@ public final class MaterializeEvents {
         if (faction == null) {
             return;
         }
-        RecruitUnit unit = MaterializationManager.unitOf(faction, killer.m_20148_());
+        RecruitUnit unit = MaterializationManager.unitOf(faction, killer.getUUID());
         if (unit == null) {
             return;
         }
@@ -159,7 +159,7 @@ public final class MaterializeEvents {
     }
 
     private static void blockRecruitInteraction(PlayerInteractEvent event, Entity target) {
-        if (target instanceof AbstractRecruitEntity && MaterializationManager.isTrackedRecruit(target.m_20148_())) {
+        if (target instanceof AbstractRecruitEntity && MaterializationManager.isTrackedRecruit(target.getUUID())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
         }
@@ -168,7 +168,7 @@ public final class MaterializeEvents {
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         Mob mob;
-        if (event.getLevel().m_5776_()) {
+        if (event.getLevel().isClientSide()) {
             return;
         }
         Entity entity = event.getEntity();
@@ -180,13 +180,13 @@ public final class MaterializeEvents {
             return;
         }
         entity = event.getEntity();
-        if (!(entity instanceof Mob) || !(mob = (Mob)entity).m_6162_()) {
+        if (!(entity instanceof Mob) || !(mob = (Mob)entity).isBaby()) {
             return;
         }
-        if (mob.m_6095_() != CivilianMaterializer.civilianType()) {
+        if (mob.getType() != CivilianMaterializer.civilianType()) {
             return;
         }
-        if (MaterializationManager.isOnVillageGrounds((LevelAccessor)event.getLevel(), mob.m_20183_())) {
+        if (MaterializationManager.isOnVillageGrounds((LevelAccessor)event.getLevel(), mob.blockPosition())) {
             event.setCanceled(true);
         }
     }
@@ -262,10 +262,10 @@ public final class MaterializeEvents {
     }
 
     private static double nearestPlayerDistSqr(ServerLevel level, BlockPos center) {
-        Vec3 c = center.m_252807_();
+        Vec3 c = center.getCenter();
         double best = Double.MAX_VALUE;
-        for (ServerPlayer player : level.m_6907_()) {
-            double d = player.m_20275_(c.f_82479_, c.f_82480_, c.f_82481_);
+        for (ServerPlayer player : level.players()) {
+            double d = player.distanceToSqr(c.x, c.y, c.z);
             if (!(d < best)) continue;
             best = d;
         }

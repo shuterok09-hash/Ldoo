@@ -16,21 +16,21 @@ public final class Mounts {
         if (mountId == null) {
             return null;
         }
-        Entity mount = level.m_8791_(mountId);
-        return mount != null && mount.m_6084_() ? mount : null;
+        Entity mount = level.getEntity(mountId);
+        return mount != null && mount.isAlive() ? mount : null;
     }
 
     public static void follow(ServerLevel level, AbstractRecruitEntity recruit) {
         Entity mount = Mounts.mountOf(level, recruit);
         if (mount != null) {
-            mount.m_6021_(recruit.m_20185_(), recruit.m_20186_(), recruit.m_20189_());
+            mount.teleportTo(recruit.getX(), recruit.getY(), recruit.getZ());
         }
     }
 
     public static void discard(ServerLevel level, AbstractRecruitEntity recruit) {
         Entity mount = Mounts.mountOf(level, recruit);
         if (mount != null) {
-            mount.m_146870_();
+            mount.discard();
         }
     }
 

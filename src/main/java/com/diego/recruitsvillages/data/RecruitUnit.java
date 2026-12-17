@@ -149,23 +149,23 @@ public final class RecruitUnit {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.m_128362_("Id", this.id);
-        tag.m_128359_("Type", this.type);
-        tag.m_128405_("Level", this.level);
-        tag.m_128405_("ArmourTier", this.armourTier);
-        tag.m_128405_("WeaponTier", this.weaponTier);
+        tag.putUUID("Id", this.id);
+        tag.putString("Type", this.type);
+        tag.putInt("Level", this.level);
+        tag.putInt("ArmourTier", this.armourTier);
+        tag.putInt("WeaponTier", this.weaponTier);
         if (this.inventoryTag != null) {
-            tag.m_128365_("Inventory", (Tag)this.inventoryTag);
+            tag.put("Inventory", (Tag)this.inventoryTag);
         }
-        tag.m_128405_("Role", this.role);
-        tag.m_128405_("Party", this.party);
-        tag.m_128405_("Xp", this.xp);
+        tag.putInt("Role", this.role);
+        tag.putInt("Party", this.party);
+        tag.putInt("Xp", this.xp);
         if (this.bodyId != null) {
-            tag.m_128362_("BodyId", this.bodyId);
+            tag.putUUID("BodyId", this.bodyId);
             if (this.bodyPos != null) {
-                tag.m_128405_("BodyX", this.bodyPos.m_123341_());
-                tag.m_128405_("BodyY", this.bodyPos.m_123342_());
-                tag.m_128405_("BodyZ", this.bodyPos.m_123343_());
+                tag.putInt("BodyX", this.bodyPos.getX());
+                tag.putInt("BodyY", this.bodyPos.getY());
+                tag.putInt("BodyZ", this.bodyPos.getZ());
             }
         }
         return tag;
@@ -173,25 +173,25 @@ public final class RecruitUnit {
 
     public static RecruitUnit fromNBT(CompoundTag tag) {
         RecruitUnit unit;
-        UUID id = tag.m_128403_("Id") ? tag.m_128342_("Id") : UUID.randomUUID();
-        String type = tag.m_128461_("Type");
-        int level = tag.m_128451_("Level");
-        if (!tag.m_128441_("ArmourTier")) {
-            int old = tag.m_128451_("GearTier");
+        UUID id = tag.hasUUID("Id") ? tag.getUUID("Id") : UUID.randomUUID();
+        String type = tag.getString("Type");
+        int level = tag.getInt("Level");
+        if (!tag.contains("ArmourTier")) {
+            int old = tag.getInt("GearTier");
             unit = new RecruitUnit(id, type, level, Math.min(4, old), Math.max(1, Math.min(5, old)));
         } else {
-            unit = new RecruitUnit(id, type, level, tag.m_128451_("ArmourTier"), tag.m_128451_("WeaponTier"));
+            unit = new RecruitUnit(id, type, level, tag.getInt("ArmourTier"), tag.getInt("WeaponTier"));
         }
-        if (tag.m_128441_("Inventory")) {
-            unit.inventoryTag = tag.m_128469_("Inventory");
+        if (tag.contains("Inventory")) {
+            unit.inventoryTag = tag.getCompound("Inventory");
         }
-        unit.role = tag.m_128451_("Role");
-        unit.party = tag.m_128441_("Party") ? tag.m_128451_("Party") : -1;
-        unit.xp = tag.m_128451_("Xp");
-        if (tag.m_128403_("BodyId")) {
-            unit.bodyId = tag.m_128342_("BodyId");
-            if (tag.m_128441_("BodyX")) {
-                unit.bodyPos = new BlockPos(tag.m_128451_("BodyX"), tag.m_128451_("BodyY"), tag.m_128451_("BodyZ"));
+        unit.role = tag.getInt("Role");
+        unit.party = tag.contains("Party") ? tag.getInt("Party") : -1;
+        unit.xp = tag.getInt("Xp");
+        if (tag.hasUUID("BodyId")) {
+            unit.bodyId = tag.getUUID("BodyId");
+            if (tag.contains("BodyX")) {
+                unit.bodyPos = new BlockPos(tag.getInt("BodyX"), tag.getInt("BodyY"), tag.getInt("BodyZ"));
             }
         }
         return unit;

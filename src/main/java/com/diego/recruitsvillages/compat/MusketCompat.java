@@ -38,7 +38,7 @@ public final class MusketCompat {
         if (!MusketCompat.installed()) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.m_135820_((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
+        ResourceLocation id = ResourceLocation.tryParse((String)((String)RecruitsVillagesConfig.MUSKET_WEAPON.get()));
         return id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
     }
 
@@ -52,8 +52,8 @@ public final class MusketCompat {
         if (musket == null) {
             return;
         }
-        recruit.m_8061_(EquipmentSlot.MAINHAND, MusketCompat.harden(new ItemStack((ItemLike)musket)));
-        recruit.m_21409_(EquipmentSlot.MAINHAND, 0.0f);
+        recruit.setItemSlot(EquipmentSlot.MAINHAND, MusketCompat.harden(new ItemStack((ItemLike)musket)));
+        recruit.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
         MusketCompat.restock(recruit);
     }
 
@@ -65,8 +65,8 @@ public final class MusketCompat {
         if (musket == null) {
             return;
         }
-        if (recruit.m_21205_().m_41720_() == musket) {
-            MusketCompat.harden(recruit.m_21205_());
+        if (recruit.getMainHandItem().getItem() == musket) {
+            MusketCompat.harden(recruit.getMainHandItem());
             MusketCompat.restock(recruit);
             return;
         }
@@ -77,33 +77,33 @@ public final class MusketCompat {
         Item cartridge = MusketCompat.resolve((String)RecruitsVillagesConfig.MUSKET_AMMO.get());
         SimpleContainer inv = recruit.getInventory();
         boolean hasAmmo = false;
-        for (int i = 0; i < inv.m_6643_(); ++i) {
-            ItemStack stack = inv.m_8020_(i);
-            if (stack.m_41619_()) continue;
-            if (stack.m_41720_() instanceof CrossbowItem || stack.m_41720_() instanceof BowItem || stack.m_41720_() == Items.f_42412_ || stack.m_41720_() == Items.f_42737_ || stack.m_41720_() == Items.f_42738_) {
-                inv.m_6836_(i, ItemStack.f_41583_);
+        for (int i = 0; i < inv.getContainerSize(); ++i) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof CrossbowItem || stack.getItem() instanceof BowItem || stack.getItem() == Items.ARROW || stack.getItem() == Items.SPECTRAL_ARROW || stack.getItem() == Items.TIPPED_ARROW) {
+                inv.setItem(i, ItemStack.EMPTY);
                 continue;
             }
-            if (cartridge == null || stack.m_41720_() != cartridge) continue;
+            if (cartridge == null || stack.getItem() != cartridge) continue;
             hasAmmo = true;
         }
         if (cartridge != null && !hasAmmo) {
-            inv.m_19173_(new ItemStack((ItemLike)cartridge, ((Integer)RecruitsVillagesConfig.MUSKET_AMMO_COUNT.get()).intValue()));
+            inv.addItem(new ItemStack((ItemLike)cartridge, ((Integer)RecruitsVillagesConfig.MUSKET_AMMO_COUNT.get()).intValue()));
         }
         recruit.onInventoryChanged();
     }
 
     private static ItemStack harden(ItemStack stack) {
-        if (!stack.m_41619_() && ((Boolean)RecruitsVillagesConfig.MUSKET_UNBREAKABLE.get()).booleanValue()) {
-            stack.m_41784_().m_128379_("Unbreakable", true);
-            stack.m_41721_(0);
+        if (!stack.isEmpty() && ((Boolean)RecruitsVillagesConfig.MUSKET_UNBREAKABLE.get()).booleanValue()) {
+            stack.getOrCreateTag().putBoolean("Unbreakable", true);
+            stack.setDamageValue(0);
         }
         return stack;
     }
 
     @Nullable
     private static Item resolve(String id) {
-        ResourceLocation key = ResourceLocation.m_135820_((String)id);
+        ResourceLocation key = ResourceLocation.tryParse((String)id);
         return key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
     }
 

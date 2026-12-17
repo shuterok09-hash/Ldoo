@@ -59,11 +59,11 @@ public final class Smith {
     private static final int HANDOVER_TICKS = 100;
     private static final int FLAGS = 34;
     private static final EquipmentSlot[] ORDER = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private static final Predicate<BlockState> FURNACE = s -> s.m_60713_(Blocks.f_50620_);
-    private static final Predicate<BlockState> GRINDSTONE = s -> s.m_60713_(Blocks.f_50623_);
-    private static final Predicate<BlockState> BARREL = s -> s.m_60713_(Blocks.f_50618_);
-    private static final Predicate<BlockState> ANVIL = s -> s.m_60713_(Blocks.f_50322_) || s.m_60713_(Blocks.f_50323_) || s.m_60713_(Blocks.f_50324_);
-    private static final Predicate<BlockState> CAULDRON = s -> s.m_60713_(Blocks.f_152476_) || s.m_60713_(Blocks.f_50256_);
+    private static final Predicate<BlockState> FURNACE = s -> s.is(Blocks.BLAST_FURNACE);
+    private static final Predicate<BlockState> GRINDSTONE = s -> s.is(Blocks.GRINDSTONE);
+    private static final Predicate<BlockState> BARREL = s -> s.is(Blocks.BARREL);
+    private static final Predicate<BlockState> ANVIL = s -> s.is(Blocks.ANVIL) || s.is(Blocks.CHIPPED_ANVIL) || s.is(Blocks.DAMAGED_ANVIL);
+    private static final Predicate<BlockState> CAULDRON = s -> s.is(Blocks.WATER_CAULDRON) || s.is(Blocks.CAULDRON);
     private static final String DISPLAY_TAG = "RVSmithStand";
     private static final Map<String, Integer> ARMOUR_MATERIALS = new LinkedHashMap<String, Integer>();
     private static final Map<String, Integer> WEAPON_MATERIALS = new LinkedHashMap<String, Integer>();
@@ -93,7 +93,7 @@ public final class Smith {
 
     private static void advanceOne(ServerLevel level, FactionData faction, StructureSlot slot, int delta, boolean visible) {
         if (!slot.isSmithActive()) {
-            if (visible && level.m_46467_() % 20L != 0L) {
+            if (visible && level.getGameTime() % 20L != 0L) {
                 return;
             }
             if (!Smith.begin(level, faction, slot, visible)) {
@@ -143,7 +143,7 @@ public final class Smith {
         if (visible) {
             BlockPos anvil = Smith.stations(level, faction, slot).anvil();
             if (anvil != null) {
-                level.m_5594_(null, anvil, SoundEvents.f_11668_, SoundSource.BLOCKS, 0.5f, 1.4f);
+                level.playSound(null, anvil, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5f, 1.4f);
             }
             Smith.refillCauldron(level, faction, slot);
         }
@@ -255,20 +255,20 @@ public final class Smith {
             case 2: {
                 BlockPos anvil = Smith.stations(level, faction, slot).anvil();
                 if (anvil == null) break;
-                level.m_5594_(null, anvil, SoundEvents.f_11671_, SoundSource.BLOCKS, 0.8f, 1.0f);
-                double ax = (double)anvil.m_123341_() + 0.5;
-                double ay = (double)anvil.m_123342_() + 1.0;
-                double az = (double)anvil.m_123343_() + 0.5;
-                level.m_8767_((ParticleOptions)ParticleTypes.f_123797_, ax, ay, az, 14, 0.25, 0.15, 0.25, 0.35);
-                level.m_8767_((ParticleOptions)ParticleTypes.f_175834_, ax, ay, az, 4, 0.15, 0.1, 0.15, 0.02);
-                level.m_8767_((ParticleOptions)ParticleTypes.f_123762_, ax, ay + 0.2, az, 3, 0.1, 0.05, 0.1, 0.01);
+                level.playSound(null, anvil, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                double ax = (double)anvil.getX() + 0.5;
+                double ay = (double)anvil.getY() + 1.0;
+                double az = (double)anvil.getZ() + 0.5;
+                level.sendParticles((ParticleOptions)ParticleTypes.CRIT, ax, ay, az, 14, 0.25, 0.15, 0.25, 0.35);
+                level.sendParticles((ParticleOptions)ParticleTypes.SMALL_FLAME, ax, ay, az, 4, 0.15, 0.1, 0.15, 0.02);
+                level.sendParticles((ParticleOptions)ParticleTypes.SMOKE, ax, ay + 0.2, az, 3, 0.1, 0.05, 0.1, 0.01);
                 break;
             }
             case 3: {
                 BlockPos cauldron = Smith.stations(level, faction, slot).cauldron();
                 if (cauldron == null) break;
-                level.m_5594_(null, cauldron, SoundEvents.f_11937_, SoundSource.BLOCKS, 0.7f, 1.0f);
-                level.m_8767_((ParticleOptions)ParticleTypes.f_123796_, (double)cauldron.m_123341_() + 0.5, (double)cauldron.m_123342_() + 1.0, (double)cauldron.m_123343_() + 0.5, 12, 0.2, 0.1, 0.2, 0.01);
+                level.playSound(null, cauldron, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7f, 1.0f);
+                level.sendParticles((ParticleOptions)ParticleTypes.CLOUD, (double)cauldron.getX() + 0.5, (double)cauldron.getY() + 1.0, (double)cauldron.getZ() + 0.5, 12, 0.2, 0.1, 0.2, 0.01);
                 if (stage / 4 == 2) break;
                 Smith.lowerCauldron(level, cauldron);
                 break;
@@ -299,9 +299,9 @@ public final class Smith {
             }
             if (!atForge || ticks % 10 != 0 || !(iterator = Smith.stations(level, faction, slot).heat().iterator()).hasNext()) break block1;
             BlockPos stone = iterator.next();
-            level.m_5594_(null, stone, SoundEvents.f_11998_, SoundSource.BLOCKS, 0.7f, 1.0f);
-            level.m_8767_((ParticleOptions)ParticleTypes.f_123797_, (double)stone.m_123341_() + 0.5, (double)stone.m_123342_() + 1.0, (double)stone.m_123343_() + 0.5, 8, 0.2, 0.15, 0.2, 0.25);
-            level.m_8767_((ParticleOptions)ParticleTypes.f_123762_, (double)stone.m_123341_() + 0.5, (double)stone.m_123342_() + 1.1, (double)stone.m_123343_() + 0.5, 2, 0.1, 0.05, 0.1, 0.005);
+            level.playSound(null, stone, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.7f, 1.0f);
+            level.sendParticles((ParticleOptions)ParticleTypes.CRIT, (double)stone.getX() + 0.5, (double)stone.getY() + 1.0, (double)stone.getZ() + 0.5, 8, 0.2, 0.15, 0.2, 0.25);
+            level.sendParticles((ParticleOptions)ParticleTypes.SMOKE, (double)stone.getX() + 0.5, (double)stone.getY() + 1.1, (double)stone.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.005);
         }
     }
 
@@ -331,12 +331,12 @@ public final class Smith {
             Smith.setBarrel(level, faction, slot, false);
             Entity display = Smith.display(level, faction, slot);
             if (display != null) {
-                level.m_8767_((ParticleOptions)ParticleTypes.f_123810_, display.m_20185_(), display.m_20186_() + 1.0, display.m_20189_(), 30, 0.3, 0.5, 0.3, 0.02);
-                level.m_5594_(null, display.m_20183_(), SoundEvents.f_11677_, SoundSource.BLOCKS, 1.0f, 0.8f);
+                level.sendParticles((ParticleOptions)ParticleTypes.END_ROD, display.getX(), display.getY() + 1.0, display.getZ(), 30, 0.3, 0.5, 0.3, 0.02);
+                level.playSound(null, display.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 1.0f, 0.8f);
             }
             if (entity != null) {
-                level.m_8767_((ParticleOptions)ParticleTypes.f_123810_, entity.m_20185_(), entity.m_20186_() + 1.0, entity.m_20189_(), 20, 0.3, 0.5, 0.3, 0.02);
-                level.m_5594_(null, entity.m_20183_(), SoundEvents.f_12275_, SoundSource.NEUTRAL, 0.6f, 1.4f);
+                level.sendParticles((ParticleOptions)ParticleTypes.END_ROD, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
+                level.playSound(null, entity.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6f, 1.4f);
             }
         }
         RecruitsVillages.LOGGER.info("Faction '{}': {} {} is issued to a {}", new Object[]{faction.getName(), armour ? "a set of" : "a", Smith.nameOf(slot, tier), recipient.getRole() == 1 ? "leader" : (recipient.getRole() == 2 ? "royal guard" : "soldier")});
@@ -420,10 +420,10 @@ public final class Smith {
         if ("armoursmith".equals(slot.getType())) {
             int piece = Math.max(0, Math.min(ORDER.length - 1, Smith.currentPiece(slot)));
             Item item = GearTiers.armour(tier, ORDER[piece]);
-            return item == null ? Items.f_42454_ : item;
+            return item == null ? Items.LEATHER : item;
         }
         Item item = GearTiers.weapon(tier, false);
-        return item == null ? Items.f_42383_ : item;
+        return item == null ? Items.IRON_SWORD : item;
     }
 
     public static int stockFor(FactionData faction, StructureSlot slot) {
@@ -495,7 +495,7 @@ public final class Smith {
     }
 
     public static boolean isSmithDisplay(Entity entity) {
-        return (entity instanceof ArmorStand || entity instanceof ItemFrame) && entity.getPersistentData().m_128403_(DISPLAY_TAG);
+        return (entity instanceof ArmorStand || entity instanceof ItemFrame) && entity.getPersistentData().hasUUID(DISPLAY_TAG);
     }
 
     private static void showPiece(ServerLevel level, FactionData faction, StructureSlot slot, int piece) {
@@ -511,15 +511,15 @@ public final class Smith {
             }
             Item item = GearTiers.armour(tier, ORDER[piece]);
             if (item != null) {
-                stand.m_8061_(ORDER[piece], new ItemStack((ItemLike)item));
-                level.m_5594_(null, stand.m_20183_(), SoundEvents.f_11677_, SoundSource.BLOCKS, 1.0f, 1.0f);
+                stand.setItemSlot(ORDER[piece], new ItemStack((ItemLike)item));
+                level.playSound(null, stand.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         } else if (display instanceof ItemFrame) {
             ItemFrame frame = (ItemFrame)display;
             Item item = GearTiers.weapon(tier, false);
             if (item != null) {
-                frame.m_31805_(new ItemStack((ItemLike)item));
-                level.m_5594_(null, frame.m_20183_(), SoundEvents.f_12013_, SoundSource.BLOCKS, 1.0f, 1.0f);
+                frame.setItem(new ItemStack((ItemLike)item));
+                level.playSound(null, frame.blockPosition(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         }
     }
@@ -529,11 +529,11 @@ public final class Smith {
         if (display instanceof ArmorStand) {
             ArmorStand stand = (ArmorStand)display;
             for (EquipmentSlot s : ORDER) {
-                stand.m_8061_(s, ItemStack.f_41583_);
+                stand.setItemSlot(s, ItemStack.EMPTY);
             }
         } else if (display instanceof ItemFrame) {
             ItemFrame frame = (ItemFrame)display;
-            frame.m_31805_(ItemStack.f_41583_);
+            frame.setItem(ItemStack.EMPTY);
         }
     }
 
@@ -543,11 +543,11 @@ public final class Smith {
         }
         boolean caught = false;
         for (BlockPos pos : Smith.stations(level, faction, slot).heat()) {
-            BlockState state = level.m_8055_(pos);
-            if (!state.m_61138_((Property)BlockStateProperties.f_61443_) || (Boolean)state.m_61143_((Property)BlockStateProperties.f_61443_) == lit) continue;
-            level.m_7731_(pos, (BlockState)state.m_61124_((Property)BlockStateProperties.f_61443_, (Comparable)Boolean.valueOf(lit)), 34);
+            BlockState state = level.getBlockState(pos);
+            if (!state.hasProperty((Property)BlockStateProperties.LIT) || (Boolean)state.getValue((Property)BlockStateProperties.LIT) == lit) continue;
+            level.setBlock(pos, (BlockState)state.setValue((Property)BlockStateProperties.LIT, (Comparable)Boolean.valueOf(lit)), 34);
             if (!lit || caught) continue;
-            level.m_5594_(null, pos, SoundEvents.f_11715_, SoundSource.BLOCKS, 0.9f, 1.0f);
+            level.playSound(null, pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.9f, 1.0f);
             caught = true;
         }
     }
@@ -557,21 +557,21 @@ public final class Smith {
         if (pos == null) {
             return;
         }
-        BlockState state = level.m_8055_(pos);
-        if (!state.m_61138_((Property)BarrelBlock.f_49043_) || (Boolean)state.m_61143_((Property)BarrelBlock.f_49043_) == open) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.hasProperty((Property)BarrelBlock.OPEN) || (Boolean)state.getValue((Property)BarrelBlock.OPEN) == open) {
             return;
         }
-        level.m_7731_(pos, (BlockState)state.m_61124_((Property)BarrelBlock.f_49043_, (Comparable)Boolean.valueOf(open)), 34);
-        level.m_5594_(null, pos, open ? SoundEvents.f_11725_ : SoundEvents.f_11724_, SoundSource.BLOCKS, 0.8f, 1.0f);
+        level.setBlock(pos, (BlockState)state.setValue((Property)BarrelBlock.OPEN, (Comparable)Boolean.valueOf(open)), 34);
+        level.playSound(null, pos, open ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.8f, 1.0f);
     }
 
     private static void lowerCauldron(ServerLevel level, BlockPos pos) {
-        BlockState state = level.m_8055_(pos);
-        if (!state.m_60713_(Blocks.f_152476_)) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(Blocks.WATER_CAULDRON)) {
             return;
         }
-        int layer = (Integer)state.m_61143_((Property)LayeredCauldronBlock.f_153514_);
-        level.m_7731_(pos, layer <= 1 ? Blocks.f_50256_.m_49966_() : (BlockState)state.m_61124_((Property)LayeredCauldronBlock.f_153514_, (Comparable)Integer.valueOf(layer - 1)), 34);
+        int layer = (Integer)state.getValue((Property)LayeredCauldronBlock.LEVEL);
+        level.setBlock(pos, layer <= 1 ? Blocks.CAULDRON.defaultBlockState() : (BlockState)state.setValue((Property)LayeredCauldronBlock.LEVEL, (Comparable)Integer.valueOf(layer - 1)), 34);
     }
 
     private static void refillCauldron(ServerLevel level, FactionData faction, StructureSlot slot) {
@@ -579,8 +579,8 @@ public final class Smith {
         if (pos == null) {
             return;
         }
-        level.m_7731_(pos, (BlockState)Blocks.f_152476_.m_49966_().m_61124_((Property)LayeredCauldronBlock.f_153514_, (Comparable)Integer.valueOf(3)), 34);
-        level.m_5594_(null, pos, SoundEvents.f_11778_, SoundSource.BLOCKS, 0.6f, 1.0f);
+        level.setBlock(pos, (BlockState)Blocks.WATER_CAULDRON.defaultBlockState().setValue((Property)LayeredCauldronBlock.LEVEL, (Comparable)Integer.valueOf(3)), 34);
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6f, 1.0f);
     }
 
     private static Stations stations(ServerLevel level, FactionData faction, StructureSlot slot) {
@@ -593,7 +593,7 @@ public final class Smith {
         Entity display = null;
         if (box != null) {
             List found;
-            List list = found = armour ? level.m_45976_(ArmorStand.class, box) : level.m_45976_(ItemFrame.class, box);
+            List list = found = armour ? level.getEntitiesOfClass(ArmorStand.class, box) : level.getEntitiesOfClass(ItemFrame.class, box);
             if (!found.isEmpty()) {
                 display = (Entity)found.get(0);
             }
@@ -601,24 +601,24 @@ public final class Smith {
         if (display != null) {
             Smith.claimDisplay(display, faction);
         }
-        Stations stations = new Stations(Smith.find(level, faction, slot, BARREL), Smith.find(level, faction, slot, ANVIL), Smith.find(level, faction, slot, CAULDRON), Smith.findAll(level, faction, slot, armour ? FURNACE : GRINDSTONE), display == null ? null : display.m_20148_());
+        Stations stations = new Stations(Smith.find(level, faction, slot, BARREL), Smith.find(level, faction, slot, ANVIL), Smith.find(level, faction, slot, CAULDRON), Smith.findAll(level, faction, slot, armour ? FURNACE : GRINDSTONE), display == null ? null : display.getUUID());
         STATIONS.put(slot.getId(), stations);
         return stations;
     }
 
     private static void claimDisplay(Entity display, FactionData faction) {
-        display.getPersistentData().m_128362_(DISPLAY_TAG, faction.getId());
-        display.m_20331_(true);
+        display.getPersistentData().putUUID(DISPLAY_TAG, faction.getId());
+        display.setInvulnerable(true);
         if (display instanceof ArmorStand) {
             ArmorStand stand = (ArmorStand)display;
-            stand.m_20242_(true);
+            stand.setNoGravity(true);
         }
     }
 
     @Nullable
     private static Entity display(ServerLevel level, FactionData faction, StructureSlot slot) {
         UUID id = Smith.stations(level, faction, slot).display();
-        return id == null ? null : level.m_8791_(id);
+        return id == null ? null : level.getEntity(id);
     }
 
     @Nullable
@@ -644,7 +644,7 @@ public final class Smith {
             default -> {
                 Entity display = Smith.display(level, faction, slot);
                 if (display != null) {
-                    yield display.m_20183_();
+                    yield display.blockPosition();
                 }
                 yield s.anvil();
             }
@@ -654,7 +654,7 @@ public final class Smith {
 
     private static BlockPos besideTool(ServerLevel level, BlockPos tool) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos side = tool.m_121945_(d);
+            BlockPos side = tool.relative(d);
             if (!Smith.standable(level, side)) continue;
             return side;
         }
@@ -662,7 +662,7 @@ public final class Smith {
     }
 
     private static boolean standable(ServerLevel level, BlockPos pos) {
-        return level.m_8055_(pos.m_7495_()).m_60804_((BlockGetter)level, pos.m_7495_()) && !level.m_8055_(pos).m_60804_((BlockGetter)level, pos) && !level.m_8055_(pos.m_7494_()).m_60804_((BlockGetter)level, pos.m_7494_());
+        return level.getBlockState(pos.below()).isSolidRender((BlockGetter)level, pos.below()) && !level.getBlockState(pos).isSolidRender((BlockGetter)level, pos) && !level.getBlockState(pos.above()).isSolidRender((BlockGetter)level, pos.above());
     }
 
     @Nullable
@@ -675,7 +675,7 @@ public final class Smith {
         AbstractRecruitEntity r;
         Entity entity;
         UUID entityId = MaterializationManager.entityIdForUnit(faction.getId(), unit.getId());
-        if (entityId != null && (entity = level.m_8791_(entityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).m_6084_()) {
+        if (entityId != null && (entity = level.getEntity(entityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).isAlive()) {
             return r;
         }
         return null;
@@ -698,14 +698,14 @@ public final class Smith {
             return found;
         }
         Vec3i size = StructurePlacer.footprintOf(level, slot.getType());
-        int half = Math.max(size.m_123341_(), size.m_123343_()) / 2 + 1;
+        int half = Math.max(size.getX(), size.getZ()) / 2 + 1;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dy = -1; dy <= size.m_123342_() + 1; ++dy) {
+        for (int dy = -1; dy <= size.getY() + 1; ++dy) {
             for (int dx = -half; dx <= half; ++dx) {
                 for (int dz = -half; dz <= half; ++dz) {
-                    m.m_122178_(cell.m_123341_() + dx, cell.m_123342_() + dy, cell.m_123343_() + dz);
-                    if (!match.test(level.m_8055_((BlockPos)m))) continue;
-                    found.add(m.m_7949_());
+                    m.set(cell.getX() + dx, cell.getY() + dy, cell.getZ() + dz);
+                    if (!match.test(level.getBlockState((BlockPos)m))) continue;
+                    found.add(m.immutable());
                     if (!firstOnly) continue;
                     return found;
                 }
@@ -721,8 +721,8 @@ public final class Smith {
             return null;
         }
         Vec3i size = StructurePlacer.footprintOf(level, slot.getType());
-        int half = Math.max(size.m_123341_(), size.m_123343_()) / 2 + 1;
-        return new AABB((double)(cell.m_123341_() - half), (double)(cell.m_123342_() - 1), (double)(cell.m_123343_() - half), (double)(cell.m_123341_() + half), (double)(cell.m_123342_() + size.m_123342_() + 1), (double)(cell.m_123343_() + half));
+        int half = Math.max(size.getX(), size.getZ()) / 2 + 1;
+        return new AABB((double)(cell.getX() - half), (double)(cell.getY() - 1), (double)(cell.getZ() - half), (double)(cell.getX() + half), (double)(cell.getY() + size.getY() + 1), (double)(cell.getZ() + half));
     }
 
     private Smith() {

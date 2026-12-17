@@ -80,9 +80,9 @@ public final class LeaderAI {
                 LeaderAI.dressGuard(body);
                 continue;
             }
-            if (role != 0 || body == leader || body.m_7770_() == null) continue;
-            body.m_6593_(null);
-            body.m_20340_(false);
+            if (role != 0 || body == leader || body.getCustomName() == null) continue;
+            body.setCustomName(null);
+            body.setCustomNameVisible(false);
         }
         int sieging = 0;
         int following = 0;
@@ -95,14 +95,14 @@ public final class LeaderAI {
                 ++sieging;
                 continue;
             }
-            BlockPos siegeTarget = WarManager.siegeTargetFor(level, abstractRecruitEntity.m_20148_());
+            BlockPos siegeTarget = WarManager.siegeTargetFor(level, abstractRecruitEntity.getUUID());
             if (siegeTarget != null) {
                 LeaderAI.siegeHold(abstractRecruitEntity, siegeTarget, holdRadius, claimRadius);
                 handled.add(abstractRecruitEntity);
                 ++sieging;
                 continue;
             }
-            if (!WarManager.isMustered(abstractRecruitEntity.m_20148_())) continue;
+            if (!WarManager.isMustered(abstractRecruitEntity.getUUID())) continue;
             LeaderAI.siegeHold(abstractRecruitEntity, homeCenter, holdRadius, claimRadius);
             handled.add(abstractRecruitEntity);
             ++sieging;
@@ -124,7 +124,7 @@ public final class LeaderAI {
             ++home;
         }
         if (summary != null) {
-            summary.append(" [").append(faction.getName()).append(": army=").append(army.size()).append(deploying ? " DEPLOYED" : " home").append(atWar ? " atWar" : "").append(" leader=").append(leader == null ? "none" : leader.m_20148_().toString().substring(0, 8)).append(" front=").append(sieging).append(" follow=").append(following).append(" garrison=").append(home).append("]");
+            summary.append(" [").append(faction.getName()).append(": army=").append(army.size()).append(deploying ? " DEPLOYED" : " home").append(atWar ? " atWar" : "").append(" leader=").append(leader == null ? "none" : leader.getUUID().toString().substring(0, 8)).append(" front=").append(sieging).append(" follow=").append(following).append(" garrison=").append(home).append("]");
         }
     }
 
@@ -155,7 +155,7 @@ public final class LeaderAI {
         }
         HashMap<AbstractRecruitEntity, RecruitUnit> index = new HashMap<AbstractRecruitEntity, RecruitUnit>();
         for (AbstractRecruitEntity r : army) {
-            UUID unitId = MaterializationManager.unitIdForEntity(faction.getId(), r.m_20148_());
+            UUID unitId = MaterializationManager.unitIdForEntity(faction.getId(), r.getUUID());
             RecruitUnit unit = unitId == null ? null : (RecruitUnit)byId.get(unitId);
             if (unit == null) continue;
             index.put(r, unit);
@@ -167,15 +167,15 @@ public final class LeaderAI {
         BlockPos home = faction.getCenterPos();
         int range = Math.max((Integer)RecruitsVillagesConfig.LEADER_DEFENCE_RANGE.get(), (Integer)RecruitsVillagesConfig.VILLAGE_BUILD_RADIUS.get() + 16);
         for (AbstractRecruitEntity abstractRecruitEntity : members) {
-            abstractRecruitEntity.m_21446_(home, range);
+            abstractRecruitEntity.restrictTo(home, range);
             LeaderAI.releaseHold(abstractRecruitEntity);
         }
         LivingEntity quarry = LeaderAI.spotted(members);
         if (quarry != null) {
             for (AbstractRecruitEntity r : members) {
-                LivingEntity own = r.m_5448_();
-                if (own == null || !own.m_6084_()) {
-                    r.m_6710_(quarry);
+                LivingEntity own = r.getTarget();
+                if (own == null || !own.isAlive()) {
+                    r.setTarget(quarry);
                 }
                 r.setShouldMovePos(false);
             }
@@ -204,20 +204,20 @@ public final class LeaderAI {
     @Nullable
     private static LivingEntity spotted(List<AbstractRecruitEntity> members) {
         for (AbstractRecruitEntity r : members) {
-            LivingEntity target = r.m_5448_();
-            if (target == null || !target.m_6084_()) continue;
+            LivingEntity target = r.getTarget();
+            if (target == null || !target.isAlive()) continue;
             return target;
         }
         return null;
     }
 
     private static void siegeHold(AbstractRecruitEntity r, BlockPos holdCenter, double holdRadius, int claimRadius) {
-        double d = LeaderAI.horizontalDistance(r, (double)holdCenter.m_123341_() + 0.5, (double)holdCenter.m_123343_() + 0.5);
+        double d = LeaderAI.horizontalDistance(r, (double)holdCenter.getX() + 0.5, (double)holdCenter.getZ() + 0.5);
         int reach = Math.max(claimRadius, (int)Math.ceil(d) + 16);
-        if (!r.m_21536_() || !holdCenter.equals((Object)r.m_21534_()) || r.m_21535_() < (float)reach) {
-            r.m_21446_(holdCenter, reach);
+        if (!r.hasRestriction() || !holdCenter.equals((Object)r.getRestrictCenter()) || r.getRestrictRadius() < (float)reach) {
+            r.restrictTo(holdCenter, reach);
         }
-        if (r.m_5448_() != null && r.m_5448_().m_6084_()) {
+        if (r.getTarget() != null && r.getTarget().isAlive()) {
             LeaderAI.releaseHold(r);
             r.setShouldMovePos(false);
             return;
@@ -232,7 +232,7 @@ public final class LeaderAI {
     }
 
     private static void garrison(AbstractRecruitEntity r, BlockPos homeCenter, int range, double patrolRadius) {
-        r.m_21446_(homeCenter, range);
+        r.restrictTo(homeCenter, range);
         LeaderAI.releaseHold(r);
         LeaderAI.leash(r, homeCenter, patrolRadius);
     }
@@ -248,8 +248,8 @@ public final class LeaderAI {
         ArrayList<AbstractRecruitEntity> army = new ArrayList<AbstractRecruitEntity>();
         for (UUID entityId : MaterializationManager.spawnedEntities(faction.getId())) {
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(entityId);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(entityId);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             army.add(r);
         }
         return army;
@@ -261,11 +261,11 @@ public final class LeaderAI {
         Entity entity;
         AbstractRecruitEntity current = null;
         UUID leaderEntityId = MaterializationManager.entityIdForUnit(faction.getId(), faction.getLeaderRef());
-        if (leaderEntityId != null && (entity = level.m_8791_(leaderEntityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).m_6084_()) {
+        if (leaderEntityId != null && (entity = level.getEntity(leaderEntityId)) instanceof AbstractRecruitEntity && (r = (AbstractRecruitEntity)entity).isAlive()) {
             current = r;
         }
         if (atWar) {
-            if (attacking && deployed != null && current != null && !deployed.contains(current.m_20148_())) {
+            if (attacking && deployed != null && current != null && !deployed.contains(current.getUUID())) {
                 return null;
             }
             return current;
@@ -280,12 +280,12 @@ public final class LeaderAI {
     }
 
     private static AbstractRecruitEntity promote(ServerLevel level, FactionData faction, AbstractRecruitEntity entity) {
-        UUID unitId = MaterializationManager.unitIdForEntity(faction.getId(), entity.m_20148_());
+        UUID unitId = MaterializationManager.unitIdForEntity(faction.getId(), entity.getUUID());
         if (unitId != null && !unitId.equals(faction.getLeaderRef())) {
             LeaderAI.dethrone(level, faction);
             faction.setLeaderRef(unitId);
             LeaderAI.commission(faction, unitId, entity);
-            LivingVillagesSavedData.get(level).m_77762_();
+            LivingVillagesSavedData.get(level).setDirty();
             RecruitsVillages.LOGGER.info("LeaderAI promoted a new leader for faction '{}'", (Object)faction.getName());
         }
         LeaderAI.dressLeader(entity, faction);
@@ -305,10 +305,10 @@ public final class LeaderAI {
             unit.setParty(-1);
             break;
         }
-        if ((entityId = MaterializationManager.entityIdForUnit(faction.getId(), oldUnitId)) != null && (entity = level.m_8791_(entityId)) instanceof AbstractRecruitEntity) {
+        if ((entityId = MaterializationManager.entityIdForUnit(faction.getId(), oldUnitId)) != null && (entity = level.getEntity(entityId)) instanceof AbstractRecruitEntity) {
             AbstractRecruitEntity old = (AbstractRecruitEntity)entity;
-            old.m_6593_(null);
-            old.m_20340_(false);
+            old.setCustomName(null);
+            old.setCustomNameVisible(false);
         }
     }
 
@@ -327,7 +327,7 @@ public final class LeaderAI {
     }
 
     private static void leash(AbstractRecruitEntity r, BlockPos anchor, double radius) {
-        double d = LeaderAI.horizontalDistance(r, (double)anchor.m_123341_() + 0.5, (double)anchor.m_123343_() + 0.5);
+        double d = LeaderAI.horizontalDistance(r, (double)anchor.getX() + 0.5, (double)anchor.getZ() + 0.5);
         if (d > radius) {
             r.setMovePos(anchor);
             r.setShouldMovePos(true);
@@ -337,9 +337,9 @@ public final class LeaderAI {
     }
 
     private static void followLeader(AbstractRecruitEntity r, AbstractRecruitEntity leader, double radius) {
-        double d = LeaderAI.horizontalDistance(r, leader.m_20185_(), leader.m_20189_());
+        double d = LeaderAI.horizontalDistance(r, leader.getX(), leader.getZ());
         if (d > radius) {
-            r.setMovePos(leader.m_20183_());
+            r.setMovePos(leader.blockPosition());
             r.setShouldMovePos(true);
         } else if (d < radius * 0.6) {
             r.setShouldMovePos(false);
@@ -347,26 +347,26 @@ public final class LeaderAI {
     }
 
     private static double horizontalDistance(AbstractRecruitEntity r, double x, double z) {
-        double dx = r.m_20185_() - x;
-        double dz = r.m_20189_() - z;
+        double dx = r.getX() - x;
+        double dz = r.getZ() - z;
         return Math.sqrt(dx * dx + dz * dz);
     }
 
     public static void dressLeader(AbstractRecruitEntity leader, FactionData faction) {
         String title = faction.isCapital() ? " King" : " Leader";
-        MutableComponent name = Component.m_237113_((String)(faction.getName() + title));
-        if (!name.equals(leader.m_7770_())) {
-            leader.m_6593_((Component)name);
+        MutableComponent name = Component.literal((String)(faction.getName() + title));
+        if (!name.equals(leader.getCustomName())) {
+            leader.setCustomName((Component)name);
         }
-        leader.m_20340_(true);
+        leader.setCustomNameVisible(true);
     }
 
     public static void dressGuard(AbstractRecruitEntity guard) {
-        MutableComponent name = Component.m_237113_((String)"Royal Guard");
-        if (!name.equals(guard.m_7770_())) {
-            guard.m_6593_((Component)name);
+        MutableComponent name = Component.literal((String)"Royal Guard");
+        if (!name.equals(guard.getCustomName())) {
+            guard.setCustomName((Component)name);
         }
-        guard.m_20340_(true);
+        guard.setCustomNameVisible(true);
     }
 
     private LeaderAI() {

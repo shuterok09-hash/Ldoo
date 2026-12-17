@@ -44,7 +44,7 @@ public final class Patrol {
         if (p.stop >= stops.size()) {
             Patrol.advance(village, party, p, p.stop, stops.size());
         }
-        boolean bl = arrived = (d = head.m_20275_((double)(stop = stops.get(p.stop)).m_123341_() + 0.5, head.m_20186_(), (double)stop.m_123343_() + 0.5)) <= 16.0 || head.reachedMovePos && d <= 64.0;
+        boolean bl = arrived = (d = head.distanceToSqr((double)(stop = stops.get(p.stop)).getX() + 0.5, head.getY(), (double)stop.getZ() + 0.5)) <= 16.0 || head.reachedMovePos && d <= 64.0;
         if (!arrived) {
             p.dwell = 0;
             int step = (Integer)RecruitsVillagesConfig.LEADER_AI_INTERVAL_TICKS.get();
@@ -108,7 +108,7 @@ public final class Patrol {
         ArrayList<BlockPos> stops = new ArrayList<BlockPos>(standing.size());
         for (StructureSlot s : standing) {
             Vec3 door = StructurePlacer.doorstepOf(level, faction, s);
-            stops.add(BlockPos.m_274446_((Position)door));
+            stops.add(BlockPos.containing((Position)door));
         }
         ROUTES.put(faction.getId(), new Route(standing.size(), stops));
         return stops;

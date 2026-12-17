@@ -71,22 +71,22 @@ public final class CorpseScavenging {
         ArrayList<AbstractRecruitEntity> recruits = new ArrayList<AbstractRecruitEntity>();
         for (UUID id : MaterializationManager.spawnedEntities(faction.getId())) {
             AbstractRecruitEntity r;
-            Entity entity = level.m_8791_(id);
-            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).m_6084_()) continue;
+            Entity entity = level.getEntity(id);
+            if (!(entity instanceof AbstractRecruitEntity) || !(r = (AbstractRecruitEntity)entity).isAlive()) continue;
             recruits.add(r);
         }
         if (recruits.isEmpty()) {
             return;
         }
         BlockPos c = faction.getCenterPos();
-        List<Entity> corpses = CorpseCompat.corpsesIn(level, new AABB(c).m_82400_(scan));
+        List<Entity> corpses = CorpseCompat.corpsesIn(level, new AABB(c).inflate(scan));
         if (corpses.isEmpty()) {
             return;
         }
         double rangeSqr = range * range;
         block1: for (Entity corpse : corpses) {
             for (AbstractRecruitEntity recruit : recruits) {
-                if (!(recruit.m_20280_(corpse) <= rangeSqr)) continue;
+                if (!(recruit.distanceToSqr(corpse) <= rangeSqr)) continue;
                 CorpseScavenging.loot(recruit, corpse);
                 continue block1;
             }
@@ -102,40 +102,40 @@ public final class CorpseScavenging {
         for (List<ItemStack> list : lists) {
             for (int i = 0; i < list.size(); ++i) {
                 ItemStack stack = list.get(i);
-                if (stack == null || stack.m_41619_()) continue;
+                if (stack == null || stack.isEmpty()) continue;
                 if (recruit.canEatItemStack(stack)) {
                     if (!hungry) continue;
                     CorpseScavenging.takeFood(recruit, stack);
                     continue;
                 }
-                if (!CorpseScavenging.isGear(stack.m_41720_())) continue;
+                if (!CorpseScavenging.isGear(stack.getItem())) continue;
                 CorpseScavenging.takeGear(recruit, stack);
             }
         }
     }
 
     private static void takeFood(AbstractRecruitEntity recruit, ItemStack corpseStack) {
-        ItemStack leftover = recruit.getInventory().m_19173_(corpseStack.m_41777_());
-        int taken = corpseStack.m_41613_() - leftover.m_41613_();
+        ItemStack leftover = recruit.getInventory().addItem(corpseStack.copy());
+        int taken = corpseStack.getCount() - leftover.getCount();
         if (taken > 0) {
-            corpseStack.m_41774_(taken);
+            corpseStack.shrink(taken);
             recruit.onInventoryChanged();
         }
     }
 
     private static void takeGear(AbstractRecruitEntity recruit, ItemStack corpseStack) {
-        EquipmentSlot slot = AbstractInventoryEntity.m_147233_((ItemStack)corpseStack);
-        if (slot == EquipmentSlot.MAINHAND && CorpseScavenging.isRanged(recruit.m_21205_())) {
+        EquipmentSlot slot = AbstractInventoryEntity.getEquipmentSlotForItem((ItemStack)corpseStack);
+        if (slot == EquipmentSlot.MAINHAND && CorpseScavenging.isRanged(recruit.getMainHandItem())) {
             return;
         }
-        ItemStack one = corpseStack.m_41777_();
-        one.m_41764_(1);
+        ItemStack one = corpseStack.copy();
+        one.setCount(1);
         if (!recruit.canEquipItem(one)) {
             return;
         }
         recruit.equipItem(one);
-        recruit.m_21409_(slot, 0.0f);
-        corpseStack.m_41774_(1);
+        recruit.setDropChance(slot, 0.0f);
+        corpseStack.shrink(1);
     }
 
     private static boolean isGear(Item item) {
@@ -143,7 +143,7 @@ public final class CorpseScavenging {
     }
 
     private static boolean isRanged(ItemStack stack) {
-        return stack.m_41720_() instanceof BowItem || stack.m_41720_() instanceof CrossbowItem;
+        return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem;
     }
 
     private CorpseScavenging() {

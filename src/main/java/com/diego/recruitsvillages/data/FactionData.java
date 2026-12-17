@@ -33,7 +33,7 @@ public final class FactionData {
     private UUID ownerUuid;
     @Nullable
     private BlockPos ledgerPos;
-    private BlockPos centerPos = BlockPos.f_121853_;
+    private BlockPos centerPos = BlockPos.ZERO;
     private int civilianCount;
     private final Map<UUID, BlockPos> civilianBodies = new LinkedHashMap<UUID, BlockPos>();
     private final List<RecruitUnit> roster = new ArrayList<RecruitUnit>();
@@ -280,20 +280,20 @@ public final class FactionData {
         ListTag list = new ListTag();
         for (Map.Entry<String, Integer> e : stock.entrySet()) {
             CompoundTag entry = new CompoundTag();
-            entry.m_128359_("Item", e.getKey());
-            entry.m_128405_("Count", e.getValue().intValue());
+            entry.putString("Item", e.getKey());
+            entry.putInt("Count", e.getValue().intValue());
             list.add((Object)entry);
         }
         return list;
     }
 
     private static void readStock(CompoundTag tag, String key, Map<String, Integer> into) {
-        ListTag list = tag.m_128437_(key, 10);
+        ListTag list = tag.getList(key, 10);
         for (int i = 0; i < list.size(); ++i) {
-            CompoundTag entry = list.m_128728_(i);
-            int count = entry.m_128451_("Count");
+            CompoundTag entry = list.getCompound(i);
+            int count = entry.getInt("Count");
             if (count <= 0) continue;
-            into.put(entry.m_128461_("Item"), count);
+            into.put(entry.getString("Item"), count);
         }
     }
 
@@ -429,150 +429,150 @@ public final class FactionData {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.m_128362_("Id", this.id);
-        tag.m_128359_("Name", this.name);
-        tag.m_128359_("StringID", this.stringID);
-        tag.m_128359_("TrimPattern", this.trimPattern);
+        tag.putUUID("Id", this.id);
+        tag.putString("Name", this.name);
+        tag.putString("StringID", this.stringID);
+        tag.putString("TrimPattern", this.trimPattern);
         if (this.bannerData != null) {
-            tag.m_128365_("Banner", (Tag)this.bannerData);
+            tag.put("Banner", (Tag)this.bannerData);
         }
         if (this.leaderRef != null) {
-            tag.m_128362_("LeaderRef", this.leaderRef);
+            tag.putUUID("LeaderRef", this.leaderRef);
         }
         if (this.capitalId != null) {
-            tag.m_128362_("CapitalId", this.capitalId);
+            tag.putUUID("CapitalId", this.capitalId);
         }
         if (this.ownerUuid != null) {
-            tag.m_128362_("OwnerUuid", this.ownerUuid);
+            tag.putUUID("OwnerUuid", this.ownerUuid);
         }
         if (this.ledgerPos != null) {
-            tag.m_128405_("LedgerX", this.ledgerPos.m_123341_());
-            tag.m_128405_("LedgerY", this.ledgerPos.m_123342_());
-            tag.m_128405_("LedgerZ", this.ledgerPos.m_123343_());
+            tag.putInt("LedgerX", this.ledgerPos.getX());
+            tag.putInt("LedgerY", this.ledgerPos.getY());
+            tag.putInt("LedgerZ", this.ledgerPos.getZ());
         }
-        tag.m_128405_("CenterX", this.centerPos.m_123341_());
-        tag.m_128405_("CenterY", this.centerPos.m_123342_());
-        tag.m_128405_("CenterZ", this.centerPos.m_123343_());
-        tag.m_128405_("Civilians", this.civilianCount);
+        tag.putInt("CenterX", this.centerPos.getX());
+        tag.putInt("CenterY", this.centerPos.getY());
+        tag.putInt("CenterZ", this.centerPos.getZ());
+        tag.putInt("Civilians", this.civilianCount);
         ListTag bodies = new ListTag();
         for (Map.Entry<UUID, BlockPos> entry : this.civilianBodies.entrySet()) {
             CompoundTag compoundTag = new CompoundTag();
-            compoundTag.m_128362_("Id", entry.getKey());
-            compoundTag.m_128405_("X", entry.getValue().m_123341_());
-            compoundTag.m_128405_("Y", entry.getValue().m_123342_());
-            compoundTag.m_128405_("Z", entry.getValue().m_123343_());
+            compoundTag.putUUID("Id", entry.getKey());
+            compoundTag.putInt("X", entry.getValue().getX());
+            compoundTag.putInt("Y", entry.getValue().getY());
+            compoundTag.putInt("Z", entry.getValue().getZ());
             bodies.add((Object)compoundTag);
         }
-        tag.m_128365_("CivilianBodies", (Tag)bodies);
+        tag.put("CivilianBodies", (Tag)bodies);
         ListTag rosterTag = new ListTag();
         for (RecruitUnit recruitUnit : this.roster) {
             rosterTag.add((Object)recruitUnit.toNBT());
         }
-        tag.m_128365_("Roster", (Tag)rosterTag);
-        tag.m_128405_("Emeralds", this.emeralds);
-        tag.m_128405_("Food", this.food);
-        tag.m_128365_("ArmourStock", (Tag)FactionData.writeStock(this.armourStock));
-        tag.m_128365_("WeaponStock", (Tag)FactionData.writeStock(this.weaponStock));
-        tag.m_128365_("SplitCycle", (Tag)FactionData.writeStock(this.splitCycle));
+        tag.put("Roster", (Tag)rosterTag);
+        tag.putInt("Emeralds", this.emeralds);
+        tag.putInt("Food", this.food);
+        tag.put("ArmourStock", (Tag)FactionData.writeStock(this.armourStock));
+        tag.put("WeaponStock", (Tag)FactionData.writeStock(this.weaponStock));
+        tag.put("SplitCycle", (Tag)FactionData.writeStock(this.splitCycle));
         ListTag listTag = new ListTag();
         for (Map.Entry<String, Integer> entry : this.pendingFood.entrySet()) {
             CompoundTag entry2 = new CompoundTag();
-            entry2.m_128359_("Item", entry.getKey());
-            entry2.m_128405_("Count", entry.getValue().intValue());
+            entry2.putString("Item", entry.getKey());
+            entry2.putInt("Count", entry.getValue().intValue());
             listTag.add((Object)entry2);
         }
-        tag.m_128365_("PendingFood", (Tag)listTag);
+        tag.put("PendingFood", (Tag)listTag);
         ListTag listTag2 = new ListTag();
         for (StructureSlot s : this.structures) {
             listTag2.add((Object)s.toNBT());
         }
-        tag.m_128365_("Structures", (Tag)listTag2);
-        tag.m_128405_("CivilianProgress", this.civilianProgress);
-        tag.m_128405_("RecruitProgress", this.recruitProgress);
-        tag.m_128405_("StructureProgress", this.structureProgress);
-        tag.m_128405_("LevelUpProgress", this.levelUpProgress);
-        tag.m_128379_("PlotPrepared", this.plotPrepared);
-        tag.m_128379_("TerrainFit", this.terrainFit);
-        tag.m_128405_("FoodStepProgress", this.foodStepProgress);
-        tag.m_128405_("TaxStepProgress", this.taxStepProgress);
-        tag.m_128405_("MineStepProgress", this.mineStepProgress);
-        tag.m_128405_("SimStep", this.simStep);
-        tag.m_128405_("PopulationStepProgress", this.populationStepProgress);
-        tag.m_128405_("HouseLimit", this.houseLimit);
-        tag.m_128405_("ConstructedBuildings", this.constructedBuildings);
-        tag.m_128359_("WarStage", this.warStage.name());
+        tag.put("Structures", (Tag)listTag2);
+        tag.putInt("CivilianProgress", this.civilianProgress);
+        tag.putInt("RecruitProgress", this.recruitProgress);
+        tag.putInt("StructureProgress", this.structureProgress);
+        tag.putInt("LevelUpProgress", this.levelUpProgress);
+        tag.putBoolean("PlotPrepared", this.plotPrepared);
+        tag.putBoolean("TerrainFit", this.terrainFit);
+        tag.putInt("FoodStepProgress", this.foodStepProgress);
+        tag.putInt("TaxStepProgress", this.taxStepProgress);
+        tag.putInt("MineStepProgress", this.mineStepProgress);
+        tag.putInt("SimStep", this.simStep);
+        tag.putInt("PopulationStepProgress", this.populationStepProgress);
+        tag.putInt("HouseLimit", this.houseLimit);
+        tag.putInt("ConstructedBuildings", this.constructedBuildings);
+        tag.putString("WarStage", this.warStage.name());
         return tag;
     }
 
     public static FactionData fromNBT(CompoundTag tag) {
-        FactionData f = new FactionData(tag.m_128342_("Id"), tag.m_128461_("Name"));
-        f.stringID = tag.m_128461_("StringID");
-        f.trimPattern = tag.m_128461_("TrimPattern");
-        if (tag.m_128441_("Banner")) {
-            f.bannerData = tag.m_128469_("Banner");
+        FactionData f = new FactionData(tag.getUUID("Id"), tag.getString("Name"));
+        f.stringID = tag.getString("StringID");
+        f.trimPattern = tag.getString("TrimPattern");
+        if (tag.contains("Banner")) {
+            f.bannerData = tag.getCompound("Banner");
         }
-        if (tag.m_128403_("LeaderRef")) {
-            f.leaderRef = tag.m_128342_("LeaderRef");
+        if (tag.hasUUID("LeaderRef")) {
+            f.leaderRef = tag.getUUID("LeaderRef");
         }
-        if (tag.m_128403_("CapitalId")) {
-            f.capitalId = tag.m_128342_("CapitalId");
+        if (tag.hasUUID("CapitalId")) {
+            f.capitalId = tag.getUUID("CapitalId");
         }
-        if (tag.m_128403_("OwnerUuid")) {
-            f.ownerUuid = tag.m_128342_("OwnerUuid");
+        if (tag.hasUUID("OwnerUuid")) {
+            f.ownerUuid = tag.getUUID("OwnerUuid");
         }
-        if (tag.m_128441_("LedgerX")) {
-            f.ledgerPos = new BlockPos(tag.m_128451_("LedgerX"), tag.m_128451_("LedgerY"), tag.m_128451_("LedgerZ"));
+        if (tag.contains("LedgerX")) {
+            f.ledgerPos = new BlockPos(tag.getInt("LedgerX"), tag.getInt("LedgerY"), tag.getInt("LedgerZ"));
         }
-        f.centerPos = new BlockPos(tag.m_128451_("CenterX"), tag.m_128451_("CenterY"), tag.m_128451_("CenterZ"));
-        f.civilianCount = tag.m_128451_("Civilians");
-        ListTag savedBodies = tag.m_128437_("CivilianBodies", 10);
+        f.centerPos = new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
+        f.civilianCount = tag.getInt("Civilians");
+        ListTag savedBodies = tag.getList("CivilianBodies", 10);
         for (int i = 0; i < savedBodies.size(); ++i) {
-            CompoundTag b = savedBodies.m_128728_(i);
-            if (!b.m_128403_("Id")) continue;
-            f.civilianBodies.put(b.m_128342_("Id"), new BlockPos(b.m_128451_("X"), b.m_128451_("Y"), b.m_128451_("Z")));
+            CompoundTag b = savedBodies.getCompound(i);
+            if (!b.hasUUID("Id")) continue;
+            f.civilianBodies.put(b.getUUID("Id"), new BlockPos(b.getInt("X"), b.getInt("Y"), b.getInt("Z")));
         }
-        f.foodStepProgress = tag.m_128451_("FoodStepProgress");
-        f.taxStepProgress = tag.m_128451_("TaxStepProgress");
-        f.mineStepProgress = tag.m_128451_("MineStepProgress");
-        f.simStep = tag.m_128451_("SimStep");
-        f.populationStepProgress = tag.m_128451_("PopulationStepProgress");
-        ListTag rosterTag = tag.m_128437_("Roster", 10);
+        f.foodStepProgress = tag.getInt("FoodStepProgress");
+        f.taxStepProgress = tag.getInt("TaxStepProgress");
+        f.mineStepProgress = tag.getInt("MineStepProgress");
+        f.simStep = tag.getInt("SimStep");
+        f.populationStepProgress = tag.getInt("PopulationStepProgress");
+        ListTag rosterTag = tag.getList("Roster", 10);
         for (int i = 0; i < rosterTag.size(); ++i) {
-            f.roster.add(RecruitUnit.fromNBT(rosterTag.m_128728_(i)));
+            f.roster.add(RecruitUnit.fromNBT(rosterTag.getCompound(i)));
         }
-        f.emeralds = tag.m_128451_("Emeralds");
-        f.food = tag.m_128451_("Food");
+        f.emeralds = tag.getInt("Emeralds");
+        f.food = tag.getInt("Food");
         FactionData.readStock(tag, "ArmourStock", f.armourStock);
         FactionData.readStock(tag, "WeaponStock", f.weaponStock);
         FactionData.readStock(tag, "SplitCycle", f.splitCycle);
-        if (tag.m_128441_("Leather")) {
-            f.addLeather(tag.m_128451_("Leather"));
+        if (tag.contains("Leather")) {
+            f.addLeather(tag.getInt("Leather"));
         }
-        ListTag pendingTag = tag.m_128437_("PendingFood", 10);
+        ListTag pendingTag = tag.getList("PendingFood", 10);
         for (int i = 0; i < pendingTag.size(); ++i) {
-            CompoundTag entry = pendingTag.m_128728_(i);
-            f.addPendingFood(entry.m_128461_("Item"), entry.m_128451_("Count"));
+            CompoundTag entry = pendingTag.getCompound(i);
+            f.addPendingFood(entry.getString("Item"), entry.getInt("Count"));
         }
-        ListTag structTag = tag.m_128437_("Structures", 10);
+        ListTag structTag = tag.getList("Structures", 10);
         for (int i = 0; i < structTag.size(); ++i) {
-            f.structures.add(StructureSlot.fromNBT(structTag.m_128728_(i)));
+            f.structures.add(StructureSlot.fromNBT(structTag.getCompound(i)));
         }
-        f.houseLimit = tag.m_128441_("HouseLimit") ? tag.m_128451_("HouseLimit") : -1;
-        f.constructedBuildings = tag.m_128451_("ConstructedBuildings");
-        if (tag.m_128441_("WarStage")) {
+        f.houseLimit = tag.contains("HouseLimit") ? tag.getInt("HouseLimit") : -1;
+        f.constructedBuildings = tag.getInt("ConstructedBuildings");
+        if (tag.contains("WarStage")) {
             try {
-                f.warStage = WarStage.valueOf(tag.m_128461_("WarStage"));
+                f.warStage = WarStage.valueOf(tag.getString("WarStage"));
             }
             catch (IllegalArgumentException illegalArgumentException) {
                 // empty catch block
             }
         }
-        f.civilianProgress = tag.m_128451_("CivilianProgress");
-        f.recruitProgress = tag.m_128451_("RecruitProgress");
-        f.structureProgress = tag.m_128451_("StructureProgress");
-        f.levelUpProgress = tag.m_128451_("LevelUpProgress");
-        f.plotPrepared = tag.m_128471_("PlotPrepared");
-        f.terrainFit = tag.m_128471_("TerrainFit");
+        f.civilianProgress = tag.getInt("CivilianProgress");
+        f.recruitProgress = tag.getInt("RecruitProgress");
+        f.structureProgress = tag.getInt("StructureProgress");
+        f.levelUpProgress = tag.getInt("LevelUpProgress");
+        f.plotPrepared = tag.getBoolean("PlotPrepared");
+        f.terrainFit = tag.getBoolean("TerrainFit");
         return f;
     }
 

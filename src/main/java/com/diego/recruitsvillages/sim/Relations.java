@@ -43,13 +43,13 @@ public final class Relations {
         if (a.getId().equals(b.getId()) || a.getFactionId().equals(b.getFactionId())) {
             return out;
         }
-        double distance = Math.sqrt(a.getCenterPos().m_123331_((Vec3i)b.getCenterPos()));
+        double distance = Math.sqrt(a.getCenterPos().distSqr((Vec3i)b.getCenterPos()));
         if (distance <= (double)((Integer)RecruitsVillagesConfig.REL_CLOSE_BORDER_BLOCKS.get()).intValue()) {
             out.add(new Modifier("Close borders", -((Integer)RecruitsVillagesConfig.REL_CLOSE_BORDERS.get()).intValue()));
         } else {
             out.add(new Modifier("Far borders", (Integer)RecruitsVillagesConfig.REL_FAR_BORDERS.get()));
         }
-        long now = level.m_46467_();
+        long now = level.getGameTime();
         long recent = (long)((Integer)RecruitsVillagesConfig.REL_RECENT_ATTACK_MINUTES.get()).intValue() * 60L * 20L;
         boolean attackedRecently = false;
         boolean tookOurLand = false;
@@ -216,7 +216,7 @@ public final class Relations {
 
     private static void announce(ServerLevel level, FactionData a, FactionData b, String what) {
         RecruitsVillages.LOGGER.info("Diplomacy: '{}' and '{}' {}", new Object[]{a.getName(), b.getName(), what});
-        level.m_7654_().m_6846_().m_240416_((Component)Component.m_237113_((String)(a.getName() + " and " + b.getName() + " " + what + ".")).m_130940_(ChatFormatting.GRAY), false);
+        level.getServer().getPlayerList().broadcastSystemMessage((Component)Component.literal((String)(a.getName() + " and " + b.getName() + " " + what + ".")).withStyle(ChatFormatting.GRAY), false);
     }
 
     private static boolean readyToExpand(LivingVillagesSavedData store, FactionData capital) {
@@ -253,11 +253,11 @@ public final class Relations {
         }
         int reach = (Integer)RecruitsVillagesConfig.REL_BORDER_GAP_CHUNKS.get();
         for (long key : Relations.claimChunks(store, a)) {
-            int cx = ChunkPos.m_45592_((long)key);
-            int cz = ChunkPos.m_45602_((long)key);
+            int cx = ChunkPos.getX((long)key);
+            int cz = ChunkPos.getZ((long)key);
             for (int dx = -reach; dx <= reach; ++dx) {
                 for (int dz = -reach; dz <= reach; ++dz) {
-                    if (!theirs.contains(ChunkPos.m_45589_((int)(cx + dx), (int)(cz + dz)))) continue;
+                    if (!theirs.contains(ChunkPos.asLong((int)(cx + dx), (int)(cz + dz)))) continue;
                     return true;
                 }
             }
@@ -272,7 +272,7 @@ public final class Relations {
             if (claim == null || claim.getClaimedChunks() == null) continue;
             for (ChunkPos c : claim.getClaimedChunks()) {
                 if (c == null) continue;
-                out.add(ChunkPos.m_45589_((int)c.f_45578_, (int)c.f_45579_));
+                out.add(ChunkPos.asLong((int)c.x, (int)c.z));
             }
         }
         return out;

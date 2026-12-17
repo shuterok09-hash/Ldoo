@@ -295,82 +295,82 @@ public final class StructureSlot {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.m_128362_("Id", this.id);
-        tag.m_128359_("Type", this.type);
-        tag.m_128405_("BuildProgress", this.buildProgress);
-        tag.m_128379_("Built", this.built);
-        tag.m_128379_("ConstructionPaid", this.constructionPaid);
-        tag.m_128405_("LandCost", this.landCost);
-        tag.m_128379_("Placed", this.placed);
+        tag.putUUID("Id", this.id);
+        tag.putString("Type", this.type);
+        tag.putInt("BuildProgress", this.buildProgress);
+        tag.putBoolean("Built", this.built);
+        tag.putBoolean("ConstructionPaid", this.constructionPaid);
+        tag.putInt("LandCost", this.landCost);
+        tag.putBoolean("Placed", this.placed);
         if (this.pendingSteps > 0) {
-            tag.m_128405_("PendingSteps", this.pendingSteps);
+            tag.putInt("PendingSteps", this.pendingSteps);
         }
         if (this.hasPlacedPos()) {
-            tag.m_128405_("PlacedX", this.placedX);
-            tag.m_128405_("PlacedY", this.placedY);
-            tag.m_128405_("PlacedZ", this.placedZ);
+            tag.putInt("PlacedX", this.placedX);
+            tag.putInt("PlacedY", this.placedY);
+            tag.putInt("PlacedZ", this.placedZ);
         }
-        tag.m_128379_("WorkerAssigned", this.workerAssigned);
+        tag.putBoolean("WorkerAssigned", this.workerAssigned);
         if (this.workerEntityId != null) {
-            tag.m_128362_("WorkerEntityId", this.workerEntityId);
+            tag.putUUID("WorkerEntityId", this.workerEntityId);
         }
-        tag.m_128347_("WorkerXp", this.workerXp);
+        tag.putDouble("WorkerXp", this.workerXp);
         if (this.hasFacing()) {
-            tag.m_128405_("Facing", this.facing);
+            tag.putInt("Facing", this.facing);
         }
         if (this.hasVariant()) {
-            tag.m_128405_("Variant", this.variant);
+            tag.putInt("Variant", this.variant);
         }
         if (this.tier > 0) {
-            tag.m_128405_("Tier", this.tier);
+            tag.putInt("Tier", this.tier);
         }
         if (this.isUpgrading()) {
-            tag.m_128405_("UpgradeProgress", this.upgradeProgress);
-            tag.m_128379_("UpgradePaid", this.upgradePaid);
+            tag.putInt("UpgradeProgress", this.upgradeProgress);
+            tag.putBoolean("UpgradePaid", this.upgradePaid);
         }
         if (this.smithActive || this.smithTicks > 0) {
-            tag.m_128405_("SmithTicks", this.smithTicks);
-            tag.m_128405_("SmithStepTicks", this.smithStepTicks);
-            tag.m_128379_("SmithActive", this.smithActive);
-            tag.m_128359_("SmithMaterial", this.smithMaterial);
-            tag.m_128405_("SmithTier", this.smithTier);
-            tag.m_128359_("SmithFor", this.smithFor);
+            tag.putInt("SmithTicks", this.smithTicks);
+            tag.putInt("SmithStepTicks", this.smithStepTicks);
+            tag.putBoolean("SmithActive", this.smithActive);
+            tag.putString("SmithMaterial", this.smithMaterial);
+            tag.putInt("SmithTier", this.smithTier);
+            tag.putString("SmithFor", this.smithFor);
             if (this.smithRecipient != null) {
-                tag.m_128362_("SmithRecipient", this.smithRecipient);
+                tag.putUUID("SmithRecipient", this.smithRecipient);
             }
         }
         return tag;
     }
 
     public static StructureSlot fromNBT(CompoundTag tag) {
-        StructureSlot slot = new StructureSlot(tag.m_128461_("Type"), tag.m_128451_("BuildProgress"), tag.m_128471_("Built"));
-        if (tag.m_128403_("Id")) {
-            slot.id = tag.m_128342_("Id");
+        StructureSlot slot = new StructureSlot(tag.getString("Type"), tag.getInt("BuildProgress"), tag.getBoolean("Built"));
+        if (tag.hasUUID("Id")) {
+            slot.id = tag.getUUID("Id");
         }
-        slot.constructionPaid = tag.m_128441_("ConstructionPaid") ? tag.m_128471_("ConstructionPaid") : slot.built;
-        slot.landCost = tag.m_128451_("LandCost");
-        slot.placed = tag.m_128471_("Placed");
-        slot.pendingSteps = tag.m_128451_("PendingSteps");
-        if (tag.m_128441_("PlacedY")) {
-            slot.placedX = tag.m_128451_("PlacedX");
-            slot.placedY = tag.m_128451_("PlacedY");
-            slot.placedZ = tag.m_128451_("PlacedZ");
+        slot.constructionPaid = tag.contains("ConstructionPaid") ? tag.getBoolean("ConstructionPaid") : slot.built;
+        slot.landCost = tag.getInt("LandCost");
+        slot.placed = tag.getBoolean("Placed");
+        slot.pendingSteps = tag.getInt("PendingSteps");
+        if (tag.contains("PlacedY")) {
+            slot.placedX = tag.getInt("PlacedX");
+            slot.placedY = tag.getInt("PlacedY");
+            slot.placedZ = tag.getInt("PlacedZ");
         }
-        slot.workerAssigned = tag.m_128471_("WorkerAssigned");
-        slot.workerEntityId = tag.m_128403_("WorkerEntityId") ? tag.m_128342_("WorkerEntityId") : null;
-        slot.workerXp = tag.m_128459_("WorkerXp");
-        slot.facing = tag.m_128441_("Facing") ? tag.m_128451_("Facing") : -1;
-        slot.variant = tag.m_128441_("Variant") ? tag.m_128451_("Variant") : -1;
-        slot.tier = tag.m_128451_("Tier");
-        slot.upgradeProgress = tag.m_128441_("UpgradeProgress") ? tag.m_128451_("UpgradeProgress") : -1;
-        slot.upgradePaid = tag.m_128471_("UpgradePaid");
-        slot.smithTicks = tag.m_128451_("SmithTicks");
-        slot.smithStepTicks = tag.m_128451_("SmithStepTicks");
-        slot.smithActive = tag.m_128471_("SmithActive");
-        slot.smithMaterial = tag.m_128441_("SmithMaterial") ? tag.m_128461_("SmithMaterial") : (slot.smithActive ? "minecraft:leather" : "");
-        slot.smithTier = tag.m_128451_("SmithTier");
-        slot.smithFor = tag.m_128461_("SmithFor");
-        slot.smithRecipient = tag.m_128403_("SmithRecipient") ? tag.m_128342_("SmithRecipient") : null;
+        slot.workerAssigned = tag.getBoolean("WorkerAssigned");
+        slot.workerEntityId = tag.hasUUID("WorkerEntityId") ? tag.getUUID("WorkerEntityId") : null;
+        slot.workerXp = tag.getDouble("WorkerXp");
+        slot.facing = tag.contains("Facing") ? tag.getInt("Facing") : -1;
+        slot.variant = tag.contains("Variant") ? tag.getInt("Variant") : -1;
+        slot.tier = tag.getInt("Tier");
+        slot.upgradeProgress = tag.contains("UpgradeProgress") ? tag.getInt("UpgradeProgress") : -1;
+        slot.upgradePaid = tag.getBoolean("UpgradePaid");
+        slot.smithTicks = tag.getInt("SmithTicks");
+        slot.smithStepTicks = tag.getInt("SmithStepTicks");
+        slot.smithActive = tag.getBoolean("SmithActive");
+        slot.smithMaterial = tag.contains("SmithMaterial") ? tag.getString("SmithMaterial") : (slot.smithActive ? "minecraft:leather" : "");
+        slot.smithTier = tag.getInt("SmithTier");
+        slot.smithFor = tag.getString("SmithFor");
+        slot.smithRecipient = tag.hasUUID("SmithRecipient") ? tag.getUUID("SmithRecipient") : null;
         return slot;
     }
 }

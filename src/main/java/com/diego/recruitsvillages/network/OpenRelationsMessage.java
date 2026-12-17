@@ -70,42 +70,42 @@ public class OpenRelationsMessage {
     }
 
     public static void encode(OpenRelationsMessage m, FriendlyByteBuf buf) {
-        buf.m_130130_(m.factions.size());
+        buf.writeVarInt(m.factions.size());
         for (FactionRow r : m.factions) {
-            buf.m_130077_(r.id);
-            buf.m_130070_(r.name);
-            buf.m_130079_(r.banner);
-            buf.m_130130_(r.recruits);
-            buf.m_130130_(r.villages);
+            buf.writeUUID(r.id);
+            buf.writeUtf(r.name);
+            buf.writeNbt(r.banner);
+            buf.writeVarInt(r.recruits);
+            buf.writeVarInt(r.villages);
             buf.writeBoolean(r.playerFaction);
         }
         buf.writeBoolean(m.detailId != null);
         if (m.detailId != null) {
-            buf.m_130077_(m.detailId);
+            buf.writeUUID(m.detailId);
         }
-        buf.m_130130_(m.roster.size());
+        buf.writeVarInt(m.roster.size());
         for (OpenVillageScreenMessage.RecruitInfo ri : m.roster) {
-            buf.m_130070_(ri.typeId);
-            buf.m_130130_(ri.level);
+            buf.writeUtf(ri.typeId);
+            buf.writeVarInt(ri.level);
             for (String id : ri.armourIds) {
-                buf.m_130070_(id);
+                buf.writeUtf(id);
             }
-            buf.m_130070_(ri.weaponId);
+            buf.writeUtf(ri.weaponId);
             buf.writeBoolean(ri.leader);
-            buf.m_130130_(ri.role);
+            buf.writeVarInt(ri.role);
             buf.writeInt(ri.party);
-            buf.m_130070_(ri.title);
+            buf.writeUtf(ri.title);
         }
-        buf.m_130130_(m.relations.size());
+        buf.writeVarInt(m.relations.size());
         for (OpenVillageScreenMessage.RelationInfo rel : m.relations) {
-            buf.m_130070_(rel.name);
-            buf.m_130079_(rel.banner);
-            buf.m_130130_(rel.status);
+            buf.writeUtf(rel.name);
+            buf.writeNbt(rel.banner);
+            buf.writeVarInt(rel.status);
             buf.writeInt(rel.score);
             buf.writeInt(rel.theirScore);
-            buf.m_130130_(rel.modifiers.size());
+            buf.writeVarInt(rel.modifiers.size());
             for (OpenVillageScreenMessage.ModifierInfo mi : rel.modifiers) {
-                buf.m_130070_(mi.label);
+                buf.writeUtf(mi.label);
                 buf.writeInt(mi.value);
             }
         }
@@ -115,35 +115,35 @@ public class OpenRelationsMessage {
     }
 
     public static OpenRelationsMessage decode(FriendlyByteBuf buf) {
-        int n = buf.m_130242_();
+        int n = buf.readVarInt();
         ArrayList<FactionRow> rows = new ArrayList<FactionRow>(n);
         for (int i = 0; i < n; ++i) {
-            rows.add(new FactionRow(buf.m_130259_(), buf.m_130277_(), buf.m_130260_(), buf.m_130242_(), buf.m_130242_(), buf.readBoolean()));
+            rows.add(new FactionRow(buf.readUUID(), buf.readUtf(), buf.readNbt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
         }
-        UUID detailId = buf.readBoolean() ? buf.m_130259_() : null;
-        int rn = buf.m_130242_();
+        UUID detailId = buf.readBoolean() ? buf.readUUID() : null;
+        int rn = buf.readVarInt();
         ArrayList<OpenVillageScreenMessage.RecruitInfo> roster = new ArrayList<OpenVillageScreenMessage.RecruitInfo>(rn);
         for (int i = 0; i < rn; ++i) {
-            String type = buf.m_130277_();
-            int level = buf.m_130242_();
+            String type = buf.readUtf();
+            int level = buf.readVarInt();
             String[] armour = new String[4];
             for (int k = 0; k < 4; ++k) {
-                armour[k] = buf.m_130277_();
+                armour[k] = buf.readUtf();
             }
-            roster.add(new OpenVillageScreenMessage.RecruitInfo(type, level, armour, buf.m_130277_(), buf.readBoolean(), buf.m_130242_(), buf.readInt(), buf.m_130277_()));
+            roster.add(new OpenVillageScreenMessage.RecruitInfo(type, level, armour, buf.readUtf(), buf.readBoolean(), buf.readVarInt(), buf.readInt(), buf.readUtf()));
         }
-        int cn = buf.m_130242_();
+        int cn = buf.readVarInt();
         ArrayList<OpenVillageScreenMessage.RelationInfo> relations = new ArrayList<OpenVillageScreenMessage.RelationInfo>(cn);
         for (int i = 0; i < cn; ++i) {
-            String name = buf.m_130277_();
-            CompoundTag banner = buf.m_130260_();
-            int status = buf.m_130242_();
+            String name = buf.readUtf();
+            CompoundTag banner = buf.readNbt();
+            int status = buf.readVarInt();
             int score = buf.readInt();
             int theirScore = buf.readInt();
-            int mn = buf.m_130242_();
+            int mn = buf.readVarInt();
             ArrayList<OpenVillageScreenMessage.ModifierInfo> mods = new ArrayList<OpenVillageScreenMessage.ModifierInfo>(mn);
             for (int j = 0; j < mn; ++j) {
-                mods.add(new OpenVillageScreenMessage.ModifierInfo(buf.m_130277_(), buf.readInt()));
+                mods.add(new OpenVillageScreenMessage.ModifierInfo(buf.readUtf(), buf.readInt()));
             }
             relations.add(new OpenVillageScreenMessage.RelationInfo(name, banner, status, score, theirScore, mods));
         }

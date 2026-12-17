@@ -24,7 +24,7 @@ public final class MineShaft {
     private static final int SEARCH_RADIUS = 6;
     private static final int WORLD_FLOOR_MARGIN = 6;
     private static final int FLAGS = 34;
-    private static final BlockState LADDER = (BlockState)Blocks.f_50155_.m_49966_().m_61124_((Property)LadderBlock.f_54337_, (Comparable)Direction.NORTH);
+    private static final BlockState LADDER = (BlockState)Blocks.LADDER.defaultBlockState().setValue((Property)LadderBlock.FACING, (Comparable)Direction.NORTH);
 
     public static void dig(ServerLevel level, FactionData faction, StructureSlot slot, BlockPos origin, Vec3i size) {
         if (!"mine".equals(slot.getType())) {
@@ -36,44 +36,44 @@ public final class MineShaft {
         }
         BlockPos head = MineShaft.shaftHead(level, origin, size);
         if (head == null) {
-            RecruitsVillages.LOGGER.warn("Faction '{}': no stair-ringed hole found in the mine at {} \u2014 no shaft dug", (Object)faction.getName(), (Object)origin.m_123344_());
+            RecruitsVillages.LOGGER.warn("Faction '{}': no stair-ringed hole found in the mine at {} \u2014 no shaft dug", (Object)faction.getName(), (Object)origin.toShortString());
             return;
         }
         int rank = Math.max(1, Jobs.levelOf(slot));
         int depth = perLevel * rank;
-        int floor = level.m_141937_() + 6;
-        int bottom = Math.max(floor, head.m_123342_() - depth);
+        int floor = level.getMinBuildHeight() + 6;
+        int bottom = Math.max(floor, head.getY() - depth);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int y = head.m_123342_() - 1; y >= bottom; --y) {
-            m.m_122178_(head.m_123341_(), y, head.m_123343_());
+        for (int y = head.getY() - 1; y >= bottom; --y) {
+            m.set(head.getX(), y, head.getZ());
             MineShaft.seal(level, (BlockPos)m);
-            level.m_7731_((BlockPos)m, Blocks.f_50016_.m_49966_(), 34);
-            level.m_7731_((BlockPos)m, LADDER, 34);
+            level.setBlock((BlockPos)m, Blocks.AIR.defaultBlockState(), 34);
+            level.setBlock((BlockPos)m, LADDER, 34);
         }
-        m.m_122178_(head.m_123341_(), bottom - 1, head.m_123343_());
+        m.set(head.getX(), bottom - 1, head.getZ());
         MineShaft.fillIfOpen(level, (BlockPos)m);
         MineShaft.seal(level, (BlockPos)m);
-        RecruitsVillages.LOGGER.info("Faction '{}': the mine's shaft is laddered {} blocks down (rank {})", new Object[]{faction.getName(), head.m_123342_() - bottom, rank});
+        RecruitsVillages.LOGGER.info("Faction '{}': the mine's shaft is laddered {} blocks down (rank {})", new Object[]{faction.getName(), head.getY() - bottom, rank});
     }
 
     @Nullable
     private static BlockPos shaftHead(ServerLevel level, BlockPos origin, Vec3i size) {
-        int reach = Math.min(6, Math.max(size.m_123341_(), size.m_123343_()) / 2 + 1);
+        int reach = Math.min(6, Math.max(size.getX(), size.getZ()) / 2 + 1);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         BlockPos nearest = null;
         int best = 0;
-        for (int dy = size.m_123342_(); dy >= -1; --dy) {
+        for (int dy = size.getY(); dy >= -1; --dy) {
             for (int dx = -reach; dx <= reach; ++dx) {
                 for (int dz = -reach; dz <= reach; ++dz) {
-                    m.m_122178_(origin.m_123341_() + dx, origin.m_123342_() + dy, origin.m_123343_() + dz);
-                    if (!level.m_8055_((BlockPos)m).m_60795_()) continue;
+                    m.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    if (!level.getBlockState((BlockPos)m).isAir()) continue;
                     int stairs = MineShaft.stairsAround(level, (BlockPos)m);
                     if (stairs == 8) {
-                        return m.m_7949_();
+                        return m.immutable();
                     }
                     if (stairs < 6 || stairs <= best) continue;
                     best = stairs;
-                    nearest = m.m_7949_();
+                    nearest = m.immutable();
                 }
             }
         }
@@ -86,8 +86,8 @@ public final class MineShaft {
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {
                 if (dx == 0 && dz == 0) continue;
-                m.m_122178_(pos.m_123341_() + dx, pos.m_123342_(), pos.m_123343_() + dz);
-                if (!level.m_8055_((BlockPos)m).m_204336_(BlockTags.f_13030_)) continue;
+                m.set(pos.getX() + dx, pos.getY(), pos.getZ() + dz);
+                if (!level.getBlockState((BlockPos)m).is(BlockTags.STAIRS)) continue;
                 ++stairs;
             }
         }
@@ -99,7 +99,7 @@ public final class MineShaft {
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {
                 if (dx == 0 && dz == 0) continue;
-                m.m_122178_(shaft.m_123341_() + dx, shaft.m_123342_(), shaft.m_123343_() + dz);
+                m.set(shaft.getX() + dx, shaft.getY(), shaft.getZ() + dz);
                 MineShaft.fillIfOpen(level, (BlockPos)m);
             }
         }
@@ -107,16 +107,16 @@ public final class MineShaft {
 
     private static void fillIfOpen(ServerLevel level, BlockPos pos) {
         boolean open;
-        if (pos.m_123342_() <= level.m_141937_()) {
+        if (pos.getY() <= level.getMinBuildHeight()) {
             return;
         }
-        BlockState state = level.m_8055_(pos);
-        if (state.m_60713_(Blocks.f_50752_)) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(Blocks.BEDROCK)) {
             return;
         }
-        boolean bl = open = state.m_60795_() || !state.m_60819_().m_76178_() || state.m_247087_() || !state.m_60804_((BlockGetter)level, pos);
+        boolean bl = open = state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced() || !state.isSolidRender((BlockGetter)level, pos);
         if (open) {
-            level.m_7731_(pos, Blocks.f_50069_.m_49966_(), 34);
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), 34);
         }
     }
 

@@ -33,26 +33,26 @@ public class VillageMarkersMessage {
             if (v.isPlayerFaction()) continue;
             int power = v.getRecruitCount();
             boolean capital = v.isCapital() && power >= minWar;
-            out.add(new Marker(v.getCenterPos().m_123341_() >> 4, v.getCenterPos().m_123343_() >> 4, capital ? (byte)0 : 1, power));
+            out.add(new Marker(v.getCenterPos().getX() >> 4, v.getCenterPos().getZ() >> 4, capital ? (byte)0 : 1, power));
         }
         return new VillageMarkersMessage(out);
     }
 
     public static void encode(VillageMarkersMessage msg, FriendlyByteBuf buf) {
-        buf.m_130130_(msg.markers.size());
+        buf.writeVarInt(msg.markers.size());
         for (Marker m : msg.markers) {
-            buf.m_130130_(m.chunkX());
-            buf.m_130130_(m.chunkZ());
+            buf.writeVarInt(m.chunkX());
+            buf.writeVarInt(m.chunkZ());
             buf.writeByte((int)m.kind());
-            buf.m_130130_(m.power());
+            buf.writeVarInt(m.power());
         }
     }
 
     public static VillageMarkersMessage decode(FriendlyByteBuf buf) {
-        int count = buf.m_130242_();
+        int count = buf.readVarInt();
         ArrayList<Marker> markers = new ArrayList<Marker>(count);
         for (int i = 0; i < count; ++i) {
-            markers.add(new Marker(buf.m_130242_(), buf.m_130242_(), buf.readByte(), buf.m_130242_()));
+            markers.add(new Marker(buf.readVarInt(), buf.readVarInt(), buf.readByte(), buf.readVarInt()));
         }
         return new VillageMarkersMessage(markers);
     }

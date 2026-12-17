@@ -20,10 +20,10 @@ public final class MarkerEvents {
             return;
         }
         ServerPlayer player2 = (ServerPlayer)player;
-        if (player2.f_8924_ == null) {
+        if (player2.server == null) {
             return;
         }
-        RVNetwork.sendTo(player2, VillageMarkersMessage.of(player2.f_8924_.m_129783_()));
+        RVNetwork.sendTo(player2, VillageMarkersMessage.of(player2.server.overworld()));
     }
 
     private MarkerEvents() {

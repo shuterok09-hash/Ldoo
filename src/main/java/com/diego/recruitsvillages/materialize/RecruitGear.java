@@ -23,17 +23,17 @@ public final class RecruitGear {
         for (EquipmentSlot slot : GearTiers.armourSlots()) {
             ItemStack worn;
             Item piece = RecruitGear.armourPiece(unit, slot);
-            ItemStack itemStack = worn = piece == null ? ItemStack.f_41583_ : new ItemStack((ItemLike)piece);
+            ItemStack itemStack = worn = piece == null ? ItemStack.EMPTY : new ItemStack((ItemLike)piece);
             if (slot == EquipmentSlot.HEAD) {
                 worn = RecruitGear.headOf(unit, worn);
             }
-            recruit.m_8061_(slot, worn);
-            recruit.m_21409_(slot, 0.0f);
+            recruit.setItemSlot(slot, worn);
+            recruit.setDropChance(slot, 0.0f);
         }
         Item medieval = EpicKnightsCompat.weaponFor(unit, unit.getWeaponTier());
         if (medieval != null) {
-            recruit.m_8061_(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)medieval));
-            recruit.m_21409_(EquipmentSlot.MAINHAND, 0.0f);
+            recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)medieval));
+            recruit.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
             return;
         }
         if (RecruitGear.rangedWeapon(unit.getType()) != null) {
@@ -42,8 +42,8 @@ public final class RecruitGear {
         }
         Item weapon = GearTiers.weapon(unit.getWeaponTier(), GearTiers.prefersAxe(unit));
         if (weapon != null) {
-            recruit.m_8061_(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
-            recruit.m_21409_(EquipmentSlot.MAINHAND, 0.0f);
+            recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
+            recruit.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
         }
     }
 
@@ -52,9 +52,9 @@ public final class RecruitGear {
         for (EquipmentSlot slot : GearTiers.armourSlots()) {
             ItemStack worn;
             Item piece = RecruitGear.armourPiece(unit, slot);
-            if (piece == null || (worn = recruit.m_6844_(slot)).m_41720_() == piece) continue;
-            if (!worn.m_41619_()) {
-                int wornTier = GearTiers.armourTierOf(worn.m_41720_());
+            if (piece == null || (worn = recruit.getItemBySlot(slot)).getItem() == piece) continue;
+            if (!worn.isEmpty()) {
+                int wornTier = GearTiers.armourTierOf(worn.getItem());
                 boolean byKit = RecruitGear.kitted(unit);
                 if (byKit ? wornTier > unit.getArmourTier() : wornTier >= unit.getArmourTier()) continue;
             }
@@ -62,12 +62,12 @@ public final class RecruitGear {
             if (slot == EquipmentSlot.HEAD) {
                 fresh = RecruitGear.headOf(unit, fresh);
             }
-            recruit.m_8061_(slot, fresh);
-            recruit.m_21409_(slot, 0.0f);
+            recruit.setItemSlot(slot, fresh);
+            recruit.setDropChance(slot, 0.0f);
         }
-        if (unit.getRole() == 1 && recruit.m_6844_(EquipmentSlot.HEAD).m_41619_() && !(crown = RecruitGear.headOf(unit, ItemStack.f_41583_)).m_41619_()) {
-            recruit.m_8061_(EquipmentSlot.HEAD, crown);
-            recruit.m_21409_(EquipmentSlot.HEAD, 0.0f);
+        if (unit.getRole() == 1 && recruit.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && !(crown = RecruitGear.headOf(unit, ItemStack.EMPTY)).isEmpty()) {
+            recruit.setItemSlot(EquipmentSlot.HEAD, crown);
+            recruit.setDropChance(EquipmentSlot.HEAD, 0.0f);
         }
     }
 
@@ -81,7 +81,7 @@ public final class RecruitGear {
 
     public static ItemStack owedArmour(RecruitUnit unit, EquipmentSlot slot) {
         Item piece = RecruitGear.armourPiece(unit, slot);
-        ItemStack stack = piece == null ? ItemStack.f_41583_ : new ItemStack((ItemLike)piece);
+        ItemStack stack = piece == null ? ItemStack.EMPTY : new ItemStack((ItemLike)piece);
         return slot == EquipmentSlot.HEAD ? RecruitGear.headOf(unit, stack) : stack;
     }
 
@@ -102,19 +102,19 @@ public final class RecruitGear {
         if (weapon == null) {
             return;
         }
-        ItemStack held = recruit.m_21205_();
-        if (held.m_41720_() == weapon) {
+        ItemStack held = recruit.getMainHandItem();
+        if (held.getItem() == weapon) {
             return;
         }
-        if (!held.m_41619_()) {
-            int heldTier = GearTiers.weaponTierOf(held.m_41720_());
+        if (!held.isEmpty()) {
+            int heldTier = GearTiers.weaponTierOf(held.getItem());
             boolean byType = EpicKnightsCompat.armsWeapon(unit);
             if (byType ? heldTier > unit.getWeaponTier() : heldTier >= unit.getWeaponTier()) {
                 return;
             }
         }
-        recruit.m_8061_(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
-        recruit.m_21409_(EquipmentSlot.MAINHAND, 0.0f);
+        recruit.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
+        recruit.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
     }
 
     @Nullable
@@ -143,8 +143,8 @@ public final class RecruitGear {
                 if (slot == EquipmentSlot.HEAD) {
                     fresh = RecruitGear.headOf(unit, fresh);
                 }
-                entity.m_8061_(slot, fresh);
-                entity.m_21409_(slot, 0.0f);
+                entity.setItemSlot(slot, fresh);
+                entity.setDropChance(slot, 0.0f);
             }
         }
         return true;
@@ -160,8 +160,8 @@ public final class RecruitGear {
         }
         unit.setWeaponTier(tier);
         if (entity != null && (weapon = RecruitGear.weaponOf(unit)) != null) {
-            entity.m_8061_(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
-            entity.m_21409_(EquipmentSlot.MAINHAND, 0.0f);
+            entity.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)weapon));
+            entity.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
         }
         return true;
     }
@@ -201,7 +201,7 @@ public final class RecruitGear {
         for (String entry : (List)RecruitsVillagesConfig.RANGED_WEAPONS.get()) {
             int eq = entry.indexOf(61);
             if (eq <= 0 || !entry.substring(0, eq).trim().equals(type)) continue;
-            ResourceLocation id = ResourceLocation.m_135820_((String)entry.substring(eq + 1).trim());
+            ResourceLocation id = ResourceLocation.tryParse((String)entry.substring(eq + 1).trim());
             return id == null ? null : (Item)ForgeRegistries.ITEMS.getValue(id);
         }
         return null;

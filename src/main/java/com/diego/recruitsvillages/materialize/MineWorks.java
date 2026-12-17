@@ -27,7 +27,7 @@ public final class MineWorks {
     @Nullable
     public static BlockPos stonecutterOf(ServerLevel level, FactionData faction, StructureSlot slot) {
         BlockPos cached = CUTTERS.get(slot.getId());
-        if (cached != null && level.m_8055_(cached).m_60713_(Blocks.f_50679_)) {
+        if (cached != null && level.getBlockState(cached).is(Blocks.STONECUTTER)) {
             return cached;
         }
         BlockPos cell = StructurePlacer.positionOf(faction, slot);
@@ -35,14 +35,14 @@ public final class MineWorks {
             return null;
         }
         Vec3i size = StructurePlacer.footprintOf(level, slot.getType());
-        int half = Math.max(size.m_123341_(), size.m_123343_()) / 2 + 1;
+        int half = Math.max(size.getX(), size.getZ()) / 2 + 1;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dy = -1; dy <= size.m_123342_() + 1; ++dy) {
+        for (int dy = -1; dy <= size.getY() + 1; ++dy) {
             for (int dx = -half; dx <= half; ++dx) {
                 for (int dz = -half; dz <= half; ++dz) {
-                    m.m_122178_(cell.m_123341_() + dx, cell.m_123342_() + dy, cell.m_123343_() + dz);
-                    if (!level.m_8055_((BlockPos)m).m_60713_(Blocks.f_50679_)) continue;
-                    BlockPos found = m.m_7949_();
+                    m.set(cell.getX() + dx, cell.getY() + dy, cell.getZ() + dz);
+                    if (!level.getBlockState((BlockPos)m).is(Blocks.STONECUTTER)) continue;
+                    BlockPos found = m.immutable();
                     CUTTERS.put(slot.getId(), found);
                     return found;
                 }
@@ -56,14 +56,14 @@ public final class MineWorks {
         if (cutter == null) {
             return;
         }
-        double x = (double)cutter.m_123341_() + 0.5;
-        double y = (double)cutter.m_123342_() + 1.0;
-        double z = (double)cutter.m_123343_() + 0.5;
-        level.m_5594_(null, cutter, SoundEvents.f_12494_, SoundSource.BLOCKS, 0.9f, 1.0f);
-        level.m_5594_(null, cutter, SoundEvents.f_12442_, SoundSource.BLOCKS, 0.7f, 0.8f);
-        BlockState stone = Blocks.f_50069_.m_49966_();
-        level.m_8767_((ParticleOptions)new BlockParticleOption(ParticleTypes.f_123794_, stone), x, y, z, 24, 0.3, 0.2, 0.3, 0.05);
-        level.m_8767_((ParticleOptions)ParticleTypes.f_123796_, x, y, z, 6, 0.25, 0.1, 0.25, 0.01);
+        double x = (double)cutter.getX() + 0.5;
+        double y = (double)cutter.getY() + 1.0;
+        double z = (double)cutter.getZ() + 0.5;
+        level.playSound(null, cutter, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 0.9f, 1.0f);
+        level.playSound(null, cutter, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.7f, 0.8f);
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        level.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, stone), x, y, z, 24, 0.3, 0.2, 0.3, 0.05);
+        level.sendParticles((ParticleOptions)ParticleTypes.CLOUD, x, y, z, 6, 0.25, 0.1, 0.25, 0.01);
     }
 
     public static void forget(StructureSlot slot) {

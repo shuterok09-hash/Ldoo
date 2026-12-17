@@ -51,12 +51,12 @@ public final class TownHallLectern {
         if (lectern == null) {
             return;
         }
-        level.m_8904_().m_27079_(lectern);
-        BlockState state = level.m_8055_(lectern);
-        if (((Boolean)state.m_61143_((Property)LecternBlock.f_54467_)).booleanValue()) {
+        level.getPoiManager().remove(lectern);
+        BlockState state = level.getBlockState(lectern);
+        if (((Boolean)state.getValue((Property)LecternBlock.HAS_BOOK)).booleanValue()) {
             return;
         }
-        LecternBlock.m_269125_(null, (Level)level, (BlockPos)lectern, (BlockState)state, (ItemStack)TownHallLectern.ledgerBook(faction));
+        LecternBlock.tryPlaceBook(null, (Level)level, (BlockPos)lectern, (BlockState)state, (ItemStack)TownHallLectern.ledgerBook(faction));
     }
 
     @SubscribeEvent
@@ -113,16 +113,16 @@ public final class TownHallLectern {
 
     @Nullable
     private static FactionData townHallLecternFaction(ServerLevel level, BlockPos pos) {
-        if (!level.m_8055_(pos).m_60713_(Blocks.f_50624_)) {
+        if (!level.getBlockState(pos).is(Blocks.LECTERN)) {
             return null;
         }
         Vec3i size = StructurePlacer.footprintOf(level, TOWN_HALL);
-        int hx = size.m_123341_() / 2 + 1;
-        int hz = size.m_123343_() / 2 + 1;
+        int hx = size.getX() / 2 + 1;
+        int hz = size.getZ() / 2 + 1;
         for (FactionData faction : LivingVillagesSavedData.get(level).getFactions()) {
             BlockPos c = faction.getCenterPos();
             int baseY = TownHallLectern.townHallY(faction);
-            if (Math.abs(pos.m_123341_() - c.m_123341_()) > hx || Math.abs(pos.m_123343_() - c.m_123343_()) > hz || pos.m_123342_() < baseY - 2 || pos.m_123342_() > baseY + size.m_123342_() + 2) continue;
+            if (Math.abs(pos.getX() - c.getX()) > hx || Math.abs(pos.getZ() - c.getZ()) > hz || pos.getY() < baseY - 2 || pos.getY() > baseY + size.getY() + 2) continue;
             return faction;
         }
         return null;
@@ -133,15 +133,15 @@ public final class TownHallLectern {
         BlockPos center = faction.getCenterPos();
         int baseY = TownHallLectern.townHallY(faction);
         Vec3i size = StructurePlacer.footprintOf(level, TOWN_HALL);
-        int hx = size.m_123341_() / 2 + 1;
-        int hz = size.m_123343_() / 2 + 1;
+        int hx = size.getX() / 2 + 1;
+        int hz = size.getZ() / 2 + 1;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dy = -2; dy <= size.m_123342_() + 2; ++dy) {
+        for (int dy = -2; dy <= size.getY() + 2; ++dy) {
             for (int dx = -hx; dx <= hx; ++dx) {
                 for (int dz = -hz; dz <= hz; ++dz) {
-                    m.m_122178_(center.m_123341_() + dx, baseY + dy, center.m_123343_() + dz);
-                    if (!level.m_8055_((BlockPos)m).m_60713_(Blocks.f_50624_)) continue;
-                    return m.m_7949_();
+                    m.set(center.getX() + dx, baseY + dy, center.getZ() + dz);
+                    if (!level.getBlockState((BlockPos)m).is(Blocks.LECTERN)) continue;
+                    return m.immutable();
                 }
             }
         }
@@ -153,19 +153,19 @@ public final class TownHallLectern {
             if (!s.getType().equals(TOWN_HALL) || !s.hasPlacedPos()) continue;
             return s.getPlacedY();
         }
-        return faction.getCenterPos().m_123342_();
+        return faction.getCenterPos().getY();
     }
 
     private static ItemStack ledgerBook(FactionData faction) {
-        ItemStack book = new ItemStack((ItemLike)Items.f_42615_);
-        CompoundTag tag = book.m_41784_();
+        ItemStack book = new ItemStack((ItemLike)Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
         String title = faction.getName() + " Ledger";
-        tag.m_128359_("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
-        tag.m_128359_("author", "Village Steward");
+        tag.putString("title", (String)(title.length() > 32 ? title.substring(0, 32) : title));
+        tag.putString("author", "Village Steward");
         ListTag pages = new ListTag();
-        pages.add((Object)StringTag.m_129297_((String)Component.Serializer.m_130703_((Component)Component.m_237113_((String)("The ledger of " + faction.getName() + ".\n\nThis lectern is the village terminal \u2014 right-click it to review the village.")))));
-        tag.m_128365_("pages", (Tag)pages);
-        tag.m_128379_("resolved", true);
+        pages.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)("The ledger of " + faction.getName() + ".\n\nThis lectern is the village terminal \u2014 right-click it to review the village.")))));
+        tag.put("pages", (Tag)pages);
+        tag.putBoolean("resolved", true);
         return book;
     }
 

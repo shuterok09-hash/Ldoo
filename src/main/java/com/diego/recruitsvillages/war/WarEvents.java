@@ -62,7 +62,7 @@ public final class WarEvents {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        Level level = event.getEntity().m_9236_();
+        Level level = event.getEntity().level();
         if (!(level instanceof ServerLevel)) {
             return;
         }
@@ -70,12 +70,12 @@ public final class WarEvents {
         LivingEntity livingEntity = event.getEntity();
         if (livingEntity instanceof AbstractRecruitEntity) {
             AbstractRecruitEntity recruit = (AbstractRecruitEntity)livingEntity;
-            WarManager.onRecruitDeath(level2, recruit.m_20148_());
+            WarManager.onRecruitDeath(level2, recruit.getUUID());
         } else {
             livingEntity = event.getEntity();
             if (livingEntity instanceof ServerPlayer) {
                 ServerPlayer player = (ServerPlayer)livingEntity;
-                WarManager.onPlayerDeath(level2, player.m_20148_());
+                WarManager.onPlayerDeath(level2, player.getUUID());
             }
         }
     }
@@ -117,7 +117,7 @@ public final class WarEvents {
         }
         MinecraftServer running = event.getServer();
         if (running != null) {
-            WarManager.tick(running.m_129783_());
+            WarManager.tick(running.overworld());
         }
         if (++counter < (interval = (Integer)RecruitsVillagesConfig.AI_WAR_INTERVAL_STEPS.get() * (Integer)RecruitsVillagesConfig.SIM_INTERVAL_TICKS.get())) {
             return;
@@ -125,7 +125,7 @@ public final class WarEvents {
         counter = 0;
         MinecraftServer server = event.getServer();
         if (server != null) {
-            WarManager.considerAiWars(server.m_129783_());
+            WarManager.considerAiWars(server.overworld());
         }
     }
 

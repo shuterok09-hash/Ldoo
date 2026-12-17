@@ -24,11 +24,11 @@ public final class RequestVillageDataMessage {
     }
 
     public static void encode(RequestVillageDataMessage m, FriendlyByteBuf buf) {
-        buf.m_130077_(m.villageId);
+        buf.writeUUID(m.villageId);
     }
 
     public static RequestVillageDataMessage decode(FriendlyByteBuf buf) {
-        return new RequestVillageDataMessage(buf.m_130259_());
+        return new RequestVillageDataMessage(buf.readUUID());
     }
 
     public static void handle(RequestVillageDataMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
@@ -38,7 +38,7 @@ public final class RequestVillageDataMessage {
             if (player == null) {
                 return;
             }
-            ServerLevel level = player.m_284548_();
+            ServerLevel level = player.serverLevel();
             LivingVillagesSavedData data = LivingVillagesSavedData.get(level);
             FactionData faction = data.getFaction(m.villageId);
             if (faction == null || !RequestVillageDataMessage.mayView(level, player, faction)) {
@@ -50,7 +50,7 @@ public final class RequestVillageDataMessage {
     }
 
     private static boolean mayView(ServerLevel level, ServerPlayer player, FactionData faction) {
-        if (player.m_7500_()) {
+        if (player.isCreative()) {
             return true;
         }
         FactionData own = PlayerFactionService.factionOfPlayer(level, player);

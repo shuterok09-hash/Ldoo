@@ -59,14 +59,14 @@ public final class RecruitsFactionBridge {
             }
             if (!capital.getStringID().equals(faction.getStringID())) {
                 faction.setStringID(capital.getStringID());
-                LivingVillagesSavedData.get(level).m_77762_();
+                LivingVillagesSavedData.get(level).setDirty();
             }
             RecruitsFactionBridge.claimTerritory(level, faction, capital.getStringID());
             return rf;
         }
-        ServerScoreboard scoreboard = level.m_7654_().m_129896_();
+        ServerScoreboard scoreboard = level.getServer().getScoreboard();
         String teamName = faction.getStringID();
-        boolean bl = valid = teamName != null && !teamName.isEmpty() && scoreboard.m_83489_(teamName) != null && FactionEvents.recruitsFactionManager.getFactionByStringID(teamName) != null;
+        boolean bl = valid = teamName != null && !teamName.isEmpty() && scoreboard.getPlayerTeam(teamName) != null && FactionEvents.recruitsFactionManager.getFactionByStringID(teamName) != null;
         if (!valid) {
             teamName = RecruitsFactionBridge.register(level, faction);
         }
@@ -75,30 +75,30 @@ public final class RecruitsFactionBridge {
 
     private static String register(ServerLevel level, FactionData faction) {
         PlayerTeam team;
-        MinecraftServer server = level.m_7654_();
-        ServerScoreboard scoreboard = server.m_129896_();
+        MinecraftServer server = level.getServer();
+        ServerScoreboard scoreboard = server.getScoreboard();
         String existing = faction.getStringID();
         String teamName = existing != null && !existing.isEmpty() ? existing : RecruitsFactionBridge.uniqueTeamName(faction.getName(), (Scoreboard)scoreboard);
         DyeColor dye = RecruitsFactionBridge.pickColor(faction);
-        ChatFormatting chat = DYE_TO_CHAT[dye.m_41060_()];
+        ChatFormatting chat = DYE_TO_CHAT[dye.getId()];
         CompoundTag banner = faction.getBannerData();
-        if (banner == null || banner.m_128456_()) {
+        if (banner == null || banner.isEmpty()) {
             banner = RecruitsFactionBridge.generateBanner(faction, dye);
             faction.setBannerData(banner);
         }
-        if ((team = scoreboard.m_83489_(teamName)) == null) {
-            team = scoreboard.m_83492_(teamName);
+        if ((team = scoreboard.getPlayerTeam(teamName)) == null) {
+            team = scoreboard.addPlayerTeam(teamName);
         }
-        team.m_83353_((Component)Component.m_237113_((String)faction.getName()));
-        team.m_83351_(chat);
-        team.m_83355_(false);
+        team.setDisplayName((Component)Component.literal((String)faction.getName()));
+        team.setColor(chat);
+        team.setAllowFriendlyFire(false);
         if (FactionEvents.recruitsFactionManager.getFactionByStringID(teamName) == null) {
-            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.m_41060_(), team.m_7414_());
-            FactionEvents.recruitsFactionManager.save(server.m_129783_());
+            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), team.getColor());
+            FactionEvents.recruitsFactionManager.save(server.overworld());
         }
         faction.setStringID(teamName);
         RecruitsFactionBridge.claimTerritory(level, faction, teamName);
-        LivingVillagesSavedData.get(level).m_77762_();
+        LivingVillagesSavedData.get(level).setDirty();
         RecruitsVillages.LOGGER.info("Registered/repaired Recruits faction '{}' (team {})", (Object)faction.getName(), (Object)teamName);
         return teamName;
     }
@@ -120,7 +120,7 @@ public final class RecruitsFactionBridge {
         int r = (Integer)RecruitsVillagesConfig.CLAIM_RADIUS_CHUNKS.get();
         for (int dx = -r; dx <= r; ++dx) {
             for (int dz = -r; dz <= r; ++dz) {
-                claim.addChunk(new ChunkPos(center.f_45578_ + dx, center.f_45579_ + dz));
+                claim.addChunk(new ChunkPos(center.x + dx, center.z + dz));
             }
         }
         claim.setCenter(center);
@@ -142,8 +142,8 @@ public final class RecruitsFactionBridge {
         if (claim == null) {
             return out;
         }
-        int hx = footprint.m_123341_() / 2;
-        int hz = footprint.m_123343_() / 2;
+        int hx = footprint.getX() / 2;
+        int hz = footprint.getZ() / 2;
         for (int chx = cx - hx >> 4; chx <= cx + hx >> 4; ++chx) {
             for (int chz = cz - hz >> 4; chz <= cz + hz >> 4; ++chz) {
                 ChunkPos cp = new ChunkPos(chx, chz);
@@ -283,7 +283,7 @@ public final class RecruitsFactionBridge {
         for (int dx = -dist; dx <= dist; ++dx) {
             for (int dz = -dist; dz <= dist; ++dz) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != dist) continue;
-                out.add(new ChunkPos(c.f_45578_ + dx, c.f_45579_ + dz));
+                out.add(new ChunkPos(c.x + dx, c.z + dz));
             }
         }
         return out;
@@ -306,7 +306,7 @@ public final class RecruitsFactionBridge {
         if (teamName == null || teamName.isEmpty()) {
             return;
         }
-        PlayerTeam team = level.m_6188_().m_83489_(teamName);
+        PlayerTeam team = level.getScoreboard().getPlayerTeam(teamName);
         if (team != null) {
             FactionEvents.addRecruitToTeam((AbstractRecruitEntity)recruit, (Team)team, (ServerLevel)level);
         }
@@ -322,7 +322,7 @@ public final class RecruitsFactionBridge {
         }
         Object candidate = base;
         int i = 1;
-        while (scoreboard.m_83489_((String)candidate) != null || FactionEvents.recruitsFactionManager.isNameInUse((String)candidate)) {
+        while (scoreboard.getPlayerTeam((String)candidate) != null || FactionEvents.recruitsFactionManager.isNameInUse((String)candidate)) {
             String suffix = String.valueOf(i++);
             candidate = base.substring(0, Math.min(base.length(), 13 - suffix.length())) + suffix;
         }
@@ -331,13 +331,13 @@ public final class RecruitsFactionBridge {
 
     private static DyeColor pickColor(FactionData faction) {
         int idx = Math.floorMod(faction.getId().hashCode(), 16);
-        return DyeColor.m_41053_((int)idx);
+        return DyeColor.byId((int)idx);
     }
 
     private static CompoundTag generateBanner(FactionData faction, DyeColor base) {
         Random rng = new Random(faction.getId().getMostSignificantBits() ^ faction.getId().getLeastSignificantBits());
-        Item bannerItem = (Item)ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft", base.m_41065_() + "_banner"));
-        ItemStack stack = new ItemStack((ItemLike)(bannerItem != null ? bannerItem : Items.f_42660_));
+        Item bannerItem = (Item)ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft", base.getName() + "_banner"));
+        ItemStack stack = new ItemStack((ItemLike)(bannerItem != null ? bannerItem : Items.WHITE_BANNER));
         ListTag patterns = new ListTag();
         DyeColor prev = base;
         prev = RecruitsFactionBridge.addPattern(patterns, FIELD_PATTERNS[rng.nextInt(FIELD_PATTERNS.length)], RecruitsFactionBridge.differentColor(rng, prev));
@@ -346,22 +346,22 @@ public final class RecruitsFactionBridge {
             RecruitsFactionBridge.addPattern(patterns, rng.nextBoolean() ? "bo" : "cbo", RecruitsFactionBridge.differentColor(rng, prev));
         }
         CompoundTag blockEntityTag = new CompoundTag();
-        blockEntityTag.m_128365_("Patterns", (Tag)patterns);
-        stack.m_41784_().m_128365_("BlockEntityTag", (Tag)blockEntityTag);
+        blockEntityTag.put("Patterns", (Tag)patterns);
+        stack.getOrCreateTag().put("BlockEntityTag", (Tag)blockEntityTag);
         return stack.serializeNBT();
     }
 
     private static DyeColor addPattern(ListTag patterns, String hashname, DyeColor color) {
         CompoundTag layer = new CompoundTag();
-        layer.m_128405_("Color", color.m_41060_());
-        layer.m_128359_("Pattern", hashname);
+        layer.putInt("Color", color.getId());
+        layer.putString("Pattern", hashname);
         patterns.add((Object)layer);
         return color;
     }
 
     private static DyeColor differentColor(Random rng, DyeColor avoid) {
         DyeColor c;
-        while ((c = DyeColor.m_41053_((int)rng.nextInt(16))) == avoid) {
+        while ((c = DyeColor.byId((int)rng.nextInt(16))) == avoid) {
         }
         return c;
     }

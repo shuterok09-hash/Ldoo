@@ -44,7 +44,7 @@ public final class SimulationTicker {
         if (data.size() == 0) {
             return;
         }
-        ServerLevel overworld = server.m_129783_();
+        ServerLevel overworld = server.overworld();
         data.tickElapsed();
         for (FactionData faction : new ArrayList<FactionData>(data.getFactions())) {
             if (faction.isPlayerFaction()) continue;
@@ -58,10 +58,10 @@ public final class SimulationTicker {
         }
         WarManager.tickAbstractSieges(overworld);
         Relations.tick(overworld);
-        if (!server.m_6846_().m_11314_().isEmpty()) {
+        if (!server.getPlayerList().getPlayers().isEmpty()) {
             RVNetwork.sendToAll(VillageMarkersMessage.of(overworld));
         }
-        data.m_77762_();
+        data.setDirty();
     }
 
     private SimulationTicker() {

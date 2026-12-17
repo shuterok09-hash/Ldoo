@@ -12,22 +12,22 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Chunks {
     public static boolean entitiesLoaded(ServerLevel level, int chunkX, int chunkZ) {
-        return level.m_143319_(ChunkPos.m_45589_((int)chunkX, (int)chunkZ));
+        return level.areEntitiesLoaded(ChunkPos.asLong((int)chunkX, (int)chunkZ));
     }
 
     public static boolean entitiesLoaded(ServerLevel level, BlockPos pos) {
-        return Chunks.entitiesLoaded(level, pos.m_123341_() >> 4, pos.m_123343_() >> 4);
+        return Chunks.entitiesLoaded(level, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     public static boolean entitiesLoaded(ServerLevel level, Vec3 pos) {
-        return Chunks.entitiesLoaded(level, Mth.m_14107_((double)pos.f_82479_) >> 4, Mth.m_14107_((double)pos.f_82481_) >> 4);
+        return Chunks.entitiesLoaded(level, Mth.floor((double)pos.x) >> 4, Mth.floor((double)pos.z) >> 4);
     }
 
     public static boolean entitiesLoaded(ServerLevel level, AABB box) {
-        int minX = Mth.m_14107_((double)box.f_82288_) >> 4;
-        int maxX = Mth.m_14107_((double)box.f_82291_) >> 4;
-        int minZ = Mth.m_14107_((double)box.f_82290_) >> 4;
-        int maxZ = Mth.m_14107_((double)box.f_82293_) >> 4;
+        int minX = Mth.floor((double)box.minX) >> 4;
+        int maxX = Mth.floor((double)box.maxX) >> 4;
+        int minZ = Mth.floor((double)box.minZ) >> 4;
+        int maxZ = Mth.floor((double)box.maxZ) >> 4;
         for (int cx = minX; cx <= maxX; ++cx) {
             for (int cz = minZ; cz <= maxZ; ++cz) {
                 if (Chunks.entitiesLoaded(level, cx, cz)) continue;

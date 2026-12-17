@@ -176,7 +176,7 @@ public final class EpicKnightsCompat {
         if (!EpicKnightsCompat.installed()) {
             return helmet;
         }
-        if (!helmet.m_41619_()) {
+        if (!helmet.isEmpty()) {
             helmet = EpicKnightsCompat.decorate(helmet, EpicKnightsCompat.resolve(EpicKnightsCompat.decorationFor(unit.getType())));
         }
         if (unit.getRole() == 1) {
@@ -203,14 +203,14 @@ public final class EpicKnightsCompat {
         if (decoration == null) {
             return helmet;
         }
-        if (helmet.m_41619_()) {
+        if (helmet.isEmpty()) {
             return new ItemStack((ItemLike)decoration);
         }
         return EpicKnightsCompat.decorate(helmet, decoration);
     }
 
     private static ItemStack decorate(ItemStack helmet, @Nullable Item decoration) {
-        if (decoration == null || helmet.m_41619_() || decorationsUnavailable) {
+        if (decoration == null || helmet.isEmpty() || decorationsUnavailable) {
             return helmet;
         }
         try {
@@ -245,7 +245,7 @@ public final class EpicKnightsCompat {
         if (id == null || id.isBlank()) {
             return null;
         }
-        ResourceLocation key = ResourceLocation.m_135820_((String)id);
+        ResourceLocation key = ResourceLocation.tryParse((String)id);
         Item item2 = item = key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
         if (item == null && MISSING.add(id)) {
             RecruitsVillages.LOGGER.warn("Epic Knights: no such item '{}' \u2014 check the id in the config", (Object)id);

@@ -27,9 +27,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public final class Shields {
     public static void apply(AbstractRecruitEntity recruit, RecruitUnit unit, FactionData faction) {
-        ItemStack held = recruit.m_6844_(EquipmentSlot.OFFHAND);
+        ItemStack held = recruit.getItemBySlot(EquipmentSlot.OFFHAND);
         boolean bearer = Shields.carriesShield(unit.getType());
-        if (held.m_41720_() instanceof ShieldItem) {
+        if (held.getItem() instanceof ShieldItem) {
             Shields.paint(held, faction);
             return;
         }
@@ -42,14 +42,14 @@ public final class Shields {
         }
         ItemStack stack = new ItemStack((ItemLike)shield);
         Shields.paint(stack, faction);
-        recruit.m_8061_(EquipmentSlot.OFFHAND, stack);
-        recruit.m_21409_(EquipmentSlot.OFFHAND, 0.0f);
+        recruit.setItemSlot(EquipmentSlot.OFFHAND, stack);
+        recruit.setDropChance(EquipmentSlot.OFFHAND, 0.0f);
     }
 
     public static void refresh(ServerLevel level, FactionData faction) {
         for (AbstractRecruitEntity recruit : MaterializationManager.liveRecruits(level, faction)) {
-            ItemStack held = recruit.m_6844_(EquipmentSlot.OFFHAND);
-            if (!(held.m_41720_() instanceof ShieldItem)) continue;
+            ItemStack held = recruit.getItemBySlot(EquipmentSlot.OFFHAND);
+            if (!(held.getItem() instanceof ShieldItem)) continue;
             Shields.paint(held, faction);
         }
     }
@@ -61,7 +61,7 @@ public final class Shields {
     @Nullable
     private static Item shieldItem(FactionData faction) {
         Item epic = EpicKnightsCompat.shieldFor(faction);
-        return epic != null ? epic : Items.f_42740_;
+        return epic != null ? epic : Items.SHIELD;
     }
 
     public static void paint(ItemStack shield, FactionData faction) {
@@ -70,22 +70,22 @@ public final class Shields {
             return;
         }
         CompoundTag arms = new CompoundTag();
-        arms.m_128405_("Base", Shields.baseColour(banner).m_41060_());
-        CompoundTag tag = banner.m_128469_("tag");
-        if (tag.m_128441_("BlockEntityTag")) {
-            ListTag patterns = tag.m_128469_("BlockEntityTag").m_128437_("Patterns", 10);
-            arms.m_128365_("Patterns", (Tag)patterns.m_6426_());
+        arms.putInt("Base", Shields.baseColour(banner).getId());
+        CompoundTag tag = banner.getCompound("tag");
+        if (tag.contains("BlockEntityTag")) {
+            ListTag patterns = tag.getCompound("BlockEntityTag").getList("Patterns", 10);
+            arms.put("Patterns", (Tag)patterns.copy());
         }
-        shield.m_41784_().m_128365_("BlockEntityTag", (Tag)arms);
+        shield.getOrCreateTag().put("BlockEntityTag", (Tag)arms);
     }
 
     public static DyeColor baseColour(CompoundTag banner) {
-        String id = banner.m_128461_("id");
+        String id = banner.getString("id");
         int slash = id.indexOf(58);
         String path = slash < 0 ? id : id.substring(slash + 1);
         String name = path.endsWith("_banner") ? path.substring(0, path.length() - "_banner".length()) : path;
         for (DyeColor colour : DyeColor.values()) {
-            if (!colour.m_41065_().equals(name)) continue;
+            if (!colour.getName().equals(name)) continue;
             return colour;
         }
         return DyeColor.WHITE;
@@ -96,7 +96,7 @@ public final class Shields {
     }
 
     public static boolean isShield(String id) {
-        ResourceLocation key = ResourceLocation.m_135820_((String)id);
+        ResourceLocation key = ResourceLocation.tryParse((String)id);
         Item item = key == null ? null : (Item)ForgeRegistries.ITEMS.getValue(key);
         return item instanceof ShieldItem;
     }

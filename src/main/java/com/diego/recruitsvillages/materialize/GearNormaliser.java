@@ -43,20 +43,20 @@ public final class GearNormaliser {
             return;
         }
         AbstractRecruitEntity recruit = (AbstractRecruitEntity)livingEntity;
-        if (recruit.m_9236_().f_46443_) {
+        if (recruit.level().isClientSide) {
             return;
         }
         if (recruit.getIsOwned()) {
             return;
         }
-        if (CORRECTING.contains(recruit.m_20148_())) {
+        if (CORRECTING.contains(recruit.getUUID())) {
             return;
         }
-        UUID factionId = MaterializationManager.factionOf(recruit.m_20148_());
+        UUID factionId = MaterializationManager.factionOf(recruit.getUUID());
         if (factionId == null) {
             return;
         }
-        Level level = recruit.m_9236_();
+        Level level = recruit.level();
         if (!(level instanceof ServerLevel)) {
             return;
         }
@@ -65,11 +65,11 @@ public final class GearNormaliser {
         if (faction == null) {
             return;
         }
-        RecruitUnit unit = MaterializationManager.unitOf(faction, recruit.m_20148_());
+        RecruitUnit unit = MaterializationManager.unitOf(faction, recruit.getUUID());
         if (unit == null) {
             return;
         }
-        CORRECTING.add(recruit.m_20148_());
+        CORRECTING.add(recruit.getUUID());
         try {
             GearNormaliser.correct(recruit, unit, faction, event.getSlot());
         }
@@ -77,14 +77,14 @@ public final class GearNormaliser {
             RecruitsVillages.LOGGER.warn("Could not correct kit for a soldier of '{}'", (Object)faction.getName(), (Object)e);
         }
         finally {
-            CORRECTING.remove(recruit.m_20148_());
+            CORRECTING.remove(recruit.getUUID());
         }
     }
 
     private static void correct(AbstractRecruitEntity recruit, RecruitUnit unit, FactionData faction, EquipmentSlot slot) {
         if (slot == EquipmentSlot.OFFHAND) {
-            ItemStack held = recruit.m_6844_(EquipmentSlot.OFFHAND);
-            if (held.m_41720_() instanceof ShieldItem && ((Boolean)RecruitsVillagesConfig.SHIELD_REPAINT_ON_PICKUP.get()).booleanValue()) {
+            ItemStack held = recruit.getItemBySlot(EquipmentSlot.OFFHAND);
+            if (held.getItem() instanceof ShieldItem && ((Boolean)RecruitsVillagesConfig.SHIELD_REPAINT_ON_PICKUP.get()).booleanValue()) {
                 Shields.paint(held, faction);
             }
             return;
@@ -93,50 +93,50 @@ public final class GearNormaliser {
             MusketCompat.ensureArmed(recruit, unit.getType());
             return;
         }
-        if (!slot.m_254934_()) {
+        if (!slot.isArmor()) {
             return;
         }
         if (!EpicKnightsCompat.installed() || !((Boolean)RecruitsVillagesConfig.EK_NORMALISE_LOOT.get()).booleanValue()) {
             Level level;
-            ItemStack piece = recruit.m_6844_(slot);
-            if (!piece.m_41619_() && (level = recruit.m_9236_()) instanceof ServerLevel) {
+            ItemStack piece = recruit.getItemBySlot(slot);
+            if (!piece.isEmpty() && (level = recruit.level()) instanceof ServerLevel) {
                 ServerLevel server = (ServerLevel)level;
                 ArmourTrim.apply(server, faction, piece);
-                recruit.m_8061_(slot, piece);
+                recruit.setItemSlot(slot, piece);
             }
             return;
         }
-        ItemStack worn = recruit.m_6844_(slot);
+        ItemStack worn = recruit.getItemBySlot(slot);
         ItemStack owed = RecruitGear.owedArmour(unit, slot);
-        if (worn.m_41619_() && owed.m_41619_()) {
+        if (worn.isEmpty() && owed.isEmpty()) {
             return;
         }
         if (GearNormaliser.sameKit(worn, owed)) {
             return;
         }
-        if (!worn.m_41619_()) {
-            GearNormaliser.stow(recruit, worn.m_41777_());
+        if (!worn.isEmpty()) {
+            GearNormaliser.stow(recruit, worn.copy());
         }
-        recruit.m_8061_(slot, owed);
-        if (!owed.m_41619_()) {
-            recruit.m_21409_(slot, 0.0f);
+        recruit.setItemSlot(slot, owed);
+        if (!owed.isEmpty()) {
+            recruit.setDropChance(slot, 0.0f);
         }
     }
 
     private static void stow(AbstractRecruitEntity recruit, ItemStack stack) {
-        ItemStack leftover = recruit.getInventory().m_19173_(stack);
-        if (!leftover.m_41619_()) {
-            recruit.m_19983_(leftover);
+        ItemStack leftover = recruit.getInventory().addItem(stack);
+        if (!leftover.isEmpty()) {
+            recruit.spawnAtLocation(leftover);
         }
         recruit.onInventoryChanged();
     }
 
     private static boolean sameKit(ItemStack worn, ItemStack owed) {
-        if (worn.m_41720_() != owed.m_41720_()) {
+        if (worn.getItem() != owed.getItem()) {
             return false;
         }
-        boolean wornDecorated = worn.m_41737_(DECORATION_TAG) != null;
-        boolean owedDecorated = owed.m_41737_(DECORATION_TAG) != null;
+        boolean wornDecorated = worn.getTagElement(DECORATION_TAG) != null;
+        boolean owedDecorated = owed.getTagElement(DECORATION_TAG) != null;
         return wornDecorated == owedDecorated;
     }
 

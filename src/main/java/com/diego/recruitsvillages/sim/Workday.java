@@ -17,7 +17,7 @@ public final class Workday {
         if (Workday.underThreat(level, faction)) {
             return false;
         }
-        return fastForward ? Workday.isDaylightStep(faction) : !level.m_46462_();
+        return fastForward ? Workday.isDaylightStep(faction) : !level.isNight();
     }
 
     private static boolean isDaylightStep(FactionData faction) {
@@ -32,7 +32,7 @@ public final class Workday {
     }
 
     public static boolean underThreat(ServerLevel level, FactionData faction) {
-        return WarManager.isBesieged(faction.getId()) || level.m_8843_(faction.getCenterPos());
+        return WarManager.isBesieged(faction.getId()) || level.isRaided(faction.getCenterPos());
     }
 
     private Workday() {

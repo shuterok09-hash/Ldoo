@@ -26,17 +26,17 @@ public final class DefendWarMessage {
     }
 
     public static void encode(DefendWarMessage m, FriendlyByteBuf buf) {
-        buf.m_130130_(m.groups.size());
+        buf.writeVarInt(m.groups.size());
         for (String g : m.groups) {
-            buf.m_130070_(g);
+            buf.writeUtf(g);
         }
     }
 
     public static DefendWarMessage decode(FriendlyByteBuf buf) {
-        int n = buf.m_130242_();
+        int n = buf.readVarInt();
         ArrayList<String> groups = new ArrayList<String>(n);
         for (int i = 0; i < n; ++i) {
-            groups.add(buf.m_130277_());
+            groups.add(buf.readUtf());
         }
         return new DefendWarMessage(groups);
     }
@@ -57,8 +57,8 @@ public final class DefendWarMessage {
                     groupUuids.add(g.getUUID());
                 }
             }
-            if (!(ok = WarManager.joinDefenseWithGroups(player.m_284548_(), player, groupUuids))) {
-                player.m_213846_((Component)Component.m_237113_((String)"There's no defence to join right now.").m_130940_(ChatFormatting.RED));
+            if (!(ok = WarManager.joinDefenseWithGroups(player.serverLevel(), player, groupUuids))) {
+                player.sendSystemMessage((Component)Component.literal((String)"There's no defence to join right now.").withStyle(ChatFormatting.RED));
             }
         });
         ctx.setPacketHandled(true);

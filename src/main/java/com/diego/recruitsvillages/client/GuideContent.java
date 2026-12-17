@@ -11,11 +11,11 @@ import net.minecraft.network.chat.MutableComponent;
 
 public final class GuideContent {
     private static Line title(String s) {
-        return new Line(Kind.TITLE, (Component)Component.m_237113_((String)s));
+        return new Line(Kind.TITLE, (Component)Component.literal((String)s));
     }
 
     private static Line head(String s) {
-        return new Line(Kind.HEADING, (Component)Component.m_237113_((String)s));
+        return new Line(Kind.HEADING, (Component)Component.literal((String)s));
     }
 
     private static Line body(Object ... parts) {
@@ -31,28 +31,28 @@ public final class GuideContent {
     }
 
     private static Line gap() {
-        return new Line(Kind.SPACER, (Component)Component.m_237119_());
+        return new Line(Kind.SPACER, (Component)Component.empty());
     }
 
     private static Component b(String s) {
-        return Component.m_237113_((String)s).m_130940_(ChatFormatting.BOLD);
+        return Component.literal((String)s).withStyle(ChatFormatting.BOLD);
     }
 
     private static Component cmd(String s) {
-        return Component.m_237113_((String)s).m_130940_(ChatFormatting.AQUA);
+        return Component.literal((String)s).withStyle(ChatFormatting.AQUA);
     }
 
     private static Component join(Object ... parts) {
-        MutableComponent out = Component.m_237119_();
+        MutableComponent out = Component.empty();
         for (Object p : parts) {
             MutableComponent mutableComponent;
             if (p instanceof Component) {
                 Component c = (Component)p;
                 mutableComponent = c;
             } else {
-                mutableComponent = Component.m_237113_((String)String.valueOf(p));
+                mutableComponent = Component.literal((String)String.valueOf(p));
             }
-            out = out.m_7220_((Component)mutableComponent);
+            out = out.append((Component)mutableComponent);
         }
         return out;
     }
