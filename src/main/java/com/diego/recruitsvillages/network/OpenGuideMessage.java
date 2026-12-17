@@ -6,8 +6,8 @@ package com.diego.recruitsvillages.network;
 import com.diego.recruitsvillages.client.ClientHooks;
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.NetworkEvent;
 
 public class OpenGuideMessage {
@@ -27,7 +27,7 @@ public class OpenGuideMessage {
 
     public static void handle(OpenGuideMessage msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ClientHooks.openGuide(msg.creative);
             }
         });

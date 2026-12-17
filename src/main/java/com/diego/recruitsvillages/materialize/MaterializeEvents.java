@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.materialize;
 
+
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
 import com.diego.recruitsvillages.data.LivingVillagesSavedData;
@@ -31,17 +33,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="recruitsvillages")
+@EventBusSubscriber(modid="recruitsvillages")
 public final class MaterializeEvents {
     private static int counter;
     private static int leaderCounter;
@@ -50,10 +52,7 @@ public final class MaterializeEvents {
     private static final int GARRISON_SWEEP_TICKS = 600;
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onServerTick(ServerTickEvent.Post event) {
         LiveEffects.tickSounds();
         MaterializeEvents.tickSmiths(event.getServer());
         MinecraftServer running = event.getServer();

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 public final class CorpseCompat {
     private static final String CORPSE_MODID = "corpse";

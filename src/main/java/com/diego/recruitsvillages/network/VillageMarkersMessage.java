@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.NetworkEvent;
 
 public class VillageMarkersMessage {
@@ -59,7 +59,7 @@ public class VillageMarkersMessage {
 
     public static void handle(VillageMarkersMessage msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ClientHooks.acceptMarkers(msg);
             }
         });

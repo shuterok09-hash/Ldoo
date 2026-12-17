@@ -45,7 +45,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class VillageScreenData {
     public static OpenVillageScreenMessage build(ServerLevel level, LivingVillagesSavedData data, FactionData faction, boolean refresh, @Nullable ServerPlayer viewer) {

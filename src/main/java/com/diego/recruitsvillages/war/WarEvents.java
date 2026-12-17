@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.war;
 
+
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.war.WarManager;
@@ -14,13 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="recruitsvillages")
+@EventBusSubscriber(modid="recruitsvillages")
 public final class WarEvents {
     private static int counter;
 
@@ -110,11 +112,8 @@ public final class WarEvents {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
+    public static void onServerTick(ServerTickEvent.Post event) {
         int interval;
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
         MinecraftServer running = event.getServer();
         if (running != null) {
             WarManager.tick(running.overworld());

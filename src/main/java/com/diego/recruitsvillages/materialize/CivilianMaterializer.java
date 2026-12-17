@@ -25,7 +25,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class CivilianMaterializer {
     public static List<UUID> spawn(ServerLevel level, FactionData faction, int count, Deque<Vec3> houseQueue) {

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.player;
 
+
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
@@ -18,10 +20,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="recruitsvillages")
+@EventBusSubscriber(modid="recruitsvillages")
 public final class PlayerFactionEvents {
     private static final UUID AI_OWNER = new UUID(0L, 0L);
 

@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.command;
 
+
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.data.FactionData;
 import com.diego.recruitsvillages.data.LivingVillagesSavedData;
@@ -41,12 +43,12 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-@Mod.EventBusSubscriber(modid="recruitsvillages")
+@EventBusSubscriber(modid="recruitsvillages")
 public final class RecruitsVillagesCommands {
     private static final SuggestionProvider<CommandSourceStack> TYPE_SUGGESTIONS = (ctx, builder) -> SharedSuggestionProvider.suggest(PlayerFactionService.hireableTypes(), (SuggestionsBuilder)builder);
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS = (ctx, builder) -> {

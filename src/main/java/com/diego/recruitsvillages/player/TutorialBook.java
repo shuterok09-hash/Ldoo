@@ -3,6 +3,8 @@
  */
 package com.diego.recruitsvillages.player;
 
+
+import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.network.OpenGuideMessage;
 import com.diego.recruitsvillages.network.RVNetwork;
@@ -19,12 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="recruitsvillages")
+@EventBusSubscriber(modid="recruitsvillages")
 public final class TutorialBook {
     private static final String GIVEN_FLAG = "recruitsvillages:tutorialGiven";
     private static final String GUIDE_TAG = "RVGuide";

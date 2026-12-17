@@ -10,8 +10,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.NetworkEvent;
 
 public final class OpenVillageScreenMessage {
@@ -378,7 +378,7 @@ public final class OpenVillageScreenMessage {
     public static void handle(OpenVillageScreenMessage m, Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
         ctx.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 if (m.refresh) {
                     ClientHooks.updateVillageScreen(m);
                 } else {

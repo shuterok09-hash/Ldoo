@@ -40,7 +40,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class RecruitMaterializer {
     public static Map<UUID, UUID> spawn(ServerLevel level, FactionData faction, int limit, List<Vec3> townHall, Deque<Vec3> houseQueue, Map<UUID, UUID> spawned) {
