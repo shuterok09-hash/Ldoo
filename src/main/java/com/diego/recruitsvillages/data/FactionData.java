@@ -513,13 +513,13 @@ public final class FactionData {
         if (tag.contains("Banner")) {
             f.bannerData = tag.getCompoundOrEmpty("Banner");
         }
-        if (tag.getIntArray("LeaderRef").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
+        if (tag.getIntArray("LeaderRef").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
             f.leaderRef = UUIDUtil.uuidFromIntArray(tag.getIntArray("LeaderRef").orElse(new int[4]));
         }
-        if (tag.getIntArray("CapitalId").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
+        if (tag.getIntArray("CapitalId").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
             f.capitalId = UUIDUtil.uuidFromIntArray(tag.getIntArray("CapitalId").orElse(new int[4]));
         }
-        if (tag.getIntArray("OwnerUuid").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
+        if (tag.getIntArray("OwnerUuid").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) {
             f.ownerUuid = UUIDUtil.uuidFromIntArray(tag.getIntArray("OwnerUuid").orElse(new int[4]));
         }
         if (tag.contains("LedgerX")) {
@@ -530,7 +530,7 @@ public final class FactionData {
         ListTag savedBodies = tag.getListOrEmpty("CivilianBodies");
         for (int i = 0; i < savedBodies.size(); ++i) {
             CompoundTag b = savedBodies.getCompoundOrEmpty(i);
-            if (!b.getIntArray("Id").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) continue;
+            if (!b.getIntArray("Id").orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent()) continue;
             f.civilianBodies.put(UUIDUtil.uuidFromIntArray(b.getIntArray("Id").orElse(new int[4])), new BlockPos(b.getIntOr("X", 0), b.getIntOr("Y", 0), b.getIntOr("Z", 0)));
         }
         f.foodStepProgress = tag.getIntOr("FoodStepProgress", 0);

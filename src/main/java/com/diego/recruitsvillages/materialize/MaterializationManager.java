@@ -53,8 +53,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -80,10 +80,10 @@ public final class MaterializationManager {
     @Nullable
     private static UUID taggedUnitOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        if (!d.getIntArray(UNIT_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() || !factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_FACTION_TAG).orElse(new int[4])))) {
+        if (!d.getIntArray(UNIT_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() || !factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_FACTION_TAG).orElse(new int[4])))) {
             return null;
         }
-        return d.getIntArray(UNIT_ID_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_ID_TAG).orElse(new int[4])) : null;
+        return d.getIntArray(UNIT_ID_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(UNIT_ID_TAG).orElse(new int[4])) : null;
     }
 
     public static void tagVillager(Entity entity, UUID factionId) {
@@ -97,13 +97,13 @@ public final class MaterializationManager {
 
     private static boolean isTaggedVillagerOf(Entity entity, UUID factionId) {
         CompoundTag d = entity.getPersistentData();
-        return d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[4])));
+        return d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() && factionId.equals(UUIDUtil.uuidFromIntArray(d.getIntArray(VILLAGER_FACTION_TAG).orElse(new int[4])));
     }
 
     @Nullable
     private static UUID workerSlotOf(Entity entity) {
         CompoundTag d = entity.getPersistentData();
-        return d.getIntArray(WORKER_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(WORKER_SLOT_TAG).orElse(new int[4])) : null;
+        return d.getIntArray(WORKER_SLOT_TAG).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).orElse(new int[0]).isPresent() ? UUIDUtil.uuidFromIntArray(d.getIntArray(WORKER_SLOT_TAG).orElse(new int[4])) : null;
     }
 
     public static AABB villageBox(FactionData faction) {

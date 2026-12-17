@@ -196,7 +196,7 @@ extends SavedData {
             FactionData f = FactionData.fromNBT(list.getCompoundOrEmpty(i));
             data.factions.put(f.getId(), f);
         }
-        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0]).orElse(new long[0]).orElse(new long[0])) {
+        for (long key : tag.getLongArray("ProcessedRegions").orElse(new long[0]).orElse(new long[0]).orElse(new long[0]).orElse(new long[0])) {
             data.processedRegions.add(key);
         }
         ListTag battles = tag.getListOrEmpty("BattleLog");
