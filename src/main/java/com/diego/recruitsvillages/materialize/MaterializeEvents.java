@@ -35,7 +35,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -152,11 +152,6 @@ public final class MaterializeEvents {
         MaterializeEvents.blockRecruitInteraction((PlayerInteractEvent)event, event.getTarget());
     }
 
-    @SubscribeEvent
-    public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        MaterializeEvents.blockRecruitInteraction((PlayerInteractEvent)event, event.getTarget());
-    }
-
     private static void blockRecruitInteraction(PlayerInteractEvent event, Entity target) {
         if (target instanceof AbstractRecruitEntity && MaterializationManager.isTrackedRecruit(target.getUUID())) {
             event.setCanceled(true);
@@ -210,15 +205,7 @@ public final class MaterializeEvents {
     }
 
     @SubscribeEvent
-    public static void onArmourStandInteract(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (Smith.isSmithDisplay(event.getTarget())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.FAIL);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onArmourStandInteractPlain(PlayerInteractEvent.EntityInteract event) {
+    public static void onArmourStandInteract(PlayerInteractEvent.EntityInteract event) {
         if (Smith.isSmithDisplay(event.getTarget())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
@@ -233,7 +220,7 @@ public final class MaterializeEvents {
     }
 
     @SubscribeEvent
-    public static void onArmourStandHurt(LivingAttackEvent event) {
+    public static void onArmourStandHurt(LivingIncomingDamageEvent event) {
         if (Smith.isSmithDisplay((Entity)event.getEntity())) {
             event.setCanceled(true);
         }
