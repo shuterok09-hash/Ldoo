@@ -4,7 +4,9 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.ai.HorsemanAttackAI;
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
 import net.minecraft.util.Util;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -35,7 +37,7 @@ import java.util.function.Predicate;
 public class HorsemanEntity extends RecruitShieldmanEntity {
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()));
     private static final EntityDataAccessor<Boolean> HAD_HORSE = SynchedEntityData.defineId(HorsemanEntity.class, EntityDataSerializers.BOOLEAN);
 
     public boolean isPatrol = false;
@@ -50,13 +52,13 @@ public class HorsemanEntity extends RecruitShieldmanEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putBoolean("hadHorse", this.getHadHorse());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         this.setHadHorse(nbt.getBooleanOr("hadHorse", false));
     }
@@ -117,7 +119,7 @@ public class HorsemanEntity extends RecruitShieldmanEntity {
     public void tick() {
         super.tick();
 
-        if (!getHadHorse() && (RecruitsServerConfig.RecruitHorseUnitsHorse.get() || isPatrol)){
+        if (this.level() instanceof ServerLevel serverLevel && !getHadHorse() && (RecruitsServerConfig.RecruitHorseUnitsHorse.get() || isPatrol)){
             boolean hasHorse = this.getVehicle() != null && this.getVehicle() instanceof AbstractHorse;
             if (!hasHorse){
                 boolean isDesert = this.getBiome() == 0;
@@ -140,7 +142,7 @@ public class HorsemanEntity extends RecruitShieldmanEntity {
 
                     Variant variant = Util.getRandom(Variant.values(), this.random);
                     Markings markings = Util.getRandom(Markings.values(), this.random);
-                    horse.setVariantAndMarkings(variant, markings);
+                    horse.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, new Horse.HorseGroupData(variant));
 
                     this.startRiding(horse);
                     this.getCommandSenderWorld().addFreshEntity(horse);
@@ -155,9 +157,9 @@ public class HorsemanEntity extends RecruitShieldmanEntity {
     public void aiStep() {
         super.aiStep();
         this.getCommandSenderWorld().getProfiler().push("looting");
-        if (!this.getCommandSenderWorld().isClientSide() && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.getCommandSenderWorld(), this)) {
+        if (this.level() instanceof ServerLevel serverLevel && this.canPickUpLoot() && this.isAlive() && !this.dead && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.getCommandSenderWorld(), this)) {
             for(ItemEntity itementity : this.getCommandSenderWorld().getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(2.5D, 2.5D, 2.5D))) {
-                if (!itementity.isRemoved() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay() && this.wantsToPickUp(itementity.getItem())) {
+                if (!itementity.isRemoved() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay() && this.wantsToPickUp(serverLevel, itementity.getItem())) {
                     this.pickUpItem(itementity);
                 }
             }
