@@ -66,6 +66,63 @@ for path in ROOT.rglob("*.java"):
         path.write_text(converted, encoding="utf-8")
 
 
+
+# Cross-cutting vanilla API moves in 26.2.
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    before = source
+
+    # Built-in registries are now the single source of vanilla item/entity/block ids.
+    for old, new in {
+        "NeoForgeRegistries.ITEMS": "BuiltInRegistries.ITEM",
+        "NeoForgeRegistries.ENTITY_TYPES": "BuiltInRegistries.ENTITY_TYPE",
+        "NeoForgeRegistries.BLOCKS": "BuiltInRegistries.BLOCK",
+        "NeoForgeRegistries.SOUND_EVENTS": "BuiltInRegistries.SOUND_EVENT",
+    }.items():
+        source = source.replace(old, new)
+    source = source.replace(".getValue(", ".get(")
+
+    if "BuiltInRegistries." in source and "import net.minecraft.core.registries.BuiltInRegistries;" not in source:
+        match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if match:
+            source = source[:match.end()] + "\nimport net.minecraft.core.registries.BuiltInRegistries;\n" + source[match.end():]
+
+    # Entity / server-player API method names.
+    source = source.replace(".serverLevel()", ".level()")
+    source = re.sub(r"\.isClientSide\b(?!\s*\()", ".isClientSide()", source)
+    source = re.sub(r"\.isNight\(\)", "((\\g<0>) )", source) if False else source
+
+    # 26.2 renamed Mob's home restriction API.
+    source = source.replace(".restrictTo(", ".setHomeTo(")
+    source = source.replace(".hasRestriction()", ".hasHome()")
+    source = source.replace(".getRestrictCenter()", ".getHomePosition()")
+    source = source.replace(".getRestrictRadius()", ".getHomeRadius()")
+    source = source.replace(".clearRestriction()", ".clearHome()")
+
+    # ChunkPos is a record; packing, unpacking and BlockPos conversion use new helpers.
+    source = source.replace("ChunkPos.asLong(", "ChunkPos.pack(")
+    source = re.sub(r"new ChunkPos\(([\w.]+\.getCenterPos\(\))\)", r"ChunkPos.containing(\1)", source)
+
+    # BreakBlockEvent was split out from the BlockEvent family.
+    source = source.replace("BlockEvent.BreakEvent", "BreakBlockEvent")
+    if "BreakBlockEvent" in source and "import net.neoforged.neoforge.event.level.block.BreakBlockEvent;" not in source:
+        match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
+        if match:
+            source = source[:match.end()] + "\nimport net.neoforged.neoforge.event.level.block.BreakBlockEvent;\n" + source[match.end():]
+
+    # Chat events are sealed records with named variants in 26.2.
+    source = source.replace("new ClickEvent(ClickEvent.Action.RUN_COMMAND, ",
+                            "new ClickEvent.RunCommand(")
+    source = source.replace("new HoverEvent(HoverEvent.Action.SHOW_TEXT, (Object)",
+                            "new HoverEvent.ShowText(")
+
+    # FarmBlock is now FarmlandBlock.
+    source = source.replace("FarmBlock.", "FarmlandBlock.")
+
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
+
 # Minecraft 26.2 renamed ResourceLocation to Identifier.
 for path in ROOT.rglob("*.java"):
     source = path.read_text(encoding="utf-8")
