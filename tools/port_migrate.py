@@ -171,4 +171,75 @@ for path in ROOT.rglob("*.java"):
         path.write_text(source, encoding="utf-8")
         changes += 1
 
+
+# 26.2 GUI rendering is extracted into GuiGraphicsExtractor / GuiRenderState.
+for path in ROOT.rglob("*.java"):
+    source = path.read_text(encoding="utf-8")
+    if "GuiGraphics" not in source:
+        continue
+    before = source
+    source = source.replace("net.minecraft.client.gui.GuiGraphics", "net.minecraft.client.gui.GuiGraphicsExtractor")
+    source = source.replace("GuiGraphics", "GuiGraphicsExtractor")
+    source = source.replace("drawCenteredString(", "centeredText(")
+    source = source.replace("drawString(", "text(")
+    source = source.replace(".renderItemDecorations(", ".itemDecorations(")
+    source = source.replace(".renderItem(", ".item(")
+
+    # Screen and Renderable now expose extractRenderState rather than render.
+    source = re.sub(
+        r"public void render\\(GuiGraphicsExtractor (\\w+), int mouseX, int mouseY, float (\\w+)\\)",
+        r"public void extractRenderState(GuiGraphicsExtractor \\1, int mouseX, int mouseY, float \\2)",
+        source
+    )
+    source = re.sub(
+        r"super\\.render\\((\\w+), mouseX, mouseY, (\\w+)\\)",
+        r"super.extractRenderState(\\1, mouseX, mouseY, \\2)",
+        source
+    )
+    # Screen background extraction is separate in 26.2.
+    for partial_name in ("partialTick", "partial"):
+        source = source.replace(
+            "this.renderBackground(g);",
+            f"this.extractBackground(g, mouseX, mouseY, {partial_name});"
+        )
+
+    # Matrix stack is now a 2D Matrix3x2fStack.
+    source = source.replace("import com.mojang.blaze3d.vertex.PoseStack;",
+                            "import org.joml.Matrix3x2fStack;")
+    source = source.replace("PoseStack pose = g.pose();", "Matrix3x2fStack pose = g.pose();")
+    source = source.replace(".pushPose()", ".pushMatrix()").replace(".popPose()", ".popMatrix()")
+    source = re.sub(r"\\.translate\\(([^,()]+),\\s*([^,()]+),\\s*[^()]+\\)",
+                    r".translate(\\1, \\2)", source)
+    source = re.sub(r"\\.scale\\(([^,()]+),\\s*([^,()]+),\\s*[^()]+\\)",
+                    r".scale(\\1, \\2)", source)
+    if "this.extractBackground(g," in source and "public void extractRenderState" not in source:
+        source = source.replace("this.extractBackground(g,", "this.extractBackground(g,")
+
+    if source != before:
+        path.write_text(source, encoding="utf-8")
+        changes += 1
+
+# Render the map-marker texture through the 26.2 GUI textured render pipeline.
+map_markers = ROOT / "com/diego/recruitsvillages/client/MapMarkers.java"
+if map_markers.exists():
+    source = map_markers.read_text(encoding="utf-8")
+    source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\\n", "")
+    if "import net.minecraft.client.renderer.RenderPipelines;" not in source:
+        source = source.replace("import net.minecraft.client.gui.GuiGraphicsExtractor;",
+                                "import net.minecraft.client.gui.GuiGraphicsExtractor;\\nimport net.minecraft.client.renderer.RenderPipelines;")
+    source = source.replace("g.blit(icon,", "g.blit(RenderPipelines.GUI_TEXTURED, icon,")
+    source = source.replace("            RenderSystem.enableBlend();\\n", "")
+    source = source.replace("            RenderSystem.disableBlend();\\n", "")
+    source = source.replace("            pose.translate(px, pz, 400.0);",
+                            "            g.nextStratum();\\n            pose.translate((float)px, (float)pz);")
+    map_markers.write_text(source, encoding="utf-8")
+
+# Client screen access moved from Minecraft to Gui.
+client_hooks = ROOT / "com/diego/recruitsvillages/client/ClientHooks.java"
+if client_hooks.exists():
+    source = client_hooks.read_text(encoding="utf-8")
+    source = source.replace("Minecraft.getInstance().screen", "Minecraft.getInstance().gui.getScreen()")
+    source = source.replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(")
+    client_hooks.write_text(source, encoding="utf-8")
+
 print(f"NeoForge package migration updated {changes} Java source files.")
