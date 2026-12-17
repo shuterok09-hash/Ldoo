@@ -6,7 +6,7 @@ package com.diego.recruitsvillages.mixin;
 import com.diego.recruitsvillages.client.MapMarkers;
 import com.talhanation.recruits.client.gui.worldmap.claim.ClaimRenderer;
 import com.talhanation.recruits.world.RecruitsClaim;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

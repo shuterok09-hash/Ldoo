@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -232,7 +232,7 @@ extends Screen {
     }
 
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        this.extractBackground(g, mouseX, mouseY, partialTick);
+        this.extractBackground(g, mouseX, mouseY, partial);
         g.fill(this.leftPos - 2, this.topPos - 2, this.leftPos + 304 + 2, this.topPos + 222 + 2, -16053484);
         g.fill(this.leftPos, this.topPos, this.leftPos + 304, this.topPos + 222, -15000786);
         g.fill(this.leftPos, this.topPos + 30 - 1, this.leftPos + 304, this.topPos + 30, -12961195);

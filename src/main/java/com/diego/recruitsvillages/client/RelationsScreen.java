@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -117,7 +117,7 @@ extends Screen {
     }
 
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        this.extractBackground(g, mouseX, mouseY, partialTick);
+        this.extractBackground(g, mouseX, mouseY, partial);
         this.factionHits.clear();
         this.relationHits.clear();
         this.tabHits.clear();
