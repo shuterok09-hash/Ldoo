@@ -16,6 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
@@ -26,7 +28,7 @@ import java.util.function.Predicate;
 public class RecruitShieldmanEntity extends AbstractRecruitEntity{
 
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && (item.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem())));
 
     public RecruitShieldmanEntity(EntityType<? extends AbstractRecruitEntity> entityType, Level world) {
         super(entityType, world);
@@ -92,12 +94,12 @@ public class RecruitShieldmanEntity extends AbstractRecruitEntity{
 
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        if(((itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof AxeItem) && this.getMainHandItem().isEmpty()) ||
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
+        if(((itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES)) && this.getMainHandItem().isEmpty()) ||
                 (itemStack.getItem() instanceof ShieldItem) && this.getOffhandItem().isEmpty())
             return !hasSameTypeOfItem(itemStack);
 
-        else return super.wantsToPickUp(itemStack);
+        else return super.wantsToPickUp(level, itemStack);
     }
     public List<List<String>> getEquipment(){
         return RecruitsServerConfig.ShieldmanStartEquipments.get();
