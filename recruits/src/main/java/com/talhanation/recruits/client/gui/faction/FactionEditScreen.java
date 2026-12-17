@@ -16,9 +16,13 @@ import com.talhanation.recruits.network.MessageCreateTeam;
 import com.talhanation.recruits.network.MessageSaveTeamSettings;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import com.talhanation.recruits.world.RecruitsFactionManager;
+import com.talhanation.recruits.util.ItemStackNbtUtils;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -176,9 +180,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
     );
 
     public FactionEditScreen(TeamEditMenu container, Inventory playerInventory, Component title) {
-        super(TEXTURE, container, playerInventory, Component.literal(""));
-        this.imageHeight = 240;
-        this.imageWidth = 222;
+        super(TEXTURE, container, playerInventory, Component.literal(""), 222, 240);
         this.player = playerInventory.player;
         this.menu.setScreen(this);
         this.teamNameSavedValue = "";
@@ -194,7 +196,7 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
     public void postInit(){
         if(ownFaction != null){
-            this.teamColor = ChatFormatting.getById(ownFaction.getTeamColor());
+            this.teamColor = teamColors.get(Math.max(0, Math.min(ownFaction.getTeamColor(), teamColors.size() - 1)));
             this.unitColor = unitColors.get(ownFaction.getUnitColor());
             if(leaderInfo == null){
                 leaderInfo = new RecruitsPlayerInfo(ownFaction.getTeamLeaderUUID(), ownFaction.getTeamLeaderName(), ownFaction);
@@ -445,11 +447,11 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
 
     @Override
-    public boolean mouseClicked(double x, double y, int p_94697_) {
-        if(teamColorDropdownMatrix != null) teamColorDropdownMatrix.onMouseClicked(x,y);
-        if(unitColorDropdownMatrix != null) unitColorDropdownMatrix.onMouseClicked(x,y);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(teamColorDropdownMatrix != null) teamColorDropdownMatrix.onMouseClicked(event.x(), event.y());
+        if(unitColorDropdownMatrix != null) unitColorDropdownMatrix.onMouseClicked(event.x(), event.y());
 
-        return super.mouseClicked(x, y, p_94697_);
+        return super.mouseClicked(event, doubleClick);
     }
 
     int x1 = 15;
@@ -459,14 +461,6 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
         super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         if(bannerRenderer != null) bannerRenderer.renderBanner(guiGraphics, this.guiLeft + x1, guiTop + y1, this.width, this.height, 50);
         renderForeground(guiGraphics, mouseX, mouseY, delta);
-    }
-
-    @Override
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float p_97788_, int p_97789_, int p_97790_) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, imageWidth, imageHeight);
     }
 
     public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
@@ -482,17 +476,14 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
         guiGraphics.text(font, getTitle(), guiLeft + imageWidth / 2 - font.width(getTitle()) / 2, guiTop + 5, FONT_COLOR);
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, LEADER_CROWN);
-        guiGraphics.blit(LEADER_CROWN, crownX, crownY, 0, 0, 16, 16, 16, 16);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LEADER_CROWN, crownX, crownY, 0, 0, 16, 16, 16, 16);
 
         if(totalCost > 0 && currency != null){
-            guiGraphics.renderFakeItem(currency, currencyX, currencyY);
+            guiGraphics.fakeItem(currency, currencyX, currencyY);
             guiGraphics.itemDecorations(font, currency, currencyX, currencyY);
         }
 
-        if(textFieldTeamName != null) textFieldTeamName.render(guiGraphics, mouseX, mouseY, delta);
+        if(textFieldTeamName != null) textFieldTeamName.extractRenderState(guiGraphics, mouseX, mouseY, delta);
     }
 
     public Component getMaxRecruitsPerPlayerString() {
@@ -568,7 +559,8 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
 
     private int getPlayerCurrencyAmount(){
         int count = 0;
-        for (ItemStack stack : player.getInventory().items) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
             if (!stack.isEmpty() && stack.is(currency.getItem())) {
                 count += stack.getCount();
             }
@@ -612,18 +604,17 @@ public class FactionEditScreen extends ScreenBase<TeamEditMenu> {
     }
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape()) {
             this.onClose();
             return true;
         }
-        if(this.textFieldTeamName == null){
-            return super.keyPressed(key, a, b);
+        if (this.textFieldTeamName == null) {
+            return super.keyPressed(event);
         }
 
         setFocused(textFieldTeamName);
-
-        return textFieldTeamName.keyPressed(key, a, b) || textFieldTeamName.canConsumeInput() || super.keyPressed(key, a, b);
+        return textFieldTeamName.keyPressed(event) || textFieldTeamName.canConsumeInput() || super.keyPressed(event);
     }
 
     public void removed() {
