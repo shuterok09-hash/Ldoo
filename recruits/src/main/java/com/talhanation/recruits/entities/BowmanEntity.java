@@ -76,7 +76,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
     public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
 
-        if (nbt.contains("StrategicFirePosX") && nbt.contains("StrategicFirePosY") && nbt.contains("StrategicFirePosZ")) {
+        if (nbt.getInt("StrategicFirePosX").isPresent() && nbt.getInt("StrategicFirePosY").isPresent() && nbt.getInt("StrategicFirePosZ").isPresent()) {
             this.setStrategicFirePos(new BlockPos (
                     nbt.getIntOr("StrategicFirePosX", 0),
                     nbt.getIntOr("StrategicFirePosY", 0),
@@ -188,7 +188,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
                 }
             }
 
-            this.playSound(SoundEvents.ARROW_SHOOT.value(), 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+            this.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
 
             this.level().addFreshEntity(arrow);
 
@@ -230,7 +230,7 @@ public class BowmanEntity extends AbstractRecruitEntity implements IRangedRecrui
                                                      //angle            //force             //accuracy 0 = 100%
             arrow.shoot(d0, d1 + d3 + angle, d2, force + 1.95F, accuracy);
 
-            this.playSound(SoundEvents.ARROW_SHOOT.value(), 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+            this.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
             this.level().addFreshEntity(arrow);
 
             if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get()){

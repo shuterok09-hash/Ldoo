@@ -196,11 +196,11 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     public SoundEvent getHurtSound(DamageSource ds) {
         if (this.isBlocking())
             return SoundEvents.SHIELD_BLOCK.value();
-        return SoundEvents.VILLAGER_HURT.value();
+        return SoundEvents.VILLAGER_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH.value();
+        return SoundEvents.VILLAGER_DEATH;
     }
 
     protected float getSoundVolume() {
@@ -345,8 +345,8 @@ public abstract class AbstractOrderAbleEntity extends AbstractInventoryEntity{
     }
 
     public void makelevelUpSound() {
-        this.level().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.VILLAGER_YES.value(), this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
-        this.level().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.PLAYER_LEVELUP.value(), this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.VILLAGER_YES, this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 4 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 15.0F, 0.8F + 0.4F * this.random.nextFloat());
     }
 
     @Override

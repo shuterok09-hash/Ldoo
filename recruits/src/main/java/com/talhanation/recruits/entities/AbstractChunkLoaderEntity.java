@@ -72,7 +72,7 @@ public abstract class AbstractChunkLoaderEntity extends BowmanEntity {
 
     public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
-        if (nbt.contains("chunkX")) {
+        if (nbt.getInt("chunkX").isPresent()) {
             int x = nbt.getIntOr("chunkX", 0);
             int z = nbt.getIntOr("chunkZ", 0);
             loadedChunk = Optional.of(new RecruitsChunk(x, z));
