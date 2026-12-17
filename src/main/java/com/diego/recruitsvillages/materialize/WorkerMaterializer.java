@@ -78,14 +78,14 @@ public final class WorkerMaterializer {
 
     @Nullable
     public static Villager employ(ServerLevel level, FactionData faction, StructureSlot slot, Villager worker) {
-        VillagerProfession profession = WorkerMaterializer.professionFor(slot.getType());
+        ResourceKey<VillagerProfession> profession = WorkerMaterializer.professionFor(slot.getType());
         if (profession == null || !worker.isAlive()) {
             return null;
         }
         worker.setPersistenceRequired();
         worker.setCanPickUpLoot(false);
-        WorkerMaterializer.applyRank(worker, profession, slot);
-        WorkerMaterializer.stockAllEarnedTiers(worker, profession, Jobs.levelOf(slot));
+        WorkerMaterializer.applyRank(level, worker, profession, slot);
+        WorkerMaterializer.stockAllEarnedTiers(level, worker, profession, Jobs.levelOf(slot));
         MaterializationManager.tagWorker((Entity)worker, faction.getId(), slot.getId());
         Vec3 post = StructurePlacer.doorstepOf(level, faction, slot);
         worker.moveTo(post.x, post.y, post.z, worker.getYRot(), worker.getXRot());
@@ -93,13 +93,13 @@ public final class WorkerMaterializer {
     }
 
     public static void applyRank(ServerLevel level, Villager worker, ResourceKey<VillagerProfession> profession, StructureSlot slot) {
-        int level = Jobs.levelOf(slot);
+        int villagerLevel = Jobs.levelOf(slot);
         VillagerData data = worker.getVillagerData();
         Holder<VillagerProfession> professionHolder = level.registryAccess()
                 .lookupOrThrow(Registries.VILLAGER_PROFESSION)
                 .getOrThrow(profession);
-        if (!data.profession().is(profession) || data.level() != level) {
-            worker.setVillagerData(data.withProfession(professionHolder).withLevel(level));
+        if (!data.profession().is(profession) || data.level() != villagerLevel) {
+            worker.setVillagerData(data.withProfession(professionHolder).withLevel(villagerLevel));
         }
         if (worker.getVillagerXp() != 1) {
             worker.setVillagerXp(1);
