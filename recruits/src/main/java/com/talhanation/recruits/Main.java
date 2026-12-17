@@ -4,6 +4,7 @@ import com.talhanation.recruits.client.gui.overlay.ClaimOverlayManager;
 import com.talhanation.recruits.client.events.CommandCategoryManager;
 import com.talhanation.recruits.client.events.KeyEvents;
 import com.talhanation.recruits.client.events.ClientPlayerEvents;
+import com.talhanation.recruits.client.events.ClientEvent;
 import com.talhanation.recruits.client.gui.commandscreen.CombatCategory;
 import com.talhanation.recruits.client.gui.commandscreen.MovementCategory;
 import com.talhanation.recruits.client.gui.commandscreen.OtherCategory;
@@ -64,6 +65,14 @@ public class Main {
         modContainer.registerConfig(ModConfig.Type.SERVER, RecruitsServerConfig.SERVER);
         // the client config is also read on the server side (like the manual loadConfig in 1.20.1)
         modContainer.registerConfig(FMLEnvironment.getDist().isClient() ? ModConfig.Type.CLIENT : ModConfig.Type.COMMON, RecruitsClientConfig.CLIENT, "recruits-client.toml");
+
+        modEventBus.addListener(AttributeEvent::entityAttributeEvent);
+        if (FMLEnvironment.getDist().isClient()) {
+            modEventBus.addListener(ClientEvent::entityRenderersEvent);
+            modEventBus.addListener(ClientEvent::layerDefinitions);
+            modEventBus.addListener(ClientEvent::modelBakingCompleted);
+            modEventBus.addListener(ClientEvent::textureStitchCompleted);
+        }
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
                     modEventBus.addListener(Main.this::clientSetup);
