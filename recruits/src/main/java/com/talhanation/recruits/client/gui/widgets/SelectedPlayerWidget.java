@@ -1,14 +1,13 @@
 package com.talhanation.recruits.client.gui.widgets;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.joml.Matrix3x2fStack;
 import com.talhanation.recruits.util.GameProfileUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -54,32 +53,26 @@ public class SelectedPlayerWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (playerUUID != null && playerName != null) {
             guiGraphics.fill(x, y, x + width, y + height, BACKGROUND_COLOR);
-
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, GameProfileUtils.getSkin(playerUUID));
-            guiGraphics.blit(GameProfileUtils.getSkin(playerUUID), x, y, 20, 20, 8, 8, 8, 8, 64, 64);
-            RenderSystem.enableBlend();
-            guiGraphics.blit(GameProfileUtils.getSkin(playerUUID), x, y, 20, 20, 40, 8, 8, 8, 64, 64);
-            RenderSystem.disableBlend();
-
+            var skin = GameProfileUtils.getSkin(playerUUID);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 8, 8, 20, 20, 8, 8, 64, 64);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 40, 8, 20, 20, 8, 8, 64, 64);
             guiGraphics.text(font, playerName, x + 25, y + 6, PLAYER_NAME_COLOR, false);
-
-            actionButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            if (actionButton.visible) {
+                actionButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            }
         }
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int i) {
-        if(actionButton.isMouseOver(x,y) && actionButton.active && actionButton.visible) actionButton.onClick(x, y);
-        return super.mouseClicked(x,y,i);
-    }
-
-    @Override
-    public void onClick(double x, double y) {
-        if(actionButton.isMouseOver(x,y) && actionButton.active && actionButton.visible) actionButton.onClick(x, y);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (actionButton.visible && actionButton.active
+                && actionButton.isMouseOver(event.x(), event.y())) {
+            return actionButton.mouseClicked(event, doubleClick);
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
