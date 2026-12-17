@@ -265,6 +265,7 @@ public final class EpicKnightsCompat {
 
     public record Kit(List<String> pieces, int cost, int goldCost, int tier) {
         @Nullable
+        @Nullable
         public Item piece(EquipmentSlot slot) {
             int index = switch (slot) {
                 case HEAD -> 0;
@@ -273,22 +274,11 @@ public final class EpicKnightsCompat {
                 case FEET -> 3;
                 default -> -1;
             };
-                case CHEST: {
-                    int n = 1;
-                    break;
-                }
-                case LEGS: {
-                    int n = 2;
-                    break;
-                }
-                case FEET: {
-                    int n = 3;
-                    break;
-                }
-                default: {
-                    int n = index = -1;
-                }
+            if (index < 0 || index >= this.pieces.size()) {
+                return null;
             }
+            return EpicKnightsCompat.resolve(this.pieces.get(index));
+        }
             if (index < 0 || index >= this.pieces.size()) {
                 return null;
             }
