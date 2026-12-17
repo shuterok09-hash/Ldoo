@@ -5,6 +5,8 @@ package com.diego.recruitsvillages.client;
 
 
 
+
+import net.neoforged.neoforge.network.ClientPacketDistributor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.diego.recruitsvillages.network.DefendWarMessage;
@@ -40,7 +42,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class VillageScreen
 extends Screen {
