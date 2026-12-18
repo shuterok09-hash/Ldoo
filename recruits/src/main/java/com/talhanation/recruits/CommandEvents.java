@@ -752,6 +752,6 @@ public class CommandEvents {
     }
 
     private static MutableComponent TEXT_HIRE_COSTS(String name, int sollPrice, Item item) {
-        return Component.translatable("chat.recruits.text.hire_costs", name, String.valueOf(sollPrice), BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
+        return Component.translatable("chat.recruits.text.hire_costs", name, String.valueOf(sollPrice), BuiltInRegistries.ITEM.getKey(item).toString());
     }
 }

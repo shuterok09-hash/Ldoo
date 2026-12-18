@@ -183,17 +183,17 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
 
     public ItemStack getItemStack(EntityType<?> type){
         ItemStack itemStack = ItemStack.EMPTY;
-        if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.recruit")) {
+        if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:recruit")) {
             itemStack = new ItemStack(ModItems.RECRUIT_SPAWN_EGG.get());
-        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.recruit_shieldman")) {
+        } else if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:recruit_shieldman")) {
             itemStack = new ItemStack(ModItems.RECRUIT_SHIELD_SPAWN_EGG.get());
-        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.bowman")) {
+        } else if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:bowman")) {
             itemStack = new ItemStack(ModItems.BOWMAN_SPAWN_EGG.get());
-        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.crossbowman")) {
+        } else if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:crossbowman")) {
             itemStack = new ItemStack(ModItems.CROSSBOWMAN_SPAWN_EGG.get());
-        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.horseman")) {
+        } else if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:horseman")) {
             itemStack = new ItemStack(ModItems.HORSEMAN_SPAWN_EGG.get());
-        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.nomad")) {
+        } else if (BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:nomad")) {
             itemStack = new ItemStack(ModItems.NOMAD_SPAWN_EGG.get());
         }
 
