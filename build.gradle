@@ -56,9 +56,15 @@ neoForge {
     }
 }
 
+// ModDevGradle 2.x does not create localRuntime automatically.
+// Keep this dependency local to development runs, not to published consumers.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
     // Compile against Recruits 26.2 and load it alongside Living:Settlements in local dev runs.
-    // localRuntime keeps the second mod out of the published Living:Settlements artifact.
     compileOnly project(':recruits')
     localRuntime project(':recruits')
     // Optional compatibility API for the target Minecraft/NeoForge version.
