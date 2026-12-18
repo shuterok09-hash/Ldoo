@@ -11,6 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import java.util.UUID;
  * client's filesystem.
  */
 public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderSetRoute> {
+    private static final int MAX_WAYPOINTS = 512;
 
     public static final CustomPacketPayload.Type<MessagePatrolLeaderSetRoute> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleadersetroute"));
@@ -75,8 +77,25 @@ public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderS
         this.recruit     = buf.readUUID();
         boolean hasRoute = buf.readBoolean();
         this.routeId     = hasRoute ? buf.readUUID() : null;
-        this.waypoints   = buf.readList(x -> buf.readBlockPos());
-        this.waitSeconds = buf.readList(x -> buf.readVarInt());
+        int waypointCount = buf.readVarInt();
+        if (waypointCount < 0 || waypointCount > MAX_WAYPOINTS) {
+            throw new IllegalArgumentException("Invalid patrol waypoint count: " + waypointCount);
+        }
+        List<BlockPos> decodedWaypoints = new ArrayList<>(waypointCount);
+        for (int i = 0; i < waypointCount; i++) {
+            decodedWaypoints.add(buf.readBlockPos());
+        }
+        this.waypoints = decodedWaypoints;
+
+        int waitCount = buf.readVarInt();
+        if (waitCount < 0 || waitCount > MAX_WAYPOINTS) {
+            throw new IllegalArgumentException("Invalid patrol waypoint wait count: " + waitCount);
+        }
+        List<Integer> decodedWaits = new ArrayList<>(waitCount);
+        for (int i = 0; i < waitCount; i++) {
+            decodedWaits.add(buf.readVarInt());
+        }
+        this.waitSeconds = decodedWaits;
         return this;
     }
 
