@@ -116,6 +116,9 @@ The grouped corrections address four state/semantics issues:
 - The ground-navigation `canOpenDoors()` accessor returned `canPassDoors()`, conflating two independent evaluator flags. It now reads the matching `canOpenDoors()` value.
 - Multi-destination path searches now remember the target actually selected by the returned path, rather than always remembering the first element of the input set.
 - Stopping navigation clears the adapter's own target and delayed-recomputation state so a deferred retry cannot resurrect a path after its goal was stopped. `getTargetPos()` exposes the adapter's active target.
+- Floating-point destinations now use floor-based `BlockPos.containing(...)` conversion in the common, recruit and horse navigation paths. Integer casts truncated negative coordinates toward zero and could send units to the wrong block in negative-coordinate regions.
+- Sailor navigation no longer stores a mutable static pathfinder supplier that captured one captain's `Level` and could then be reused by other captain instances. Each navigation creates its own vanilla `PathFinder`; the 26.2 compatibility wrapper is no longer selected by the legacy async config toggle.
+- `SailorNodeEvaluator.getStart()` now falls back to the mob's own bounding box when there is no vehicle instead of dereferencing a null vehicle.
 
 **Known outstanding limitation:** `UseAsyncPathfinding` is not implemented in the current 26.2 branch. `AsyncPath` and `AsyncPathProcessor` remain compatibility placeholders and the current adapter uses synchronous vanilla `PathFinder`. The previous worker approach passed a live `PathNavigationRegion` and a mob-backed `NodeEvaluator` to another thread. Because those objects expose live level/chunk and entity state, that worker path must not be re-enabled without a properly immutable snapshot implementation. The config entries are retained for old config-file compatibility, documented as currently ignored, and default to `false` for new configs. This is an explicit incomplete porting item, not a completed async feature.
 
@@ -152,10 +155,10 @@ The Pre and Post server-tick handlers are intentionally retained together: the o
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
-2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts. Check path stuck reporting, separate door pass/open capabilities, multiple destination selection, and stopping while recomputation is delayed.
+2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including negative X/Z coordinates, doors, water, obstacles and mounts. Check path stuck reporting, separate door pass/open capabilities, multiple destination selection, and stopping while recomputation is delayed.
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
-5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
+5. Test patrol/ship maneuvering, captain pathfinding both mounted and unmounted, and siege controllers with and without their optional dependency.
 6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, faction caps, diplomacy, embargoes, treaties, claims, siege state and commands.
 7. Test and implement a thread-safe immutable-snapshot pathfinding worker before marking `UseAsyncPathfinding` as ported.
 8. Re-run both Gradle build tasks after every source migration batch and record the result here.

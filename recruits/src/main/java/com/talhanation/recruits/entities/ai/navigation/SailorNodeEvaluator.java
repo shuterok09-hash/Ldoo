@@ -114,12 +114,13 @@ public class SailorNodeEvaluator extends SwimNodeEvaluator {
     }
 
     public @NotNull Node getStart() {
-        AABB boundingBox = this.mob.getVehicle().getBoundingBox();
-
-        double nodeX = boundingBox.minX; // Kein unnötiges Berechnen mehr!
-        double nodeZ = boundingBox.minZ; // Kein unnötiges Berechnen mehr!
-
-        return getNodeRaw(Mth.floor(nodeX), Mth.floor(this.mob.getY()), Mth.floor(nodeZ));
+        Entity vehicle = this.mob.getVehicle();
+        AABB startBounds = vehicle != null ? vehicle.getBoundingBox() : this.mob.getBoundingBox();
+        return getNodeRaw(
+                Mth.floor(startBounds.minX),
+                Mth.floor(this.mob.getY()),
+                Mth.floor(startBounds.minZ)
+        );
     }
 
     @Nullable

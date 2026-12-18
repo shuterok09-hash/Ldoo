@@ -1,11 +1,8 @@
 package com.talhanation.recruits.entities.ai.navigation;
 
 import com.google.common.collect.ImmutableSet;
-import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.CaptainEntity;
-import com.talhanation.recruits.pathfinding.AsyncPathfinder;
 import com.talhanation.recruits.pathfinding.AsyncWaterBoundPathNavigation;
-import com.talhanation.recruits.pathfinding.NodeEvaluatorGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -15,25 +12,19 @@ import net.minecraft.world.level.pathfinder.PathFinder;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.function.BiFunction;
 
 public class SailorPathNavigation extends AsyncWaterBoundPathNavigation {
-    private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (p_26453_, nodeEvaluator) -> new PathFinder(nodeEvaluator, p_26453_);
     CaptainEntity captain;
-
-    private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = SailorNodeEvaluator::new;
 
     public SailorPathNavigation(CaptainEntity sailor, Level level) {
         super(sailor, level);
         this.captain = sailor;
-        if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
-            pathfinderSupplier = (p_26453_, nodeEvaluator) -> new AsyncPathfinder(nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
-        }
     }
 
     protected @NotNull PathFinder createPathFinder(int maxVisitedNodes) {
         this.nodeEvaluator = new SailorNodeEvaluator();
-        return pathfinderSupplier.apply(maxVisitedNodes, this.nodeEvaluator);
+        // Each navigation owns its evaluator and finder; never capture another captain's Level in a static supplier.
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     @Override

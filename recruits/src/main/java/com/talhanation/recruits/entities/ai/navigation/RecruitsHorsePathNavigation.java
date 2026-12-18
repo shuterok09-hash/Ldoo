@@ -1,7 +1,6 @@
 package com.talhanation.recruits.entities.ai.navigation;
 
 import com.talhanation.recruits.pathfinding.AsyncGroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
@@ -25,7 +24,7 @@ public class RecruitsHorsePathNavigation extends AsyncGroundPathNavigation {
     }
 
     public boolean moveTo(double x, double y, double z, double speed) {
-        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget((int) x, (int) y, (int) z);
-        return this.moveTo(this.createPath(new net.minecraft.core.BlockPos((int) x, (int) y, (int) z), 0), speed);
+        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget(net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(y), net.minecraft.util.Mth.floor(z));
+        return this.moveTo(this.createPath(net.minecraft.core.BlockPos.containing(x, y, z), 0), speed);
     }
 }
