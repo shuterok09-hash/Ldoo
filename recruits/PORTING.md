@@ -13,4 +13,6 @@ The module uses the 26.2 CoreLib release and the optional 26.2 Corpse API for co
 
 ## AI-assisted porting rules
 
-See the repository-root [AI_PORTING_GUIDE.md](../../AI_PORTING_GUIDE.md) before making migration changes. It defines the full-fidelity requirement: preserve every existing gameplay feature and do not delete, disable, or stub out features just to make the Minecraft 26.2 / NeoForge 26.2 build pass.
+Read the repository-root [AGENTS.md](../AGENTS.md) and [AI_PORTING_GUIDE.md](../AI_PORTING_GUIDE.md) before making migration changes. These documents define the full-fidelity requirement: preserve every existing gameplay feature and do not delete, disable, or stub out features just to make the Minecraft 26.2 / NeoForge 26.2 build pass.
+
+See [AI_PORTING_STATUS.md](../AI_PORTING_STATUS.md) for the current build baseline, source-audit findings and next in-game verification tasks.
