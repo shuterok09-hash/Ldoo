@@ -63,6 +63,7 @@ public class MessageAssignGroupToCompanion implements Message<MessageAssignGroup
         companionEntity.army = new NPCArmy(serverLevel, members, null);
         group.leaderUUID = companionUUID;
         companionEntity.setGroupUUID(group.getUUID());
+        RecruitEvents.recruitsGroupsManager.save(serverLevel);
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverPlayer);
     }
 

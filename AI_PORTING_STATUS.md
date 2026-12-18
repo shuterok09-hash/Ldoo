@@ -140,6 +140,7 @@ The grouped corrections address these issues:
 
 The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
 
+- `AbstractRecruitEntity.isOwnedBy(...)` now compares owner UUID values with `equals` rather than Java reference identity. Companion assignment/unassignment now saves the changed leader UUID immediately through the groups SavedData manager.
 ### Recruit-group command authorization — source audit
 
 Several serverbound group-management packets used client-supplied group/entity UUIDs without consistently checking ownership. A client could attempt to rename/update, merge, split, disband, reassign, or attach a foreign player's groups; the companion-assignment handler also cast an arbitrary nearby living entity to `AbstractLeaderEntity`. Group create/update now requires the authenticated player to own both the incoming and existing group; mutation handlers validate sender/group/recruit ownership; takeover now requires the authenticated team leader and only transfers the selected recruit to that leader; companion handlers search the correct entity type and validate the sender. Nearby group assignment also fixes a UUID-versus-group-object comparison that prevented correct duplicate detection. Validate group creation/edit/transfer/merge/split/disband, nearby assignment, companion assign/unassign, and leader takeover in multiplayer.

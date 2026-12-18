@@ -1227,7 +1227,8 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public boolean isOwnedBy(Player player){
-        return player.getUUID() == this.getOwnerUUID() || player == this.getOwner();
+        UUID ownerUUID = this.getOwnerUUID();
+        return player != null && ownerUUID != null && player.getUUID().equals(ownerUUID);
     }
 
     ////////////////////////////////////ON FUNCTIONS////////////////////////////////////

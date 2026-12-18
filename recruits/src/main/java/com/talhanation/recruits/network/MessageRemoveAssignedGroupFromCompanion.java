@@ -54,6 +54,7 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
             if (group == null || !serverPlayer.getUUID().equals(group.getPlayerUUID())) return;
             group.leaderUUID = null;
             companionEntity.setGroupUUID(group.getUUID());
+            RecruitEvents.recruitsGroupsManager.save((ServerLevel) serverPlayer.level());
             if (companionEntity.getArmySize() > 0 && companionEntity.army != null) {
                 RecruitCommanderUtil.setRecruitsListen(companionEntity.army.getAllRecruitUnits(), true);
                 RecruitCommanderUtil.setRecruitsFollow(companionEntity.army.getAllRecruitUnits(), null);
