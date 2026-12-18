@@ -44,11 +44,12 @@ public class MessageMountEntityGui implements Message<MessageMountEntityGui> {
     @SuppressWarnings({"all"})
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null) return;
 
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(32.0D),
-                v -> v.getUUID().equals(this.recruit) && v.isAlive()
+                v -> v.getUUID().equals(this.recruit) && v.isAlive() && v.isOwnedBy(player)
         ).forEach(this::mount);
     }
 

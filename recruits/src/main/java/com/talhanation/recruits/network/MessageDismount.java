@@ -35,10 +35,11 @@ public class MessageDismount implements Message<MessageDismount> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || !player.getUUID().equals(this.uuid)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100)
-        ).forEach((recruit) -> CommandEvents.onDismountButton(uuid, recruit, group));
+        ).forEach(recruit -> CommandEvents.onDismountButton(player.getUUID(), recruit, group));
     }
     public MessageDismount fromBytes(RegistryFriendlyByteBuf buf) {
         this.uuid = buf.readUUID();

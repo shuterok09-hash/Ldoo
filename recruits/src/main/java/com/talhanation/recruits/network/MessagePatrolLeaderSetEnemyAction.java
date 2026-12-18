@@ -32,10 +32,11 @@ public class MessagePatrolLeaderSetEnemyAction implements Message<MessagePatrolL
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.action < 0 || this.action > 2) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
-                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive()
+                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive() && leader.isOwnedBy(player)
         ).forEach(leader -> leader.setEnemyAction(this.action));
     }
 

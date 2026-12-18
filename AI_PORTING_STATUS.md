@@ -142,6 +142,10 @@ The source review does not replace multiplayer testing. Verify creative/survival
 
 - `AbstractRecruitEntity.isOwnedBy(...)` now compares owner UUID values with `equals` rather than Java reference identity. Companion assignment/unassignment now saves the changed leader UUID immediately through the groups SavedData manager.
 - Group ownership transfer now iterates the group's persisted member UUIDs and updates every currently loaded member, rather than only recruits within 100 blocks of the sender. Unloaded recruits retain the existing deferred `needsGroupUpdate` path and reconcile when loaded.
+### Serverbound recruit and patrol commands — ownership validation
+
+The remaining leader patrol toggle packets, target-priority packet, and mount/dismount packets now resolve the actual sender and require ownership of the affected entity before mutating it. Numeric patrol/target-priority states are range-checked before enum conversion. Mount selection now matches the requested UUID and allowed mount type together, rather than accepting any nearby small ship or siege engine due to operator precedence.
+
 ### Recruit-group command authorization — source audit
 
 Several serverbound group-management packets used client-supplied group/entity UUIDs without consistently checking ownership. A client could attempt to rename/update, merge, split, disband, reassign, or attach a foreign player's groups; the companion-assignment handler also cast an arbitrary nearby living entity to `AbstractLeaderEntity`. Group create/update now requires the authenticated player to own both the incoming and existing group; mutation handlers validate sender/group/recruit ownership; takeover now requires the authenticated team leader and only transfers the selected recruit to that leader; companion handlers search the correct entity type and validate the sender. Nearby group assignment also fixes a UUID-versus-group-object comparison that prevented correct duplicate detection. Validate group creation/edit/transfer/merge/split/disband, nearby assignment, companion assign/unassign, and leader takeover in multiplayer.

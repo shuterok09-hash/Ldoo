@@ -41,12 +41,14 @@ public class MessageMountEntity implements Message<MessageMountEntity> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || this.target == null || !player.getUUID().equals(this.uuid)) return;
         List<Entity> entityList = player.level().getEntitiesOfClass(
                 Entity.class,
                 player.getBoundingBox().inflate(100),
-                (mount) -> mount.getUUID().equals(target) && RecruitsServerConfig.MountWhiteList.get().contains(mount.getEncodeId())
+                mount -> mount.getUUID().equals(target)
+                        && (RecruitsServerConfig.MountWhiteList.get().contains(mount.getEncodeId())
                         || SmallShips.isSmallShip(mount)
-                        || SiegeWeapon.isSiegeWeapon(mount)
+                        || SiegeWeapon.isSiegeWeapon(mount))
         );
         if (entityList.isEmpty()) return;
 
@@ -54,7 +56,7 @@ public class MessageMountEntity implements Message<MessageMountEntity> {
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100),
                 (recruit) -> recruit.isEffectedByCommand(uuid, group)
-        ).forEach((recruit) -> CommandEvents.onMountButton(uuid, recruit, target, group));
+        ).forEach(recruit -> CommandEvents.onMountButton(player.getUUID(), recruit, target, group));
     }
 
     public MessageMountEntity fromBytes(RegistryFriendlyByteBuf buf) {

@@ -32,10 +32,11 @@ public class MessagePatrolLeaderSetPatrollingSpeed implements Message<MessagePat
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.speed < 0 || this.speed > 2) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100.0D),
-                recruit -> recruit.getUUID().equals(this.recruit)
+                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive() && leader.isOwnedBy(player)
         ).forEach(leader -> leader.setPatrolSpeed(this.speed));
     }
 

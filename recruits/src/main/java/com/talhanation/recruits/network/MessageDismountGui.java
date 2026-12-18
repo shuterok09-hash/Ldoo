@@ -34,11 +34,12 @@ public class MessageDismountGui implements Message<MessageDismountGui> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || this.player == null || !serverPlayer.getUUID().equals(this.player)) return;
         serverPlayer.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 serverPlayer.getBoundingBox().inflate(16.0D),
-                (recruit) -> recruit.getUUID().equals(this.uuid)
-        ).forEach((recruit) -> CommandEvents.onDismountButton(player, recruit, null));
+                recruit -> recruit.getUUID().equals(this.uuid) && recruit.isAlive() && recruit.isOwnedBy(serverPlayer)
+        ).forEach(recruit -> CommandEvents.onDismountButton(serverPlayer.getUUID(), recruit, null));
     }
 
     public MessageDismountGui fromBytes(RegistryFriendlyByteBuf buf) {

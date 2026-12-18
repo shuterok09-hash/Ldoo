@@ -32,11 +32,12 @@ public class MessagePatrolLeaderSetInfoMode implements Message<MessagePatrolLead
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.state < 0 || this.state > 3) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                v -> v.getUUID().equals(this.recruit) && v.isAlive()
-        ).forEach((leader) -> leader.setInfoMode(state));
+                v -> v.getUUID().equals(this.recruit) && v.isAlive() && v.isOwnedBy(player)
+        ).forEach(leader -> leader.setInfoMode(state));
     }
 
     public MessagePatrolLeaderSetInfoMode fromBytes(RegistryFriendlyByteBuf buf) {

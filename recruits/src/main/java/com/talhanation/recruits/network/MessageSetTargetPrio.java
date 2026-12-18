@@ -33,10 +33,14 @@ public class MessageSetTargetPrio implements Message<MessageSetTargetPrio> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(16D));
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.state < 0 || this.state >= IHasTargetPriority.TargetPriority.values().length) return;
+        List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
+                AbstractRecruitEntity.class, player.getBoundingBox().inflate(16D));
         for (AbstractRecruitEntity recruitEntity : list){
 
-            if (recruitEntity.getUUID().equals(this.recruit) && recruitEntity instanceof IHasTargetPriority specialRecruit){
+            if (recruitEntity.getUUID().equals(this.recruit) && recruitEntity.isAlive()
+                    && recruitEntity.isOwnedBy(player) && recruitEntity instanceof IHasTargetPriority specialRecruit){
 
                 specialRecruit.setTargetPriority(IHasTargetPriority.TargetPriority.fromIndex(state));
                 break;
