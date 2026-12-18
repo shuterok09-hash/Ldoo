@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.config.RecruitsServerConfig;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -38,14 +39,21 @@ public class MessageCreateTeam implements Message<MessageCreateTeam> {
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = ((ServerPlayer) context.player());
-        ServerLevel world = player.level();
-        FactionEvents.createTeam(true, ((ServerPlayer) context.player()), world, this.teamName, this.displayName, player.getName().getString(), this.banner, this.color, (byte) index);
+        ServerPlayer player = (ServerPlayer) context.player();
+        if (!RecruitsServerConfig.ShouldFactionManagingBeAllowed.get()
+                || player.getTeam() != null
+                || this.teamName == null || this.teamName.isBlank() || this.teamName.length() > 32
+                || this.displayName == null || this.displayName.strip().length() < 3 || this.displayName.length() > 32
+                || this.index < 0 || this.index >= 25 || this.color == null
+                || this.banner == null || this.banner.isEmpty()) return;
+        ServerLevel world = (ServerLevel) player.level();
+        FactionEvents.createTeam(true, player, world, this.teamName, this.displayName,
+                player.getName().getString(), this.banner, this.color, (byte) this.index);
     }
 
     public MessageCreateTeam fromBytes(RegistryFriendlyByteBuf buf) {
-        this.teamName = buf.readUtf();
-        this.displayName = buf.readUtf();
+        this.teamName = buf.readUtf(32);
+        this.displayName = buf.readUtf(32);
         this.banner = net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         this.color = ChatFormatting.values()[Math.floorMod(buf.readInt(), ChatFormatting.values().length)];
         this.index = buf.readInt();

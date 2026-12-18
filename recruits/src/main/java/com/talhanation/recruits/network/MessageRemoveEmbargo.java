@@ -34,15 +34,16 @@ public class MessageRemoveEmbargo implements Message<MessageRemoveEmbargo> {
 
     @Override
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        ServerPlayer player = Objects.requireNonNull((ServerPlayer) context.player());
+        if (this.embargoedPlayerUUID == null || FactionEvents.recruitsFactionManager == null
+                || FactionEvents.recruitsDiplomacyManager == null) return;
         ServerLevel level = (ServerLevel) player.level();
-
-        RecruitsFaction ownFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(
-                player.getTeam() != null ? player.getTeam().getName() : ""
+        RecruitsFaction ownFaction = player.getTeam() == null ? null
+                : FactionEvents.recruitsFactionManager.getFactionByStringID(player.getTeam().getName());
+        if (ownFaction == null || !player.getUUID().equals(ownFaction.getTeamLeaderUUID())) return;
+        FactionEvents.recruitsDiplomacyManager.removeEmbargo(
+                this.embargoedPlayerUUID, ownFaction.getStringID(), level
         );
-        if (ownFaction == null || !ownFaction.getTeamLeaderUUID().equals(player.getUUID())) return;
-
-        FactionEvents.recruitsDiplomacyManager.removeEmbargo(embargoedPlayerUUID, ownFaction.getStringID(), level);
     }
 
     @Override

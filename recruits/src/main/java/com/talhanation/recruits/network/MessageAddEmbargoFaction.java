@@ -34,20 +34,21 @@ public class MessageAddEmbargoFaction implements Message<MessageAddEmbargoFactio
 
     @Override
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        ServerPlayer player = Objects.requireNonNull((ServerPlayer) context.player());
+        if (this.faction == null || this.faction.isBlank()
+                || FactionEvents.recruitsFactionManager == null
+                || FactionEvents.recruitsDiplomacyManager == null) return;
         ServerLevel level = (ServerLevel) player.level();
-
-        // Guard: only leaders may add embargoes
-        RecruitsFaction ownFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(
-                player.getTeam() != null ? player.getTeam().getName() : ""
-        );
-
-        RecruitsFaction embargoFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(faction);
-
-        if (ownFaction == null || embargoFaction == null || !ownFaction.getTeamLeaderUUID().equals(player.getUUID())) return;
-
-        for(RecruitsPlayerInfo info : embargoFaction.getMembers()){
-            FactionEvents.recruitsDiplomacyManager.addEmbargo(info.getUUID(), ownFaction.getStringID(), level);
+        RecruitsFaction ownFaction = player.getTeam() == null ? null
+                : FactionEvents.recruitsFactionManager.getFactionByStringID(player.getTeam().getName());
+        RecruitsFaction embargoFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.faction);
+        if (ownFaction == null || embargoFaction == null
+                || ownFaction.getStringID().equals(embargoFaction.getStringID())
+                || !player.getUUID().equals(ownFaction.getTeamLeaderUUID())) return;
+        for (RecruitsPlayerInfo info : embargoFaction.getMembers()) {
+            if (info != null && info.getUUID() != null && !info.getUUID().equals(player.getUUID())) {
+                FactionEvents.recruitsDiplomacyManager.addEmbargo(info.getUUID(), ownFaction.getStringID(), level);
+            }
         }
 
 
@@ -55,7 +56,7 @@ public class MessageAddEmbargoFaction implements Message<MessageAddEmbargoFactio
 
     @Override
     public MessageAddEmbargoFaction fromBytes(RegistryFriendlyByteBuf buf) {
-        this.faction = buf.readUtf();
+        this.faction = buf.readUtf(32);
         return this;
     }
 

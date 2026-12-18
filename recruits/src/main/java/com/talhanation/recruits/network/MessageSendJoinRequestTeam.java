@@ -33,15 +33,19 @@ public class MessageSendJoinRequestTeam implements Message<MessageSendJoinReques
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = ((ServerPlayer) context.player());
+        ServerPlayer player = (ServerPlayer) context.player();
+        if (this.player_uuid == null || !player.getUUID().equals(this.player_uuid)
+                || this.stringID == null || this.stringID.isBlank() || this.stringID.length() > 32
+                || player.getTeam() != null || FactionEvents.recruitsFactionManager == null
+                || FactionEvents.recruitsFactionManager.getFactionByStringID(this.stringID) == null) return;
         ServerLevel level = (ServerLevel) player.level();
-        if(player.getTeam() == null) FactionEvents.sendJoinRequest(level, player, stringID);
-        player.sendSystemMessage(JOIN_REQUEST(stringID));
+        FactionEvents.sendJoinRequest(level, player, this.stringID);
+        player.sendSystemMessage(JOIN_REQUEST(this.stringID));
     }
 
     public MessageSendJoinRequestTeam fromBytes(RegistryFriendlyByteBuf buf) {
         this.player_uuid = buf.readUUID();
-        this.stringID = buf.readUtf();
+        this.stringID = buf.readUtf(32);
         return this;
     }
 

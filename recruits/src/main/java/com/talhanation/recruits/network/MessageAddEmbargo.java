@@ -34,16 +34,17 @@ public class MessageAddEmbargo implements Message<MessageAddEmbargo> {
 
     @Override
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        ServerPlayer player = Objects.requireNonNull((ServerPlayer) context.player());
+        if (this.embargoPlayer == null || this.embargoPlayer.equals(player.getUUID())
+                || FactionEvents.recruitsFactionManager == null
+                || FactionEvents.recruitsDiplomacyManager == null) return;
         ServerLevel level = (ServerLevel) player.level();
-
-        // Guard: only leaders may add embargoes
-        RecruitsFaction ownFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(
-                player.getTeam() != null ? player.getTeam().getName() : ""
+        RecruitsFaction ownFaction = player.getTeam() == null ? null
+                : FactionEvents.recruitsFactionManager.getFactionByStringID(player.getTeam().getName());
+        if (ownFaction == null || !player.getUUID().equals(ownFaction.getTeamLeaderUUID())) return;
+        FactionEvents.recruitsDiplomacyManager.addEmbargo(
+                this.embargoPlayer, ownFaction.getStringID(), level
         );
-        if (ownFaction == null || !ownFaction.getTeamLeaderUUID().equals(player.getUUID())) return;
-
-        FactionEvents.recruitsDiplomacyManager.addEmbargo(embargoPlayer, ownFaction.getStringID(), level);
     }
 
     @Override
