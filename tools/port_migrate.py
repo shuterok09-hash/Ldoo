@@ -2615,13 +2615,14 @@ for java_file in ROOT.rglob("*.java"):
         changes += 1
 
 
+
 # Recruits 26.2 API compatibility pass (idempotent; applied after legacy migrations).
 def ensure_java_import(source: str, import_line: str) -> str:
     if import_line in source:
         return source
-    package_match = re.search(r"^package [^;]+;\\s*", source, flags=re.M)
+    package_match = re.search(r"^package [^;]+;\s*", source, flags=re.M)
     if package_match:
-        return source[:package_match.end()] + "\\n" + import_line + "\\n" + source[package_match.end():]
+        return source[:package_match.end()] + "\n" + import_line + "\n" + source[package_match.end():]
     return source
 
 
@@ -2630,12 +2631,12 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
         source = java_file.read_text(encoding="utf-8")
         before = source
 
-        # NeoForge 26.2 renderer registration is event-scoped.
+        # Renderer registration moved to EntityRenderersEvent.RegisterRenderers.
         if java_file.name == "ClientEvent.java":
             source = source.replace("EntityRenderers.register(", "event.registerEntityRenderer(")
-            source = source.replace("import net.minecraft.world.entity.EntityTypes;\\n", "")
+            source = source.replace("import net.minecraft.world.entity.EntityTypes;\n", "")
 
-        # The GUI extraction API replaces immediate rendering and legacy texture blits.
+        # Screens now submit GUI extraction commands through GuiGraphicsExtractor.
         gui_file = java_file.name in {
             "RecruitsGroupListScreen.java", "SelectGroupScreen.java",
             "SelectFactionScreen.java", "RecruitsFactionListScreen.java",
@@ -2643,10 +2644,10 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
             "TakeOverScreen.java", "ScoutScreen.java", "MessengerTreatyScreen.java"
         }
         if gui_file:
-            source = source.replace("RenderSystem.setShaderTexture(0, TEXTURE);\\n", "")
+            source = source.replace("RenderSystem.setShaderTexture(0, TEXTURE);", "")
             source = re.sub(
-                r"guiGraphics\\.blit\\(TEXTURE,\\s*([^;]+?)\\);",
-                r"guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, \\1, 256, 256);",
+                r"guiGraphics\.blit\(TEXTURE,\s*([^;]+?)\);",
+                r"guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, \1, 256, 256);",
                 source
             )
 
@@ -2657,16 +2658,16 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
                 return "guiGraphics.blit(RenderPipelines.GUI_TEXTURED, " + args + ");"
 
             source = re.sub(
-                r"guiGraphics\\.blit\\(RenderPipelines\\.GUI_TEXTURED,\\s*(.*?)\\);",
+                r"guiGraphics\.blit\(RenderPipelines\.GUI_TEXTURED,\s*(.*?)\);",
                 add_texture_dimensions,
                 source
             )
             if "RenderPipelines.GUI_TEXTURED" in source:
                 source = ensure_java_import(source, "import net.minecraft.client.renderer.RenderPipelines;")
             if "RenderSystem." not in source:
-                source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\\n", "")
+                source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\n", "")
 
-        # Custom buttons must extract state, not issue immediate render calls.
+        # ExtendedButton and list entries use extraction methods in 26.2.
         if java_file.name == "RecruitsCategoryButton.java":
             source = source.replace(
                 "public void renderWidget(GuiGraphicsExtractor guiGraphics, int p_93658_, int p_93659_, float p_93660_)",
@@ -2693,14 +2694,14 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
             )
             source = source.replace("super.renderWidget(guiGraphics, mouseX, mouseY, f);",
                                     "super.extractContents(guiGraphics, mouseX, mouseY, partialTick);")
-            source = source.replace("RenderSystem.setShader(GameRenderer::getPositionTexShader);\\n", "")
-            source = source.replace("RenderSystem.setShaderColor(1F, 1F, 1F, 1F);\\n", "")
+            source = source.replace("RenderSystem.setShader(GameRenderer::getPositionTexShader);", "")
+            source = source.replace("RenderSystem.setShaderColor(1F, 1F, 1F, 1F);", "")
             source = source.replace(
                 "guiGraphics.blit(getTextureLocation(), getX(), getY(), 0, 0, 21, 21, 21, 21);",
                 "guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getTextureLocation(), getX(), getY(), 0, 0, 21, 21, 21, 21);"
             )
-            source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\\n", "")
-            source = source.replace("import net.minecraft.client.renderer.GameRenderer;\\n", "")
+            source = source.replace("import com.mojang.blaze3d.systems.RenderSystem;\n", "")
+            source = source.replace("import net.minecraft.client.renderer.GameRenderer;\n", "")
             if "RenderPipelines.GUI_TEXTURED" in source:
                 source = ensure_java_import(source, "import net.minecraft.client.renderer.RenderPipelines;")
 
@@ -2710,9 +2711,12 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
                 "public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks)"
             )
 
-        # Registry identifiers replace removed ItemStack#getDescriptionId translations.
+        # Minecraft#setScreen was replaced by setScreenAndShow / Gui#setScreen.
+        source = source.replace("minecraft.setScreen(", "minecraft.setScreenAndShow(")
+
+        # Item registry keys replace removed ItemStack#getDescriptionId translations.
         source = re.sub(
-            r"((?:this\\.)?[A-Za-z_]\\w*(?:\\.get[A-Za-z_]\\w*\\(\\))*)\\.getDescriptionId\\(\\)",
+            r"((?:this\.)?[A-Za-z_]\w*(?:\.get[A-Za-z_]\w*\(\))*)\.getDescriptionId\(\)",
             lambda match: "BuiltInRegistries.ITEM.getKey(" + match.group(1) + ".getItem()).toString()",
             source
         )
@@ -2720,7 +2724,7 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
         if "BuiltInRegistries.ITEM.getKey(" in source:
             source = ensure_java_import(source, "import net.minecraft.core.registries.BuiltInRegistries;")
 
-        # Item capability components and item tags replace removed ItemAbilities / subclasses.
+        # Item data components and tags replace removed item subclasses/abilities.
         if java_file.name == "UseShield.java":
             source = source.replace(
                 "this.entity.getOffhandItem().getItem().canPerformAction(entity.getOffhandItem(), ItemAbilities.SHIELD_BLOCK)",
@@ -2734,44 +2738,48 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
                 "boolean isDanger = itemInHand instanceof AxeItem || itemInHand instanceof PickaxeItem || itemInHand instanceof SwordItem;",
                 "boolean isDanger = itemStackInHand.is(ItemTags.AXES) || itemStackInHand.is(ItemTags.PICKAXES) || itemStackInHand.is(ItemTags.SWORDS);"
             )
-            source = source.replace("import net.neoforged.neoforge.common.ItemAbilities;\\n", "")
+            source = source.replace("import net.neoforged.neoforge.common.ItemAbilities;", "")
+            source = ensure_java_import(source, "import net.minecraft.core.component.DataComponents;")
+
         if java_file.name == "BlockWithWeapon.java":
             source = source.replace(
                 "this.recruit.getMainHandItem().getDescriptionId()",
                 "BuiltInRegistries.ITEM.getKey(this.recruit.getMainHandItem().getItem()).toString()"
             )
-            source = source.replace(
-                "boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackInHand)\\n                    || itemInHand instanceof AxeItem\\n                    || itemInHand instanceof PickaxeItem\\n                    || itemInHand instanceof SwordItem;",
-                "boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackInHand)\\n                    || itemStackInHand.is(ItemTags.AXES)\\n                    || itemStackInHand.is(ItemTags.PICKAXES)\\n                    || itemStackInHand.is(ItemTags.SWORDS);"
+            source = re.sub(
+                r"boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem\.isCharged\(itemStackInHand\)\s*\|\|\s*itemInHand instanceof AxeItem\s*\|\|\s*itemInHand instanceof PickaxeItem\s*\|\|\s*itemInHand instanceof SwordItem;",
+                "boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackInHand) || itemStackInHand.is(ItemTags.AXES) || itemStackInHand.is(ItemTags.PICKAXES) || itemStackInHand.is(ItemTags.SWORDS);",
+                source
             )
+
         if java_file.name == "PillagerUseShield.java":
             source = source.replace(
                 "boolean isDanger = itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackinHand) || itemInHand instanceof AxeItem || itemInHand instanceof PickaxeItem || itemInHand instanceof SwordItem;",
                 "boolean isDanger = itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackinHand) || itemStackinHand.is(ItemTags.AXES) || itemStackinHand.is(ItemTags.PICKAXES) || itemStackinHand.is(ItemTags.SWORDS);"
             )
+
         if java_file.name in {"UseShield.java", "BlockWithWeapon.java", "PillagerUseShield.java"} and "ItemTags." in source:
             source = ensure_java_import(source, "import net.minecraft.tags.ItemTags;")
-        if java_file.name == "UseShield.java" and "DataComponents.BLOCKS_ATTACKS" in source:
-            source = ensure_java_import(source, "import net.minecraft.core.component.DataComponents;")
 
         if java_file.name == "RecruitEatGoal.java":
             source = source.replace(
                 "foodStack.getItem().getFoodProperties(foodStack, recruit)",
-                "foodStack.get(net.minecraft.core.component.DataComponents.FOOD)"
+                "foodStack.get(DataComponents.FOOD)"
             )
+            source = ensure_java_import(source, "import net.minecraft.core.component.DataComponents;")
 
         if java_file.name == "RecruitRangedCrossbowAttackGoal.java":
             source = source.replace(
                 "ChargedProjectiles.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW))",
                 "ChargedProjectiles.of(new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.ARROW))"
             )
-            source = ensure_java_import(source, "import net.minecraft.world.item.ItemStackTemplate;")
 
         if java_file.name == "AssassinEntity.java":
             source = source.replace(
                 "this.wantsToPickUp(item.getItem())",
                 "(this.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem()))"
             )
+            source = ensure_java_import(source, "import net.minecraft.server.level.ServerLevel;")
 
         if java_file.name == "VillagerBecomeNobleGoal.java":
             source = source.replace(
@@ -2781,8 +2789,20 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
 
         if java_file.name == "RecruitDefendVillageFromPlayerGoal.java":
             source = source.replace(
-                "        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);\\n        List<Villager> list = this.recruit.level().getEntitiesOfClass(Villager.class, aabb, (livingEntity) -> !this.attackTargeting.test(this.recruit, livingEntity));\\n\\n        List<Player> list1 = this.recruit.level().getEntitiesOfClass(Player.class, aabb);",
-                "        if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;\\n        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);\\n        List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, aabb, (livingEntity) -> !this.attackTargeting.test(serverLevel, this.recruit, livingEntity));\\n\\n        List<Player> list1 = serverLevel.getEntitiesOfClass(Player.class, aabb);"
+                "        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);",
+                "        if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;\n        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);"
+            )
+            source = source.replace(
+                "this.recruit.level().getEntitiesOfClass(Villager.class",
+                "serverLevel.getEntitiesOfClass(Villager.class"
+            )
+            source = source.replace(
+                "this.attackTargeting.test(this.recruit, livingEntity)",
+                "this.attackTargeting.test(serverLevel, this.recruit, livingEntity)"
+            )
+            source = source.replace(
+                "this.recruit.level().getEntitiesOfClass(Player.class",
+                "serverLevel.getEntitiesOfClass(Player.class"
             )
             source = ensure_java_import(source, "import net.minecraft.server.level.ServerLevel;")
 
@@ -2802,7 +2822,7 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
 
         if java_file.name == "RecruitFloatGoal.java":
             source = re.sub(
-                r"\\s*\\|\\| this\\.mob\\.isInFluidType\\(\\(fluidType, height\\) -> this\\.mob\\.canSwimInFluidType\\(fluidType\\) && height > this\\.mob\\.getFluidJumpThreshold\\(\\)\\)",
+                r"\s*\|\|\s*this\.mob\.isInFluidType\(\(fluidType, height\) -> this\.mob\.canSwimInFluidType\(fluidType\) && height > this\.mob\.getFluidJumpThreshold\(\)\)",
                 "",
                 source
             )
@@ -2815,15 +2835,4 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
             source = source.replace("de.maxhenkel.corelib.death.Death", "de.maxhenkel.corpse.corelib.death.Death")
 
         if source != before:
-            write_if_changed(java_file, source)
-
-        # Imports for the compatibility changes above.
-        if java_file.name == "RecruitEatGoal.java":
-            source = java_file.read_text(encoding="utf-8")
-            source = ensure_java_import(source, "import net.minecraft.core.component.DataComponents;")
-            write_if_changed(java_file, source)
-        if java_file.name in {"AssassinEntity.java", "PillagerMeleeAttackGoal.java", "RecruitDefendVillageFromPlayerGoal.java"}:
-            source = java_file.read_text(encoding="utf-8")
-            if java_file.name == "AssassinEntity.java":
-                source = ensure_java_import(source, "import net.minecraft.server.level.ServerLevel;")
             write_if_changed(java_file, source)
