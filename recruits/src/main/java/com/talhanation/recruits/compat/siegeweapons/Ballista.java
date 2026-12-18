@@ -219,7 +219,7 @@ public class Ballista extends SiegeWeapon {
 
         for(int i = 0; i < inventory.getContainerSize(); i++){
             ItemStack stack = inventory.getItem(i);
-            String name = BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString();
+            String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 
             if(name.contains("ballista_projectile")){
                 return stack;

@@ -30,12 +30,12 @@ public interface IWeapon {
     void performRangedAttackIWeapon(AbstractRecruitEntity shooter, double x, double y, double z, float projectileSpeed);
 
     static boolean isMusketModWeapon(ItemStack stack){
-        return BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket") ||
-                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket_with_bayonet") ||
-                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket_with_scope") ||
-                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:blunderbuss") ||
-                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:cartridge") ||
-                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:pistol");
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:musket") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:musket_with_bayonet") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:musket_with_scope") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:blunderbuss") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:cartridge") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("musketmod:pistol");
     }
 
     boolean isLoaded(ItemStack stack);

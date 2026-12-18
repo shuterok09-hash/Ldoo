@@ -201,7 +201,7 @@ public class Catapult extends SiegeWeapon {
             ItemStack stack = inventory.getItem(i);
             if(stack.isEmpty()) continue;
 
-            String name = BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString();
+            String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             boolean isSiegeAmmo = name.contains("siegeweapons");
 
             if(isSiegeAmmo && name.contains("fire_pot_item")){

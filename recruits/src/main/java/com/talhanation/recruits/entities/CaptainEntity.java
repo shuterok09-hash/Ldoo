@@ -187,7 +187,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
 
     @Override
     public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {//TODO: add ranged combat
-        if(BuiltInRegistries.ITEM.getKey(itemStack.getItem().getItem()).toString().contains("smallships")) return true;
+        if(BuiltInRegistries.ITEM.getKey(itemStack.getItem()).toString().contains("smallships")) return true;
 
         if((itemStack.is(ItemTags.SWORDS) && this.getMatchingItem(item -> item.is(ItemTags.SWORDS)) == null) ||
                 (itemStack.getItem() instanceof BowItem && this.getMatchingItem(item -> item.getItem() instanceof BowItem) == null) ||
@@ -383,13 +383,13 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     }
 
     public void refillCannonBalls() {
-        if(this.getInventory().hasAnyMatching(itemStack -> BuiltInRegistries.ITEM.getKey(itemStack.getItem().getItem()).toString().contains("cannon_ball"))){
+        if(this.getInventory().hasAnyMatching(itemStack -> BuiltInRegistries.ITEM.getKey(itemStack.getItem()).toString().contains("cannon_ball"))){
             if(this.getVehicle() instanceof Container container){
 
                 for(int i = 0; i < this.getInventory().getContainerSize(); i++){
                     ItemStack stack = this.getInventory().getItem(i);
 
-                    if(BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().contains("cannon_ball")){
+                    if(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().contains("cannon_ball")){
                         ItemStack cannonball = stack.copy();
                         for(int k = 0; k < container.getContainerSize(); k++){
                             if(container.getItem(k).isEmpty()) {
@@ -412,7 +412,7 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
         for(int i = 0; i < container.getContainerSize(); i++){
             ItemStack stack = container.getItem(i);
 
-            if(BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().contains("cannon_ball")){
+            if(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().contains("cannon_ball")){
                     count += stack.getCount();
             }
         }
