@@ -20,8 +20,8 @@ public class RecruitFollowOwnerGoal extends Goal {
     public RecruitFollowOwnerGoal(AbstractRecruitEntity recruit, double speedModifier, float startDistance, float stopDistance) {
         this.recruit = recruit;
         this.speedModifier = speedModifier;
-        this.startDistance = 9;
-        this.stopDistance = 7;
+        this.startDistance = startDistance;
+        this.stopDistance = stopDistance;
     }
 
     public boolean canUse() {
@@ -50,7 +50,7 @@ public class RecruitFollowOwnerGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        if (this.recruit.getNavigation().isDone()) {
+        if (this.owner == null || !this.owner.isAlive() || this.recruit.getNavigation().isDone()) {
             return false;
         }
         return !(this.recruit.distanceToSqr(this.owner) <= this.stopDistance) && this.recruit.getShouldFollow() && !recruit.getFleeing() && recruit.getFollowState() == 1 && !recruit.needsToGetFood() && !recruit.getShouldMount() && !recruit.getShouldMovePos();
