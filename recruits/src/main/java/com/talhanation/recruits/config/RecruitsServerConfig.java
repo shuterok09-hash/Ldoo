@@ -736,10 +736,11 @@ public class RecruitsServerConfig {
                         Distributes path search over bounded slices on successive logical server ticks.
                         Search processing stays on the server thread so it never reads live Level/chunk/Mob
                         state from a background worker. Disable this to use the synchronous vanilla PathFinder.
+                        This preserves the original mod's enabled-by-default path scheduling behavior.
                         \t(takes effect after restart)
-                        \tdefault: false""")
+                        \tdefault: true""")
                 .worldRestart()
-                .define("UseAsyncPathfinding", false);
+                .define("UseAsyncPathfinding", true);
 
         AsyncPathfindingThreadsCount = BUILDER.comment("""
                         Legacy setting retained so existing configuration files continue to load.
@@ -754,9 +755,9 @@ public class RecruitsServerConfig {
                         Maximum number of A* nodes expanded by the cooperative path scheduler per server tick.
                         Higher values finish requests sooner but use more of each tick for navigation.
                         \t(takes effect after restart)
-                        \tdefault: 256""")
+                        \tdefault: 2048""")
                 .worldRestart()
-                .defineInRange("AsyncPathfindingNodesPerTick", 256, 16, 8192);
+                .defineInRange("AsyncPathfindingNodesPerTick", 2048, 16, 8192);
 
         BUILDER.pop();
         BUILDER.pop();

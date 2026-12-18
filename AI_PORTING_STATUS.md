@@ -6,6 +6,10 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
+The latest combined navigation/controller batch passed GitHub Actions run [#227](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352038477) on 2026-12-18. It completed the legacy API migration, compiled both Living:Settlements and Recruits, ran available automated tests, built both mod JARs, verified NeoForge metadata in the artifacts, and uploaded them. The run was triggered by commit `2bb27affb20c8157119f105dc759f731ebd57eaf`; the migration step pushed its generated follow-up commit to the port branch. This verifies compilation and packaging, not in-game behavior.
+
+Earlier successful builds include runs [#223](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350858523), [#222](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350513928), [#221](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350180012), and [#220](https://github.com/shuterok09-hash/Ldoo/actions/runs/50349779161).
+
 GitHub Actions run [#185](https://github.com/shuterok09-hash/Ldoo/actions/runs/50316694515), triggered by economy/faction commit `9e53863dac069a402b0408da242443a40619694e`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
@@ -106,23 +110,32 @@ The grouped corrections address three round-trip issues:
 
 `NPCArmy` retains recruit UUIDs and resolves them when the leader is loaded; group membership, redirects, owner IDs, route data, waypoint wait times, and the leader's army data were audited as part of this path. This is a source review only; world save/reload must still be tested in-game with non-empty upkeep timers, routes containing gaps in waypoint icons, and groups with a disabled state.
 
-### Path navigation state and async compatibility — source audit
+### Path navigation state and cooperative async scheduling — source audit
 
 The custom navigation adapter was compared with the 26.2 `PathNavigation` lifecycle and its `NodeEvaluator` flags.
 
-The grouped corrections address four state/semantics issues:
+The navigation-state corrections address these issues:
 
-- The custom `isStuck` field shadowed the private state maintained by the base navigation class; the getter therefore always returned the unused subclass value. The adapter now delegates movement acceptance, ticking and stuck reporting to the vanilla navigation lifecycle.
-- The ground-navigation `canOpenDoors()` accessor returned `canPassDoors()`, conflating two independent evaluator flags. It now reads the matching `canOpenDoors()` value.
-- Multi-destination path searches now remember the target actually selected by the returned path, rather than always remembering the first element of the input set.
-- Stopping navigation clears the adapter's own target and delayed-recomputation state so a deferred retry cannot resurrect a path after its goal was stopped. `getTargetPos()` exposes the adapter's active target.
-- Floating-point destinations now use floor-based `BlockPos.containing(...)` conversion in the common, recruit and horse navigation paths. Integer casts truncated negative coordinates toward zero and could send units to the wrong block in negative-coordinate regions.
-- Sailor navigation no longer stores a mutable static pathfinder supplier that captured one captain's `Level` and could then be reused by other captain instances. Each navigation creates its own vanilla `PathFinder`; the 26.2 compatibility wrapper is no longer selected by the legacy async config toggle.
-- `SailorNodeEvaluator.getStart()` now falls back to the mob's own bounding box when there is no vehicle instead of dereferencing a null vehicle.
+- The custom `isStuck` field shadowed the private state maintained by the base navigation class; the adapter now delegates movement acceptance, ticking and stuck reporting to the vanilla navigation lifecycle.
+- The ground-navigation `canOpenDoors()` accessor now reads the matching evaluator flag instead of incorrectly returning `canPassDoors()`.
+- Multi-destination searches remember the target actually selected by the resulting path.
+- Stopping navigation cancels pending path work and clears delayed-recomputation state, so a deferred request cannot resurrect a stopped order.
+- Floating-point destinations use floor-based `BlockPos.containing(...)` conversion, including negative X/Z coordinates.
+- Sailor navigation owns its evaluator/pathfinder per navigation instance. Captains retain one boat-navigation instance across ticks and cancel it when leaving the boat or changing levels.
+- `SailorNodeEvaluator.getStart()` falls back to the mob's own bounding box when it is not mounted.
 
-**Known outstanding limitation:** `UseAsyncPathfinding` is not implemented in the current 26.2 branch. `AsyncPath` and `AsyncPathProcessor` remain compatibility placeholders and the current adapter uses synchronous vanilla `PathFinder`. The previous worker approach passed a live `PathNavigationRegion` and a mob-backed `NodeEvaluator` to another thread. Because those objects expose live level/chunk and entity state, that worker path must not be re-enabled without a properly immutable snapshot implementation. The config entries are retained for old config-file compatibility, documented as currently ignored, and default to `false` for new configs. This is an explicit incomplete porting item, not a completed async feature.
+**Cooperative pathfinding is implemented for 26.2.** The old `UseAsyncPathfinding` path used a worker thread with a live `PathNavigationRegion` and a mob-backed `NodeEvaluator`; that was not safe to restore because it could read live level/chunk/entity state off-thread. The port now implements incremental A* searches that process a bounded number of nodes on successive logical server ticks and return an ordinary vanilla `Path` when complete. This avoids cross-thread access to Minecraft world state. It is cooperative scheduling, not background multithreading; the legacy `AsyncPath` subclass cannot be restored because 26.2's vanilla `Path` is final.
 
-These source changes still need runtime checks for blocked paths, separate door-pass/open flags, multi-target paths, stop during delayed recomputation, and stuck recovery. Async scaling remains unverified and unavailable.
+The scheduler is connected to:
+- Ordinary recruit movement and follow-target requests.
+- The recruit-specific ground evaluator used by foot units.
+- Mounted recruit/horse navigation.
+- Captain/ship waypoint path requests.
+- Ballista and catapult engineer movement requests, which inspect the completed path nodes through callbacks.
+
+The queue uses a per-server-tick global node budget, round-robin slices and cancellation when orders change, entities are removed, a mount is left, or the server stops. Requests fall back to vanilla synchronous pathfinding if the cooperative option is disabled or a request cannot be queued. `UseAsyncPathfinding` now preserves the original enabled-by-default setting. `AsyncPathfindingThreadsCount` remains in the config solely for old config-file compatibility; `AsyncPathfindingNodesPerTick` controls the new scheduler budget (default 2048).
+
+This group has passed source compilation and both-mod packaging in GitHub Actions run [#227](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352038477). It is not yet verified in a live Minecraft world. Test crowd load, blocked paths, doors, water, negative coordinates, changing/stopping orders, entity removal, horse riding, boat steering, and both siege weapons. Compare TPS and movement responsiveness with the setting enabled and disabled.
 
 ### Recruitment economy, faction uniqueness and diplomacy — source audit
 
@@ -217,7 +230,7 @@ The Pre and Post server-tick handlers are intentionally retained together: the o
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
 5. Test patrol/ship maneuvering, captain pathfinding both mounted and unmounted, and siege controllers with and without their optional dependency.
 6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, faction caps, diplomacy, embargoes, treaties, claims, siege state and commands.
-7. Test and implement a thread-safe immutable-snapshot pathfinding worker before marking `UseAsyncPathfinding` as ported.
+7. Test cooperative path scheduling with `UseAsyncPathfinding=true`: vary `AsyncPathfindingNodesPerTick`, verify round-robin progress under many recruits, and test order cancellation/removal/server shutdown plus mounted and siege-vehicle navigation.
 8. Re-run both Gradle build tasks after every source migration batch and record the result here.
 
 ## Reporting rule
