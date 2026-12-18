@@ -57,8 +57,10 @@ neoForge {
 }
 
 dependencies {
-    // Compile against the Recruits 26.2 subproject; do not bundle a 1.21.1 jar.
+    // Compile against Recruits 26.2 and load it alongside Living:Settlements in local dev runs.
+    // localRuntime keeps the second mod out of the published Living:Settlements artifact.
     compileOnly project(':recruits')
+    localRuntime project(':recruits')
     // Optional compatibility API for the target Minecraft/NeoForge version.
     compileOnly 'curse.maven:corpse-316582:9289335'
 }
