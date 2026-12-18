@@ -46,7 +46,7 @@ jobs:
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
           set +e
-          timeout --signal=TERM --kill-after=15s 120s gradle --no-daemon --stacktrace runServer > both-mods-server-smoke.log 2>&1
+          timeout --signal=TERM --kill-after=15s 120s gradle --no-daemon --stacktrace :runServer > both-mods-server-smoke.log 2>&1
           server_status=$?
           set -e
           cat both-mods-server-smoke.log
