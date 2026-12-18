@@ -10,3 +10,7 @@ This module ports **Villager Recruits 1.15.2** to Minecraft 26.2 / NeoForge 26.2
 The original author, Talhanation, explicitly granted permission for this port. The imported source and assets are kept under `src/main`; the build is isolated from the Living:Settlements module so the output is a separate `recruits-1.15.2+26.2.jar`.
 
 The module uses the 26.2 CoreLib release and the optional 26.2 Corpse API for compatibility compilation.
+
+## AI-assisted porting rules
+
+See the repository-root [AI_PORTING_GUIDE.md](../../AI_PORTING_GUIDE.md) before making migration changes. It defines the full-fidelity requirement: preserve every existing gameplay feature and do not delete, disable, or stub out features just to make the Minecraft 26.2 / NeoForge 26.2 build pass.
