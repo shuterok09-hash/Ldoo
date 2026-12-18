@@ -6,6 +6,12 @@ on:
       - port/26.2-neoforge
   workflow_dispatch:
 
+# The migration step may commit and push source changes. Serialize runs so two
+# workflow copies cannot race while updating the same port branch.
+concurrency:
+  group: build-26.2-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
