@@ -170,6 +170,10 @@ Several serverbound group-management packets used client-supplied group/entity U
 
 `DefendWarMessage` and `RequestWarMessage` previously trusted VarInt list lengths from the client before using them as `ArrayList` capacities. A malformed small packet could therefore request an enormous allocation or send a negative capacity. Both decoders now reject out-of-range counts before allocating and cap group-name lengths; request-war support village counts are separately bounded. Normal UI requests remain unchanged. Validate malformed-packet disconnect handling and normal war/defence selection in a multiplayer test.
 
+### Living:Settlements NeoForge metadata packaging — artifact audit
+
+Inspection of the uploaded JAR showed that the metadata template under `src/main/templates` was not present in the final archive; only the recovered legacy `mods.toml.recovered` file was included. The NeoForge metadata is now also placed under the actual resource source tree at `src/main/resources/META-INF/neoforge.mods.toml`, where the existing `processResources` expansion rule can substitute the 26.2 mod properties. The final artifact must be checked for the expanded `META-INF/neoforge.mods.toml` entry before being shared.
+
 ### Recruits server lifecycle — static state cleanup
 
 Recruits kept static patrol-spawner maps keyed by `ServerLevel`, a projectile set, and static player/group managers across an integrated-server stop. A delayed player-leave callback could also run after a new world started and broadcast against the wrong server. Server stopping now saves the managers for the matching server, shuts down the path processor, clears patrol/projectile caches and nulls runtime managers/server references. The delayed broadcast verifies the captured server is still the active instance.
