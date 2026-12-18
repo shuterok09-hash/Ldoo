@@ -28,7 +28,11 @@ public class RecruitPathNavigation extends AsyncGroundPathNavigation {
 
     public boolean moveTo(double x, double y, double z, double speed) {
         this.recruit.setMaxFallDistance(1);
-        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget(net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(y), net.minecraft.util.Mth.floor(z));
-        return this.moveTo(this.createPath(BlockPos.containing(x, y, z), 0), speed);
+        BlockPos target = this.adjustPathTarget(BlockPos.containing(x, y, z));
+        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget(target.getX(), target.getY(), target.getZ());
+        if (this.isAsyncPathfindingEnabled()) {
+            return this.moveToAsync(java.util.Set.of(target), 8, false, 0, speed, false);
+        }
+        return this.moveTo(this.createPath(target, 0), speed);
     }
 }
