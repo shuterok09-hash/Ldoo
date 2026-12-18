@@ -732,19 +732,19 @@ public class RecruitsServerConfig {
         BUILDER.comment("Async Settings").push("Async");
 
         UseAsyncPathfinding = BUILDER.comment("""
-                        Use asynchronous pathfinding run on multithread executor.
-                        Improves TPS on huge numbers of recruits (and somehow FPS) a lot,
-                            but useless if machine has only one physical core available.
-                        Can lead to some small delays in path finding.
+                        Legacy compatibility setting.
+                        The 26.2 port currently uses the synchronous vanilla PathFinder; the former worker
+                        implementation accessed live Level, chunk and Mob pathfinding state from background
+                        threads and has not been restored until an immutable world snapshot is available.
+                        This setting is retained so existing config files still load, but currently has no effect.
                         \t(takes effect after restart)
-                        \tdefault: true""")
+                        \tdefault: false""")
                 .worldRestart()
-                .define("UseAsyncPathfinding", true);
+                .define("UseAsyncPathfinding", false);
 
         AsyncPathfindingThreadsCount = BUILDER.comment("""
-                        How much threads to use for pathfinding.
-                        Needs to be calibrated manually.
-                        Usually good value is n/4, where n is amount of logical cores (threads) you have on CPU.
+                        Legacy compatibility setting. Currently unused while asynchronous pathfinding is not
+                        enabled in the 26.2 port. Retained so existing config files continue to load.
                         \t(takes effect after restart)
                         \tdefault: 1""")
                 .worldRestart()

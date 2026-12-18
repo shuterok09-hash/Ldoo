@@ -26,7 +26,6 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     private BlockPos targetPos;
     private int reachRange;
     private final PathFinder pathFinder;
-    private boolean isStuck;
 
     public AsyncPathNavigation(PathfinderMob p_26515_, Level p_26516_) {
         super(p_26515_, p_26516_);
@@ -93,7 +92,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         );
         Path path = this.pathFinder.findPath(region, this.mob, positions, followRange, reachRange, 1.0F);
         if (!positions.isEmpty()) {
-            this.targetPos = positions.iterator().next();
+            this.targetPos = path != null ? path.getTarget() : positions.iterator().next();
         }
         if (path != null) {
             this.reachRange = reachRange;
@@ -138,25 +137,10 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
     @Override
     public boolean moveTo(@Nullable Path path, double speed) {
-        if (path == null) {
-            this.path = null;
-            return false;
-        }
-        if (!path.sameAs(this.path)) {
-            this.path = path;
-        }
-        if (this.isDone()) {
-            return false;
-        }
-        this.trimPath();
-        if (this.path.getNodeCount() <= 0) {
-            return false;
-        }
-        this.speedModifier = speed;
-        Vec3 position = this.getTempMobPos();
-        this.lastStuckCheck = this.tick;
-        this.lastStuckCheckPos = position;
-        return true;
+        // The 26.2 pathfinder now returns a complete vanilla Path synchronously.
+        // Delegate lifecycle bookkeeping to PathNavigation instead of maintaining
+        // a second copy of its path/stuck state.
+        return super.moveTo(path, speed);
     }
 
 
@@ -178,28 +162,10 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
     @Override
     public void tick() {
-        ++this.tick;
-        if (this.hasDelayedRecomputation) {
-            this.recomputePath();
-        }
-
-
-        if (!this.isDone()) {
-            if (this.canUpdatePath()) {
-                this.followThePath();
-            } else if (this.path != null && !this.path.isDone()) {
-                Vec3 vec3 = this.getTempMobPos();
-                Vec3 vec31 = this.path.getNextEntityPos(this.mob);
-                if (vec3.y > vec31.y && !this.mob.onGround() && Mth.floor(vec3.x) == Mth.floor(vec31.x) && Mth.floor(vec3.z) == Mth.floor(vec31.z)) {
-                    this.path.advance();
-                }
-            }
-            // Path debug packets are no longer exposed by the 26.2 client API.
-            if (!this.isDone()) {
-                Vec3 vec32 = this.path.getNextEntityPos(this.mob);
-                this.mob.getMoveControl().setWantedPosition(vec32.x, this.getGroundY(vec32), vec32.z, this.speedModifier);
-            }
-        }
+        // Path objects are complete vanilla paths in the 26.2 port, so use the
+        // base navigation lifecycle and keep custom path following only where
+        // this class intentionally overrides it.
+        super.tick();
     }
 
     protected void followThePath() {
@@ -252,11 +218,24 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         this.timeoutCachedNode = Vec3i.ZERO;
         this.timeoutTimer = 0L;
         this.timeoutLimit = 0.0D;
-        this.isStuck = false;
+    }
+
+    @Override
+    public BlockPos getTargetPos() {
+        return this.targetPos;
+    }
+
+    @Override
+    public void stop() {
+        super.stop();
+        this.targetPos = null;
+        this.reachRange = 0;
+        this.hasDelayedRecomputation = false;
+        this.resetStuckTimeout();
     }
 
     @Override
     public boolean isStuck() {
-        return this.isStuck;
+        return super.isStuck();
     }
 }

@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#180](https://github.com/shuterok09-hash/Ldoo/actions/runs/50312840563), triggered by the grouped defense/equipment commit `22a788d55b94723d181d998ce6b73afac87f3323`, completed successfully on 2026-12-18.
+GitHub Actions run [#183](https://github.com/shuterok09-hash/Ldoo/actions/runs/50314014606), triggered by persistence commit `1f182b7a5528db4fd3e17254f9df9c1af01bc567`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,13 +14,13 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-The migration step also pushed follow-up commit `4d80734c84465d6e6b5fa10907d40039265c9ec1` to the port branch. This verifies compilation and packaging of the defense/equipment group, not in-game behavior.
+The migration step pushed follow-up commit `3d6f7fddf9008e182427f0f87c5aee2d0404c789` to the port branch. This verifies compilation and packaging of the persistence group and the earlier source batches present in that branch; it does not verify in-game behavior.
 
-The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
+The earlier tactical hotfix also passed the same build pipeline in run [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937). The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
-## Latest CI diagnostic
+## Resolved CI diagnostic
 
-GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) reached the compile step and failed on two missing `net.minecraft.core.BlockPos` imports in the ballista and catapult strategic-fire controllers. Gradle setup and the legacy migration step both succeeded; jar builds were skipped because compilation stopped. The import-only correction for both controllers is committed in `abee2627c82eb90403d8073e1108251a28ad9002`; replacement build [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937) is in progress.
+GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) initially failed at compilation because two siege-controller source files were missing `net.minecraft.core.BlockPos` imports. The grouped correction is in commit `abee2627c82eb90403d8073e1108251a28ad9002`; replacement build [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937) completed successfully, including compilation and packaging of both mods.
 
 ## Recruits AI inventory
 
@@ -106,15 +106,31 @@ The grouped corrections address three round-trip issues:
 
 `NPCArmy` retains recruit UUIDs and resolves them when the leader is loaded; group membership, redirects, owner IDs, route data, waypoint wait times, and the leader's army data were audited as part of this path. This is a source review only; world save/reload must still be tested in-game with non-empty upkeep timers, routes containing gaps in waypoint icons, and groups with a disabled state.
 
+### Path navigation state and async compatibility — source audit
+
+The custom navigation adapter was compared with the 26.2 `PathNavigation` lifecycle and its `NodeEvaluator` flags.
+
+The grouped corrections address four state/semantics issues:
+
+- The custom `isStuck` field shadowed the private state maintained by the base navigation class; the getter therefore always returned the unused subclass value. The adapter now delegates movement acceptance, ticking and stuck reporting to the vanilla navigation lifecycle.
+- The ground-navigation `canOpenDoors()` accessor returned `canPassDoors()`, conflating two independent evaluator flags. It now reads the matching `canOpenDoors()` value.
+- Multi-destination path searches now remember the target actually selected by the returned path, rather than always remembering the first element of the input set.
+- Stopping navigation clears the adapter's own target and delayed-recomputation state so a deferred retry cannot resurrect a path after its goal was stopped. `getTargetPos()` exposes the adapter's active target.
+
+**Known outstanding limitation:** `UseAsyncPathfinding` is not implemented in the current 26.2 branch. `AsyncPath` and `AsyncPathProcessor` remain compatibility placeholders and the current adapter uses synchronous vanilla `PathFinder`. The previous worker approach passed a live `PathNavigationRegion` and a mob-backed `NodeEvaluator` to another thread. Because those objects expose live level/chunk and entity state, that worker path must not be re-enabled without a properly immutable snapshot implementation. The config entries are retained for old config-file compatibility, documented as currently ignored, and default to `false` for new configs. This is an explicit incomplete porting item, not a completed async feature.
+
+These source changes still need runtime checks for blocked paths, separate door-pass/open flags, multi-target paths, stop during delayed recomputation, and stuck recovery. Async scaling remains unverified and unavailable.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
-2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts.
+2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts. Check path stuck reporting, separate door pass/open capabilities, multiple destination selection, and stopping while recomputation is delayed.
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
 5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
 6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, and commands.
-7. Re-run both Gradle build tasks after every source migration batch and record the result here.
+7. Test and implement a thread-safe immutable-snapshot pathfinding worker before marking `UseAsyncPathfinding` as ported.
+8. Re-run both Gradle build tasks after every source migration batch and record the result here.
 
 ## Reporting rule
 
