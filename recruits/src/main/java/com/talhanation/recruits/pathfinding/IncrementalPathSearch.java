@@ -97,6 +97,10 @@ public final class IncrementalPathSearch {
         if (done || cancelled || nodeBudget <= 0) {
             return 0;
         }
+        if (!mob.isAlive() || mob.isRemoved()) {
+            cancel();
+            return 0;
+        }
 
         int processed = 0;
         while (processed < nodeBudget && !openSet.isEmpty() && visitedNodes < maxVisitedNodes) {

@@ -28,6 +28,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     private int reachRange;
     private final PathFinder pathFinder;
     @Nullable private IncrementalPathSearch pendingSearch;
+    private double pendingSpeed = Double.NaN;
     private long pathRequestGeneration;
 
     public AsyncPathNavigation(PathfinderMob p_26515_, Level p_26516_) {
@@ -171,10 +172,14 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
         Set<BlockPos> targets = Set.copyOf(requestedTargets);
         if (this.pendingSearch != null && this.pendingSearch.hasSameTargets(targets)) {
-            return true;
+            if (Double.compare(this.pendingSpeed, speed) == 0) {
+                return true;
+            }
+            cancelPendingSearch();
         }
         if (!forceRecompute && this.path != null && !this.path.isDone()
                 && this.targetPos != null && targets.contains(this.targetPos)) {
+            this.speedModifier = speed;
             return true;
         }
 
@@ -200,6 +205,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
                             return;
                         }
                         this.pendingSearch = null;
+                        this.pendingSpeed = Double.NaN;
                         if (!this.mob.isAlive() || this.mob.level() != this.level) {
                             return;
                         }
@@ -222,6 +228,8 @@ public abstract class AsyncPathNavigation extends PathNavigation {
                     }
             );
             this.pendingSearch = search;
+            this.pendingSpeed = speed;
+            this.speedModifier = speed;
             AsyncPathProcessor.submit(search);
             return true;
         } catch (RuntimeException exception) {
@@ -238,6 +246,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         if (this.pendingSearch != null) {
             this.pendingSearch.cancel();
             this.pendingSearch = null;
+            this.pendingSpeed = Double.NaN;
         }
     }
 
