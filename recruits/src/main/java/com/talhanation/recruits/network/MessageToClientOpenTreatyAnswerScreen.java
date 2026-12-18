@@ -42,7 +42,7 @@ public class MessageToClientOpenTreatyAnswerScreen implements Message<MessageToC
         try {
             Class<?> handler = Class.forName(
                     "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
-            handler.getMethod("openTreatyAnswer", undefined).invoke(null, undefined);
+            handler.getMethod("openTreatyAnswer", UUID.class, int.class, CompoundTag.class).invoke(null, recruitUUID, durationHours, nbt);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
         }

@@ -34,7 +34,7 @@ public class MessageToClientWorldMapIdentity implements Message<MessageToClientW
         try {
             Class<?> handler = Class.forName(
                     "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
-            handler.getMethod("setWorldIdentity", undefined).invoke(null, undefined);
+            handler.getMethod("setWorldIdentity", UUID.class).invoke(null, worldId);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
         }

@@ -37,7 +37,7 @@ public class MessageToClientOpenNobleTradeScreen implements Message<MessageToCli
         try {
             Class<?> handler = Class.forName(
                     "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
-            handler.getMethod("openNobleTrade", undefined).invoke(null, undefined);
+            handler.getMethod("openNobleTrade", UUID.class).invoke(null, recruit_uuid);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
         }
