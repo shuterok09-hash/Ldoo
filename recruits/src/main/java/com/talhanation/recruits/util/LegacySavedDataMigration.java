@@ -2,6 +2,7 @@ package com.talhanation.recruits.util;
 
 import com.talhanation.recruits.Main;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -26,8 +27,6 @@ public final class LegacySavedDataMigration {
     public static <T extends SavedData> T getOrMigrateFromFlatFile(
             ServerLevel requestedLevel,
             SavedDataType<T> type,
-            String currentNamespace,
-            String currentPath,
             String legacyFileName,
             Function<CompoundTag, T> decoder
     ) {
@@ -43,9 +42,10 @@ public final class LegacySavedDataMigration {
         Path dataDirectory = requestedLevel.getServer()
                 .getWorldPath(LevelResource.ROOT)
                 .resolve("data");
+        Identifier id = type.id();
         Path namespacedFile = dataDirectory
-                .resolve(currentNamespace)
-                .resolve(currentPath + ".dat");
+                .resolve(id.getNamespace())
+                .resolve(id.getPath() + ".dat");
 
         // A current-format file always wins over a legacy backup.
         if (Files.isRegularFile(namespacedFile)) {
@@ -66,8 +66,8 @@ public final class LegacySavedDataMigration {
             Main.LOGGER.info(
                     "Imported legacy Recruits SavedData '{}' into {}/{}; keeping the original file as a backup",
                     legacyFileName,
-                    currentNamespace,
-                    currentPath
+                    id.getNamespace(),
+                    id.getPath()
             );
             return migrated;
         } catch (IOException | RuntimeException exception) {
