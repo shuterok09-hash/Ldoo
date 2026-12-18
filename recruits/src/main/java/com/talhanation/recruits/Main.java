@@ -240,8 +240,15 @@ public class Main {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
-        for (int i = 0; i < messages.length; i++){
-            CommonRegistry.registerMessage(registrar, messages[i]);
+        for (int i = 0; i < messages.length; i++) {
+            Class<?> messageClass = messages[i];
+            try {
+                LOGGER.info("Registering network payload {}", messageClass.getName());
+                CommonRegistry.registerMessage(registrar, messageClass);
+            } catch (RuntimeException | LinkageError error) {
+                LOGGER.error("Failed to register network payload {}", messageClass.getName(), error);
+                throw error;
+            }
         }
     }
 
