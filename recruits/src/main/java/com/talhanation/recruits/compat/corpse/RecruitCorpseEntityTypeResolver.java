@@ -1,5 +1,7 @@
 package com.talhanation.recruits.compat.corpse;
 
+
+import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.init.ModEntityTypes;
