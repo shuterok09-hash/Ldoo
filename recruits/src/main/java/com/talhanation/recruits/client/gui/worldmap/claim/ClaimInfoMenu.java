@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.worldmap.claim;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
 import com.talhanation.recruits.client.gui.worldmap.WorldMapScreen;
@@ -162,7 +161,6 @@ public class ClaimInfoMenu {
         }
 
         if (isUnderSiege()) {
-            RenderSystem.setShaderTexture(0, SIEGE_ICON);
             int iconSize = 12;
             guiGraphics.blit(
                     SIEGE_ICON,
