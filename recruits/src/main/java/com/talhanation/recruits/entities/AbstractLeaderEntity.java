@@ -4,6 +4,7 @@ import com.talhanation.recruits.network.RecruitsPacketUtils;
 import net.minecraft.core.UUIDUtil;
 
 import com.talhanation.recruits.Main;
+import com.talhanation.recruits.init.ModEntityDataSerializers;
 import com.talhanation.recruits.compat.smallships.SmallShips;
 import com.talhanation.recruits.entities.ai.controller.IAttackController;
 import com.talhanation.recruits.inventory.PatrolLeaderContainer;
@@ -17,8 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -51,11 +50,6 @@ import java.util.*;
 
 
 public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity implements ICompanion {
-    private static final EntityDataSerializer<Optional<UUID>> ROUTE_UUID_SERIALIZER =
-            EntityDataSerializer.forValueType(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional));
-    static {
-        EntityDataSerializers.registerSerializer(ROUTE_UUID_SERIALIZER);
-    }
 
     private static final EntityDataAccessor<Integer> WAYPOINT_INDEX = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WAIT_TIME_IN_MIN = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
@@ -64,7 +58,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
     private static final EntityDataAccessor<Byte> ENEMY_ACTION = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> PATROLLING_STATE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> INFO_MODE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Optional<UUID>> ROUTE_ID = SynchedEntityData.defineId(AbstractLeaderEntity.class, ROUTE_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Optional<UUID>> ROUTE_ID = SynchedEntityData.defineId(AbstractLeaderEntity.class, ModEntityDataSerializers.OPTIONAL_UUID.get());
     public boolean returning;
     public boolean retreating;
     public int commandCooldown = 0;
