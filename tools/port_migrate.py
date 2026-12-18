@@ -2653,7 +2653,7 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
 
             def add_texture_dimensions(match):
                 args = match.group(1)
-                if len(args.split(",")) == 8:
+                if len(args.split(",")) == 7:
                     args += ", 256, 256"
                 return "guiGraphics.blit(RenderPipelines.GUI_TEXTURED, " + args + ");"
 
@@ -2820,11 +2820,16 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
         if java_file.name == "RestGoal.java":
             source = source.replace("this.recruit.level().getDayTime()", "this.recruit.level().getOverworldClockTime()")
 
+        if java_file.name == "HorsemanAttackAI.java":
+            source = source.replace(
+                "entity.knockback(0.85, Mth.sin(this.horseman.getYRot() * ((float) Math.PI / 180F)), (-Mth.cos(this.horseman.getYRot() * ((float) Math.PI / 180F))));",
+                "entity.knockback(0.85D, Mth.sin(this.horseman.getYRot() * ((float) Math.PI / 180F)), -Mth.cos(this.horseman.getYRot() * ((float) Math.PI / 180F)), this.horseman.damageSources().mobAttack(this.horseman), 1.0F);"
+            )
+
         if java_file.name == "RecruitFloatGoal.java":
-            source = re.sub(
-                r"\s*\|\|\s*this\.mob\.isInFluidType\(\(fluidType, height\) -> this\.mob\.canSwimInFluidType\(fluidType\) && height > this\.mob\.getFluidJumpThreshold\(\)\)",
-                "",
-                source
+            source = source.replace(
+                "(fluidType, height) -> this.mob.canSwimInFluidType(fluidType)",
+                "(entity, fluidType, height) -> this.mob.canSwimInFluidType(fluidType)"
             )
 
         if java_file.name == "WalkNodeEvaluatorMixin.java":
