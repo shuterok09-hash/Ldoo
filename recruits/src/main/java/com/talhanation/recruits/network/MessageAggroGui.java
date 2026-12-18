@@ -33,11 +33,12 @@ public class MessageAggroGui implements Message<MessageAggroGui> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || this.state < 0 || this.state > 3) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                (recruit) -> recruit.getUUID().equals(this.uuid)
-        ).forEach((recruit) -> recruit.setAggroState(this.state));
+                recruit -> recruit.getUUID().equals(this.uuid) && recruit.isAlive() && recruit.isOwnedBy(player)
+        ).forEach(recruit -> recruit.setAggroState(this.state));
     }
 
     public MessageAggroGui fromBytes(RegistryFriendlyByteBuf buf) {

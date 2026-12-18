@@ -34,11 +34,16 @@ public class MessageAssassinCount implements Message<MessageAssassinCount> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || this.count < 0) return;
         player.level().getEntitiesOfClass(
                 AssassinLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                (leader) -> leader.getUUID().equals(this.uuid)
-        ).forEach((leader) -> leader.setCount(this.count));
+                leader -> leader.getUUID().equals(this.uuid) && leader.isAlive() && leader.isOwnedBy(player)
+        ).forEach(leader -> {
+            if (this.count <= leader.getMaxAssassinCount()) {
+                leader.setCount(this.count);
+            }
+        });
     }
     public MessageAssassinCount fromBytes(RegistryFriendlyByteBuf buf) {
         this.count = buf.readInt();

@@ -45,8 +45,8 @@ public class MessageAssassinGui implements Message<MessageAssassinGui> {
         player.level().getEntitiesOfClass(
                 AssassinLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                v -> v.getUUID().equals(this.recruit) && v.isAlive()
-        ).forEach((recruit) -> recruit.openGUI(player));
+                v -> v.getUUID().equals(this.recruit) && v.isAlive() && v.isOwnedBy(player)
+        ).forEach(recruit -> recruit.openGUI(player));
     }
 
     @Override

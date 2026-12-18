@@ -33,11 +33,12 @@ public class MessageClearTargetGui implements Message<MessageClearTargetGui> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player == null || this.recruit == null || !player.getUUID().equals(this.player)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                (recruit) -> recruit.getUUID().equals(this.recruit)
-        ).forEach((recruit) -> CommandEvents.onClearTargetButton(this.player, recruit, null));
+                recruit -> recruit.getUUID().equals(this.recruit) && recruit.isAlive() && recruit.isOwnedBy(player)
+        ).forEach(recruit -> CommandEvents.onClearTargetButton(player.getUUID(), recruit, null));
     }
 
     public MessageClearTargetGui fromBytes(RegistryFriendlyByteBuf buf) {
