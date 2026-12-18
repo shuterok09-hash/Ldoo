@@ -31,14 +31,19 @@ public class RestGoal extends Goal {
     private boolean isMorale(){
         return recruit.getMorale() < 45;
     }
+    private boolean isNight() {
+        long timeOfDay = Math.floorMod(this.recruit.level().getDayTime(), 24000L);
+        return timeOfDay >= 13000L && timeOfDay < 23000L;
+    }
+
     private boolean canRest(){
         if(recruit instanceof ICompanion companion && companion.isAtMission()){
             return false;
         }
         else if(recruit instanceof VillagerNobleEntity){
-            return this.recruit.level().isNight();
+            return this.isNight();
         }
-        return (recruit.getShouldRest() || this.recruit.level().isNight()) && recruit.getFollowState() == 0 && recruit.getTarget() == null && (isMorale() || isHealth());
+        return (recruit.getShouldRest() || this.isNight()) && recruit.getFollowState() == 0 && recruit.getTarget() == null && (isMorale() || isHealth());
     }
 
     @Override
@@ -153,7 +158,7 @@ public class RestGoal extends Goal {
                 }
             }
         }
-        stack.sort(Comparator.comparing(pos -> recruit.distanceToSqr(pos.getCenter())));
+        stack.sort(Comparator.comparing(pos -> recruit.distanceToSqr(Vec3.atCenterOf(pos))));
 
         return stack;
     }
