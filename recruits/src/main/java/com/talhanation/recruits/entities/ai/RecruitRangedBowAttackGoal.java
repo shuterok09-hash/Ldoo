@@ -1,5 +1,7 @@
 package com.talhanation.recruits.entities.ai;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.BowmanEntity;
 import net.minecraft.core.BlockPos;
@@ -78,7 +80,7 @@ public class RecruitRangedBowAttackGoal<T extends BowmanEntity> extends Goal {
     }
 
     public static boolean isBow(ItemStack stack){
-        String name = stack.getDescriptionId();
+        String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         return stack.is(Items.BOW) || stack.getItem() instanceof BowItem || stack.getItem() instanceof ProjectileWeaponItem || name.contains("bow");
     }
 

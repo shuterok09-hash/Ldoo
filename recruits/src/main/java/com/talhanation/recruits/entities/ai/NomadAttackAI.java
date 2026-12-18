@@ -1,5 +1,7 @@
 package com.talhanation.recruits.entities.ai;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.NomadEntity;
 import net.minecraft.tags.ItemTags;
@@ -62,7 +64,7 @@ public class NomadAttackAI extends Goal {
         this.nomad.stopUsingItem();
     }
     protected boolean isHoldingBow() {
-        String name = nomad.getMainHandItem().getDescriptionId();
+        String name = BuiltInRegistries.ITEM.getKey(nomad.getMainHandItem().getItem()).toString();
         if(this.nomad.isHolding(bow -> bow.is(Items.BOW))){
             return true;
         }

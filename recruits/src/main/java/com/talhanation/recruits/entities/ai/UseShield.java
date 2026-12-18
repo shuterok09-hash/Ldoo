@@ -1,5 +1,9 @@
 package com.talhanation.recruits.entities.ai;
 
+
+
+import net.minecraft.tags.ItemTags;
+import net.minecraft.core.component.DataComponents;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.entities.HorsemanEntity;
 import com.talhanation.recruits.pathfinding.AsyncPathfinderMob;
@@ -14,7 +18,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.neoforged.neoforge.common.ItemAbilities;
+
 
 public class UseShield extends Goal {
     public final AsyncPathfinderMob entity;

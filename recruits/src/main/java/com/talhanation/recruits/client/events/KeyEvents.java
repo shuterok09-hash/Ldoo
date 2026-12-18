@@ -31,12 +31,12 @@ public class KeyEvents {
         }
 
         if (ModShortcuts.TEAM_SCREEN_KEY.isDown()) {
-            minecraft.setScreen(new FactionMainScreen(clientPlayerEntity));
+            minecraft.setScreenAndShow(new FactionMainScreen(clientPlayerEntity));
         }
 
         if (ModShortcuts.MAP_SCREEN_KEY.isDown()) {
             if (minecraft.level != null && minecraft.level.dimension() == Level.OVERWORLD) {
-                minecraft.setScreen(new WorldMapScreen());
+                minecraft.setScreenAndShow(new WorldMapScreen());
             }
         }
     }

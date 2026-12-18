@@ -4,6 +4,8 @@ package com.talhanation.recruits.network;
 
 
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.List;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.talhanation.recruits.util.ItemStackNbtUtils;
@@ -181,17 +183,17 @@ public class MessageWriteSpawnEgg implements Message<MessageWriteSpawnEgg> {
 
     public ItemStack getItemStack(EntityType<?> type){
         ItemStack itemStack = ItemStack.EMPTY;
-        if (type.getDescriptionId().equals("entity.recruits.recruit")) {
+        if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.recruit")) {
             itemStack = new ItemStack(ModItems.RECRUIT_SPAWN_EGG.get());
-        } else if (type.getDescriptionId().equals("entity.recruits.recruit_shieldman")) {
+        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.recruit_shieldman")) {
             itemStack = new ItemStack(ModItems.RECRUIT_SHIELD_SPAWN_EGG.get());
-        } else if (type.getDescriptionId().equals("entity.recruits.bowman")) {
+        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.bowman")) {
             itemStack = new ItemStack(ModItems.BOWMAN_SPAWN_EGG.get());
-        } else if (type.getDescriptionId().equals("entity.recruits.crossbowman")) {
+        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.crossbowman")) {
             itemStack = new ItemStack(ModItems.CROSSBOWMAN_SPAWN_EGG.get());
-        } else if (type.getDescriptionId().equals("entity.recruits.horseman")) {
+        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.horseman")) {
             itemStack = new ItemStack(ModItems.HORSEMAN_SPAWN_EGG.get());
-        } else if (type.getDescriptionId().equals("entity.recruits.nomad")) {
+        } else if (BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.nomad")) {
             itemStack = new ItemStack(ModItems.NOMAD_SPAWN_EGG.get());
         }
 

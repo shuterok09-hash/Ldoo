@@ -1,5 +1,7 @@
 package com.talhanation.recruits.compat.siegeweapons;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.SiegeEngineerEntity;
 import net.minecraft.world.SimpleContainer;
@@ -217,7 +219,7 @@ public class Ballista extends SiegeWeapon {
 
         for(int i = 0; i < inventory.getContainerSize(); i++){
             ItemStack stack = inventory.getItem(i);
-            String name = stack.getItem().getDescriptionId();
+            String name = BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString();
 
             if(name.contains("ballista_projectile")){
                 return stack;

@@ -1,5 +1,7 @@
 package com.talhanation.recruits.entities.ai;
 
+
+import net.minecraft.core.component.DataComponents;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import net.minecraft.world.InteractionHand;

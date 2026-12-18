@@ -1,4 +1,6 @@
 package com.talhanation.recruits.compat.musketmod;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,12 +30,12 @@ public interface IWeapon {
     void performRangedAttackIWeapon(AbstractRecruitEntity shooter, double x, double y, double z, float projectileSpeed);
 
     static boolean isMusketModWeapon(ItemStack stack){
-        return stack.getItem().getDescriptionId().equals("musketmod:musket") ||
-                stack.getItem().getDescriptionId().equals("musketmod:musket_with_bayonet") ||
-                stack.getItem().getDescriptionId().equals("musketmod:musket_with_scope") ||
-                stack.getItem().getDescriptionId().equals("musketmod:blunderbuss") ||
-                stack.getItem().getDescriptionId().equals("musketmod:cartridge") ||
-                stack.getItem().getDescriptionId().equals("musketmod:pistol");
+        return BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket_with_bayonet") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:musket_with_scope") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:blunderbuss") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:cartridge") ||
+                BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString().equals("musketmod:pistol");
     }
 
     boolean isLoaded(ItemStack stack);

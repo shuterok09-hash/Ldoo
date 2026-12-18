@@ -1,5 +1,7 @@
 package com.talhanation.recruits.entities.ai;
 
+
+import net.minecraft.server.level.ServerLevel;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
@@ -24,10 +26,11 @@ public class RecruitDefendVillageFromPlayerGoal extends TargetGoal {
         this.setFlags(EnumSet.of(Flag.TARGET));
     }
     public boolean canUse() {
+        if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;
         AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);
-        List<Villager> list = this.recruit.level().getEntitiesOfClass(Villager.class, aabb, (livingEntity) -> !this.attackTargeting.test(this.recruit, livingEntity));
+        List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, aabb, (livingEntity) -> !this.attackTargeting.test(serverLevel, this.recruit, livingEntity));
 
-        List<Player> list1 = this.recruit.level().getEntitiesOfClass(Player.class, aabb);
+        List<Player> list1 = serverLevel.getEntitiesOfClass(Player.class, aabb);
 
         for(Villager villager : list) {
             for(Player player : list1) {

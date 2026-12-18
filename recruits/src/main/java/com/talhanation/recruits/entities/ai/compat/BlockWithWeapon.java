@@ -1,5 +1,9 @@
 package com.talhanation.recruits.entities.ai.compat;
 
+
+
+import net.minecraft.tags.ItemTags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.entities.HorsemanEntity;
@@ -78,10 +82,7 @@ public class BlockWithWeapon extends Goal {
             boolean isFar = distanceToTarget >= targetReach * 3;
             boolean inRange =  !isFar && distanceToTarget <= targetReach * (1.2);
 
-            boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackInHand)
-                    || itemInHand instanceof AxeItem
-                    || itemInHand instanceof PickaxeItem
-                    || itemInHand instanceof SwordItem;
+            boolean isDanger = isSelfTargeted && itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackInHand) || itemStackInHand.is(ItemTags.AXES) || itemStackInHand.is(ItemTags.PICKAXES) || itemStackInHand.is(ItemTags.SWORDS);
 
             if ((isClose && (isSelfTargeted || target instanceof Player)) && (isDanger || (target instanceof Monster))){
                 return true;

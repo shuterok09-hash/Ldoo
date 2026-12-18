@@ -1,5 +1,7 @@
 package com.talhanation.recruits.entities.ai;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.BowmanEntity;
@@ -131,7 +133,7 @@ public class RecruitStrategicFire extends Goal {
         }
     }
     public boolean isBow(ItemStack itemStack){
-        String name = this.bowman.getMainHandItem().getDescriptionId();
+        String name = BuiltInRegistries.ITEM.getKey(this.bowman.getMainHandItem().getItem()).toString();
         return itemStack.is(Items.BOW) || itemStack.getItem() instanceof BowItem || itemStack.getItem() instanceof ProjectileWeaponItem || name.contains("bow");
     }
 

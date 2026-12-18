@@ -1,5 +1,7 @@
 package com.talhanation.recruits.compat.siegeweapons;
 
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.SiegeEngineerEntity;
 import net.minecraft.world.SimpleContainer;
@@ -199,7 +201,7 @@ public class Catapult extends SiegeWeapon {
             ItemStack stack = inventory.getItem(i);
             if(stack.isEmpty()) continue;
 
-            String name = stack.getItem().getDescriptionId();
+            String name = BuiltInRegistries.ITEM.getKey(stack.getItem().getItem()).toString();
             boolean isSiegeAmmo = name.contains("siegeweapons");
 
             if(isSiegeAmmo && name.contains("fire_pot_item")){
