@@ -20,6 +20,7 @@ package com.talhanation.recruits.client.events;
 
 
 
+
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.models.RecruitVillagerModel;
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
