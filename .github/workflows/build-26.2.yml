@@ -51,6 +51,9 @@ jobs:
       - name: Compile Living:Settlements and Recruits
         run: gradle --no-daemon --stacktrace compileJava :recruits:compileJava
 
+      - name: Run available automated tests
+        run: gradle --no-daemon --stacktrace test :recruits:test
+
       - name: Build both mod jars
         run: gradle --no-daemon --stacktrace build :recruits:build
 
