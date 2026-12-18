@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-The latest combined navigation/controller batch passed GitHub Actions run [#227](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352038477) on 2026-12-18. It completed the legacy API migration, compiled both Living:Settlements and Recruits, ran available automated tests, built both mod JARs, verified NeoForge metadata in the artifacts, and uploaded them. The run was triggered by commit `2bb27affb20c8157119f105dc759f731ebd57eaf`; the migration step pushed its generated follow-up commit to the port branch. This verifies compilation and packaging, not in-game behavior.
+The latest combined navigation/configuration batch passed GitHub Actions run [#228](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352446135) on 2026-12-18. It completed the legacy API migration, compiled both Living:Settlements and Recruits, ran available automated tests, built both mod JARs, verified NeoForge metadata in the artifacts, and uploaded them. The run was triggered by commit `c930a5509a58c5c6b57a2e246a04d96836e11135`; the migration step pushed its generated follow-up commit to the port branch. This verifies compilation and packaging, not in-game behavior.
 
 Earlier successful builds include runs [#223](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350858523), [#222](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350513928), [#221](https://github.com/shuterok09-hash/Ldoo/actions/runs/50350180012), and [#220](https://github.com/shuterok09-hash/Ldoo/actions/runs/50349779161).
 
@@ -126,16 +126,11 @@ The navigation-state corrections address these issues:
 
 **Cooperative pathfinding is implemented for 26.2.** The old `UseAsyncPathfinding` path used a worker thread with a live `PathNavigationRegion` and a mob-backed `NodeEvaluator`; that was not safe to restore because it could read live level/chunk/entity state off-thread. The port now implements incremental A* searches that process a bounded number of nodes on successive logical server ticks and return an ordinary vanilla `Path` when complete. This avoids cross-thread access to Minecraft world state. It is cooperative scheduling, not background multithreading; the legacy `AsyncPath` subclass cannot be restored because 26.2's vanilla `Path` is final.
 
-The scheduler is connected to:
-- Ordinary recruit movement and follow-target requests.
-- The recruit-specific ground evaluator used by foot units.
-- Mounted recruit/horse navigation.
-- Captain/ship waypoint path requests.
-- Ballista and catapult engineer movement requests, which inspect the completed path nodes through callbacks.
+The scheduler is connected to ordinary recruit movement and follow-target requests, the recruit-specific ground evaluator, mounted recruit/horse navigation, captain/ship waypoint requests, and callback-based movement controllers that need to inspect completed path nodes.
 
 The queue uses a per-server-tick global node budget, round-robin slices and cancellation when orders change, entities are removed, a mount is left, or the server stops. Requests fall back to vanilla synchronous pathfinding if the cooperative option is disabled or a request cannot be queued. `UseAsyncPathfinding` now preserves the original enabled-by-default setting. `AsyncPathfindingThreadsCount` remains in the config solely for old config-file compatibility; `AsyncPathfindingNodesPerTick` controls the new scheduler budget (default 2048).
 
-This group has passed source compilation and both-mod packaging in GitHub Actions run [#227](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352038477). It is not yet verified in a live Minecraft world. Test crowd load, blocked paths, doors, water, negative coordinates, changing/stopping orders, entity removal, horse riding, boat steering, and both siege weapons. Compare TPS and movement responsiveness with the setting enabled and disabled.
+This group has passed source compilation and both-mod packaging in GitHub Actions run [#228](https://github.com/shuterok09-hash/Ldoo/actions/runs/50352446135). It is not yet verified in a live Minecraft world. Test crowd load, blocked paths, doors, water, negative coordinates, changing/stopping orders, entity removal, horse riding and boat steering. Compare TPS and movement responsiveness with the setting enabled and disabled.
 
 ### Recruitment economy, faction uniqueness and diplomacy — source audit
 
