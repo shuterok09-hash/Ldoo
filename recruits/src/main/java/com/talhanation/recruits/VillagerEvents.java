@@ -234,65 +234,85 @@ public class VillagerEvents {
         }
     }
 
-    public static void createHiredRecruitFromVillager(ServerLevel serverLevel, Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(villager.level(), EntitySpawnReason.CONVERSION);
-        if(abstractRecruit == null) return;
+    public static void createHiredRecruitFromVillager(ServerLevel serverLevel, Villager villager, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group) {
+        createHiredRecruitFromVillagerInternal(serverLevel, villager, recruitType, player, group, null);
+    }
+
+    public static boolean createHiredRecruitFromVillager(ServerLevel serverLevel, Villager villager, EntityType<?> recruitType, Player player, RecruitsGroup group, int purchasePrice) {
+        return createHiredRecruitFromVillagerInternal(serverLevel, villager, recruitType, player, group, purchasePrice);
+    }
+
+    private static boolean createHiredRecruitFromVillagerInternal(ServerLevel serverLevel, Villager villager, EntityType<?> recruitType, Player player, RecruitsGroup group, Integer purchasePrice) {
+        if (serverLevel == null || villager == null || !villager.isAlive() || player == null || group == null
+                || villager.level() != serverLevel || player.level() != serverLevel || recruitType == null) return false;
+
+        Entity created = recruitType.create(serverLevel, EntitySpawnReason.CONVERSION);
+        if (!(created instanceof AbstractRecruitEntity abstractRecruit)) return false;
 
         abstractRecruit.initSpawn();
         AbstractRecruitEntity.applyVariantFromVillager(abstractRecruit, villager);
-
         Component name = villager.getCustomName();
+        if (name != null && !name.getString().isEmpty()) abstractRecruit.setCustomName(name);
 
-        if(name != null && !name.getString().isEmpty()) abstractRecruit.setCustomName(name);
+        boolean hired = purchasePrice == null
+                ? CommandEvents.handleRecruiting(player, group, abstractRecruit, false)
+                : CommandEvents.handleRecruiting(player, group, abstractRecruit, false, purchasePrice);
+        if (!hired) return false;
 
-        if (CommandEvents.handleRecruiting(player, group, abstractRecruit, false)) {
-            abstractRecruit.copyPosition(villager);
+        abstractRecruit.copyPosition(villager);
+        abstractRecruit.setFollowState(1);
+        for (ItemStack itemStack : villager.getInventory().items) abstractRecruit.getInventory().addItem(itemStack);
+        abstractRecruit.setGroupUUID(group.getUUID());
+        serverLevel.addFreshEntity(abstractRecruit);
 
-            abstractRecruit.setFollowState(1);
-
-            for(ItemStack itemStack : villager.getInventory().items){
-                abstractRecruit.getInventory().addItem(itemStack);
+        if (abstractRecruit instanceof ICompanion companion) {
+            for (int i = 0; i < 4; i++) {
+                abstractRecruit.addXp(RecruitsServerConfig.RecruitsMaxXpForLevelUp.get());
+                abstractRecruit.checkLevel();
             }
-
-            abstractRecruit.setGroupUUID(group.getUUID());
-
-            villager.level().addFreshEntity(abstractRecruit);
-
-            if(abstractRecruit instanceof ICompanion companion){
-                for(int i = 0; i < 4; i++){
-                    abstractRecruit.addXp(RecruitsServerConfig.RecruitsMaxXpForLevelUp.get()); abstractRecruit.checkLevel();
-                }
-                companion.applyRecruitValues(abstractRecruit);
-            }
-
-            if(RecruitsServerConfig.RecruitTablesPOIReleasing.get()) villager.releasePoi(MemoryModuleType.JOB_SITE);
-            villager.releasePoi(MemoryModuleType.HOME);
-            villager.releasePoi(MemoryModuleType.MEETING_POINT);
-            villager.discard();
+            companion.applyRecruitValues(abstractRecruit);
         }
+
+        if (RecruitsServerConfig.RecruitTablesPOIReleasing.get()) villager.releasePoi(MemoryModuleType.JOB_SITE);
+        villager.releasePoi(MemoryModuleType.HOME);
+        villager.releasePoi(MemoryModuleType.MEETING_POINT);
+        villager.discard();
+        return true;
     }
 
-    public static void spawnHiredRecruit(ServerLevel serverLevel, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group){
-        AbstractRecruitEntity abstractRecruit = recruitType.create(player.level(), EntitySpawnReason.CONVERSION);
-        if(abstractRecruit == null) return;
+    public static void spawnHiredRecruit(ServerLevel serverLevel, EntityType<? extends AbstractRecruitEntity> recruitType, Player player, RecruitsGroup group) {
+        spawnHiredRecruitInternal(serverLevel, recruitType, player, group, null);
+    }
+
+    public static boolean spawnHiredRecruit(ServerLevel serverLevel, EntityType<?> recruitType, Player player, RecruitsGroup group, int purchasePrice) {
+        return spawnHiredRecruitInternal(serverLevel, recruitType, player, group, purchasePrice);
+    }
+
+    private static boolean spawnHiredRecruitInternal(ServerLevel serverLevel, EntityType<?> recruitType, Player player, RecruitsGroup group, Integer purchasePrice) {
+        if (serverLevel == null || player == null || group == null || player.level() != serverLevel || recruitType == null) return false;
+
+        Entity created = recruitType.create(serverLevel, EntitySpawnReason.CONVERSION);
+        if (!(created instanceof AbstractRecruitEntity abstractRecruit)) return false;
 
         abstractRecruit.initSpawn();
+        boolean hired = purchasePrice == null
+                ? CommandEvents.handleRecruiting(player, group, abstractRecruit, false)
+                : CommandEvents.handleRecruiting(player, group, abstractRecruit, false, purchasePrice);
+        if (!hired) return false;
 
-        if (CommandEvents.handleRecruiting(player, group, abstractRecruit, false)) {
-            abstractRecruit.copyPosition(player);
+        abstractRecruit.copyPosition(player);
+        abstractRecruit.setFollowState(1);
+        abstractRecruit.setGroupUUID(group.getUUID());
+        serverLevel.addFreshEntity(abstractRecruit);
 
-            abstractRecruit.setFollowState(1);
-            abstractRecruit.setGroupUUID(group.getUUID());
-
-            player.level().addFreshEntity(abstractRecruit);
-
-            if(abstractRecruit instanceof ICompanion companion){
-                for(int i = 0; i < 4; i++){
-                    abstractRecruit.addXp(RecruitsServerConfig.RecruitsMaxXpForLevelUp.get()); abstractRecruit.checkLevel();
-                }
-                companion.applyRecruitValues(abstractRecruit);
+        if (abstractRecruit instanceof ICompanion companion) {
+            for (int i = 0; i < 4; i++) {
+                abstractRecruit.addXp(RecruitsServerConfig.RecruitsMaxXpForLevelUp.get());
+                abstractRecruit.checkLevel();
             }
+            companion.applyRecruitValues(abstractRecruit);
         }
+        return true;
     }
 
 

@@ -599,71 +599,54 @@ public class CommandEvents {
         );
     }
 
-    public static boolean handleRecruiting(Player player, RecruitsGroup group, AbstractRecruitEntity recruit, boolean message){
+    public static boolean handleRecruiting(Player player, RecruitsGroup group, AbstractRecruitEntity recruit, boolean message) {
+        return handleRecruiting(player, group, recruit, message, recruit.getCost());
+    }
+
+    public static boolean handleRecruiting(Player player, RecruitsGroup group, AbstractRecruitEntity recruit, boolean message, int price) {
+        if (player == null || recruit == null || price < 0) return false;
+
         String name = recruit.getName().getString() + ": ";
-        int sollPrice = recruit.getCost();
         Inventory playerInv = player.getInventory();
-        int playerEmeralds = 0;
+        int playerCurrency = 0;
+        String currencyId = RecruitsServerConfig.RecruitCurrency.get();
+        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.get(Identifier.tryParse(currencyId));
+        ItemStack currencyStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance())
+                .orElseGet(Items.EMERALD::getDefaultInstance);
+        Item currency = currencyStack.getItem();
 
-        String str = RecruitsServerConfig.RecruitCurrency.get();
-        Optional<Holder.Reference<Item>> holder = BuiltInRegistries.ITEM.get(Identifier.tryParse(str));
+        for (int i = 0; i < playerInv.getContainerSize(); i++) {
+            ItemStack stack = playerInv.getItem(i);
+            if (stack.is(currency)) playerCurrency += stack.getCount();
+        }
 
-        ItemStack currencyItemStack = holder.map(itemHolder -> itemHolder.value().getDefaultInstance()).orElseGet(Items.EMERALD::getDefaultInstance);
+        boolean creative = player.isCreative();
+        if (playerCurrency < price && !creative) {
+            player.sendSystemMessage(TEXT_HIRE_COSTS(name, price, currency));
+            return false;
+        }
+        if (!recruit.hire(player, group, message)) return false;
 
-        Item currency = currencyItemStack.getItem();//
-
-        //checkPlayerMoney
-        for (int i = 0; i < playerInv.getContainerSize(); i++){
-            ItemStack itemStackInSlot = playerInv.getItem(i);
-            Item itemInSlot = itemStackInSlot.getItem();
-            if (itemInSlot.equals(currency)){
-                playerEmeralds = playerEmeralds + itemStackInSlot.getCount();
+        if (!creative && price > 0) {
+            int remainingCurrency = playerCurrency - price;
+            for (int i = 0; i < playerInv.getContainerSize(); i++) {
+                if (playerInv.getItem(i).is(currency)) playerInv.removeItemNoUpdate(i);
+            }
+            if (remainingCurrency > 0) {
+                ItemStack remainingStack = currencyStack.copy();
+                remainingStack.setCount(remainingCurrency);
+                playerInv.add(remainingStack);
             }
         }
 
-        boolean playerCanPay = playerEmeralds >= sollPrice;
-
-        if (playerCanPay || player.isCreative()){
-            if(recruit.hire(player, group, message)) {
-                //give player tradeGood
-                //remove playerEmeralds ->add left
-                //
-                playerEmeralds = playerEmeralds - sollPrice;
-
-                //merchantEmeralds = merchantEmeralds + sollPrice;
-
-                //remove playerEmeralds
-                for (int i = 0; i < playerInv.getContainerSize(); i++) {
-                    ItemStack itemStackInSlot = playerInv.getItem(i);
-                    Item itemInSlot = itemStackInSlot.getItem();
-                    if (itemInSlot.equals(currency)) {
-                        playerInv.removeItemNoUpdate(i);
-                    }
-                }
-
-                //add leftEmeralds to playerInventory
-                ItemStack emeraldsLeft = currencyItemStack.copy();
-                emeraldsLeft.setCount(playerEmeralds);
-                playerInv.add(emeraldsLeft);
-
-
-                if(player.getTeam() != null){
-                    if(player.level().isClientSide()){
-                        Main.SIMPLE_CHANNEL.sendToServer(new MessageAddRecruitToTeam(player.getTeam().getName(), 1));
-                    }
-                    else {
-                        ServerPlayer serverPlayer = (ServerPlayer) player;
-                        FactionEvents.addNPCToData(serverPlayer.level(), player.getTeam().getName(), 1);
-                    }
-                }
-
-                return true;
+        if (player.getTeam() != null) {
+            if (player.level().isClientSide()) {
+                Main.SIMPLE_CHANNEL.sendToServer(new MessageAddRecruitToTeam(player.getTeam().getName(), 1));
+            } else if (player instanceof ServerPlayer serverPlayer) {
+                FactionEvents.addNPCToData(serverPlayer.level(), player.getTeam().getName(), 1);
             }
         }
-        else
-            player.sendSystemMessage(TEXT_HIRE_COSTS(name, sollPrice, currency));
-
-        return false;
+        return true;
     }
 
     public static void onMountButton(UUID player_uuid, AbstractRecruitEntity recruit, UUID mount_uuid, UUID group) {

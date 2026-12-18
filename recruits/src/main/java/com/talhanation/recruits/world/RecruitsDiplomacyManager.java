@@ -151,11 +151,15 @@ public class RecruitsDiplomacyManager {
     public Map<UUID, String> embargoMap = new HashMap<>();
 
     public void addEmbargo(UUID embargoedPlayerUUID, String declaringTeamID, ServerLevel level) {
+        if (embargoedPlayerUUID == null || declaringTeamID == null || declaringTeamID.isBlank()) return;
+
         String current = embargoMap.get(embargoedPlayerUUID);
-        if (current == null || current.isEmpty()) {
-            embargoMap.put(embargoedPlayerUUID, declaringTeamID);
-        } else if (!current.contains(declaringTeamID)) {
-            embargoMap.put(embargoedPlayerUUID, current + "," + declaringTeamID);
+        List<String> declaringTeams = current == null || current.isEmpty()
+                ? new ArrayList<>()
+                : new ArrayList<>(Arrays.asList(current.split(",")));
+        if (!declaringTeams.contains(declaringTeamID)) {
+            declaringTeams.add(declaringTeamID);
+            embargoMap.put(embargoedPlayerUUID, String.join(",", declaringTeams));
         }
 
         // notify the embargoed player via toast

@@ -24,7 +24,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 public class MessageHireFromNobleVillager implements Message<MessageHireFromNobleVillager> {
@@ -62,49 +61,79 @@ public class MessageHireFromNobleVillager implements Message<MessageHireFromNobl
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel serverLevel = player.level();
-        VillagerNobleEntity villagerNoble = player.level().getEntitiesOfClass(
+        ServerPlayer player = Objects.requireNonNull((ServerPlayer) context.player());
+        ServerLevel serverLevel = (ServerLevel) player.level();
+
+        VillagerNobleEntity villagerNoble = serverLevel.getEntitiesOfClass(
                 VillagerNobleEntity.class,
                 player.getBoundingBox().inflate(32.0D),
                 noble -> noble.getUUID().equals(this.nobleUUID) && noble.isAlive()
-        ).stream().findAny().get();
+        ).stream().findFirst().orElse(null);
+        if (villagerNoble == null) return;
 
-        if(closing){
+        if (this.closing) {
             villagerNoble.isTrading(false);
             return;
         }
+        if (!villagerNoble.isTrading || this.resource == null) return;
 
-        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
+        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(this.groupUUID);
+        if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
 
-        if(this.needsVillager){
-            player.level().getEntitiesOfClass(
+        RecruitsHireTrade selectedTrade = null;
+        for (RecruitsHireTrade trade : villagerNoble.getTrades()) {
+            if (trade != null && this.resource.equals(trade.resourceLocation) && trade.uses > 0) {
+                selectedTrade = trade;
+                break;
+            }
+        }
+        if (selectedTrade == null || selectedTrade.cost < 0) return;
+
+        EntityType<?> recruitType = BuiltInRegistries.ENTITY_TYPE.getOptional(this.resource).orElse(null);
+        if (recruitType == null) return;
+
+        // The serialized client price is ignored; the active server trade is authoritative.
+        boolean hired;
+        if (this.needsVillager) {
+            Villager villager = serverLevel.getEntitiesOfClass(
                     Villager.class,
                     player.getBoundingBox().inflate(32.0D),
-                    villager -> villager.getUUID().equals(this.villagerUUID) && villager.isAlive()
-            ).forEach(villager -> this.createRecruit(serverLevel, villager, villagerNoble, player, group));
+                    candidate -> candidate.getUUID().equals(this.villagerUUID) && candidate.isAlive()
+            ).stream().findFirst().orElse(null);
+            if (villager == null) return;
+            hired = VillagerEvents.createHiredRecruitFromVillager(
+                    serverLevel, villager, recruitType, player, group, selectedTrade.cost
+            );
+        } else {
+            hired = VillagerEvents.spawnHiredRecruit(
+                    serverLevel, recruitType, player, group, selectedTrade.cost
+            );
         }
-        else{
-            String string = resource.toString();
-            Optional<EntityType<?>> optionalType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(string));
-            optionalType.ifPresent(type -> VillagerEvents.spawnHiredRecruit(serverLevel, (EntityType<? extends AbstractRecruitEntity>) type, player, group));
 
-            villagerNoble.doTrade(resource);
-        }
+        if (hired) villagerNoble.doTrade(this.resource);
 
-        String stringID = player.getTeam() != null ? player.getTeam().getName() : "";
-        boolean canHire = RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(stringID, player.getUUID());
+        String factionId = player.getTeam() != null ? player.getTeam().getName() : "";
+        boolean canHire = RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(factionId, player.getUUID());
         RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateHireState(canHire));
     }
-    public void createRecruit(ServerLevel serverLevel, Villager villager, VillagerNobleEntity villagerNoble, Player player, RecruitsGroup group){
-        String string = resource.toString();
-        Optional<EntityType<?>> optionalType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(string));
 
-        optionalType.ifPresent(type -> {
-            VillagerEvents.createHiredRecruitFromVillager(serverLevel, villager, (EntityType<? extends AbstractRecruitEntity>) type, player, group);
-        });
-
-        villagerNoble.doTrade(resource);
+    public boolean createRecruit(ServerLevel serverLevel, Villager villager, VillagerNobleEntity villagerNoble, Player player, RecruitsGroup group) {
+        if (this.resource == null || group == null || !player.getUUID().equals(group.getPlayerUUID())) return false;
+        EntityType<?> recruitType = BuiltInRegistries.ENTITY_TYPE.getOptional(this.resource).orElse(null);
+        if (recruitType == null) return false;
+        RecruitsHireTrade selectedTrade = null;
+        for (RecruitsHireTrade trade : villagerNoble.getTrades()) {
+            if (trade != null && this.resource.equals(trade.resourceLocation) && trade.uses > 0) {
+                selectedTrade = trade;
+                break;
+            }
+        }
+        if (selectedTrade == null || selectedTrade.cost < 0) return false;
+        boolean hired = VillagerEvents.createHiredRecruitFromVillager(
+                serverLevel, villager, recruitType, player, group, selectedTrade.cost
+        );
+        if (hired) villagerNoble.doTrade(this.resource);
+        return hired;
     }
 
     public MessageHireFromNobleVillager fromBytes(RegistryFriendlyByteBuf buf) {

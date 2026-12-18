@@ -37,12 +37,19 @@ public class MessageHire implements Message<MessageHire> {
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
+        ServerPlayer player = Objects.requireNonNull((ServerPlayer) context.player());
+        if (this.player == null || !player.getUUID().equals(this.player)) return;
+
+        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(this.groupUUID);
+        if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
+
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                v -> v.getUUID().equals(this.recruit) && v.isAlive()
+                recruit -> recruit.getUUID().equals(this.recruit)
+                        && recruit.isAlive()
+                        && !recruit.isOwned()
+                        && recruit.canBeHired()
         ).forEach(recruit -> CommandEvents.handleRecruiting(player, group, recruit, true));
     }
 

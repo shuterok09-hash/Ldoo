@@ -69,52 +69,27 @@ public class RecruitsPlayerUnitManager {
     }
 
     public boolean canPlayerRecruit(String stringId, UUID playerUUID) {
-        RecruitsFaction recruitsFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(stringId);
-
-        int currentRecruitCount = getRecruitCount(playerUUID);
-        int maxRecruitCount = 0;
-
-        if (recruitsFaction == null) {
-            maxRecruitCount = RecruitsServerConfig.MaxRecruitsForPlayer.get();
-        } else {
-            int maxRecruitsInFaction = recruitsFaction.maxNPCs;
-            if(maxRecruitsInFaction == 0) maxRecruitsInFaction = 1000000000;
-
-            if (playerUUID.equals(recruitsFaction.getTeamLeaderUUID())) {
-                maxRecruitCount = maxRecruitsInFaction;
-            } else {
-                maxRecruitCount = recruitsFaction.getMaxNPCsPerPlayer();
-            }
-
-            if (recruitsFaction.npcs >= maxRecruitsInFaction) {
-                return false;
-            }
-        }
-
-        return currentRecruitCount < maxRecruitCount;
+        return getRemainingRecruitSlots(stringId, playerUUID) > 0;
     }
+
     public int getRemainingRecruitSlots(String stringId, UUID playerUUID) {
         RecruitsFaction recruitsFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(stringId);
-
         int currentRecruitCount = getRecruitCount(playerUUID);
         int maxRecruitCount;
 
         if (recruitsFaction == null) {
             maxRecruitCount = RecruitsServerConfig.MaxRecruitsForPlayer.get();
         } else {
-            if (playerUUID.equals(recruitsFaction.getTeamLeaderUUID())) {
-                maxRecruitCount = recruitsFaction.maxNPCs;
-            } else {
-                maxRecruitCount = recruitsFaction.getMaxNPCsPerPlayer();
-            }
+            // Zero means no faction-wide NPC cap.
+            int factionLimit = recruitsFaction.maxNPCs == 0 ? Integer.MAX_VALUE : recruitsFaction.maxNPCs;
+            if (recruitsFaction.npcs >= factionLimit) return 0;
 
-            if (recruitsFaction.npcs >= recruitsFaction.maxNPCs) {
-                return 0;
-            }
+            maxRecruitCount = playerUUID.equals(recruitsFaction.getTeamLeaderUUID())
+                    ? factionLimit
+                    : recruitsFaction.getMaxNPCsPerPlayer();
         }
 
-        int remaining = maxRecruitCount - currentRecruitCount;
-        return Math.max(remaining, 0);
+        return Math.max(maxRecruitCount - currentRecruitCount, 0);
     }
 
     public void broadCastUnitInfoToPlayer(Player player) {

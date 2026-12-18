@@ -338,22 +338,20 @@ public class VillagerNobleEntity extends AbstractRecruitEntity implements ICanTr
         this.entityData.set(TRADES, RecruitsHireTrade.listToNbt(list).toString());
     }
 
-    public void doTrade(Identifier resourceLocation){
-        RecruitsHireTrade trade = null;
+    public void doTrade(Identifier resourceLocation) {
+        if (resourceLocation == null) return;
         List<RecruitsHireTrade> list = this.getTrades();
-        for(RecruitsHireTrade canditade : list){
-            if(canditade.resourceLocation.equals(resourceLocation)){
-                trade = canditade;
+        RecruitsHireTrade trade = null;
+        for (RecruitsHireTrade candidate : list) {
+            if (candidate != null && resourceLocation.equals(candidate.resourceLocation) && candidate.uses > 0) {
+                trade = candidate;
                 break;
             }
         }
+        if (trade == null) return;
 
-        if(trade == null) return;
-
-        trade.uses -= 1;
-
+        trade.uses--;
         addTraderProgress(15);
-
         this.setTrades(list);
     }
 

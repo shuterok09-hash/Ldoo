@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#183](https://github.com/shuterok09-hash/Ldoo/actions/runs/50314014606), triggered by persistence commit `1f182b7a5528db4fd3e17254f9df9c1af01bc567`, completed successfully on 2026-12-18.
+GitHub Actions run [#184](https://github.com/shuterok09-hash/Ldoo/actions/runs/50315138069), triggered by navigation commit `508bf24e3ad7d91f67f636c5a8d2ad298e1d0fa0`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,7 +14,7 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-The migration step pushed follow-up commit `3d6f7fddf9008e182427f0f87c5aee2d0404c789` to the port branch. This verifies compilation and packaging of the persistence group and the earlier source batches present in that branch; it does not verify in-game behavior.
+The migration step pushed follow-up commit `b2eb9c8beaa43e2600c2f64b3759cdeab105ea1a` to the port branch. This verifies compilation and packaging of the navigation group and the earlier source batches present in that branch; it does not verify in-game behavior.
 
 The earlier tactical hotfix also passed the same build pipeline in run [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937). The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
@@ -121,6 +121,22 @@ The grouped corrections address four state/semantics issues:
 
 These source changes still need runtime checks for blocked paths, separate door-pass/open flags, multi-target paths, stop during delayed recomputation, and stuck recovery. Async scaling remains unverified and unavailable.
 
+### Recruitment economy, faction uniqueness and diplomacy — source audit
+
+This group reviewed the connected hire/payment path, noble-villager offers, faction identity checks, recruit-slot reporting and embargo membership.
+
+The grouped corrections address these issues:
+
+- Faction name, display-name and banner uniqueness checks now scan all factions and return on the first match. Previously each loop overwrote its result, so only the last faction was effectively checked.
+- The recruit-slot calculation now treats a faction NPC limit of zero as unlimited, matching server-side admission. Previously the server allowed hiring while the client was told that no slots remained.
+- Recruit payment now accepts an explicit server-authoritative price for noble trades. Creative players are not charged, and successful hires cannot create a negative currency stack when the player has insufficient inventory currency.
+- Noble trade requests now require a nearby, active trader, a trade currently offered by that trader with remaining uses, a valid recruit entity type, and a group owned by the requesting player. The server uses the saved offer price rather than trusting the price sent by the client. A failed hire no longer consumes the trade; missing traders and invalid requests are handled without an exception.
+- The noble trade-use counter now consumes an available matching offer rather than decrementing an already exhausted matching entry.
+- Embargo declaration checks compare complete faction IDs rather than substring matches, avoiding collisions between IDs where one is contained in another.
+- Direct recruit-hire packets now verify the authenticated sender UUID, that the selected group belongs to that sender, and that the nearby recruit is alive, unowned and hireable.
+
+The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
@@ -128,7 +144,7 @@ These source changes still need runtime checks for blocked paths, separate door-
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
 5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
-6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, and commands.
+6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, faction caps, diplomacy, embargoes, treaties and commands.
 7. Test and implement a thread-safe immutable-snapshot pathfinding worker before marking `UseAsyncPathfinding` as ported.
 8. Re-run both Gradle build tasks after every source migration batch and record the result here.
 

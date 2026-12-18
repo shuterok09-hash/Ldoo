@@ -105,29 +105,31 @@ public class RecruitsFactionManager {
     }
 
     public static boolean isNameInUse(String teamName, List<RecruitsFaction> factions) {
-        boolean equ = false;
-        for(RecruitsFaction recruitsFaction : factions){
-            equ = recruitsFaction.getStringID().toLowerCase().strip().equals(teamName.toLowerCase());
+        if (teamName == null || factions == null) return false;
+        String normalizedName = teamName.strip();
+        for (RecruitsFaction faction : factions) {
+            if (faction != null && faction.getStringID() != null
+                    && faction.getStringID().strip().equalsIgnoreCase(normalizedName)) return true;
         }
-        return equ;
+        return false;
     }
 
     public static boolean isDisplayNameInUse(String displayName, List<RecruitsFaction> factions) {
-        boolean equ = false;
-        for(RecruitsFaction recruitsFaction : factions){
-            equ = recruitsFaction.getTeamDisplayName().toLowerCase().strip().equals(displayName.toLowerCase());
+        if (displayName == null || factions == null) return false;
+        String normalizedName = displayName.strip();
+        for (RecruitsFaction faction : factions) {
+            if (faction != null && faction.getTeamDisplayName() != null
+                    && faction.getTeamDisplayName().strip().equalsIgnoreCase(normalizedName)) return true;
         }
-        return equ;
+        return false;
     }
 
-    public static boolean isBannerInUse(CompoundTag bannerNbt, List<RecruitsFaction> factions){
-        boolean inUse = false;
-        if(bannerNbt != null){
-            for(RecruitsFaction recruitsFaction : factions){
-                inUse = bannerNbt.equals(recruitsFaction.getBanner());
-            }
+    public static boolean isBannerInUse(CompoundTag bannerNbt, List<RecruitsFaction> factions) {
+        if (bannerNbt == null || factions == null) return false;
+        for (RecruitsFaction faction : factions) {
+            if (faction != null && bannerNbt.equals(faction.getBanner())) return true;
         }
-        return inUse;
+        return false;
     }
 
     public static boolean isBannerBlank(ItemStack itemStack){
