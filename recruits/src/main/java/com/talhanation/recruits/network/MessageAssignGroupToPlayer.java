@@ -62,10 +62,9 @@ public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToP
         }
         RecruitsPlayerInfo newOwner = new RecruitsPlayerInfo(target.getUUID(), target.getName().getString(), targetFaction);
         group.setPlayer(newOwner);
-        List<AbstractRecruitEntity> nearby = serverLevel.getEntitiesOfClass(
-                AbstractRecruitEntity.class, player.getBoundingBox().inflate(100.0D));
-        for (AbstractRecruitEntity recruit : nearby) {
-            if (group.getUUID().equals(recruit.getGroup())) {
+        for (UUID recruitId : group.members) {
+            if (serverLevel.getEntity(recruitId) instanceof AbstractRecruitEntity recruit
+                    && group.getUUID().equals(recruit.getGroup())) {
                 recruit.setOwnerUUID(Optional.of(newOwner.getUUID()));
                 recruit.needsGroupUpdate = true;
             }
