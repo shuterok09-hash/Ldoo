@@ -27,6 +27,7 @@ public class RecruitDefendVillageFromPlayerGoal extends TargetGoal {
     }
     public boolean canUse() {
         if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;
+        if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;
         AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);
         List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, aabb, (livingEntity) -> !this.attackTargeting.test(serverLevel, this.recruit, livingEntity));
 

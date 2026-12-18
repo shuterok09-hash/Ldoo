@@ -143,7 +143,7 @@ public class HorsemanAttackAI extends Goal {
                 horseman.getBoundingBox().inflate(8D),
                 (entity) -> horseman.distanceToSqr(entity) < 3.75F && horseman.canAttack(entity) && !entity.equals(horseman) && entity.getVehicle() == null
         ).forEach(entity -> {
-            entity.knockback(0.85, Mth.sin(this.horseman.getYRot() * ((float) Math.PI / 180F)), (-Mth.cos(this.horseman.getYRot() * ((float) Math.PI / 180F))));
+            entity.knockback(0.85D, Mth.sin(this.horseman.getYRot() * ((float) Math.PI / 180F)), -Mth.cos(this.horseman.getYRot() * ((float) Math.PI / 180F)), this.horseman.damageSources().mobAttack(this.horseman), 1.0F);
             entity.hurt(this.horseman.damageSources().mobAttack(horseman), 1F);
         });
     }
