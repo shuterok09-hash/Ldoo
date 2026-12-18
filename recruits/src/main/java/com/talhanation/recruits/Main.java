@@ -19,6 +19,7 @@ import com.talhanation.recruits.config.RecruitsClientConfig;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.init.ModBlocks;
 import com.talhanation.recruits.init.ModEntityTypes;
+import com.talhanation.recruits.init.ModEntityDataSerializers;
 import com.talhanation.recruits.init.ModItems;
 import com.talhanation.recruits.init.ModScreens;
 import com.talhanation.recruits.init.*;
@@ -94,6 +95,7 @@ public class Main {
         ModProfessions.PROFESSIONS.register(modEventBus);
         ModScreens.MENU_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModEntityDataSerializers.SERIALIZERS.register(modEventBus);
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
 
         modEventBus.addListener(this::addCreativeTabs);
