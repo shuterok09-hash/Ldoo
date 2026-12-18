@@ -2,7 +2,6 @@ package com.talhanation.recruits.client.events;
 
 
 
-import net.minecraft.world.entity.EntityTypes;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.models.RecruitVillagerModel;
 import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
@@ -12,7 +11,6 @@ import com.talhanation.recruits.config.RecruitsClientConfig;
 import com.talhanation.recruits.init.ModEntityTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
@@ -34,7 +32,7 @@ public class ClientEvent {
     public static void entityRenderersEvent(EntityRenderersEvent.RegisterRenderers event){
         if(RecruitsClientConfig.RecruitsLookLikeVillagers.get()){
             event.registerEntityRenderer(ModEntityTypes.RECRUIT.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.BOWMAN.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.BOWMAN.get(), RecruitVillagerRenderer::new );
             EntityRenderers.register(ModEntityTypes.NOMAD.get(), RecruitVillagerRenderer::new );
             EntityRenderers.register(ModEntityTypes.HORSEMAN.get(), RecruitVillagerRenderer::new );
             EntityRenderers.register(ModEntityTypes.CROSSBOWMAN.get(), RecruitVillagerRenderer::new );

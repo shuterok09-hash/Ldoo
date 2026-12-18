@@ -103,7 +103,7 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     }
 
 
-    protected void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
 
     }

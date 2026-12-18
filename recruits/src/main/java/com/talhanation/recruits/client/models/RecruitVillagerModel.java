@@ -13,7 +13,7 @@ public class RecruitVillagerModel extends HumanoidModel<com.talhanation.recruits
     private final List<ModelPart> parts;
     public RecruitVillagerModel(ModelPart part) {
         super(part);
-        this.parts = part.getAllParts().filter((parts) -> {
+        this.parts = part.getAllParts().stream().filter((parts) -> {
             return !parts.isEmpty();
         }).collect(ImmutableList.toImmutableList());
     }
