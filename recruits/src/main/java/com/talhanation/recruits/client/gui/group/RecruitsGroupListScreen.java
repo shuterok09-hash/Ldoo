@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.group;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.widgets.ListScreenBase;
@@ -9,6 +8,9 @@ import com.talhanation.recruits.network.MessageApplyNoGroup;
 import com.talhanation.recruits.network.MessageUpdateGroup;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -132,19 +134,19 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
 
     private Button createAddGroupButton(int x, int y) {
         return new ExtendedButton(x, y, 60, 20, ADD_BUTTON, btn -> {
-            this.minecraft.setScreen(new EditOrAddGroupScreen(this));
+            this.minecraft.setScreenAndShow(new EditOrAddGroupScreen(this));
         });
     }
 
     private Button createEditGroupButton(int x, int y) {
         return new ExtendedButton(x, y, 60, 20, EDIT_BUTTON, btn -> {
-            if(selected != null) this.minecraft.setScreen(new EditOrAddGroupScreen(this, selected));
+            if(selected != null) this.minecraft.setScreenAndShow(new EditOrAddGroupScreen(this, selected));
         });
     }
 
     @Override
-    public boolean keyPressed(int p_96552_, int p_96553_, int p_96554_) {
-        boolean flag = super.keyPressed(p_96552_, p_96553_, p_96554_);
+    public boolean keyPressed(KeyEvent event) {
+        boolean flag = super.keyPressed(event);
         this.selected = null;
         this.groupList.setFocused(null);
         this.checkButtons();
@@ -159,13 +161,12 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE);
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE);
         for (int i = 0; i < units; i++) {
-            guiGraphics.blit(TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * i, 0, HEADER_SIZE, xSize, UNIT_SIZE);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * i, 0, HEADER_SIZE, xSize, UNIT_SIZE);
         }
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * units, 0, HEADER_SIZE + UNIT_SIZE, xSize, FOOTER_SIZE);
-        guiGraphics.blit(TEXTURE, guiLeft + 10, guiTop + HEADER_SIZE + 6 - 2, xSize, 0, 12, 12);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * units, 0, HEADER_SIZE + UNIT_SIZE, xSize, FOOTER_SIZE);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft + 10, guiTop + HEADER_SIZE + 6 - 2, xSize, 0, 12, 12);
     }
 
     @Override
@@ -173,14 +174,14 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
         guiGraphics.text(font, this.getTitle(), width / 2 - font.width(TITLE) / 2, guiTop + 5, 4210752, false);
 
         if (!groupList.isEmpty()) {
-            groupList.render(guiGraphics, mouseX, mouseY, delta);
+            groupList.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         } else if (!searchBox.getValue().isEmpty()) {
             guiGraphics.centeredText(font, "EMPTY_SEARCH", width / 2, guiTop + HEADER_SIZE + (units * UNIT_SIZE) / 2 - font.lineHeight / 2, -1);
         }
         if (!searchBox.isFocused() && searchBox.getValue().isEmpty()) {
             guiGraphics.text(font, "", searchBox.getX(), searchBox.getY(), -1);
         }
-        searchBox.render(guiGraphics, mouseX, mouseY, delta);
+        searchBox.extractRenderState(guiGraphics, mouseX, mouseY, delta);
     }
 
     private void checkSearchStringUpdate(String string) {
@@ -192,9 +193,11 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
     private long lastClickTime = 0;
     private static final long DOUBLE_CLICK_THRESHOLD = 200;
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double x = event.x();
+        double y = event.y();
         if (groupList != null && groupList.isMouseOver(x,y)) {
-            groupList.mouseClicked(x, y, button);
+            groupList.mouseClicked(event, doubleClick);
 
             RecruitsGroupEntry entry = groupList.getGroupEntryAtPosition(x,y);
             if(entry != null){
@@ -205,7 +208,7 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
             boolean isDoubleClick = false;
             long now = System.currentTimeMillis();
 
-            if (button == 0) {
+            if (event.button() == 0) {
                 if (now - lastClickTime <= DOUBLE_CLICK_THRESHOLD) {
                     isDoubleClick = true;
                 }
@@ -218,11 +221,11 @@ public class RecruitsGroupListScreen extends ListScreenBase implements IGroupSel
         }
         this.checkButtons();
 
-        return super.mouseClicked(x, y, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void onDoubleClick(RecruitsGroup group) {
-        this.minecraft.setScreen(new EditOrAddGroupScreen(this, group));
+        this.minecraft.setScreenAndShow(new EditOrAddGroupScreen(this, group));
     }
 
     public RecruitsGroup getSelected(){

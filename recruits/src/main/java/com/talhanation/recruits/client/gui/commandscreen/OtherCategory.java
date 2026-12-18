@@ -93,7 +93,7 @@ public class OtherCategory implements ICommandCategory {
         //TEAM
         RecruitsCommandButton factionButton = new RecruitsCommandButton(x - 60, y + 50, TEXT_TEAM,
                 button -> {
-                    screen.getMinecraft().setScreen(new FactionMainScreen(player));
+                    screen.getMinecraft().setScreenAndShow(new FactionMainScreen(player));
                 });
         factionButton.setTooltip(Tooltip.create(TOOLTIP_TEAM));
         screen.addRenderableWidget(factionButton);

@@ -5,6 +5,8 @@ import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.inventory.PromoteContainer;
 import com.talhanation.recruits.network.*;
 import de.maxhenkel.corelib.inventory.ScreenBase;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -16,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 
-import org.lwjgl.glfw.GLFW;
 
 
 public class PromoteScreen extends ScreenBase<PromoteContainer> {
@@ -60,9 +61,7 @@ public class PromoteScreen extends ScreenBase<PromoteContainer> {
 
 
     public PromoteScreen(PromoteContainer container, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, container, playerInventory, Component.literal(""));
-        this.imageWidth = 197;
-        this.imageHeight = 250;
+        super(RESOURCE_LOCATION, container, playerInventory, Component.literal(""), 197, 250);
         this.player = container.getPlayerEntity();
         this.recruit = container.getRecruit();
 
@@ -100,11 +99,9 @@ public class PromoteScreen extends ScreenBase<PromoteContainer> {
     }
 
     @Override
-    public boolean mouseClicked(double p_97748_, double p_97749_, int p_97750_) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         textField.setFocused(true);
-
-        return super.mouseClicked(p_97748_, p_97749_, p_97750_);
-
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void setWidgets() {
@@ -142,13 +139,13 @@ public class PromoteScreen extends ScreenBase<PromoteContainer> {
     }
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape()) {
             this.onClose();
             return true;
         }
         setFocused(textField);
 
-        return textField.keyPressed(key, a, b) || textField.canConsumeInput() || super.keyPressed(key, a, b);
+        return textField.keyPressed(event) || textField.canConsumeInput() || super.keyPressed(event);
     }
 }

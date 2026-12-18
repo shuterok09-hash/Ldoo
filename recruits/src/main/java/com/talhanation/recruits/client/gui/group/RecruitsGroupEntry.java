@@ -1,13 +1,12 @@
 package com.talhanation.recruits.client.gui.group;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.client.gui.widgets.ListScreenEntryBase;
 import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.neoforged.api.distmarker.Dist;
@@ -35,7 +34,11 @@ public class RecruitsGroupEntry extends ListScreenEntryBase<RecruitsGroupEntry> 
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
+    public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        int left = getX();
+        int top = getY();
+        int width = getWidth();
+        int height = getHeight();
         int skinX = left + PADDING;
         int skinY = top + (height - SKIN_SIZE) / 2;
         int textX = skinX + SKIN_SIZE + PADDING;
@@ -57,10 +60,7 @@ public class RecruitsGroupEntry extends ListScreenEntryBase<RecruitsGroupEntry> 
         }
 
         if(this.image != null){
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-            RenderSystem.setShaderTexture(0, this.image);
-            guiGraphics.blit(this.image,  left + 5,  top + 5, 0, 0, 21, 21, 21, 21);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.image, left + 5, top + 5, 0, 0, 21, 21, 21, 21);
         }
 
         guiGraphics.text(minecraft.font, group.getName(), (float) textX, (float) textY,  PLAYER_NAME_COLOR, false);

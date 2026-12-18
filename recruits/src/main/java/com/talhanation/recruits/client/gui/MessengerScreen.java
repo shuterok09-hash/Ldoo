@@ -108,7 +108,7 @@ public class MessengerScreen extends RecruitsScreenBase {
                         minecraft.gui.setScreen(new SelectPlayerScreen(this, player, SelectPlayerScreen.TITLE, SelectPlayerScreen.BUTTON_SELECT, SelectPlayerScreen.BUTTON_SELECT_TOOLTIP, false, PlayersList.FilterType.NONE,
                                 (playerInfo) -> {
                                     MessengerScreen.playerInfo = playerInfo;
-                                    minecraft.setScreen(this);
+                                    minecraft.setScreenAndShow(this);
                                 }
                         ));
 
