@@ -215,21 +215,28 @@ public class FactionEvents {
             int recruits = getRecruitsOfPlayer(player.getUUID(), level).size();
             addNPCToData(level, teamName, -recruits);
 
-            if(playerTeam != null){
-                if(isLeader){
+            if (playerTeam != null) {
+                if (isLeader && recruitsFaction != null) {
                     removeTeam(level, teamName);
                     return;
                 }
-                else {
+
+                // A scoreboard team can outlive its RecruitsFaction SavedData entry
+                // (for example after legacy/manual team edits). Do not dereference a
+                // missing faction while allowing the player to leave that stale team.
+                if (recruitsFaction != null) {
                     ServerPlayer leaderOfTeam = server.getPlayerList().getPlayerByName(recruitsFaction.getTeamLeaderName());
-                    if(!fromLeader && leaderOfTeam != null) leaderOfTeam.sendSystemMessage(PLAYER_LEFT_TEAM_LEADER(playerName));
-
-                    server.getScoreboard().removePlayerFromTeam(playerName, playerTeam);
+                    if (!fromLeader && leaderOfTeam != null) {
+                        leaderOfTeam.sendSystemMessage(PLAYER_LEFT_TEAM_LEADER(playerName));
+                    }
                     recruitsFaction.removeMember(playerName);
-                    addPlayerToData(level,teamName,-1, playerName);
-
+                    addPlayerToData(level, teamName, -1, playerName);
                 }
+
+                server.getScoreboard().removePlayerFromTeam(playerName, playerTeam);
                 removeRecruitFromTeam(teamName, player, level);
+                serverSideUpdateTeam(level);
+                recruitsFactionManager.save(server.overworld());
                 return;
             }
             else
