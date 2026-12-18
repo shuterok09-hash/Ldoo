@@ -75,12 +75,35 @@ public class ClaimEvents {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
-        recruitsClaimManager.save(server.overworld());
+        MinecraftServer stoppingServer = event.getServer();
+        if (stoppingServer == null || server != stoppingServer) {
+            return;
+        }
+
+        if (recruitsClaimManager != null) {
+            recruitsClaimManager.save(stoppingServer.overworld());
+        }
+        server = null;
+        recruitsClaimManager = null;
+        siegeCounter = 0;
+        detectionCounter = 0;
     }
 
     @SubscribeEvent
-    public void onWorldSave(LevelEvent.Save event){
-        recruitsClaimManager.save(server.overworld());
+    public void onWorldSave(LevelEvent.Save event) {
+        // IntegratedServer may save before ServerStartingEvent has loaded SavedData.
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+
+        MinecraftServer savingServer = level.getServer();
+        if (savingServer == null
+                || savingServer != server
+                || recruitsClaimManager == null) {
+            return;
+        }
+
+        recruitsClaimManager.save(savingServer.overworld());
     }
 
     @SubscribeEvent
