@@ -253,7 +253,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     private void cancelPendingSearch() {
         this.pathRequestGeneration++;
         if (this.pendingSearch != null) {
-            this.pendingSearch.cancel();
+            AsyncPathProcessor.cancel(this.pendingSearch);
             this.pendingSearch = null;
             this.pendingSpeed = Double.NaN;
         }

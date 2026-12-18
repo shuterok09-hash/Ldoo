@@ -44,6 +44,18 @@ public final class AsyncPathProcessor {
         QUEUE.addLast(search);
     }
 
+    /**
+     * Removes cancelled searches immediately so obsolete requests cannot build up
+     * ahead of live requests when many units change orders in a short time.
+     */
+    public static synchronized void cancel(IncrementalPathSearch search) {
+        if (search == null) {
+            return;
+        }
+        QUEUE.remove(search);
+        search.cancel();
+    }
+
     public static void tick(MinecraftServer server) {
         if (server == null || !server.isSameThread()) {
             return;
