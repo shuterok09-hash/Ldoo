@@ -1,17 +1,14 @@
 package com.talhanation.recruits.world;
 
-
-
-
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.resources.Identifier;
 import com.mojang.serialization.Codec;
-import net.minecraft.core.UUIDUtil;
+import com.talhanation.recruits.util.LegacySavedDataMigration;
 import net.minecraft.core.HolderLookup;
-
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.UUID;
 
@@ -40,11 +37,18 @@ public class RecruitsWorldSaveData extends SavedData {
     }
 
     public static RecruitsWorldSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                FILE_ID,
+                tag -> load(tag, level.registryAccess())
+        );
     }
 
     public static RecruitsWorldSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
-        UUID worldId = nbt.getIntArray("WorldId").isPresent() ? UUIDUtil.uuidFromIntArray(nbt.getIntArray("WorldId").orElse(new int[4])) : null;
+        UUID worldId = nbt.getIntArray("WorldId").isPresent()
+                ? UUIDUtil.uuidFromIntArray(nbt.getIntArray("WorldId").orElse(new int[4]))
+                : null;
         return new RecruitsWorldSaveData(worldId);
     }
 
