@@ -140,6 +140,10 @@ The grouped corrections address these issues:
 
 The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
 
+### Runtime war-state reset — source audit
+
+Live wars, abstract sieges, participant indexes, pending player offers and delayed corpse-cleanup entries are runtime-only static state rather than SavedData. They were not cleared when a new integrated-server instance started in the same client JVM, allowing stale UUID mappings and old `ServerLevel` references to leak between worlds. `WarManager.resetRuntimeState()` now clears those ephemeral collections and counters at `ServerAboutToStartEvent`; saved faction data and battle history are not touched. Verify by starting a siege, leaving the world, opening another world, and confirming no old war markers/offers or stale cleanup references remain.
+
 ### Living:Settlements food delivery — source audit
 
 The live-army food-delivery path previously ignored the leftover count returned by each recruit inventory's `addItem()`. When inventories were full, undelivered food disappeared while the worker's XP was still calculated from an assumed recipient count. The delivery path now stores those leftovers in the faction's existing `PendingFood` queue and awards worker XP only for the item count actually accepted by recruit inventories. This still needs an in-game check with full and partially full recruit inventories, including dematerialize/rematerialize delivery.

@@ -83,6 +83,25 @@ public final class WarManager {
     private static final List<CorpseCleanup> CORPSE_CLEANUPS;
     private static final Map<UUID, GarrisonOffer> PENDING_GARRISON;
 
+    /**
+     * Clears runtime-only war state before a new server instance starts in this JVM.
+     * Live and abstract battles are intentionally not persisted; keeping these static
+     * collections across integrated-server world switches would leak the previous
+     * world's UUIDs and ServerLevel references into the next world.
+     */
+    public static void resetRuntimeState() {
+        WARS.clear();
+        ENTITY_WAR.clear();
+        ENTITY_MUSTER.clear();
+        ABSTRACT_SIEGES.clear();
+        DECLARE_COOLDOWNS.clear();
+        PENDING_TPHOME.clear();
+        LAST_SEEN.clear();
+        CORPSE_CLEANUPS.clear();
+        PENDING_GARRISON.clear();
+        siegeSyncCounter = 0;
+    }
+
     public static int minWarRecruits() {
         return (Integer)RecruitsVillagesConfig.WAR_MIN_RECRUITS.get();
     }

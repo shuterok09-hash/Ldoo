@@ -28,6 +28,8 @@ public final class WarEvents {
 
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        counter = 0;
+        WarManager.resetRuntimeState();
         int want = (Integer)RecruitsVillagesConfig.SIEGE_TRIGGER_RECRUITS.get();
         try {
             if ((Integer)RecruitsServerConfig.SiegeClaimsRecruitsAmount.get() != want) {
