@@ -241,7 +241,7 @@ public class Main {
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         for (int i = 0; i < messages.length; i++) {
-            Class<?> messageClass = messages[i];
+            Class messageClass = messages[i];
             try {
                 LOGGER.info("Registering network payload {}", messageClass.getName());
                 CommonRegistry.registerMessage(registrar, messageClass);
