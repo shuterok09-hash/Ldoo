@@ -671,8 +671,10 @@ public class RecruitEvents {
         // The 26.2 world-border collision shape can span section coordinates
         // outside EntitySectionStorage's valid range. Iterate loaded entities
         // directly instead of building one enormous world-border AABB query.
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+
         List<AbstractArrow> arrows = new ArrayList<>();
-        for (Entity entity : event.getLevel().getEntities().getAll()) {
+        for (Entity entity : level.getEntities().getAll()) {
             if (entity instanceof AbstractArrow arrow) {
                 arrows.add(arrow);
             }
