@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#178](https://github.com/shuterok09-hash/Ldoo/actions/runs/50311383161), triggered by the grouped movement commit `2b79a1a40cf14599ba3ad32e514a0c8e43c8d3a1`, completed successfully on 2026-12-18.
+GitHub Actions run [#179](https://github.com/shuterok09-hash/Ldoo/actions/runs/50312188033), triggered by the grouped target-selection and melee commit `97708e214da1e4df44785578289e03dc2b2a78f9`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,7 +14,7 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-The migration step also pushed follow-up commit `bfa8e8ebe22c89573b872e15b9e7b9f5b3d1109a` to the port branch. This verifies compilation and packaging of the movement group, not in-game behavior.
+The migration step also pushed follow-up commit `2a49b7fea6c5386e495e290548996acd7b3a4582` to the port branch. This verifies compilation and packaging of the targeting/melee group, not in-game behavior.
 
 The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
@@ -71,11 +71,19 @@ The grouped review corrected three related state/eligibility issues:
 
 No ranged-weapon, horseman, or formation behavior was changed in this batch. The source review is not an in-game test; passive-mode transitions, protector behavior, diplomacy/friendly-fire filtering, and village defense still require runtime regression testing.
 
+### Defense, equipment, and mounted-unit group — source audit
+
+The defensive equipment path was reviewed as a connected set: the standard shield goal, optional Epic Knights weapon-blocking goal, shieldman/horseman attribute profiles, and the horse-rider speed controller.
+
+Two active blocking goals previously replaced movement speed with a hard-coded `0.3` after blocking. That is not the configured base value for every recruit class: Shieldman uses `0.25`, and Horseman uses `0.35`. The grouped fix now saves the entity's movement-speed base value when blocking starts and restores that same value when blocking ends or the item-use hand is no longer active. Shield timing and weapon-selection behavior were left unchanged.
+
+The horse-rider controller, horseman mount creation, and mount/dismount goals were also source-audited. No speculative changes were made to cavalry movement or spawn behavior. The source review is not an in-game test; shield restoration for each class, Epic Knights compatibility, horse mounting/dismounting, and leader patrol speed still require runtime regression testing.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
 2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts.
-3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shield behavior and horseman behavior.
+3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test strategic fire and siege controllers with and without their optional dependency.
 5. Test client/server synchronization and save/reload of recruit state, equipment, targets, groups and commands.
 6. Re-run both Gradle build tasks after every source migration batch and record the result here.

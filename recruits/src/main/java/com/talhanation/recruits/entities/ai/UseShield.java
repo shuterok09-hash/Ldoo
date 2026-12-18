@@ -22,6 +22,8 @@ import net.minecraft.world.item.*;
 
 public class UseShield extends Goal {
     public final AsyncPathfinderMob entity;
+    private double movementSpeedBeforeBlocking;
+    private boolean hasSavedMovementSpeed;
 
     public UseShield(AsyncPathfinderMob recruit){
         this.entity = recruit;
@@ -43,6 +45,8 @@ public class UseShield extends Goal {
 
     public void start() {
         if (this.entity.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)){
+            this.movementSpeedBeforeBlocking = this.entity.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+            this.hasSavedMovementSpeed = true;
             this.entity.startUsingItem(InteractionHand.OFF_HAND);
             this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.12D);
         }
@@ -53,16 +57,23 @@ public class UseShield extends Goal {
         }
         return this.entity.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
     }
-    public  void stop(){
-        this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3D);
-        entity.stopUsingItem();
+    public void stop(){
+        this.restoreMovementSpeed();
+        this.hasSavedMovementSpeed = false;
+        this.entity.stopUsingItem();
     }
 
     public void tick() {
         if (this.entity.getUsedItemHand() == InteractionHand.OFF_HAND) {
             this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.16D);
         } else {
-            this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3D);
+            this.restoreMovementSpeed();
+        }
+    }
+
+    private void restoreMovementSpeed() {
+        if (this.hasSavedMovementSpeed) {
+            this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.movementSpeedBeforeBlocking);
         }
     }
 

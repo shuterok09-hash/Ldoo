@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class BlockWithWeapon extends Goal {
     public final AbstractRecruitEntity recruit;
+    private double movementSpeedBeforeBlocking;
+    private boolean hasSavedMovementSpeed;
 
     public BlockWithWeapon(AbstractRecruitEntity recruit){
         this.recruit = recruit;
@@ -41,12 +43,15 @@ public class BlockWithWeapon extends Goal {
     }
 
     public void start() {
+        this.movementSpeedBeforeBlocking = this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+        this.hasSavedMovementSpeed = true;
         this.recruit.startUsingItem(InteractionHand.MAIN_HAND);
         this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.12D);
     }
 
-    public  void stop(){
-        this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3D);
+    public void stop(){
+        this.restoreMovementSpeed();
+        this.hasSavedMovementSpeed = false;
         this.recruit.stopUsingItem();
     }
 
@@ -54,7 +59,13 @@ public class BlockWithWeapon extends Goal {
         if (this.recruit.getUsedItemHand() == InteractionHand.MAIN_HAND) {
             this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.16D);
         } else {
-            this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3D);
+            this.restoreMovementSpeed();
+        }
+    }
+
+    private void restoreMovementSpeed() {
+        if (this.hasSavedMovementSpeed) {
+            this.recruit.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.movementSpeedBeforeBlocking);
         }
     }
 
