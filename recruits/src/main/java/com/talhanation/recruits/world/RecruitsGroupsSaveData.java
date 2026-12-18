@@ -1,5 +1,7 @@
 package com.talhanation.recruits.world;
 
+import com.talhanation.recruits.util.LegacySavedDataMigration;
+
 
 
 
@@ -33,7 +35,14 @@ public class RecruitsGroupsSaveData extends SavedData {
     private Map<UUID, UUID> redirects = new HashMap<>();
     private Map<UUID, UUID> recruitRedirects = new HashMap<>();
     public static RecruitsGroupsSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                "recruits",
+                FILE_ID,
+                FILE_ID,
+                tag -> load(tag, level.registryAccess())
+        );
     }
 
     public static RecruitsGroupsSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
