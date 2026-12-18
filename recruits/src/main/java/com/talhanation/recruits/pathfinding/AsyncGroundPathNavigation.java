@@ -51,6 +51,12 @@ public class AsyncGroundPathNavigation extends AsyncPathNavigation {
     }
 
     @Override
+    protected boolean moveToEntityAsync(@NotNull Entity target, double speed) {
+        BlockPos targetPos = this.adjustPathTarget(target.blockPosition());
+        return this.moveToAsync(java.util.Set.of(targetPos), 8, false, 1, speed, false);
+    }
+
+    @Override
     protected BlockPos adjustPathTarget(BlockPos target) {
         if (this.level.getBlockState(target).isAir()) {
             BlockPos below;

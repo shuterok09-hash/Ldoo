@@ -141,8 +141,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         }
 
         if (this.isAsyncPathfindingEnabled()) {
-            BlockPos targetPos = this.adjustPathTarget(target.blockPosition());
-            return this.moveToAsync(Set.of(targetPos), 16, true, 1, speed, false);
+            return this.moveToEntityAsync(target, speed);
         }
 
         Path path = this.createPath(target, 1);
@@ -154,6 +153,16 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         this.pathfindFailures++;
         this.lastFailure = currentTick;
         return false;
+    }
+
+    /**
+     * Selects the same search-region geometry as the synchronous Entity overload.
+     * Ground navigations override this because their vanilla createPath(Entity)
+     * uses an 8-block margin and a non-raised start position.
+     */
+    protected boolean moveToEntityAsync(@NotNull Entity target, double speed) {
+        BlockPos targetPos = this.adjustPathTarget(target.blockPosition());
+        return this.moveToAsync(Set.of(targetPos), 16, true, 1, speed, false);
     }
 
     /**
