@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import com.talhanation.recruits.util.LegacySavedDataMigration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,12 @@ public class RecruitsClaimSaveData extends SavedData {
     );
 
     public static RecruitsClaimSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                "recruitsClaims",
+                tag -> load(tag, level.registryAccess())
+        );
     }
 
     public static RecruitsClaimSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {

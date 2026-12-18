@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import com.talhanation.recruits.util.LegacySavedDataMigration;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +30,12 @@ public class RecruitsTeamSaveData extends SavedData {
     );
 
     public static RecruitsTeamSaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                "recruitsTeamSaveData",
+                tag -> load(tag, level.registryAccess())
+        );
     }
 
     public static RecruitsTeamSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
