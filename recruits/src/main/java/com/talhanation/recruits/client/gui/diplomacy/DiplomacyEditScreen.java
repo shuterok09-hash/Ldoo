@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.diplomacy;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
@@ -10,9 +9,9 @@ import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -133,7 +132,7 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
 
         backButton = new ExtendedButton(guiLeft + 98, guiTop + ySize - 18 - 7, 90, 20, BUTTON_BACK,
                 button -> {
-                    minecraft.setScreen(parent);
+                    minecraft.gui.setScreen(parent);
                 });
         addRenderableWidget(backButton);
     }
@@ -144,10 +143,7 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0.0F, 0.0F, xSize, ySize, 256, 256);
     }
     int x3 = 120;
     int y3 = 90;
@@ -170,16 +166,10 @@ public class DiplomacyEditScreen extends RecruitsScreenBase {
         guiGraphics.text(font, ClientManager.ownFaction.getTeamDisplayName(), x5 + guiLeft + xSize / 2 - font.width(ClientManager.ownFaction.getTeamDisplayName()) / 2, guiTop + 7 - y5, FONT_COLOR, false);
         guiGraphics.text(font, otherTeam.getTeamDisplayName(), x6 + guiLeft + xSize / 2 - font.width(otherTeam.getTeamDisplayName()) / 2, guiTop + 7 - y6, FONT_COLOR, false);
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, getDiplomacyStatusIcon(othersStance));
-        guiGraphics.blit(getDiplomacyStatusIcon(othersStance), this.guiLeft + x3, guiTop + ySize - y3, 0, 0, 21, 21, 21, 21);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getDiplomacyStatusIcon(othersStance), this.guiLeft + x3, guiTop + ySize - y3, 0.0F, 0.0F, 21, 21, 21, 21);
         guiGraphics.text(font, othersStance.name(), x7 + guiLeft + xSize / 2 - font.width(othersStance.name()) / 2, guiTop + 7 - y7, FONT_COLOR,false);
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, getDiplomacyStatusIcon(newStance));
-        guiGraphics.blit(getDiplomacyStatusIcon(newStance), this.guiLeft + x4, guiTop + ySize - y4, 0, 0, 21, 21, 21, 21);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getDiplomacyStatusIcon(newStance), this.guiLeft + x4, guiTop + ySize - y4, 0.0F, 0.0F, 21, 21, 21, 21);
         guiGraphics.text(font, newStance.name(), x8 + guiLeft + xSize / 2 - font.width(newStance.name()) / 2,  guiTop + 7 - y8, FONT_COLOR, false);
 
         boolean hasTreaty = ClientManager.hasTreaty(ClientManager.ownFaction.getStringID(), otherTeam.getStringID());

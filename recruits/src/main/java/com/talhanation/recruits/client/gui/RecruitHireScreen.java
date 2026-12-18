@@ -10,6 +10,7 @@ import com.talhanation.recruits.network.MessageHire;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -43,11 +44,9 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
     private ScrollDropDownMenu<RecruitsGroup> groupSelectionDropDownMenu;
     public RecruitsGroup group;
     public RecruitHireScreen(RecruitHireMenu recruitContainer, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, recruitContainer, playerInventory, Component.literal(""));
+        super(RESOURCE_LOCATION, recruitContainer, playerInventory, Component.literal(""), 176, 223);
         this.recruit = recruitContainer.getRecruitEntity();
         this.player = playerInventory.player;
-        imageWidth = 176;
-        imageHeight = 223;
     }
 
     @Override
@@ -94,12 +93,12 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(mouseX, mouseY)) {
             groupSelectionDropDownMenu.onMouseClick(mouseX, mouseY);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double d) {
@@ -108,8 +107,8 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int maxHealth = Mth.ceil(recruit.getMaxHealth());
         int moral = Mth.ceil(recruit.getMorale());
@@ -153,7 +152,7 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
         guiGraphics.text(font, ""+ armor, k + 90, l + 30, fontColor, false);
 
         if(ClientManager.currency != null){
-            guiGraphics.renderFakeItem(ClientManager.currency, 70, this.imageHeight - 122);
+            guiGraphics.item(ClientManager.currency, 70, this.imageHeight - 122);
             guiGraphics.itemDecorations(font, ClientManager.currency, 70, this.imageHeight - 122);
         }
     }
@@ -163,14 +162,13 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (groupSelectionDropDownMenu != null) {
-            groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+            groupSelectionDropDownMenu.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         }
     }
 
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks)
 
-        RenderSystem.clearColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
 

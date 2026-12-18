@@ -13,6 +13,7 @@ import com.talhanation.recruits.network.*;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -97,11 +98,9 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
     private Button moreButton;
     private ScrollDropDownMenu<RecruitsGroup> groupSelectionDropDownMenu;
     public RecruitInventoryScreen(RecruitInventoryMenu recruitContainer, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, recruitContainer, playerInventory, Component.literal(""));
+        super(RESOURCE_LOCATION, recruitContainer, playerInventory, Component.literal(""), 176, 223);
         this.recruit = recruitContainer.getRecruit();
         this.playerInventory = playerInventory;
-        imageWidth = 176;
-        imageHeight = 223;
     }
 
     @Override
@@ -298,7 +297,7 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         //more
         moreButton = new ExtendedButton(leftPos + 77 + 55, topPos + 4, 40, 12, Component.literal("..."),
                 button -> {
-                    minecraft.setScreen(new RecruitMoreScreen(this, this.recruit, this.playerInventory.player));
+                    minecraft.gui.setScreen(new RecruitMoreScreen(this, this.recruit, this.playerInventory.player));
                 }
         );
         moreButton.active = !(recruit instanceof VillagerNobleEntity);
@@ -312,23 +311,23 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
             Button promoteButton = addRenderableWidget(new ExtendedButton(zeroLeftPos, zeroTopPos + (20 + topPosGab) * 8, 80, 20, TEXT_SPECIAL,
                     button -> {
                         if(recruit instanceof ScoutEntity scout){
-                            this.minecraft.setScreen(new ScoutScreen(scout, getMinecraft().player));
+                            this.minecraft.gui.setScreen(new ScoutScreen(scout, getMinecraft().player));
                             return;
                         }
                         else if(recruit instanceof SiegeEngineerEntity siegeEngineer){
-                            this.minecraft.setScreen(new SiegeEngineerScreen(siegeEngineer, getMinecraft().player));
+                            this.minecraft.gui.setScreen(new SiegeEngineerScreen(siegeEngineer, getMinecraft().player));
                             return;
                         }
                         else if(recruit instanceof MessengerEntity messenger){
-                            this.minecraft.setScreen(new MessengerMainScreen(messenger, getMinecraft().player));
+                            this.minecraft.gui.setScreen(new MessengerMainScreen(messenger, getMinecraft().player));
                             return;
                         }
                         else if(recruit instanceof AbstractLeaderEntity leader){
-                            this.minecraft.setScreen(new PatrolLeaderScreen(leader, getMinecraft().player));
+                            this.minecraft.gui.setScreen(new PatrolLeaderScreen(leader, getMinecraft().player));
                             return;
                         }
                         else if(recruit instanceof IVillagerWorker worker && worker.hasOnlyScreen()){
-                            this.minecraft.setScreen(worker.getSpecialScreen(recruit, getMinecraft().player));
+                            this.minecraft.gui.setScreen(worker.getSpecialScreen(recruit, getMinecraft().player));
                             return;
                         }
                         Main.SIMPLE_CHANNEL.sendToServer(new MessageOpenSpecialScreen(this.playerInventory.player, recruit.getUUID()));
@@ -384,12 +383,12 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(mouseX, mouseY)) {
             groupSelectionDropDownMenu.onMouseClick(mouseX, mouseY);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double d) {
@@ -401,11 +400,11 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (groupSelectionDropDownMenu != null) {
-            groupSelectionDropDownMenu.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+            groupSelectionDropDownMenu.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         }
     }
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int hunger = Mth.ceil(recruit.getHunger());
         int moral = Mth.ceil(recruit.getMorale());
@@ -523,19 +522,18 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         guiGraphics.pose().scale(0.8F, 0.8F);
 
         if(profItem2 != null){
-            guiGraphics.renderFakeItem(profItem2, 90, 4);
+            guiGraphics.item(profItem2, 90, 4);
         }
 
         if(profItem1 != null){
-            guiGraphics.renderFakeItem(profItem1, 80, 4);
+            guiGraphics.item(profItem1, 80, 4);
         }
         guiGraphics.pose().popMatrix();
     }
 
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks)
 
-        RenderSystem.clearColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
 

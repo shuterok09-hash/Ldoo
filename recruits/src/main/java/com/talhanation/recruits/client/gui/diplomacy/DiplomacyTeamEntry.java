@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.diplomacy;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
 import com.talhanation.recruits.client.gui.widgets.ListScreenEntryBase;
@@ -9,7 +8,7 @@ import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.neoforged.api.distmarker.Dist;
@@ -42,7 +41,11 @@ public class DiplomacyTeamEntry extends ListScreenEntryBase<DiplomacyTeamEntry> 
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
+    public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        int left = getContentX();
+        int top = getContentY();
+        int width = getContentWidth();
+        int height = getContentHeight();
         int skinX = left + PADDING;
         int skinY = top + (height - SKIN_SIZE) / 2;
         int textX = skinX + SKIN_SIZE + PADDING;
@@ -66,10 +69,7 @@ public class DiplomacyTeamEntry extends ListScreenEntryBase<DiplomacyTeamEntry> 
         int iconY = 5;
         bannerRenderer.renderBanner(guiGraphics, left, top, width, height, 15);
         if(status != null){
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-            RenderSystem.setShaderTexture(0, getStatusTextureLocation());
-            guiGraphics.blit(getStatusTextureLocation(), left + iconX, top + iconY, 0, 0, 21, 21, 21, 21);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getStatusTextureLocation(), left + iconX, top + iconY, 0.0F, 0.0F, 21, 21, 21, 21);
         }
 
         /*
@@ -80,7 +80,7 @@ public class DiplomacyTeamEntry extends ListScreenEntryBase<DiplomacyTeamEntry> 
 
         GuiComponent.fill(poseStack, left + 10, top + 20, left + 200,top + 10, 0x8000FF00);
          */
-       guiGraphics.text(minecraft.font, team.getTeamDisplayName(), (float) textX + 10, (float) textY, PLAYER_NAME_COLOR, false);
+       guiGraphics.text(minecraft.font, team.getTeamDisplayName(), textX + 10, textY, PLAYER_NAME_COLOR, false);
     }
 
     @Nullable

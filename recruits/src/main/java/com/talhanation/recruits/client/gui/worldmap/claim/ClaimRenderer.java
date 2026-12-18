@@ -472,11 +472,11 @@ public class ClaimRenderer {
         int textWidth = font.width(name);
         int textHeight = font.lineHeight;
 
-        PoseStack pose = guiGraphics.pose();
+        Matrix3x2fStack pose = guiGraphics.pose();
         pose.pushMatrix();
 
         pose.translate(
-                pixelX - (textWidth * textScale) / 2.0, pixelZ - (textHeight * textScale) / 2.0, 0);
+                (float) (pixelX - (textWidth * textScale) / 2.0), (float) (pixelZ - (textHeight * textScale) / 2.0));
 
         pose.scale(textScale, textScale);
 

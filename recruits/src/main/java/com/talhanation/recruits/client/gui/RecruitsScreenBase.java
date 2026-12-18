@@ -39,6 +39,7 @@ public abstract class RecruitsScreenBase extends Screen{
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         this.extractTransparentBackground(guiGraphics);
+        this.renderBackground(guiGraphics, mouseX, mouseY, delta);
     }
 
     @Override

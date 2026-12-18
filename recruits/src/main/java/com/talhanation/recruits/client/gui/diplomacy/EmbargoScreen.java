@@ -6,6 +6,7 @@ import com.talhanation.recruits.client.gui.player.PlayersList;
 import com.talhanation.recruits.client.gui.player.SelectPlayerScreen;
 import com.talhanation.recruits.network.MessageRemoveEmbargo;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -50,7 +51,7 @@ public class EmbargoScreen extends SelectPlayerScreen {
 
     private void handleActionButton() {
         if (selected == null) {
-            minecraft.setScreen(new EmbargoAddScreen(this, player));
+            minecraft.gui.setScreen(new EmbargoAddScreen(this, player));
         } else {
             Main.SIMPLE_CHANNEL.sendToServer(new MessageRemoveEmbargo(selected.getUUID()));
             playerList.setFocused(null);
@@ -61,8 +62,8 @@ public class EmbargoScreen extends SelectPlayerScreen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int z) {
-        boolean flag = super.mouseClicked(x, y, z);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        boolean flag = super.mouseClicked(event, doubleClick);
         updateButtonState();
         return flag;
     }

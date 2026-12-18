@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.group.RecruitsGroupListScreen;
 import com.talhanation.recruits.client.gui.player.PlayersList;
@@ -9,10 +8,10 @@ import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.network.MessageAssignRecruitToPlayer;
 import com.talhanation.recruits.network.MessageDisband;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -51,7 +50,7 @@ public class RecruitMoreScreen extends RecruitsScreenBase {
         Button buttonRename = new ExtendedButton(guiLeft + 32, guiTop + 25, 130, 20, RENAME,
                 btn -> {
                     if(recruit != null) {
-                        minecraft.setScreen(new RenameRecruitScreen(this, recruit));
+                        minecraft.gui.setScreen(new RenameRecruitScreen(this, recruit));
                     }
                 }
         );
@@ -61,10 +60,10 @@ public class RecruitMoreScreen extends RecruitsScreenBase {
                 btn -> {
                     if(this.recruit != null) {
                         if(this.recruit.getTeam() != null) {
-                            minecraft.setScreen(new ConfirmScreen(DISBAND, TOOLTIP_KEEP_TEAM,
+                            minecraft.gui.setScreen(new ConfirmScreen(DISBAND, TOOLTIP_KEEP_TEAM,
                                     () -> Main.SIMPLE_CHANNEL.sendToServer(new MessageDisband(this.recruit.getUUID(), true)),
                                     () -> Main.SIMPLE_CHANNEL.sendToServer(new MessageDisband(this.recruit.getUUID(), false)),
-                                    () -> minecraft.setScreen(RecruitMoreScreen.this)
+                                    () -> minecraft.gui.setScreen(RecruitMoreScreen.this)
                             ));
                         }
                         else
@@ -78,7 +77,7 @@ public class RecruitMoreScreen extends RecruitsScreenBase {
         Button giveToPlayer = new ExtendedButton(guiLeft + 32, guiTop + 65, 130, 20, ASSIGN_TO_PLAYER,
             btn -> {
                 if(recruit != null) {
-                    minecraft.setScreen(new SelectPlayerScreen(this, player, ASSIGN_TO_PLAYER, ASSIGN_TO_PLAYER, TOOLTIP_ASSIGN_GROUP_TO_PLAYER, false, PlayersList.FilterType.NONE,
+                    minecraft.gui.setScreen(new SelectPlayerScreen(this, player, ASSIGN_TO_PLAYER, ASSIGN_TO_PLAYER, TOOLTIP_ASSIGN_GROUP_TO_PLAYER, false, PlayersList.FilterType.NONE,
                         (playerInfo) -> {
                             Main.SIMPLE_CHANNEL.sendToServer(new MessageAssignRecruitToPlayer(this.recruit.getUUID(), playerInfo.getUUID()));
                             onClose();
@@ -91,7 +90,7 @@ public class RecruitMoreScreen extends RecruitsScreenBase {
 
         Button buttonGroupSettings = new ExtendedButton(guiLeft + 32, guiTop + 105, 130, 20, GROUP_SETTINGS,
                 btn -> {
-                    minecraft.setScreen(new RecruitsGroupListScreen(player));
+                    minecraft.gui.setScreen(new RecruitsGroupListScreen(player));
                 }
         );
         addRenderableWidget(buttonGroupSettings);
@@ -100,10 +99,7 @@ public class RecruitMoreScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0.0F, 0.0F, xSize, ySize, 256, 256);
     }
 
     @Override
