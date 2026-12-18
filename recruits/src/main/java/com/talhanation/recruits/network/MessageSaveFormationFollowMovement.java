@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.neoforged.api.distmarker.Dist;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class MessageSaveFormationFollowMovement implements Message<MessageSaveFormationFollowMovement> {
