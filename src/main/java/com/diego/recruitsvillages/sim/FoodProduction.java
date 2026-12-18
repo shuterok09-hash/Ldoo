@@ -88,6 +88,9 @@ public final class FoodProduction {
         }
         int undelivered = FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
         int delivered = out.count() - undelivered;
+        if (delivered > 0) {
+            faction.setFood(Math.max(0, faction.getFood() - delivered));
+        }
         if (undelivered > 0) {
             String itemId = String.valueOf(BuiltInRegistries.ITEM.getKey(out.item()));
             faction.addPendingFood(itemId, undelivered);
@@ -132,14 +135,19 @@ public final class FoodProduction {
                 it.remove();
                 continue;
             }
-            int queued = entry.getValue();
+            int queued = Math.min(entry.getValue(), Math.max(0, faction.getFood() - handedOver));
+            if (queued <= 0) {
+                break;
+            }
             int undelivered = FoodProduction.dealStack(level, army, item, queued, true);
-            handedOver += queued - undelivered;
-            if (undelivered <= 0) {
+            int delivered = queued - undelivered;
+            handedOver += delivered;
+            int remaining = entry.getValue() - delivered;
+            if (remaining <= 0) {
                 it.remove();
                 continue;
             }
-            entry.setValue(undelivered);
+            entry.setValue(remaining);
         }
         if (handedOver > 0) {
             faction.setFood(faction.getFood() - handedOver);
