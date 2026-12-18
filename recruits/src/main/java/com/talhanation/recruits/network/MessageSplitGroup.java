@@ -35,7 +35,7 @@ public class MessageSplitGroup implements Message<MessageSplitGroup> {
         if (RecruitEvents.recruitsGroupsManager == null) return;
         RecruitsGroup groupToSplit = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
         if (groupToSplit == null || !player.getUUID().equals(groupToSplit.getPlayerUUID())) return;
-        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.serverLevel());
+        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.level());
     }
 
     public MessageSplitGroup fromBytes(RegistryFriendlyByteBuf buf) {

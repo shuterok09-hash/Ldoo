@@ -42,7 +42,7 @@ public class MessageAssignGroupToCompanion implements Message<MessageAssignGroup
                 || this.ownerUUID == null || this.companionUUID == null
                 || !serverPlayer.getUUID().equals(this.ownerUUID)
                 || RecruitEvents.recruitsGroupsManager == null) return;
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = (ServerLevel) serverPlayer.level();
         AbstractLeaderEntity companionEntity = serverLevel.getEntitiesOfClass(
                 AbstractLeaderEntity.class, serverPlayer.getBoundingBox().inflate(100.0D),
                 leader -> leader.isAlive() && leader.getUUID().equals(this.companionUUID)

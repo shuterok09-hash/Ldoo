@@ -40,7 +40,7 @@ public class MessageAssignRecruitToPlayer implements Message<MessageAssignRecrui
                 || this.recruit == null || this.newOwner == null
                 || !serverPlayer.getUUID().equals(this.newOwner)
                 || FactionEvents.recruitsFactionManager == null) return;
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = (ServerLevel) serverPlayer.level();
         List<AbstractRecruitEntity> nearby = serverLevel.getEntitiesOfClass(
                 AbstractRecruitEntity.class, serverPlayer.getBoundingBox().inflate(64.0D),
                 entity -> entity.getUUID().equals(this.recruit)

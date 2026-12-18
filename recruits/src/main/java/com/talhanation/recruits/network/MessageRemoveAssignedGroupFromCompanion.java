@@ -45,7 +45,7 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
                 || this.owner == null || this.companion == null
                 || !serverPlayer.getUUID().equals(this.owner)
                 || RecruitEvents.recruitsGroupsManager == null) return;
-        serverPlayer.serverLevel().getEntitiesOfClass(
+        ((ServerLevel) serverPlayer.level()).getEntitiesOfClass(
                 AbstractLeaderEntity.class, serverPlayer.getBoundingBox().inflate(100.0D),
                 leader -> leader.isAlive() && leader.getUUID().equals(this.companion)
                         && serverPlayer.getUUID().equals(leader.getOwnerUUID())

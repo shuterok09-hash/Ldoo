@@ -53,14 +53,14 @@ public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToP
         RecruitsPlayerInfo requestedOwner = RecruitsPlayerInfo.getFromNBT(this.tag);
         if (requestedOwner == null || requestedOwner.getUUID() == null
                 || player.getUUID().equals(requestedOwner.getUUID())) return;
-        ServerPlayer target = player.getServer().getPlayerList().getPlayer(requestedOwner.getUUID());
+        ServerLevel serverLevel = (ServerLevel) player.level();
+        ServerPlayer target = serverLevel.getServer().getPlayerList().getPlayer(requestedOwner.getUUID());
         if (target == null) return;
         RecruitsFaction targetFaction = null;
         if (target.getTeam() != null && FactionEvents.recruitsFactionManager != null) {
             targetFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(target.getTeam().getName());
         }
         RecruitsPlayerInfo newOwner = new RecruitsPlayerInfo(target.getUUID(), target.getName().getString(), targetFaction);
-        ServerLevel serverLevel = player.serverLevel();
         group.setPlayer(newOwner);
         List<AbstractRecruitEntity> nearby = serverLevel.getEntitiesOfClass(
                 AbstractRecruitEntity.class, player.getBoundingBox().inflate(100.0D));

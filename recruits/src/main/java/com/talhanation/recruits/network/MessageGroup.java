@@ -53,8 +53,8 @@ public class MessageGroup implements Message<MessageGroup> {
         if (oldGroup != null && !player.getUUID().equals(oldGroup.getPlayerUUID())) return;
         if (oldGroup != null && oldGroup.getUUID().equals(newGroup.getUUID())) return;
         if (oldGroup != null) RecruitEvents.recruitsGroupsManager.removeMember(
-                oldGroup.getUUID(), recruit.getUUID(), player.serverLevel());
-        RecruitEvents.recruitsGroupsManager.addMember(newGroup.getUUID(), recruit.getUUID(), player.serverLevel());
+                oldGroup.getUUID(), recruit.getUUID(), player.level());
+        RecruitEvents.recruitsGroupsManager.addMember(newGroup.getUUID(), recruit.getUUID(), player.level());
         recruit.setGroupUUID(newGroup.getUUID());
     }
 

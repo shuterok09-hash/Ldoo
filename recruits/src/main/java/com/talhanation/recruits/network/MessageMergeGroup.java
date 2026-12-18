@@ -43,7 +43,7 @@ public class MessageMergeGroup implements Message<MessageMergeGroup> {
                 || groupToMerge.getUUID().equals(baseGroup.getUUID())
                 || !player.getUUID().equals(groupToMerge.getPlayerUUID())
                 || !player.getUUID().equals(baseGroup.getPlayerUUID())) return;
-        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.serverLevel());
+        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.level());
     }
 
     public MessageMergeGroup fromBytes(RegistryFriendlyByteBuf buf) {
