@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#179](https://github.com/shuterok09-hash/Ldoo/actions/runs/50312188033), triggered by the grouped target-selection and melee commit `97708e214da1e4df44785578289e03dc2b2a78f9`, completed successfully on 2026-12-18.
+GitHub Actions run [#180](https://github.com/shuterok09-hash/Ldoo/actions/runs/50312840563), triggered by the grouped defense/equipment commit `22a788d55b94723d181d998ce6b73afac87f3323`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,7 +14,7 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-The migration step also pushed follow-up commit `2a49b7fea6c5386e495e290548996acd7b3a4582` to the port branch. This verifies compilation and packaging of the targeting/melee group, not in-game behavior.
+The migration step also pushed follow-up commit `4d80734c84465d6e6b5fa10907d40039265c9ec1` to the port branch. This verifies compilation and packaging of the defense/equipment group, not in-game behavior.
 
 The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
@@ -79,14 +79,26 @@ Two active blocking goals previously replaced movement speed with a hard-coded `
 
 The horse-rider controller, horseman mount creation, and mount/dismount goals were also source-audited. No speculative changes were made to cavalry movement or spawn behavior. The source review is not an in-game test; shield restoration for each class, Epic Knights compatibility, horse mounting/dismounting, and leader patrol speed still require runtime regression testing.
 
+### Tactical formations and siege targeting group — source audit
+
+The tactical review covered formation command helpers, the shared strategic-fire goal, siege-engineer target selection, and both ballista and catapult controllers.
+
+The grouped changes address two connected failure paths:
+
+- The two `RecruitCommanderUtil` move-and-hold helpers calculated a per-recruit formation destination but never stored it. They now write the calculated `BlockPos` through `setMovePos()` before enabling the move order; typed formations calculate indices across only the selected unit type.
+- Strategic fire could be enabled while a recruit had no selected block position. The Bowman goal now requires a valid position before starting, and ballista/catapult controllers clear their strategic target rather than calling `Vec3.atCenterOf(null)`.
+
+Patrol strategy, ship maneuvering, and siege weapon movement were reviewed without changing range thresholds or tactical balance. This is a source-level correction, not an in-game test; test line/typed formations, invalid strategic-fire commands, and both siege weapons in a loaded world.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
 2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts.
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
-4. Test strategic fire and siege controllers with and without their optional dependency.
-5. Test client/server synchronization and save/reload of recruit state, equipment, targets, groups and commands.
-6. Re-run both Gradle build tasks after every source migration batch and record the result here.
+4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
+5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
+6. Test client/server synchronization and save/reload of recruit state, equipment, targets, groups and commands.
+7. Re-run both Gradle build tasks after every source migration batch and record the result here.
 
 ## Reporting rule
 

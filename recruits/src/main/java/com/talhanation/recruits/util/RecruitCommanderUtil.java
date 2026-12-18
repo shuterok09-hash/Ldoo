@@ -153,12 +153,11 @@ public class RecruitCommanderUtil {
      */
     public static void setRecruitsMoveAndHold(List<AbstractRecruitEntity> recruits, Vec3 target, Vec3 linePos) {
         if(recruits == null || recruits.isEmpty()) return;
-        for (AbstractRecruitEntity recruit : recruits) {
+        for (int i = 0; i < recruits.size(); i++) {
+            AbstractRecruitEntity recruit = recruits.get(i);
             if (recruit != null && recruit.isAlive()) {
-                recruit.reachedMovePos = false;
-                Vec3 pos = FormationUtils.calculateLineBlockPosition(target, linePos, recruits.size(), recruits.indexOf(recruit), recruit.level());
-                recruit.setFollowState(0); // Needs to be above setShouldMovePos
-                recruit.setShouldMovePos(true);
+                Vec3 pos = FormationUtils.calculateLineBlockPosition(target, linePos, recruits.size(), i, recruit.level());
+                setFormationMoveOrder(recruit, pos);
             }
         }
     }
@@ -312,11 +311,21 @@ public class RecruitCommanderUtil {
                 .filter(recruit -> recruit != null && recruit.isAlive() && recruit.getType().equals(type))
                 .toList();
 
-        for (AbstractRecruitEntity recruit : typedRecruits) {
-            recruit.reachedMovePos = false;
-            recruit.setFollowState(0); // Needs to be above setShouldMovePos
-            recruit.setShouldMovePos(true);
+        for (int i = 0; i < typedRecruits.size(); i++) {
+            AbstractRecruitEntity recruit = typedRecruits.get(i);
+            Vec3 pos = FormationUtils.calculateLineBlockPosition(target, linePos, typedRecruits.size(), i, recruit.level());
+            setFormationMoveOrder(recruit, pos);
         }
+    }
+
+    private static void setFormationMoveOrder(AbstractRecruitEntity recruit, Vec3 pos) {
+        if (pos == null) return;
+
+        BlockPos movePos = new BlockPos((int) pos.x, (int) pos.y, (int) pos.z);
+        recruit.reachedMovePos = false;
+        recruit.setMovePos(movePos);
+        recruit.setFollowState(0); // Needs to be above setShouldMovePos
+        recruit.setShouldMovePos(true);
     }
 
     /**

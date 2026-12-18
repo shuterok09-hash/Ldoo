@@ -372,7 +372,8 @@ public class SiegeWeaponCatapultController implements ISiegeController {
         if(siegeEngineer.tickCount % 20 != 0) return;
 
         if(siegeEngineer.getShouldStrategicFire()){
-            this.setTargetPos(net.minecraft.world.phys.Vec3.atCenterOf(siegeEngineer.getStrategicFirePos()));
+            BlockPos strategicFirePos = siegeEngineer.getStrategicFirePos();
+            this.setTargetPos(strategicFirePos == null ? null : net.minecraft.world.phys.Vec3.atCenterOf(strategicFirePos));
         }
         else {
             this.siegeEngineer.checkForPotentialEnemies();

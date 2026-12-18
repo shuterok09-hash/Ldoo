@@ -33,7 +33,7 @@ public class RecruitStrategicFire extends Goal {
 
     @Override
     public boolean canUse() {
-        if(bowman.getTarget() == null && this.hasArrows() && bowman.getShouldStrategicFire() && RecruitRangedBowAttackGoal.isHoldingBow(bowman) && bowman.getFollowState() != 5 && !bowman.needsToGetFood() && !bowman.getShouldMount()){
+        if(bowman.getTarget() == null && this.hasArrows() && bowman.getShouldStrategicFire() && bowman.StrategicFirePos() != null && RecruitRangedBowAttackGoal.isHoldingBow(bowman) && bowman.getFollowState() != 5 && !bowman.needsToGetFood() && !bowman.getShouldMount()){
             return true;
         }
         else{
