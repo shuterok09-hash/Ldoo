@@ -164,12 +164,26 @@ public class RecruitEvents {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
-        recruitsPlayerUnitManager.save(server.overworld());
+        MinecraftServer stoppingServer = event.getServer();
+        if (stoppingServer != null && server == stoppingServer) {
+            if (recruitsPlayerUnitManager != null) {
+                recruitsPlayerUnitManager.save(stoppingServer.overworld());
+            }
+            if (recruitsGroupsManager != null) {
+                recruitsGroupsManager.save(stoppingServer.overworld());
+            }
+        }
 
-        recruitsGroupsManager.save(server.overworld());
-
-        // Fix: Async-Executor sauber herunterfahren damit der Server nicht hängt
+        // Stop transient executors and drop all references to levels/entities from this world.
         AsyncPathProcessor.shutdown();
+        RECRUIT_PATROL.clear();
+        PILLAGER_PATROL.clear();
+        canceledProjectiles.clear();
+        if (server == stoppingServer) {
+            server = null;
+            recruitsPlayerUnitManager = null;
+            recruitsGroupsManager = null;
+        }
     }
 
     @SubscribeEvent

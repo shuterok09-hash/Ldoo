@@ -78,9 +78,17 @@ public class FactionEvents {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
-        recruitsFactionManager.save(server.overworld());
-        recruitsDiplomacyManager.save(server.overworld());
-        recruitsTreatyManager.save(server.overworld());
+        MinecraftServer stoppingServer = event.getServer();
+        if (stoppingServer == null || this.server != stoppingServer) return;
+
+        if (recruitsFactionManager != null) recruitsFactionManager.save(stoppingServer.overworld());
+        if (recruitsDiplomacyManager != null) recruitsDiplomacyManager.save(stoppingServer.overworld());
+        if (recruitsTreatyManager != null) recruitsTreatyManager.save(stoppingServer.overworld());
+
+        recruitsFactionManager = null;
+        recruitsDiplomacyManager = null;
+        recruitsTreatyManager = null;
+        this.server = null;
     }
 
     @SubscribeEvent
@@ -117,8 +125,14 @@ public class FactionEvents {
     public void onPlayerLeave(EntityLeaveLevelEvent event){
         if(event.getLevel().isClientSide()) return;
 
-        if(event.getEntity() instanceof Player){
-            DelayedExecutor.runLater(()-> recruitsFactionManager.broadcastOnlinePlayersToAll(server.overworld()),1000L);
+        if (event.getEntity() instanceof Player) {
+            MinecraftServer leavingServer = this.server;
+            DelayedExecutor.runLater(() -> {
+                if (leavingServer != null && this.server == leavingServer
+                        && recruitsFactionManager != null) {
+                    recruitsFactionManager.broadcastOnlinePlayersToAll(leavingServer.overworld());
+                }
+            }, 1000L);
         }
     }
 

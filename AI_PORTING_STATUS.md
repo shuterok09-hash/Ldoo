@@ -170,6 +170,10 @@ Several serverbound group-management packets used client-supplied group/entity U
 
 `DefendWarMessage` and `RequestWarMessage` previously trusted VarInt list lengths from the client before using them as `ArrayList` capacities. A malformed small packet could therefore request an enormous allocation or send a negative capacity. Both decoders now reject out-of-range counts before allocating and cap group-name lengths; request-war support village counts are separately bounded. Normal UI requests remain unchanged. Validate malformed-packet disconnect handling and normal war/defence selection in a multiplayer test.
 
+### Recruits server lifecycle — static state cleanup
+
+Recruits kept static patrol-spawner maps keyed by `ServerLevel`, a projectile set, and static player/group managers across an integrated-server stop. A delayed player-leave callback could also run after a new world started and broadcast against the wrong server. Server stopping now saves the managers for the matching server, shuts down the path processor, clears patrol/projectile caches and nulls runtime managers/server references. The delayed broadcast verifies the captured server is still the active instance.
+
 ### Server world lifecycle — static runtime state
 
 The server-stop handler already dematerialized villages, but static materialization indexes (`ACTIVE`, entity/villager/worker UUID maps and `LAST_HIRE`) could retain stale UUIDs or old `ServerLevel` references if an entry did not correspond to a currently saved faction. A shared `resetRuntimeState()` now clears those indexes after dematerialization on stop and again before a new server starts. The simulation ticker also resets its interval counter and per-village failure set at startup. Verify by materializing villages, hiring workers, stopping a singleplayer world and opening another world in the same client process.
