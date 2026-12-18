@@ -40,6 +40,8 @@ public class RecruitsWorldSaveData extends SavedData {
         return LegacySavedDataMigration.getOrMigrateFromFlatFile(
                 level,
                 TYPE,
+                "recruits",
+                FILE_ID,
                 FILE_ID,
                 tag -> load(tag, level.registryAccess())
         );
