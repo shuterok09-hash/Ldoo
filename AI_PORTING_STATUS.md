@@ -48,6 +48,17 @@ The port branch now assigns the constructor arguments to the fields and stops co
 
 `RecruitRangedBowAttackGoal` resets `seeTime` to zero when line of sight is lost, while a later branch checks whether it is below `-60`. The same goal also drops a target as soon as its activation check finds no line of sight. Review this state flow against the original intended behavior before changing it; do not make a speculative timing or combat-balance adjustment.
 
+### Orders and movement group — source audit
+
+The movement-command path was reviewed as one connected system: `CommandEvents`, movement payload handlers, formation helpers, the follow/hold/move goals, and the recruit's synchronized command state.
+
+Two state-integrity issues were corrected in the grouped movement batch:
+
+- `clearHoldPos()` now clears `holdPosVec`, which is the value returned by `getHoldPos()`. Previously it only cleared the separate synchronized accessor, so the effective hold position could survive a clear operation.
+- `RecruitMoveToPosGoal` now requires a real destination block before starting or continuing. If the move flag exists without a destination, it clears the invalid flag so the recruit is not left in a no-op movement state.
+
+The earlier `RecruitFollowOwnerGoal` constructor-distance correction is part of this same movement/command workstream. These are source-level corrections; their runtime behavior still needs an in-game test with follow, hold, move-to-position, formation, and save/reload scenarios.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.

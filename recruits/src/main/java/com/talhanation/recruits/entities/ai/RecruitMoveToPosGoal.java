@@ -21,11 +21,26 @@ public class RecruitMoveToPosGoal extends Goal {
     }
 
     public boolean canUse() {
-        return recruit.getShouldMovePos() && !recruit.needsToGetFood() && !recruit.getShouldMount();
+        return hasUsableMoveOrder();
     }
 
     public boolean canContinueToUse() {
-        return this.canUse();
+        return hasUsableMoveOrder();
+    }
+
+    private boolean hasUsableMoveOrder() {
+        if (!recruit.getShouldMovePos()) {
+            return false;
+        }
+
+        // A move flag without a destination can leave the recruit in a no-op command
+        // state and prevent its normal idle behavior from resuming.
+        if (recruit.getMovePos() == null) {
+            recruit.setShouldMovePos(false);
+            return false;
+        }
+
+        return !recruit.needsToGetFood() && !recruit.getShouldMount();
     }
 
     //maybe?? start(){

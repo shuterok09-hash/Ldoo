@@ -1041,6 +1041,9 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public void clearHoldPos(){
+        // getHoldPos() reads holdPosVec; clear the effective value as well as the
+        // synchronized accessor so a cleared order cannot keep using an old position.
+        this.holdPosVec = null;
         this.entityData.set(HOLD_POS, Optional.empty());
     }
 
