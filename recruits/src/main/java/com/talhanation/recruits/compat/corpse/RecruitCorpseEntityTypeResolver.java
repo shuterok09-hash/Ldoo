@@ -2,12 +2,12 @@ package com.talhanation.recruits.compat.corpse;
 
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import net.minecraft.resources.ResourceKey;
+import com.talhanation.recruits.init.ModEntityTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
@@ -17,8 +17,6 @@ import java.util.zip.CRC32;
 
 public final class RecruitCorpseEntityTypeResolver {
 
-    private static final Identifier DEFAULT_RECRUIT_ID = Identifier.fromNamespaceAndPath(Main.MOD_ID, "recruit");
-    private static final Identifier DEFAULT_SCOUT_ID = Identifier.fromNamespaceAndPath(Main.MOD_ID, "scout");
     private static final Map<Integer, EntityType<? extends AbstractRecruitEntity>> RESOLVED_TYPES = new ConcurrentHashMap<>();
 
     private RecruitCorpseEntityTypeResolver() {
@@ -37,36 +35,21 @@ public final class RecruitCorpseEntityTypeResolver {
                 return cached;
             }
 
-            for (Map.Entry<ResourceKey<EntityType<?>>, EntityType<?>> entry : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
-                Identifier id = entry.getKey().location();
-                if (!Main.MOD_ID.equals(id.getNamespace()) || stableHash(id) != hash) {
+            for (DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder : ModEntityTypes.ENTITY_TYPES.getEntries()) {
+                EntityType<?> rawType = holder.get();
+                Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(rawType);
+                if (id == null || !Main.MOD_ID.equals(id.getNamespace()) || stableHash(id) != hash) {
                     continue;
                 }
 
-                EntityType<?> rawType = entry.getValue();
-                Entity probe = rawType.create(level);
-                if (probe instanceof AbstractRecruitEntity) {
-                    @SuppressWarnings("unchecked")
-                    EntityType<? extends AbstractRecruitEntity> recruitType = (EntityType<? extends AbstractRecruitEntity>) rawType;
-                    RESOLVED_TYPES.put(hash, recruitType);
-                    return recruitType;
-                }
+                @SuppressWarnings("unchecked")
+                EntityType<? extends AbstractRecruitEntity> recruitType = (EntityType<? extends AbstractRecruitEntity>) rawType;
+                RESOLVED_TYPES.put(hash, recruitType);
+                return recruitType;
             }
         }
 
-        Identifier fallbackId = companionFallback ? DEFAULT_SCOUT_ID : DEFAULT_RECRUIT_ID;
-        EntityType<?> fallbackType = BuiltInRegistries.ENTITY_TYPE.get(fallbackId);
-        if (fallbackType == null) {
-            return null;
-        }
-
-        Entity fallbackProbe = fallbackType.create(level);
-        if (fallbackProbe instanceof AbstractRecruitEntity) {
-            @SuppressWarnings("unchecked")
-            EntityType<? extends AbstractRecruitEntity> recruitType = (EntityType<? extends AbstractRecruitEntity>) fallbackType;
-            return recruitType;
-        }
-        return null;
+        return companionFallback ? ModEntityTypes.SCOUT.get() : ModEntityTypes.RECRUIT.get();
     }
 
     private static int stableHash(Identifier id) {

@@ -3,15 +3,15 @@ package com.talhanation.recruits.compat.corpse;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractInventoryEntity;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import com.talhanation.recruits.mixin.compat.corpse.CorpseEntityAccessor;
-import de.maxhenkel.corpse.corelib.death.Death;
+import de.maxhenkel.corelib.death.Death;
 import de.maxhenkel.corpse.entities.CorpseEntity;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Optional;
+import java.util.EnumMap;
+import java.util.UUID;
 
 public final class RecruitCorpseSpawner {
 
@@ -22,10 +22,8 @@ public final class RecruitCorpseSpawner {
     private static final int OFFHAND_SLOT = 4;
     private static final int MAINHAND_SLOT = 5;
 
-    private static final int[] EQUIPMENT_SLOTS = {MAINHAND_SLOT, OFFHAND_SLOT, FEET_SLOT, LEGS_SLOT, CHEST_SLOT, HEAD_SLOT};
     private static final int[] MAIN_INVENTORY_SLOTS = {MAINHAND_SLOT, 6, 7, 8, 9, 10, 11, 12, 13, 14};
     private static final int[] ARMOR_SLOTS = {FEET_SLOT, LEGS_SLOT, CHEST_SLOT, HEAD_SLOT};
-    private static final int[] OFFHAND_SLOTS = {OFFHAND_SLOT};
 
     private RecruitCorpseSpawner() {
     }
@@ -39,17 +37,14 @@ public final class RecruitCorpseSpawner {
         }
 
         try {
-            byte poseType = selectPoseType(recruitEntity);
-            CompoundTag deathTag = createDeathTag(recruitEntity, poseType);
-            Death death = Death.fromNBT(level.registryAccess(), deathTag);
-
+            Death death = createDeath(recruitEntity);
             CorpseEntity corpse = new CorpseEntity(level);
-            ((CorpseEntityAccessor) corpse).recruits$setDeath(death);
-            corpse.setCorpseUUID(death.getPlayerUUID());
+            corpse.setDeath(death);
+            corpse.setPlayerUuid(death.getPlayerUUID());
             corpse.setCorpseName(death.getPlayerName());
             corpse.setEquipment(death.getEquipment());
             corpse.setCorpseModel(death.getModel());
-            corpse.setPos(death.getPosX(), Math.max(death.getPosY(), level.getMinBuildHeight()), death.getPosZ());
+            corpse.setPos(death.getPosX(), Math.max(death.getPosY(), level.getMinY()), death.getPosZ());
             corpse.setYRot(recruitEntity.getYRot());
 
             level.addFreshEntity(corpse);
@@ -60,74 +55,42 @@ public final class RecruitCorpseSpawner {
         }
     }
 
-    private static CompoundTag createDeathTag(AbstractRecruitEntity recruit, byte poseType) {
-        CompoundTag nbt = new CompoundTag();
-
-        nbt.putUUID("PlayerUuid", RecruitCorpseAppearance.encode(recruit, poseType));
-        nbt.putString("PlayerName", recruit.getName().getString());
-        writeEquipment(nbt, recruit);
-        writeSlottedInventory(nbt, "MainInventory", recruit, MAIN_INVENTORY_SLOTS);
-        writeSlottedInventory(nbt, "ArmorInventory", recruit, ARMOR_SLOTS);
-        writeSlottedInventory(nbt, "OffHandInventory", recruit, OFFHAND_SLOTS);
-
-        nbt.putLong("Timestamp", System.currentTimeMillis());
-        nbt.putInt("Experience", 6);
-        nbt.putDouble("PosX", recruit.getX());
-        nbt.putDouble("PosY", recruit.getY());
-        nbt.putDouble("PosZ", recruit.getZ());
-        nbt.putString("Dimension", recruit.level().dimension().location().toString());
-        nbt.putByte("Model", RecruitCorpseAppearance.FULL_PLAYER_MODEL);
-
-        return nbt;
-    }
-
-    private static void writeEquipment(CompoundTag nbt, AbstractRecruitEntity recruit) {
-        ListTag items = new ListTag();
-        // Corpse reads equipment by list index instead of the Slot tag, so empty positions must be preserved.
-        for (int slot : EQUIPMENT_SLOTS) {
-            items.add(saveEquipmentItem(recruit, recruit.getInventory().getItem(slot)));
-        }
-        nbt.put("Equipment", items);
-    }
-
-    private static void writeSlottedInventory(CompoundTag nbt, String key, AbstractRecruitEntity recruit, int[] slots) {
-        ListTag items = new ListTag();
-
-        for (int index = 0; index < slots.length; index++) {
-            int inventorySlot = slots[index];
-            int corpseSlot = index;
-            Optional<CompoundTag> itemTag = saveItem(recruit, recruit.getInventory().getItem(inventorySlot));
-            itemTag.ifPresent(tag -> {
-                tag.putInt("Slot", corpseSlot);
-                items.add(tag);
-            });
+    private static Death createDeath(AbstractRecruitEntity recruit) {
+        NonNullList<ItemStack> mainInventory = NonNullList.withSize(36, ItemStack.EMPTY);
+        for (int index = 0; index < MAIN_INVENTORY_SLOTS.length; index++) {
+            mainInventory.set(index, recruit.getInventory().getItem(MAIN_INVENTORY_SLOTS[index]).copy());
         }
 
-        nbt.put(key, items);
-    }
-
-    private static Optional<CompoundTag> saveItem(AbstractRecruitEntity recruit, ItemStack stack) {
-        if (stack.isEmpty()) {
-            return Optional.empty();
+        NonNullList<ItemStack> armorInventory = NonNullList.withSize(4, ItemStack.EMPTY);
+        for (int index = 0; index < ARMOR_SLOTS.length; index++) {
+            armorInventory.set(index, recruit.getInventory().getItem(ARMOR_SLOTS[index]).copy());
         }
 
-        CompoundTag itemTag = (CompoundTag) stack.save(recruit.registryAccess(), new CompoundTag());
-        if (!itemTag.contains("id")) {
-            return Optional.empty();
-        }
-        return Optional.of(itemTag);
-    }
+        NonNullList<ItemStack> offHandInventory = NonNullList.withSize(1, ItemStack.EMPTY);
+        offHandInventory.set(0, recruit.getInventory().getItem(OFFHAND_SLOT).copy());
 
-    private static CompoundTag saveEquipmentItem(AbstractRecruitEntity recruit, ItemStack stack) {
-        if (!stack.isEmpty()) {
-            return saveItem(recruit, stack).orElseGet(RecruitCorpseSpawner::emptyItemTag);
-        }
-        return emptyItemTag();
-    }
+        EnumMap<EquipmentSlot, ItemStack> equipment = new EnumMap<>(EquipmentSlot.class);
+        equipment.put(EquipmentSlot.MAINHAND, recruit.getInventory().getItem(MAINHAND_SLOT).copy());
+        equipment.put(EquipmentSlot.OFFHAND, recruit.getInventory().getItem(OFFHAND_SLOT).copy());
+        equipment.put(EquipmentSlot.FEET, recruit.getInventory().getItem(FEET_SLOT).copy());
+        equipment.put(EquipmentSlot.LEGS, recruit.getInventory().getItem(LEGS_SLOT).copy());
+        equipment.put(EquipmentSlot.CHEST, recruit.getInventory().getItem(CHEST_SLOT).copy());
+        equipment.put(EquipmentSlot.HEAD, recruit.getInventory().getItem(HEAD_SLOT).copy());
 
-    private static CompoundTag emptyItemTag() {
-        CompoundTag itemTag = new CompoundTag();
-        return itemTag;
+        return new Death.Builder(RecruitCorpseAppearance.encode(recruit, selectPoseType(recruit)), UUID.randomUUID())
+                .playerName(recruit.getName().getString())
+                .mainInventory(mainInventory)
+                .armorInventory(armorInventory)
+                .offHandInventory(offHandInventory)
+                .equipment(equipment)
+                .timestamp(System.currentTimeMillis())
+                .experience(6)
+                .posX(recruit.getX())
+                .posY(recruit.getY())
+                .posZ(recruit.getZ())
+                .dimension(recruit.level().dimension().identifier().toString())
+                .model(RecruitCorpseAppearance.FULL_PLAYER_MODEL)
+                .build();
     }
 
     private static byte selectPoseType(AbstractRecruitEntity recruit) {
