@@ -39,6 +39,14 @@ The early pre-initialization save is intentionally ignored because no Recruits S
 
 The source fix is committed on `fix/26.2-runtime-audit`. Compile, automated tests, JAR packaging and the dedicated-server startup smoke test must pass again. The exact integrated-singleplayer startup path still requires client-side verification; do not mark it as gameplay-tested based on the dedicated-server smoke test alone.
 
+### SavedData identifier case compatibility — 2026-12-18
+
+The first client-world retry passed the early-save stage and then exposed two invalid registry-style identifiers. Minecraft 26.2 validates identifier paths as lowercase:
+- The groups SavedData now uses `recruits:recruits_groups`, while retaining `recruitsGroups.dat` as its legacy flat-file migration source.
+- The world identity SavedData now uses `recruits:recruits_world_id`, while retaining `recruitsWorldId.dat` as its legacy flat-file migration source.
+
+The other Recruits SavedData identifiers were reviewed and already use lowercase paths. Living:Settlements uses the lowercase default-namespace id `recruitsvillages_factions`. The client log directly confirmed the groups identifier failure; the world identity change is a preventative correction for the same invalid-uppercase pattern. Re-run compile, tests, packaging and server startup after these changes, then verify new singleplayer world creation on a client.
+
 ## Recruits AI inventory
 
 The 26.2 source tree contains implementations for the main AI areas, including:
