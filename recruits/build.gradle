@@ -119,9 +119,6 @@ shadowJar {
     relocate 'de.maxhenkel.corelib', 'de.maxhenkel.recruits.corelib'
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude 'META-INF/MANIFEST.MF'
-    manifest {
-        from jar.manifest
-    }
 }
 
 assemble.dependsOn shadowJar
