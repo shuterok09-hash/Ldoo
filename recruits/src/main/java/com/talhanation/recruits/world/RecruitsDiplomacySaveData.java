@@ -1,5 +1,7 @@
 package com.talhanation.recruits.world;
 
+import com.talhanation.recruits.util.LegacySavedDataMigration;
+
 
 
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -38,7 +40,14 @@ public class RecruitsDiplomacySaveData extends SavedData {
     }
 
     public static RecruitsDiplomacySaveData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                "recruits",
+                DATA_NAME,
+                DATA_NAME,
+                tag -> load(tag, level.registryAccess())
+        );
     }
 
     public static RecruitsDiplomacySaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
