@@ -1103,7 +1103,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
     }
 
     public List<List<String>> getEquipment() {
-        return null;
+        return List.of();
     }
 
     public double getMeleeStartRange() {
