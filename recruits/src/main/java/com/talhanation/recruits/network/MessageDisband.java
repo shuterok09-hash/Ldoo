@@ -36,8 +36,12 @@ public class MessageDisband implements Message<MessageDisband> {
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(16D),
-                (recruit) -> recruit.getUUID().equals(this.recruit)
-        ).forEach((recruit) -> recruit.disband(((ServerPlayer) context.player()), keepTeam, true));
+                recruit -> recruit.getUUID().equals(this.recruit)
+        ).forEach(recruit -> {
+            if (recruit.isAlive() && recruit.isOwnedBy(player)) {
+                recruit.disband(player, keepTeam, true);
+            }
+        });
     }
 
     public MessageDisband fromBytes(RegistryFriendlyByteBuf buf) {

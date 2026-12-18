@@ -35,6 +35,7 @@ public class MessageBackToMountEntity implements Message<MessageBackToMountEntit
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || !player.getUUID().equals(this.uuid)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100)

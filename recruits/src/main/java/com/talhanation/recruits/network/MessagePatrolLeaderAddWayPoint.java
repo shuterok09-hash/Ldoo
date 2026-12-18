@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLeaderAddWayPoint> {
+    private static final int MAX_WAYPOINTS = 512;
     public static final CustomPacketPayload.Type<MessagePatrolLeaderAddWayPoint> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagepatrolleaderaddwaypoint"));
     private UUID worker;
@@ -51,18 +52,23 @@ public class MessagePatrolLeaderAddWayPoint implements Message<MessagePatrolLead
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
-                v -> v.getUUID().equals(this.worker) && v.isAlive()
-        ).forEach((merchant) -> this.addWayPoint(new BlockPos(x, y, z), player, merchant));
+                v -> v.getUUID().equals(this.worker) && v.isAlive() && v.isOwnedBy(player)
+        ).forEach(leader -> this.addWayPoint(new BlockPos(x, y, z), player, leader));
     }
 
     private void addWayPoint(BlockPos pos, Player player, AbstractLeaderEntity leaderEntity) {
-        BlockState state = leaderEntity.level().getBlockState(pos);
-        while (state.isAir()) {
-            pos = pos.below();
-            state = leaderEntity.level().getBlockState(pos);
-        }
+        if (leaderEntity.WAYPOINTS.size() >= MAX_WAYPOINTS) return;
+        net.minecraft.world.level.Level level = leaderEntity.level();
+        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY()) return;
 
-        if (leaderEntity instanceof CaptainEntity captain && !state.is(Blocks.WATER)) {
+        BlockState state = level.getBlockState(pos);
+        while (state.isAir() && pos.getY() > level.getMinY()) {
+            pos = pos.below();
+            state = level.getBlockState(pos);
+        }
+        if (state.isAir()) return;
+
+        if (leaderEntity instanceof CaptainEntity captain && !state.getFluidState().is(FluidTags.WATER)) {
             player.sendSystemMessage(TEXT_NOT_WATER_WAYPOINT(captain.getName().getString()));
         } else {
             leaderEntity.addWaypoint(pos);

@@ -36,8 +36,12 @@ public class MessageListen implements Message<MessageListen> {
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100),
-                (recruit) -> recruit.getUUID().equals(this.uuid)
-        ).forEach((recruit) -> recruit.setListen(bool));
+                recruit -> recruit.getUUID().equals(this.uuid)
+        ).forEach(recruit -> {
+            if (recruit.isAlive() && recruit.isOwnedBy(player)) {
+                recruit.setListen(bool);
+            }
+        });
     }
 
     public MessageListen fromBytes(RegistryFriendlyByteBuf buf) {

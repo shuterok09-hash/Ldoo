@@ -38,13 +38,25 @@ public class MessagePatrolLeaderRemoveWayPoint implements Message<MessagePatrolL
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
-                v -> v.getUUID().equals(this.worker) && v.isAlive()
-        ).forEach((merchant) -> this.removeLastWayPoint(player, merchant));
+                v -> v.getUUID().equals(this.worker) && v.isAlive() && v.isOwnedBy(player)
+        ).forEach(leader -> this.removeLastWayPoint(player, leader));
     }
 
     private void removeLastWayPoint(ServerPlayer player, AbstractLeaderEntity leaderEntity) {
-        if (!leaderEntity.WAYPOINTS.isEmpty()) leaderEntity.WAYPOINTS.pop();
+        if (!leaderEntity.WAYPOINTS.isEmpty()) {
+            leaderEntity.WAYPOINTS.pop();
+            if (!leaderEntity.WAYPOINT_WAIT_SECONDS.isEmpty()) {
+                leaderEntity.WAYPOINT_WAIT_SECONDS.remove(leaderEntity.WAYPOINT_WAIT_SECONDS.size() - 1);
+            }
+        }
         if (!leaderEntity.WAYPOINT_ITEMS.isEmpty()) leaderEntity.WAYPOINT_ITEMS.pop();
+        if (leaderEntity.WAYPOINTS.isEmpty()) {
+            leaderEntity.setWaypointIndex(0);
+            leaderEntity.currentWaypoint = null;
+        } else if (leaderEntity.getWaypointIndex() >= leaderEntity.WAYPOINTS.size()) {
+            leaderEntity.setWaypointIndex(leaderEntity.WAYPOINTS.size() - 1);
+            leaderEntity.currentWaypoint = leaderEntity.WAYPOINTS.get(leaderEntity.getWaypointIndex());
+        }
 
         RecruitsPacketUtils.sendTo(player, new MessageToClientUpdateLeaderScreen(leaderEntity.WAYPOINTS, leaderEntity.WAYPOINT_ITEMS, leaderEntity.getArmySize()));
     }

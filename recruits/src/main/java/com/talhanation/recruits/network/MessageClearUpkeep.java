@@ -33,12 +33,12 @@ public class MessageClearUpkeep implements Message<MessageClearUpkeep> {
     }
 
     public void executeServerSide(IPayloadContext context) {
-        Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || !player.getUUID().equals(this.uuid)) return;
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
-                ((ServerPlayer) context.player()).getBoundingBox().inflate(100)
-        ).forEach(
-                (recruit) -> CommandEvents.onClearUpkeepButton(uuid, recruit, group)
-        );
+                player.getBoundingBox().inflate(100)
+        ).forEach(recruit -> CommandEvents.onClearUpkeepButton(player.getUUID(), recruit, group));
     }
 
     public MessageClearUpkeep fromBytes(RegistryFriendlyByteBuf buf) {

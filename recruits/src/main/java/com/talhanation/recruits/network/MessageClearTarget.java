@@ -35,6 +35,7 @@ public class MessageClearTarget implements Message<MessageClearTarget> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || !player.getUUID().equals(this.uuid)) return;
         List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100));

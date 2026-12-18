@@ -42,6 +42,8 @@ public class MessageMovement implements Message<MessageMovement> {
     }
 
     public void executeServerSide(IPayloadContext context){
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player_uuid == null || !player.getUUID().equals(this.player_uuid)) return;
         List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(100));
         list.removeIf(recruit -> !recruit.isEffectedByCommand(this.player_uuid, this.group));
 

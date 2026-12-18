@@ -44,6 +44,7 @@ public class MessageAggro implements Message<MessageAggro> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player == null || !player.getUUID().equals(this.player)) return;
 
         double boundBoxInflateModifier = 16.0D;
         if(!fromGui) {
