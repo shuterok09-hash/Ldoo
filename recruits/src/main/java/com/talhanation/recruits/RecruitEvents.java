@@ -480,7 +480,7 @@ public class RecruitEvents {
         if (attacker instanceof AbstractRecruitEntity recruit ){
             if(recruit.getVehicle() != null && recruit.getVehicle().getUUID().equals(animal.getUUID())) return false;
 
-            if (recruit.getProtectUUID() != null && recruit.getProtectUUID().equals(recruit.getProtectUUID())) return false;
+            if (recruit.getProtectUUID() != null && recruit.getProtectUUID().equals(animal.getUUID())) return false;
 
             if(animal.isVehicle()){
                 if(animal.getFirstPassenger() instanceof AbstractRecruitEntity targetRecruit) return canAttackRecruit(attacker, targetRecruit);

@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#175](https://github.com/shuterok09-hash/Ldoo/actions/runs/50310075972), event commit `8ef6092288d76b93cade2ccadc12b7ad13e47707`, completed successfully on 2026-12-18.
+GitHub Actions run [#178](https://github.com/shuterok09-hash/Ldoo/actions/runs/50311383161), triggered by the grouped movement commit `2b79a1a40cf14599ba3ad32e514a0c8e43c8d3a1`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,9 +14,9 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-This run includes the `RecruitFollowOwnerGoal` constructor-distance correction described below. It verifies compilation and packaging, not in-game behavior. A later successful build should be recorded here after further source changes.
+The migration step also pushed follow-up commit `bfa8e8ebe22c89573b872e15b9e7b9f5b3d1109a` to the port branch. This verifies compilation and packaging of the movement group, not in-game behavior.
 
-The workflow's migration step can commit and push source changes. A concurrency group has now been added to serialize 26.2 workflow runs and prevent parallel migration jobs from racing to push to the same branch.
+The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
 ## Recruits AI inventory
 
@@ -59,11 +59,23 @@ Two state-integrity issues were corrected in the grouped movement batch:
 
 The earlier `RecruitFollowOwnerGoal` constructor-distance correction is part of this same movement/command workstream. These are source-level corrections; their runtime behavior still needs an in-game test with follow, hold, move-to-position, formation, and save/reload scenarios.
 
+### Targeting and melee group — source audit
+
+The target-selection and attack-eligibility path was reviewed as one connected system: the recruit's periodic target scan, owner/protector retaliation goals, village-defense targeting, melee engagement, and the shared `RecruitEvents.canAttack(...)` checks.
+
+The grouped review corrected three related state/eligibility issues:
+
+- Protected-animal filtering now compares the animal's UUID with the configured protect UUID. The previous comparison checked the protect UUID against itself, which rejected every animal target whenever a recruit had a protect assignment.
+- Owner-directed retaliation and village-defense target acquisition now respect passive state (`3`), matching the existing hurt-by and protector target goals.
+- Village-defense selection clears its cached candidate before each scan and applies the shared attack-eligibility rules, preventing stale or friendly candidates from being reused.
+
+No ranged-weapon, horseman, or formation behavior was changed in this batch. The source review is not an in-game test; passive-mode transitions, protector behavior, diplomacy/friendly-fire filtering, and village defense still require runtime regression testing.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
 2. Test follow-owner, hold-position, move-to-position, patrol and formation movement, including doors, water, obstacles and mounts.
-3. Test target acquisition, melee, bow, crossbow, musket integration (when installed), shield behavior and horseman behavior.
+3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shield behavior and horseman behavior.
 4. Test strategic fire and siege controllers with and without their optional dependency.
 5. Test client/server synchronization and save/reload of recruit state, equipment, targets, groups and commands.
 6. Re-run both Gradle build tasks after every source migration batch and record the result here.

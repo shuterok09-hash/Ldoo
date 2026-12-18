@@ -27,7 +27,7 @@ public class RecruitOwnerHurtTargetGoal extends TargetGoal {
             } else {
                 this.ownerLastHurt = livingentity.getLastHurtMob();
                 int i = livingentity.getLastHurtMobTimestamp();
-                return i != this.timestamp && this.canAttack(this.ownerLastHurt, TargetingConditions.DEFAULT) && RecruitEvents.canAttack(livingentity, this.ownerLastHurt);
+                return i != this.timestamp && this.canAttack(this.ownerLastHurt, TargetingConditions.DEFAULT) && RecruitEvents.canAttack(livingentity, this.ownerLastHurt) && this.recruitEntity.getState() != 3;
             }
         } else {
             return false;
