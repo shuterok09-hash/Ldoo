@@ -18,6 +18,10 @@ The migration step also pushed follow-up commit `4d80734c84465d6e6b5fa10907d4003
 
 The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
+## Latest CI diagnostic
+
+GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) reached the compile step and failed on two missing `net.minecraft.core.BlockPos` imports in the ballista and catapult strategic-fire controllers. Gradle setup and the legacy migration step both succeeded; jar builds were skipped because compilation stopped. The import-only correction for both controllers is committed separately; its replacement build is the next required verification.
+
 ## Recruits AI inventory
 
 The 26.2 source tree contains implementations for the main AI areas, including:
