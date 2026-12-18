@@ -39,25 +39,29 @@ jobs:
       - name: Build both mod jars
         run: gradle --no-daemon --stacktrace build :recruits:build
 
-      - name: Smoke-test Recruits dedicated server startup
+      - name: Smoke-test both mods on a dedicated server
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p recruits/run
-          printf 'eula=true\n' > recruits/run/eula.txt
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
           set +e
-          timeout --signal=TERM --kill-after=15s 120s gradle --no-daemon --stacktrace :recruits:runServer > recruits-server-smoke.log 2>&1
+          timeout --signal=TERM --kill-after=15s 120s gradle --no-daemon --stacktrace runServer > both-mods-server-smoke.log 2>&1
           server_status=$?
           set -e
-          cat recruits-server-smoke.log
-          if ! grep -Fq 'Done (' recruits-server-smoke.log; then
+          cat both-mods-server-smoke.log
+          if ! grep -Fq 'Done (' both-mods-server-smoke.log; then
             echo "Dedicated server did not reach the ready state."
             exit 1
           fi
-          if grep -E 'IdentifierException|ExceptionInInitializerError|NullPointerException|Encountered an unexpected exception|Exception caught during firing event' recruits-server-smoke.log \
-              || grep -Fq '[Server thread/ERROR]' recruits-server-smoke.log \
-              || grep -Fq '[Server thread/FATAL]' recruits-server-smoke.log \
-              || grep -Fq '[FATAL]' recruits-server-smoke.log; then
+          if ! grep -Fq 'recruitsvillages' both-mods-server-smoke.log || ! grep -Fq 'Villager Recruits Mod' both-mods-server-smoke.log; then
+            echo "Dedicated server did not load both Recruits and Living:Settlements."
+            exit 1
+          fi
+          if grep -E 'IdentifierException|ExceptionInInitializerError|NullPointerException|Encountered an unexpected exception|Exception caught during firing event' both-mods-server-smoke.log \
+              || grep -Fq '[Server thread/ERROR]' both-mods-server-smoke.log \
+              || grep -Fq '[Server thread/FATAL]' both-mods-server-smoke.log \
+              || grep -Fq '[FATAL]' both-mods-server-smoke.log; then
             echo "Dedicated server logged a fatal startup/runtime error."
             exit 1
           fi
