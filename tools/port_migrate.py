@@ -2851,3 +2851,48 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
 
         if source != before:
             write_if_changed(java_file, source)
+
+
+# Post-migration idempotency repairs for Recruits 26.2.
+if (ROOT / "com/talhanation/recruits/Main.java").exists():
+    for java_file in ROOT.rglob("*.java"):
+        source = java_file.read_text(encoding="utf-8")
+        before = source
+
+        # The older generic description-id converter sometimes appended getItem()
+        # to an expression that was already an Item. Collapse that obsolete pattern.
+        source = source.replace(".getItem().getItem()", ".getItem()")
+
+        if java_file.name == "CommandEvents.java":
+            source = source.replace(
+                "BuiltInRegistries.ITEM.getKey(item.getItem()).toString()",
+                "BuiltInRegistries.ITEM.getKey(item).toString()"
+            )
+
+        if java_file.name == "MessageWriteSpawnEgg.java":
+            source = source.replace(
+                'BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.',
+                'BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:'
+            )
+
+        if java_file.name == "RecruitDefendVillageFromPlayerGoal.java":
+            guard = "        if (!(this.recruit.level() instanceof ServerLevel serverLevel)) return false;"
+            source = re.sub(
+                r"(?m)^[ \t]*if \(!\(this\.recruit\.level\(\) instanceof ServerLevel serverLevel\)\) return false;\n",
+                "",
+                source
+            )
+            source = source.replace(
+                "        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);",
+                guard + "\n        AABB aabb = this.recruit.getBoundingBox().inflate(30.0D, 8.0D, 30.0D);"
+            )
+
+        if java_file.name == "RecruitFloatGoal.java":
+            if "isInFluidType(" not in source:
+                source = source.replace(
+                    "this.mob.isInLava()",
+                    "this.mob.isInLava() || this.mob.isInFluidType((entity, fluidType, height) -> this.mob.canSwimInFluidType(fluidType) && height > this.mob.getFluidJumpThreshold())"
+                )
+
+        if source != before:
+            write_if_changed(java_file, source)
