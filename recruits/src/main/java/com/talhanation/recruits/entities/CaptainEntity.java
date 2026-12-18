@@ -46,6 +46,8 @@ import java.util.function.Predicate;
 
 public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFire {
     public final SmallShipsController smallShipsController;
+    @Nullable private SailorPathNavigation boatNavigation;
+    @Nullable private Level boatNavigationLevel;
     private static final EntityDataAccessor<Optional<BlockPos>> SAIL_POS = SynchedEntityData.defineId(CaptainEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Optional<BlockPos>> STRATEGIC_FIRE_POS = SynchedEntityData.defineId(CaptainEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Boolean> SHOULD_STRATEGIC_FIRE = SynchedEntityData.defineId(CaptainEntity.class, EntityDataSerializers.BOOLEAN);
@@ -79,10 +81,22 @@ public class CaptainEntity extends AbstractLeaderEntity implements IStrategicFir
     @NotNull
     public PathNavigation getNavigation() {
         if (this.getVehicle() instanceof Boat) {
-            return new SailorPathNavigation(this, this.level());
+            if (this.boatNavigation == null || this.boatNavigationLevel != this.level()) {
+                if (this.boatNavigation != null) {
+                    this.boatNavigation.stop();
+                }
+                this.boatNavigation = new SailorPathNavigation(this, this.level());
+                this.boatNavigationLevel = this.level();
+            }
+            return this.boatNavigation;
         }
-        else
-            return super.getNavigation();
+
+        if (this.boatNavigation != null) {
+            this.boatNavigation.stop();
+            this.boatNavigation = null;
+            this.boatNavigationLevel = null;
+        }
+        return super.getNavigation();
     }
 
     @Override

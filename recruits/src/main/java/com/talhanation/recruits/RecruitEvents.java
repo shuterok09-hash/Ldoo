@@ -154,11 +154,8 @@ public class RecruitEvents {
 
     @SubscribeEvent
     public void onServerStarted(ServerStartedEvent event) {
-        // start() hier und nicht in ServerStartingEvent:
-        // ServerStartingEvent feuert bevor die Levels initialisiert sind — server.overworld()
-        // kann dort eine NPE werfen und würde start() nie erreichen lassen.
-        // ServerStartedEvent garantiert dass alle Levels geladen sind und der Executor
-        // vor dem ersten Entity-Tick bereit ist.
+        // Start after all levels are initialized, before the first entity tick.
+        // This activates the cooperative scheduler; it does not create worker threads.
         AsyncPathProcessor.start();
     }
 
@@ -180,7 +177,7 @@ public class RecruitEvents {
             }
         }
 
-        // Stop transient executors and drop all references to levels/entities from this world.
+        // Cancel queued path searches before dropping references to this server's world and entities.
         AsyncPathProcessor.shutdown();
         RECRUIT_PATROL.clear();
         PILLAGER_PATROL.clear();
