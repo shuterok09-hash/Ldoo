@@ -1,15 +1,14 @@
 package com.talhanation.recruits.entities.ai;
 
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 
 import static com.talhanation.recruits.entities.ai.RecruitPickupWantedItemGoal.State.*;
-
 
 public class RecruitPickupWantedItemGoal extends Goal {
 
@@ -32,6 +31,8 @@ public class RecruitPickupWantedItemGoal extends Goal {
     public void start() {
         super.start();
         timer = 0;
+        itemEntity = null;
+        itemEntityList.clear();
         state = SEARCH;
     }
 
@@ -39,73 +40,90 @@ public class RecruitPickupWantedItemGoal extends Goal {
     public void stop() {
         super.stop();
         recruit.setCanPickUpLoot(false);
+        itemEntity = null;
+        itemEntityList.clear();
     }
 
     @Override
     public void tick() {
         switch (state) {
             case SEARCH -> {
+                itemEntityList.clear();
                 recruit.level().getEntitiesOfClass(
                         ItemEntity.class,
                         recruit.getBoundingBox().inflate(16.0D, 3.0D, 16.0D),
-                        (item) -> recruit.getAllowedItems().test(item) &&
-                                recruit.distanceTo(itemEntity) < 25 &&
-                                ((itemEntity.getItem().has(net.minecraft.core.component.DataComponents.FOOD) && recruit.getHunger() < 30) ||
-                                        (recruit.wantsToPickUp(itemEntity.getItem())))
-                ).forEach((item) -> {
-                    this.itemEntityList.add(itemEntity);
-                });
+                        item -> {
+                            if (!item.isAlive() || !recruit.getAllowedItems().test(item) || recruit.distanceTo(item) >= 25.0D) {
+                                return false;
+                            }
 
-                if (itemEntityList.isEmpty()) {
-                    state = SEARCH;
-                } else {
-                    state = SELECT;
-                }
+                            boolean foodWanted = item.getItem().has(net.minecraft.core.component.DataComponents.FOOD)
+                                    && recruit.getHunger() < 30;
+                            boolean otherwiseWanted = recruit.level() instanceof ServerLevel serverLevel
+                                    && recruit.wantsToPickUp(serverLevel, item.getItem());
+                            return foodWanted || otherwiseWanted;
+                        }
+                ).forEach(itemEntityList::add);
+
+                state = itemEntityList.isEmpty() ? SEARCH : SELECT;
             }
 
             case SELECT -> {
                 if (!itemEntityList.isEmpty()) {
                     ItemEntity result = null;
-                    double d0 = -1.0D;
+                    double closestDistance = Double.MAX_VALUE;
 
                     for (ItemEntity item : itemEntityList) {
-                        double d1 = recruit.distanceToSqr(item);
-                        if (d0 == -1.0D || d0 < d1) {
-                            result = item;
-                            d0 = d1;
+                        if (item != null && item.isAlive()) {
+                            double distance = recruit.distanceToSqr(item);
+                            if (distance < closestDistance) {
+                                result = item;
+                                closestDistance = distance;
+                            }
                         }
                     }
 
-                    this.itemEntity = result;
-                    this.state = MOVE;
-                } else state = SEARCH;
+                    itemEntity = result;
+                    state = itemEntity == null ? SEARCH : MOVE;
+                } else {
+                    state = SEARCH;
+                }
             }
 
             case MOVE -> {
-                if (itemEntity != null) {
+                if (itemEntity != null && itemEntity.isAlive()) {
                     recruit.getNavigation().moveTo(itemEntity, 1F);
                     recruit.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.25F);
                     if (recruit.distanceTo(itemEntity) < 3F) {
-                        this.state = PICKUP;
+                        state = PICKUP;
                         recruit.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1F);
-
                     }
-                } else state = SELECT;
+                } else {
+                    state = SEARCH;
+                    itemEntity = null;
+                }
             }
 
             case PICKUP -> {
+                if (itemEntity == null || !itemEntity.isAlive()) {
+                    recruit.setCanPickUpLoot(false);
+                    itemEntity = null;
+                    state = SEARCH;
+                    return;
+                }
+
                 recruit.getNavigation().moveTo(itemEntity, 1F);
-                this.recruit.setCanPickUpLoot(true);
-                if (++this.timer > 30) {
-                    this.itemEntityList.clear();
-                    this.recruit.setCanPickUpLoot(false);
-                    this.timer = 0;
-                    this.state = SELECT;
+                recruit.setCanPickUpLoot(true);
+                if (++timer > 30) {
+                    recruit.setCanPickUpLoot(false);
+                    itemEntityList.clear();
+                    itemEntity = null;
+                    timer = 0;
+                    state = SEARCH;
                 }
             }
         }
     }
-
 
     enum State {
         SEARCH,
