@@ -2896,3 +2896,16 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
 
         if source != before:
             write_if_changed(java_file, source)
+
+
+# Explicit compatibility fixes for external Recruits integration.
+bridge_file = ROOT / "com/diego/recruitsvillages/faction/RecruitsFactionBridge.java"
+if bridge_file.exists():
+    source = bridge_file.read_text(encoding="utf-8")
+    before = source
+    source = source.replace(
+        'FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), chat);',
+        'FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), TeamColor.valueOf(chat.name()));'
+    )
+    if source != before:
+        write_if_changed(bridge_file, source)

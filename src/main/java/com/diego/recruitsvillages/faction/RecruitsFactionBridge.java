@@ -98,7 +98,7 @@ public final class RecruitsFactionBridge {
         team.setColor(java.util.Optional.of(TeamColor.valueOf(chat.name())));
         team.setAllowFriendlyFire(false);
         if (FactionEvents.recruitsFactionManager.getFactionByStringID(teamName) == null) {
-            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), chat);
+            FactionEvents.recruitsFactionManager.addTeam(teamName, faction.getName(), new UUID(0L, 0L), "none", banner, (byte)dye.getId(), TeamColor.valueOf(chat.name()));
             FactionEvents.recruitsFactionManager.save(server.overworld());
         }
         faction.setStringID(teamName);
