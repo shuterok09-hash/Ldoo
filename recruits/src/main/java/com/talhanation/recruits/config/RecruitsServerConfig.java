@@ -62,6 +62,7 @@ public class RecruitsServerConfig {
     public static ModConfigSpec.BooleanValue CompatCorpseMod;
     public static ModConfigSpec.BooleanValue UseAsyncPathfinding;
     public static ModConfigSpec.IntValue AsyncPathfindingThreadsCount;
+    public static ModConfigSpec.IntValue AsyncPathfindingNodesPerTick;
     public static ModConfigSpec.BooleanValue UseAsyncTargetFinding;
     public static ModConfigSpec.IntValue MaxPlayersInFaction;
     public static ModConfigSpec.IntValue MaxNPCsInFaction;
@@ -732,23 +733,30 @@ public class RecruitsServerConfig {
         BUILDER.comment("Async Settings").push("Async");
 
         UseAsyncPathfinding = BUILDER.comment("""
-                        Legacy compatibility setting.
-                        The 26.2 port currently uses the synchronous vanilla PathFinder; the former worker
-                        implementation accessed live Level, chunk and Mob pathfinding state from background
-                        threads and has not been restored until an immutable world snapshot is available.
-                        This setting is retained so existing config files still load, but currently has no effect.
+                        Distributes path search over bounded slices on successive logical server ticks.
+                        Search processing stays on the server thread so it never reads live Level/chunk/Mob
+                        state from a background worker. Disable this to use the synchronous vanilla PathFinder.
                         \t(takes effect after restart)
                         \tdefault: false""")
                 .worldRestart()
                 .define("UseAsyncPathfinding", false);
 
         AsyncPathfindingThreadsCount = BUILDER.comment("""
-                        Legacy compatibility setting. Currently unused while asynchronous pathfinding is not
-                        enabled in the 26.2 port. Retained so existing config files continue to load.
+                        Legacy setting retained so existing configuration files continue to load.
+                        The safe 26.2 scheduler is cooperative and does not create pathfinding worker threads.
+                        Use AsyncPathfindingNodesPerTick to tune its work budget.
                         \t(takes effect after restart)
                         \tdefault: 1""")
                 .worldRestart()
                 .defineInRange("AsyncPathfindingThreadsCount", 1, 1, Runtime.getRuntime().availableProcessors());
+
+        AsyncPathfindingNodesPerTick = BUILDER.comment("""
+                        Maximum number of A* nodes expanded by the cooperative path scheduler per server tick.
+                        Higher values finish requests sooner but use more of each tick for navigation.
+                        \t(takes effect after restart)
+                        \tdefault: 256""")
+                .worldRestart()
+                .defineInRange("AsyncPathfindingNodesPerTick", 256, 16, 8192);
 
         BUILDER.pop();
         BUILDER.pop();

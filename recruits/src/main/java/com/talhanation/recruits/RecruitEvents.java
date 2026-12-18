@@ -41,6 +41,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.scores.Team;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -161,6 +162,11 @@ public class RecruitEvents {
         AsyncPathProcessor.start();
     }
 
+
+    @SubscribeEvent
+    public void onAsyncPathfindingTick(ServerTickEvent.Post event) {
+        AsyncPathProcessor.tick(event.getServer());
+    }
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
