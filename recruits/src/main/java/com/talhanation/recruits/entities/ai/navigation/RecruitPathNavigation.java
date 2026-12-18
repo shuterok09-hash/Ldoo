@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.BiFunction;
 
 public class RecruitPathNavigation extends AsyncGroundPathNavigation {
-    private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = PathFinder::new;
+    private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (range, evaluator) -> new PathFinder(evaluator, range);
     AbstractRecruitEntity recruit;
 
     private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {

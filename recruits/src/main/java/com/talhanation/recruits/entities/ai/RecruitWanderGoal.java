@@ -72,7 +72,7 @@ public class RecruitWanderGoal extends Goal {
 
         if (--this.timeToRecalcPath <= 0) {
             if(this.recruit instanceof CaptainEntity captain && captain.getVehicle() instanceof Boat boat && SmallShips.isSmallShip(boat)){
-                Vec3 vec3 = Kalkuel.SailPointCalculator.getRandomSailPoint(captain.level(), initialPosition.getCenter(), 100);
+                Vec3 vec3 = Kalkuel.SailPointCalculator.getRandomSailPoint(captain.level(), Vec3.atCenterOf(initialPosition), 100);
 
                 captain.setSailPos(new BlockPos((int) vec3.x, (int) captain.getY(), (int) vec3.z));
                 captain.smallShipsController.calculatePath();
@@ -99,7 +99,7 @@ public class RecruitWanderGoal extends Goal {
 
     @Nullable
     protected Vec3 getPosition() {
-        if (this.recruit.isInWaterOrBubble()) {
+        if (this.recruit.isInWater()) {
             this.recruit.setHomeTo(initialPosition, 150);
             Vec3 vec3 = LandRandomPos.getPos(this.recruit, 32, 16);
             return vec3 == null ? DefaultRandomPos.getPos(this.recruit, 32, 16) : vec3;
