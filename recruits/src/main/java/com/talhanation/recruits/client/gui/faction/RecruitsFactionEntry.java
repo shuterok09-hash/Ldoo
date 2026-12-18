@@ -1,0 +1,75 @@
+package com.talhanation.recruits.client.gui.faction;
+
+import com.talhanation.recruits.client.gui.component.BannerRenderer;
+import com.talhanation.recruits.client.gui.widgets.ListScreenEntryBase;
+import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
+import com.talhanation.recruits.world.RecruitsFaction;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nullable;
+
+@OnlyIn(Dist.CLIENT)
+public class RecruitsFactionEntry extends ListScreenEntryBase<RecruitsFactionEntry> {
+    protected static final int SKIN_SIZE = 24;
+    protected static final int PADDING = 4;
+    protected static final int BG_FILL = ARGB.color(255, 60, 60, 60);
+    protected static final int BG_FILL_HOVERED = ARGB.color(255, 100, 100, 100);
+    protected static final int BG_FILL_SELECTED = ARGB.color(255, 10, 10, 10);
+    protected static final int PLAYER_NAME_COLOR = ARGB.color(255, 255, 255, 255);
+
+    protected final Minecraft minecraft;
+    protected final IFactionSelection screen;
+    protected final @NotNull RecruitsFaction team;
+    protected final BannerRenderer bannerRenderer;
+    protected final boolean showPlayerCount;
+
+    public RecruitsFactionEntry(IFactionSelection screen, @NotNull RecruitsFaction team, boolean showPlayerCount) {
+        this.minecraft = Minecraft.getInstance();
+        this.screen = screen;
+        this.team = team;
+        this.bannerRenderer = new BannerRenderer(team);
+        this.showPlayerCount = showPlayerCount;
+    }
+
+    @Override
+    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        int left = getX();
+        int top = getY();
+        int width = getWidth();
+        int height = getHeight();
+        boolean selected = team.equalsFaction(screen.getSelected());
+        int background = selected ? BG_FILL_SELECTED : hovered ? BG_FILL_HOVERED : BG_FILL;
+        graphics.fill(left, top, left + width, top + height, background);
+
+        int textX = left + PADDING + SKIN_SIZE + PADDING;
+        int textY = top + (height - minecraft.font.lineHeight) / 2;
+        bannerRenderer.renderBanner(graphics, left, top, width, height, 15);
+        graphics.text(minecraft.font, team.getTeamDisplayName(), textX + 10, textY, PLAYER_NAME_COLOR, false);
+        if (showPlayerCount) {
+            graphics.text(minecraft.font, getPlayersText(team.getPlayers()).getString(), textX + 120, textY, PLAYER_NAME_COLOR, false);
+        }
+    }
+
+    @Nullable
+    public RecruitsFaction getTeamInfo() {
+        return team;
+    }
+
+    @Override
+    public ListScreenListBase<RecruitsFactionEntry> getList() {
+        return screen.getFactionList();
+    }
+
+    private Component getPlayersText(int players) {
+        if (team.maxPlayers > 0) {
+            return Component.translatable("gui.recruits.team_list.players_count", players, team.maxPlayers);
+        }
+        return Component.translatable("gui.recruits.team_list.players_no_count", players);
+    }
+}

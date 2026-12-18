@@ -1,0 +1,107 @@
+name: Recover sources from the published JAR
+
+on:
+  push:
+    branches:
+      - port/26.2-neoforge
+    paths:
+      - recruitsvillages-1.1.0.jar
+      - .github/workflows/decompile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out port branch
+        uses: actions/checkout@v4
+        with:
+          ref: port/26.2-neoforge
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Recover Java sources and bundled resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="recruitsvillages-1.1.0.jar"
+          test -s "$JAR"
+          mkdir -p src/main/java src/main/resources build/unpacked
+
+          curl --fail --location --silent --show-error \
+            https://repo.maven.apache.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar \
+            --output build/cfr.jar
+
+          java -jar build/cfr.jar "$JAR" \
+            --outputdir src/main/java \
+            --silent true \
+            --comments false
+
+          unzip -q "$JAR" -d build/unpacked
+          for path in assets data recruitsvillages.mixins.json recruitsvillages.refmap.json pack.mcmeta; do
+            if [ -e "build/unpacked/$path" ]; then
+              cp -R "build/unpacked/$path" src/main/resources/
+            fi
+          done
+
+          mkdir -p src/main/resources/META-INF
+          sed -e 's/^modId="recruitsvillages"/modId="recruitsvillages"/' \
+              build/unpacked/META-INF/mods.toml \
+              > src/main/resources/META-INF/mods.toml.recovered
+
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/Bownlux/Retromod/main/src/main/resources/retromod/srg-to-mojang.tsv \
+            --output build/srg-to-mojang.tsv
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          mapping = {}
+          for line in Path("build/srg-to-mojang.tsv").read_text(encoding="utf-8").splitlines():
+              if not line or line.startswith("#"):
+                  continue
+              parts = line.split("\t")
+              if len(parts) == 3 and parts[0] in {"FIELD", "METHOD"}:
+                  mapping[parts[1]] = parts[2]
+
+          token = re.compile(r"\b[fm]_\d+_\b")
+          replaced = missing = 0
+          for source in Path("src/main/java").rglob("*.java"):
+              text = source.read_text(encoding="utf-8")
+              def convert(match):
+                  global replaced, missing
+                  old = match.group(0)
+                  new = mapping.get(old)
+                  if new is None:
+                      missing += 1
+                      return old
+                  replaced += 1
+                  return new
+              source.write_text(token.sub(convert, text), encoding="utf-8")
+          print(f"Mapped {replaced} SRG names; {missing} unmatched references remain.")
+          PY
+
+          echo "Recovered $(find src/main/java -name '*.java' | wc -l) Java source files."
+          echo "Recovered resource files:"
+          find src/main/resources -type f | sort
+
+      - name: Commit recovered sources to the port branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java src/main/resources
+          if git diff --cached --quiet; then
+            echo "No recovered source changes."
+            exit 0
+          fi
+          git commit -m "Recover Living Villages sources from 1.1.0 JAR"
+          git push origin HEAD:port/26.2-neoforge

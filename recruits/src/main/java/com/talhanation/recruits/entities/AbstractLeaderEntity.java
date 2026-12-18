@@ -1,0 +1,887 @@
+package com.talhanation.recruits.entities;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
+
+import net.minecraft.core.UUIDUtil;
+
+import com.talhanation.recruits.Main;
+import com.talhanation.recruits.compat.smallships.SmallShips;
+import com.talhanation.recruits.entities.ai.controller.IAttackController;
+import com.talhanation.recruits.inventory.PatrolLeaderContainer;
+import com.talhanation.recruits.network.MessageOpenSpecialScreen;
+import com.talhanation.recruits.network.MessageToClientUpdateLeaderScreen;
+import com.talhanation.recruits.util.FormationUtils;
+import com.talhanation.recruits.util.NPCArmy;
+import com.talhanation.recruits.util.RecruitCommanderUtil;
+import net.minecraft.core.BlockPos;
+
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nullable;
+import java.util.*;
+
+
+public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity implements ICompanion {
+    private static final EntityDataSerializer<Optional<UUID>> ROUTE_UUID_SERIALIZER =
+            EntityDataSerializer.forValueType(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional));
+    static {
+        EntityDataSerializers.registerSerializer(ROUTE_UUID_SERIALIZER);
+    }
+
+    private static final EntityDataAccessor<Integer> WAYPOINT_INDEX = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WAIT_TIME_IN_MIN = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CYCLE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> PATROL_SPEED = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> ENEMY_ACTION = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> PATROLLING_STATE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> INFO_MODE = SynchedEntityData.defineId(AbstractLeaderEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Optional<UUID>> ROUTE_ID = SynchedEntityData.defineId(AbstractLeaderEntity.class, ROUTE_UUID_SERIALIZER);
+    public boolean returning;
+    public boolean retreating;
+    public int commandCooldown = 0;
+    public BlockPos currentWaypoint;
+    protected int waitingTime = 0;
+    protected int waitForRecruitsUpkeepTime = 0;
+    public int infoCooldown = 0;
+    protected State state = State.IDLE;
+    public State prevState = State.IDLE;
+    protected String ownerName = "";
+    public NPCArmy army;
+    public NPCArmy enemyArmy;
+    public IAttackController attackController;
+
+    public AbstractLeaderEntity(EntityType<? extends AbstractLeaderEntity> entityType, Level world) {
+        super(entityType, world);
+        if(army == null && !this.level().isClientSide()){
+            this.army = new NPCArmy((ServerLevel) this.level(), null, null);
+        }
+    }
+
+    public Stack<BlockPos>  WAYPOINTS            = new Stack<>();
+    public Stack<ItemStack> WAYPOINT_ITEMS       = new Stack<>();
+    /** Per-waypoint wait time in seconds (parallel to WAYPOINTS). 0 = no wait. */
+    public java.util.ArrayList<Integer> WAYPOINT_WAIT_SECONDS = new java.util.ArrayList<>();
+
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WAYPOINT_INDEX, 0);
+        builder.define(WAIT_TIME_IN_MIN, 0);
+        builder.define(CYCLE, false);
+        builder.define(PATROL_SPEED, (byte) 1); // 0=SLOW 1=NORMAL 2=FAST
+        builder.define(ENEMY_ACTION, (byte) 0); // 0=CHARGE 1=HOLD 2=KEEP_PATROLLING
+        builder.define(PATROLLING_STATE, (byte) 3);
+        builder.define(INFO_MODE, (byte) 0);
+        builder.define(ROUTE_ID, Optional.empty());
+    }
+
+    @Override
+    public void addAdditionalSaveData(ValueOutput nbt) {
+        super.addAdditionalSaveData(nbt);
+        nbt.putInt("waypoint_index", this.getWaypointIndex());
+        nbt.putInt("wait_time_in_min", this.getWaitTimeInMin());
+        nbt.putInt("waiting_time", this.waitingTime);
+        nbt.putBoolean("cycle", this.getCycle());
+        nbt.putByte("patrolState", (byte) this.state.getIndex());
+        nbt.putByte("prevPatrolState", (byte) this.prevState.getIndex());
+        nbt.putBoolean("returning", this.returning);
+        nbt.putBoolean("retreating", this.retreating);
+        nbt.putByte("infoMode", this.getInfoMode());
+        nbt.putString("OwnerName", this.ownerName);
+        nbt.putByte("patrolSpeed", this.getPatrolSpeed());
+        nbt.putByte("enemyAction", this.getEnemyAction());
+        if (this.getRouteID() != null) nbt.putIntArray("routeId", UUIDUtil.uuidToIntArray(this.getRouteID()));
+        nbt.putInt("waitForRecruitsUpkeepTime", this.waitForRecruitsUpkeepTime);
+
+        ValueOutput.ValueOutputList waypointItems = nbt.childrenList("WaypointItems");
+        for (int i = 0; i < WAYPOINT_ITEMS.size(); ++i) {
+            ItemStack itemStack = WAYPOINT_ITEMS.get(i);
+            if (!itemStack.isEmpty()) {
+                ValueOutput itemOutput = waypointItems.addChild();
+                itemOutput.putByte("WaypointItem", (byte) i);
+                itemOutput.store(ItemStack.MAP_CODEC, itemStack);
+            }
+        }
+
+        ValueOutput.ValueOutputList waypoints = nbt.childrenList("Waypoints");
+        for (int i = 0; i < WAYPOINTS.size(); i++) {
+            BlockPos pos = WAYPOINTS.get(i);
+            ValueOutput waypoint = waypoints.addChild();
+            waypoint.putByte("Waypoint", (byte) i);
+            waypoint.putInt("PosX", pos.getX());
+            waypoint.putInt("PosY", pos.getY());
+            waypoint.putInt("PosZ", pos.getZ());
+        }
+
+        ValueOutput.ValueOutputList waypointWaits = nbt.childrenList("WaypointWaits");
+        for (int waitSeconds : WAYPOINT_WAIT_SECONDS) {
+            ValueOutput wait = waypointWaits.addChild();
+            wait.putInt("WaitSec", waitSeconds);
+        }
+
+        if (army != null) army.save(nbt.child("ArmyData"));
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput nbt) {
+        super.readAdditionalSaveData(nbt);
+
+        this.setWaypointIndex(nbt.getIntOr("waypoint_index", 0));
+        this.setWaitTimeInMin(nbt.getIntOr("wait_time_in_min", 0));
+        this.setCycle(nbt.getBooleanOr("cycle", false));
+        this.setPatrolState(State.fromIndex(nbt.getByteOr("patrolState", (byte) 3)));
+        this.prevState = State.fromIndex(nbt.getByteOr("prevPatrolState", (byte) 3));
+        this.returning = nbt.getBooleanOr("returning", false);
+        this.retreating = nbt.getBooleanOr("retreating", false);
+        this.waitingTime = nbt.getIntOr("waiting_time", 0);
+        this.waitForRecruitsUpkeepTime = nbt.getIntOr("waitForRecruitsUpkeepTime", 0);
+        this.setInfoMode(nbt.getByteOr("infoMode", (byte) 0));
+        this.ownerName = nbt.getStringOr("OwnerName", "");
+        this.setPatrolSpeed(nbt.getByteOr("patrolSpeed", (byte) 0));
+        this.setEnemyAction(nbt.getByteOr("enemyAction", (byte) 0));
+        nbt.getIntArray("routeId").ifPresent(uuid -> this.setRouteID(UUIDUtil.uuidFromIntArray(uuid)));
+
+        WAYPOINT_ITEMS.clear();
+        int nextWaypointItem = 0;
+        for (ValueInput itemInput : nbt.childrenListOrEmpty("WaypointItems")) {
+            int waypointIndex = Byte.toUnsignedInt(itemInput.getByteOr("WaypointItem", (byte) nextWaypointItem));
+            ItemStack itemStack = itemInput.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY);
+            while (WAYPOINT_ITEMS.size() <= waypointIndex) {
+                WAYPOINT_ITEMS.push(ItemStack.EMPTY);
+            }
+            WAYPOINT_ITEMS.set(waypointIndex, itemStack);
+            nextWaypointItem = Math.max(nextWaypointItem, waypointIndex + 1);
+        }
+
+        WAYPOINTS.clear();
+        for (ValueInput waypoint : nbt.childrenListOrEmpty("Waypoints")) {
+            int waypointIndex = Byte.toUnsignedInt(waypoint.getByteOr("Waypoint", (byte) WAYPOINTS.size()));
+            BlockPos pos = new BlockPos(
+                    waypoint.getIntOr("PosX", 0),
+                    waypoint.getIntOr("PosY", 0),
+                    waypoint.getIntOr("PosZ", 0));
+            while (WAYPOINTS.size() <= waypointIndex) {
+                WAYPOINTS.push(BlockPos.ZERO);
+            }
+            WAYPOINTS.set(waypointIndex, pos);
+        }
+
+        WAYPOINT_WAIT_SECONDS.clear();
+        for (ValueInput wait : nbt.childrenListOrEmpty("WaypointWaits")) {
+            WAYPOINT_WAIT_SECONDS.add(wait.getIntOr("WaitSec", 0));
+        }
+        while (WAYPOINT_WAIT_SECONDS.size() < WAYPOINTS.size()) WAYPOINT_WAIT_SECONDS.add(0);
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            nbt.child("ArmyData").ifPresent(armyInput -> {
+                this.army = NPCArmy.load(serverLevel, armyInput);
+                this.army.initRecruits(true);
+            });
+        }
+    }
+
+    private boolean retreatingMessage = false;
+    private int checkEnemyTimer;
+    private boolean checkForArmy = false;
+    public void tick(){
+        super.tick();
+        if(this.level().isClientSide()) return;
+
+
+        if(!checkForArmy && this.army != null ){
+            checkForArmy = true;
+            army.initRecruits(true);
+        }
+
+        if(checkEnemyTimer > 0) checkEnemyTimer--;
+        if(infoCooldown > 0) infoCooldown--;
+        if(commandCooldown > 0) commandCooldown--;
+        if(waitForRecruitsUpkeepTime > 0) waitForRecruitsUpkeepTime--;
+
+        if(checkEnemyTimer == 0){
+            checkEnemyTimer = 200;
+            checkForPotentialEnemies();
+        }
+
+        double distance = 0D;
+        if(currentWaypoint != null) distance = this.distanceToSqr(currentWaypoint.getX(), currentWaypoint.getY(), currentWaypoint.getZ());
+        //if(this.getOwner() != null) this.getOwner().sendSystemMessage(Component.literal(this.getName().getString() + ": " + state));
+        switch (state){
+            case IDLE, PAUSED, STOPPED -> {
+            }
+
+            case PATROLLING -> {
+
+                if(currentWaypoint != null){
+
+                    if(distance <= this.getDistanceToReachWaypoint()){
+
+                        //re-supply at first waypoint
+                        boolean isFirstWaypoint = getWaypointIndex() == 0;
+                        BlockPos pos = this.getUpkeepPos();
+                        if(pos != null && pos.distSqr(this.getOnPos()) < 5000 && isFirstWaypoint && (waitForRecruitsUpkeepTime == 0 || getOtherUpkeepInterruption())){
+
+                            this.handleResupply();
+
+                            this.waitForRecruitsUpkeepTime = this.getResupplyTime(); // resupplying time
+                            this.setPatrolState(State.UPKEEP);
+                            this.retreating = false;
+                            this.retreatingMessage = false;
+                        }
+                        else
+                        {
+                            this.waitingTime = 0;
+
+                            this.setPatrolState(State.WAITING);
+                        }
+                    }
+                    else{
+                        moveToCurrentWaypoint();
+                    }
+                }
+                else if(!WAYPOINTS.isEmpty() && hasIndex()) {
+                    this.currentWaypoint = WAYPOINTS.get(getWaypointIndex());
+                }
+                else
+                    this.setPatrolState(State.IDLE);
+
+                if(this.enemyArmy != null && !retreating){
+                    //this.sendInfoAboutEnemy();
+
+                    if(enemyArmySpotted()){
+                        //this.setRecruitsToFollow();
+                        this.setPatrolState(State.ATTACKING);
+                    }
+                    else{
+                        this.setTarget(null);
+                    }
+                }
+            }
+
+            case WAITING -> {
+                if(timerElapsed() && hasIndex()){
+                    this.updateWaypointIndex();
+                    if(hasIndex()){
+                        this.currentWaypoint = WAYPOINTS.get(getWaypointIndex());
+                    }
+                    this.setPatrolState(State.PATROLLING);
+                }
+
+                if(distance > 25D && this.enemyArmy == null){
+                    moveToCurrentWaypoint();
+                }
+
+                if(this.enemyArmy != null && this.enemyArmy.size() > 0){
+                    //this.sendInfoAboutTarget(this.getTarget());
+
+                    if(enemyArmySpotted()){
+                        attackController.setInitPos(enemyArmy.getPosition());
+                        this.setPatrolState(State.ATTACKING);
+
+                    }
+                    else {
+                        this.setTarget(null);
+                    }
+                }
+            }
+
+            case ATTACKING -> {
+
+                if(this.retreating && WAYPOINTS != null && WAYPOINTS.size() > 0){
+                    this.setPatrolState(State.RETREATING);
+                    return;
+                }
+                if(army == null || enemyArmy == null){
+                    this.setFollowState(0);
+                    this.setPatrolState(prevState);
+                    return;
+                }
+
+                attackController.tick();
+            }
+
+            case RETREATING -> {
+                if(this.getOwner() != null && !retreatingMessage) {
+                    this.getOwner().sendSystemMessage(RETREATING());
+                    retreatingMessage = true;
+                }
+                this.retreating = true;
+                if(army != null){
+                    RecruitCommanderUtil.setRecruitsClearTargets(army.getAllRecruitUnits());
+                    RecruitCommanderUtil.setRecruitsFollow(army.getAllRecruitUnits(), this.uuid);
+                    RecruitCommanderUtil.setRecruitsShields(army.getAllRecruitUnits(),false);
+                }
+
+                this.setPatrolState(State.PATROLLING);
+            }
+
+            case UPKEEP -> {
+                this.handleUpkeepState();
+            }
+        }
+    }
+
+    public boolean getOtherUpkeepInterruption() {
+        if(army != null && army.size() != 0 && army.getAverageHealth() < 25){
+            return true;
+        }
+
+        if(army != null && army.size() != 0 && army.getAverageMorale() < 40){
+            return true;
+        }
+        return false;
+    }
+
+    private void checkForPotentialEnemies() {
+        if(!level().isClientSide()){
+            List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(100D)).stream()
+                    .filter((target) -> shouldAttack(target) && this.hasLineOfSight(target) && !target.isUnderWater())
+                    .toList();
+
+            if(targets.isEmpty()) return;
+
+            this.enemyArmy = new NPCArmy((ServerLevel) level(), targets, null);
+            EnemyAction action = EnemyAction.fromIndex(getEnemyAction());
+            if (action == EnemyAction.KEEP_PATROLLING) return; // ignore enemies, keep walking
+            if(state != State.ATTACKING && canAttackWhilePatrolling()) {
+                if (action == EnemyAction.HOLD) {
+                    // Stop moving, let recruits fight in place
+                    this.getNavigation().stop();
+                }
+                this.setPatrolState(State.ATTACKING);
+            }
+        }
+
+    }
+
+    public boolean canAttackWhilePatrolling() {
+        EnemyAction action = EnemyAction.fromIndex(getEnemyAction());
+        return action == EnemyAction.CHARGE || action == EnemyAction.HOLD;
+    }
+
+    @Override
+    public void setAggroState(int state) {
+        super.setAggroState(state);
+        if(army != null){
+            RecruitCommanderUtil.setRecruitsAggroState(army.getAllRecruitUnits(),   state);
+        }
+    }
+
+    protected void handleUpkeepState() {
+        if (waitForRecruitsUpkeepTime == 0) {
+            boolean allRecruitsResupplied = this.army.getAllRecruitUnits().stream().allMatch(recruit -> recruit.getUpkeepTimer() >= 0);
+
+            if (allRecruitsResupplied) {
+                waitForRecruitsUpkeepTime = this.getAgainResupplyTime();
+                this.setPatrolState(State.PATROLLING);
+            }
+        }
+    }
+
+    public boolean enemyArmySpotted() {
+        if(enemyArmy == null || army == null) return false;
+
+        double distanceToTarget = this.army.getPosition().distanceToSqr(enemyArmy.getPosition());
+        if(enemyArmy != null && !enemyArmy.getAllRecruitUnits().isEmpty() && (distanceToTarget < 5000 || Double.isNaN(distanceToTarget)) ){
+            attackController.setInitPos(enemyArmy.getPosition());
+            return true;
+        }
+        return false;
+    }
+
+    public void handleResupply() {
+        if(army == null) return;
+
+        RecruitCommanderUtil.setRecruitsWanderFreely(army.getAllRecruitUnits());
+        RecruitCommanderUtil.setRecruitsUpkeep(army.getAllRecruitUnits(), this.getUpkeepPos(), this.getUpkeepUUID());
+        this.forcedUpkeep = true;
+    }
+
+    public int getResupplyTime() {
+        return 1000;
+    }
+
+    public int getAgainResupplyTime() {
+        return 60*20*10;
+    }
+
+    public void resetPatrolling(){
+        waitForRecruitsUpkeepTime = 0;
+        this.retreating = false;
+        this.waitingTime = 0;
+        RecruitCommanderUtil.setRecruitsClearTargets(army.getAllRecruitUnits());
+
+        Vec3 forward = this.position().normalize().vectorTo(Vec3.atCenterOf(this.currentWaypoint).normalize());
+        FormationUtils.squareFormation(forward, army.getAllRecruitUnits(), this.position().normalize(), 1.25);
+
+        RecruitCommanderUtil.setRecruitsShields(army.getAllRecruitUnits(),false);
+    }
+    public double getDistanceToReachWaypoint() {
+        return 5D;
+    }
+
+    protected void moveToCurrentWaypoint() {
+        if(this.tickCount % 20 == 0){
+            this.getNavigation().moveTo(currentWaypoint.getX(), currentWaypoint.getY(), currentWaypoint.getZ(), PatrolSpeed.fromIndex(getPatrolSpeed()).toSpeed());
+            Vec3 forward = this.position().vectorTo(Vec3.atCenterOf(this.currentWaypoint));
+
+            if(army != null){
+                FormationUtils.lineFormation(forward.normalize(), army.getAllRecruitUnits(), this.position(), 4, 1.75);
+                RecruitCommanderUtil.setRecruitsPatrolMoveSpeed(army.getAllRecruitUnits(),0.7F, 60);
+            }
+
+            //this.setRecruitsToMove(this.currentWaypoint);
+        }
+
+        if (horizontalCollision || minorHorizontalCollision) {
+            this.getJumpControl().jump();
+        }
+    }
+
+    public void setPatrolState(State state){
+        this.entityData.set(PATROLLING_STATE, (byte)  state.getIndex());
+
+        if(this.state != this.prevState){
+            this.prevState = this.state;
+        }
+        this.state = state;
+    }
+
+    private void sendInfoAboutTarget(LivingEntity target) {
+        InfoMode infoMode = InfoMode.fromIndex(getInfoMode());
+        if(this.getOwner() != null && infoCooldown == 0 && infoMode != InfoMode.NONE){
+            if((infoMode == InfoMode.ALL || infoMode == InfoMode.HOSTILE) && (target.getType().getCategory() == MobCategory.MONSTER || target instanceof Pillager)){
+                this.getOwner().sendSystemMessage(HOSTILE_CONTACT(this.getOnPos()));
+            }
+            else if((infoMode == InfoMode.ALL || infoMode == InfoMode.ENEMY) && (target instanceof Player || target instanceof AbstractRecruitEntity recruitTarget && (recruitTarget.isOwned() || recruitTarget.getTeam() != null))){
+                this.getOwner().sendSystemMessage(ENEMY_CONTACT(target.getType().toString(), this.getOnPos()));
+            }
+
+            infoCooldown = 20 * 60;
+        }
+    }
+
+    private boolean hasIndex(){
+        return !WAYPOINTS.isEmpty() && WAYPOINTS.size() > getWaypointIndex();
+    }
+
+    private boolean timerElapsed() {
+        int currentIdx = getWaypointIndex();
+        int waitSec;
+        if (!WAYPOINT_WAIT_SECONDS.isEmpty() && currentIdx < WAYPOINT_WAIT_SECONDS.size()) {
+            waitSec = WAYPOINT_WAIT_SECONDS.get(currentIdx);
+        } else {
+            waitSec = getWaitTimeInMin() * 60;
+        }
+        return ++waitingTime > waitSec * 20;
+    }
+
+    public void decreaseIndex() {
+        int currentIndex = this.getWaypointIndex();
+        int nextIndex = currentIndex - 1;
+        if (nextIndex >= 0) this.setWaypointIndex(nextIndex);
+    }
+
+    public void increaseIndex(){
+        int currentIndex = this.getWaypointIndex();
+        int nextIndex = currentIndex + 1;
+
+        if(nextIndex < WAYPOINTS.size())
+            this.setWaypointIndex(nextIndex);
+    }
+
+    public void updateWaypointIndex(){
+        int currentIndex = this.getWaypointIndex();
+        boolean isCycling = this.getCycle();
+        boolean isLastWaypoint = currentIndex == WAYPOINTS.size() - 1;
+        boolean isFirstWaypoint = currentIndex == 0;
+        if(isCycling && !retreating){
+            if(isLastWaypoint){
+                this.setWaypointIndex(0);
+            }
+            else {
+                increaseIndex();
+            }
+        }
+        else{
+            if(returning || retreating){
+                if(isFirstWaypoint){ //is current last waypoint
+                    this.returning = false;
+                    this.retreating = false;
+                }
+                else {
+                    decreaseIndex();
+                }
+            }
+            else{
+                if(isLastWaypoint){
+                    this.returning = true;
+                }
+                else{
+                    increaseIndex();
+                }
+            }
+        }
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+    public void setOwnerName(String name) {
+        ownerName = name;
+    }
+    public byte getInfoMode() {
+        return this.entityData.get(INFO_MODE);
+    }
+    public void setInfoMode(byte x) {
+        this.entityData.set(INFO_MODE, x);
+    }
+
+    public void setCycle(boolean cycle) {
+        this.entityData.set(CYCLE, cycle);
+    }
+
+    public void setWaitTimeInMin(int wait_time_in_min) {
+        this.entityData.set(WAIT_TIME_IN_MIN, wait_time_in_min);
+    }
+
+    public void setWaypointIndex(int current_waypoint_index) {
+        this.entityData.set(WAYPOINT_INDEX, current_waypoint_index);
+    }
+
+    public byte getPatrollingState() {
+        return this.entityData.get(PATROLLING_STATE);
+    }
+
+    public boolean getCycle() {
+        return this.entityData.get(CYCLE);
+    }
+
+    public int getWaitTimeInMin() {
+        return this.entityData.get(WAIT_TIME_IN_MIN);
+    }
+
+    public int getWaypointIndex() {
+        return this.entityData.get(WAYPOINT_INDEX);
+    }
+    @Nullable
+    public UUID getRouteID() {
+        return this.entityData.get(ROUTE_ID).orElse(null);
+    }
+
+    public void setRouteID(UUID uuid) {
+        this.entityData.set(ROUTE_ID, Optional.of(uuid));
+    }
+
+    public void clearRouteID() {
+        this.entityData.set(ROUTE_ID, Optional.empty());
+    }
+
+    /** @deprecated Use {@link #setPatrolSpeed(byte)} instead. Kept for backwards-compat. */
+    @Deprecated
+    public void setFastPatrolling(boolean fastPatrolling) {
+        setPatrolSpeed(fastPatrolling ? PatrolSpeed.FAST.getIndex() : PatrolSpeed.NORMAL.getIndex());
+    }
+
+    public boolean getFastPatrolling() {
+        return getPatrolSpeed() == PatrolSpeed.FAST.getIndex();
+    }
+
+    // ---- PatrolSpeed --------------------------------------------------------
+
+    public enum PatrolSpeed {
+        SLOW((byte) 0), NORMAL((byte) 1), FAST((byte) 2);
+        private final byte index;
+        PatrolSpeed(byte index) { this.index = index; }
+        public byte getIndex() { return index; }
+        public static PatrolSpeed fromIndex(byte index) {
+            for (PatrolSpeed s : values()) if (s.index == index) return s;
+            return NORMAL;
+        }
+        public float toSpeed() {
+            return switch (this) { case SLOW -> 0.4f; case NORMAL -> 0.6f; case FAST -> 1.0f; };
+        }
+    }
+
+    public byte getPatrolSpeed() { return this.entityData.get(PATROL_SPEED); }
+    public void setPatrolSpeed(byte speed) { this.entityData.set(PATROL_SPEED, speed); }
+
+    // ---- EnemyAction --------------------------------------------------------
+
+    public enum EnemyAction {
+        CHARGE((byte) 0), HOLD((byte) 1), KEEP_PATROLLING((byte) 2);
+        private final byte index;
+        EnemyAction(byte index) { this.index = index; }
+        public byte getIndex() { return index; }
+        public EnemyAction getNext() {
+            EnemyAction[] values = values();
+            return values[(ordinal() + 1) % values.length];
+        }
+        public static EnemyAction fromIndex(byte index) {
+            for (EnemyAction a : values()) if (a.index == index) return a;
+            return CHARGE;
+        }
+    }
+
+    public byte getEnemyAction() { return this.entityData.get(ENEMY_ACTION); }
+    public void setEnemyAction(byte action) { this.entityData.set(ENEMY_ACTION, action); }
+
+    // ---- Route --------------------------------------------------------------
+
+    /**
+     * Loads the waypoints from the assigned RecruitsRoute into WAYPOINTS.
+     * Called server-side when patrol is started. Picks the nearest waypoint as
+     * the start index.
+     */
+    /**
+     * Resolves the correct surface Y for a waypoint position using the server's
+     * heightmap. Keeps the client-supplied XZ but replaces Y with the real
+     * surface block so ship navigation receives an accurate water level.
+     */
+    private BlockPos resolveServerY(BlockPos pos) {
+        net.minecraft.world.level.Level level = level();
+        int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                pos.getX(), pos.getZ()) - 1;
+        int y = Math.max(surfaceY, level.getMinY());
+        return new BlockPos(pos.getX(), y, pos.getZ());
+    }
+
+        public void loadRouteWaypointsFromData(java.util.List<BlockPos> positions,
+                                            java.util.List<Integer> waitSecs) {
+        WAYPOINTS.clear();
+        WAYPOINT_ITEMS.clear();
+        WAYPOINT_WAIT_SECONDS.clear();
+
+        if (positions == null || positions.isEmpty()) return;
+
+        for (int i = 0; i < positions.size(); i++) {
+            BlockPos clientPos = positions.get(i);
+            // Resolve the correct surface Y server-side so ship navigation gets
+            // the real terrain height, not the client-side fallback value.
+            BlockPos pos = resolveServerY(clientPos);
+            WAYPOINTS.push(pos);
+            WAYPOINT_ITEMS.push(getItemStackToRender(pos));
+            WAYPOINT_WAIT_SECONDS.add(waitSecs != null && i < waitSecs.size() ? waitSecs.get(i) : 0);
+        }
+
+        // Pick the nearest waypoint as start
+        int nearestIndex = 0;
+        double nearestDist = Double.MAX_VALUE;
+        for (int i = 0; i < WAYPOINTS.size(); i++) {
+            double d = this.distanceToSqr(WAYPOINTS.get(i).getX(), 0, WAYPOINTS.get(i).getZ());
+            if (d < nearestDist) { nearestDist = d; nearestIndex = i; }
+        }
+        this.setWaypointIndex(nearestIndex);
+        this.returning    = false;
+        this.waitingTime  = 0;
+        this.currentWaypoint = WAYPOINTS.get(nearestIndex);
+    }
+
+    @Deprecated
+    public void loadRouteWaypoints(com.talhanation.recruits.world.RecruitsRoute route) {
+        if (route == null) return;
+        java.util.List<BlockPos> positions = new java.util.ArrayList<>();
+        java.util.List<Integer>  waits     = new java.util.ArrayList<>();
+        for (com.talhanation.recruits.world.RecruitsRoute.Waypoint wp : route.getWaypoints()) {
+            positions.add(wp.getPosition());
+            waits.add(wp.getAction() != null
+                    && wp.getAction().getType() == com.talhanation.recruits.world.RecruitsRoute.WaypointAction.Type.WAIT
+                    ? wp.getAction().getWaitSeconds() : 0);
+        }
+        loadRouteWaypointsFromData(positions, waits);
+    }
+    public MutableComponent ENEMY_CONTACT(String name, BlockPos pos){
+        return Component.translatable("chat.recruits.text.patrol_leader_enemy_contact", this.getName().getString(), name, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public MutableComponent HOSTILE_CONTACT(BlockPos pos){
+        return Component.translatable("chat.recruits.text.patrol_leader_hostile_contact", this.getName().getString(), pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public MutableComponent RETREATING(){
+        return Component.translatable("chat.recruits.text.patrol_leader_retreating", this.getName().getString());
+    }
+
+    public ItemStack getItemStackToRender(BlockPos pos){
+        BlockState state = this.level().getBlockState(pos);
+        ItemStack itemStack;
+        if (state.is(Blocks.WATER) || state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT)){
+            if(this instanceof CaptainEntity){
+                itemStack = SmallShips.getSmallShipsItem();
+                if(itemStack == null) {
+                    itemStack = Items.OAK_BOAT.getDefaultInstance();
+                }
+            }
+            else
+                itemStack = new BlockItem(Blocks.WATER, new Item.Properties()).getDefaultInstance();
+
+        }
+        else if (state.is(Blocks.AIR) || state.is(Blocks.CAVE_AIR)) itemStack = new ItemStack(Items.GRASS_BLOCK);
+        else itemStack = new ItemStack(state.getBlock().asItem());
+
+        return itemStack;
+    }
+
+    public void addWaypoint(BlockPos pos) {
+        ItemStack itemStack = this.getItemStackToRender(pos);
+
+        WAYPOINT_ITEMS.push(itemStack);
+        WAYPOINTS.push(pos);
+        WAYPOINT_WAIT_SECONDS.add(0);
+    }
+
+    public int getArmySize() {
+        if(army == null) return 0;
+        else return army.size();
+    }
+
+    public enum State{
+        IDLE((byte) 0), //follow, hold pos, protect, wander freely
+        PATROLLING((byte) 1), //traveling from first to last or cycle
+        PAUSED((byte) 2),
+        STOPPED((byte) 3),
+        WAITING((byte) 4),
+        ATTACKING((byte) 5), //traveling is paused attacking enemies
+        RETREATING((byte) 6), //traveling back to first waypoint from current one
+        UPKEEP((byte) 7);
+        private final byte index;
+        State(byte index){
+            this.index = index;
+        }
+
+        public byte getIndex(){
+            return this.index;
+        }
+
+        public static State fromIndex(byte index) {
+            for (State state : State.values()) {
+                if (state.getIndex() == index) {
+                    return state;
+                }
+            }
+            throw new IllegalArgumentException("Invalid State index: " + index);
+        }
+    }
+
+
+    //FOLLOW
+    //0 = wander
+    //1 = follow
+    //2 = hold position
+    //3 = back to position
+    //4 = hold my position
+    //5 = Protect
+
+
+    public enum InfoMode{
+        ALL((byte) 0),
+        NONE((byte) 1),
+        ENEMY((byte) 2),
+        HOSTILE((byte) 3);
+
+        private final byte index;
+        InfoMode(byte index){
+            this.index = index;
+        }
+
+        public byte getIndex(){
+            return this.index;
+        }
+
+        public InfoMode getNext(){
+            int length = values().length;
+            byte newIndex = (byte) (this.index + 1);
+            if(newIndex >= length){
+                return ALL;
+            }
+            else
+                return fromIndex(newIndex);
+        }
+
+        public static InfoMode fromIndex(byte index) {
+            for (InfoMode state : InfoMode.values()) {
+                if (state.getIndex() == index) {
+                    return state;
+                }
+            }
+            throw new IllegalArgumentException("Invalid InfoMode index: " + index);
+        }
+    }
+
+    @Override
+    public void die(DamageSource dmg) {
+        super.die(dmg);
+        if(army != null && !army.getAllRecruitUnits().isEmpty()){
+            RecruitCommanderUtil.setRecruitsWanderFreely(army.getAllRecruitUnits());
+            RecruitCommanderUtil.setRecruitsListen(army.getAllRecruitUnits(), true);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource dmg, float amt) {
+        if (this.getMaxHealth() * 0.25 > this.getHealth() && state != State.RETREATING) {
+            this.state = State.RETREATING;
+        }
+        return super.hurtServer(serverLevel, dmg, amt);
+    }
+
+    public void openSpecialGUI(Player player) {
+        if (player instanceof ServerPlayer) {
+            ((ServerPlayer) player).openMenu(new MenuProvider() {
+                @Override
+                public @NotNull Component getDisplayName() {
+                    return AbstractLeaderEntity.this.getName();
+                }
+
+                @Override
+                public AbstractContainerMenu createMenu(int i, @NotNull Inventory playerInventory, @NotNull Player playerEntity) {
+                    return new PatrolLeaderContainer(i, playerEntity,  AbstractLeaderEntity.this);
+                }
+            }, packetBuffer -> {packetBuffer.writeUUID(this.getUUID());});
+        } else {
+            Main.SIMPLE_CHANNEL.sendToServer(new MessageOpenSpecialScreen(player, this.getUUID()));
+        }
+
+        if (player instanceof ServerPlayer) {
+            RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateLeaderScreen(this.WAYPOINTS, this.WAYPOINT_ITEMS, this.army.getTotalUnits()));
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+

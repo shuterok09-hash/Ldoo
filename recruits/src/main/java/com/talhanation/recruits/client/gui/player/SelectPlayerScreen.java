@@ -1,0 +1,197 @@
+package com.talhanation.recruits.client.gui.player;
+
+import com.talhanation.recruits.Main;
+import com.talhanation.recruits.client.ClientManager;
+import com.talhanation.recruits.client.gui.widgets.ListScreenBase;
+import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
+import com.talhanation.recruits.world.RecruitsPlayerInfo;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
+
+import java.util.Locale;
+import java.util.function.Consumer;
+
+public class SelectPlayerScreen extends ListScreenBase implements IPlayerSelection{
+
+    protected static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/select_player.png");
+    public static final Component TITLE = Component.translatable("gui.recruits.select_player_screen.title");
+    public static final Component BUTTON_SELECT = Component.translatable("gui.recruits.select_player_screen.selectPlayer");
+    public static final Component BUTTON_SELECT_TOOLTIP = Component.translatable("gui.recruits.select_player_screen.selectPlayerTooltip");
+    protected static final Component BUTTON_BACK = Component.translatable("gui.recruits.button.back");
+    protected static Component BUTTON_TEXT;
+    protected static Component TOOLTIP_BUTTON;
+    protected static final int HEADER_SIZE = 16;
+    protected static final int FOOTER_SIZE = 32;
+    protected static final int SEARCH_HEIGHT = 16;
+    protected static final int UNIT_SIZE = 18;
+    protected static final int CELL_HEIGHT = 36;
+    public PlayersList playerList;
+    protected EditBox searchBox;
+    protected String lastSearch;
+    protected int units;
+
+    protected Screen parent;
+    public RecruitsPlayerInfo selected;
+    private Button backButton;
+    protected Button actionButton; // protected so subclasses (e.g. EmbargoScreen) can replace it
+    private final Consumer<RecruitsPlayerInfo> buttonAction;
+    protected final Player player;
+    private final boolean includeSelf;
+    private final PlayersList.FilterType filterType;
+
+    private int gapTop;
+    private int gapBottom;
+
+    public SelectPlayerScreen(Screen parent, Player player, Component title, Component buttonText, Component buttonTooltip, boolean includeSelf, PlayersList.FilterType filterType, Consumer<RecruitsPlayerInfo> buttonAction){
+        super(title,236,0);
+        this.parent = parent;
+        this.buttonAction = buttonAction;
+        this.player = player;
+        this.includeSelf = includeSelf;
+        this.filterType = filterType;
+        BUTTON_TEXT = buttonText;
+        TOOLTIP_BUTTON = buttonTooltip;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+
+        gapTop = (int) (this.height * 0.1);
+        gapBottom = (int) (this.height * 0.1);
+
+        guiLeft = guiLeft + 2;
+        guiTop = gapTop;
+
+        int minUnits = Mth.ceil((float) (CELL_HEIGHT + SEARCH_HEIGHT + 4) / (float) UNIT_SIZE);
+        units = Math.max(minUnits, (height - HEADER_SIZE - FOOTER_SIZE - gapTop - gapBottom - SEARCH_HEIGHT) / UNIT_SIZE);
+        ySize = HEADER_SIZE + units * UNIT_SIZE + FOOTER_SIZE;
+
+        if (playerList != null) {
+            playerList.updateSizeAndPosition(width, units * UNIT_SIZE - SEARCH_HEIGHT, guiTop + HEADER_SIZE + SEARCH_HEIGHT);
+        } else {
+            playerList = new PlayersList(width, height, guiTop + HEADER_SIZE + SEARCH_HEIGHT, guiTop + HEADER_SIZE + units * UNIT_SIZE, CELL_HEIGHT, this, filterType, player, includeSelf);
+        }
+
+        String string = searchBox != null ? searchBox.getValue() : "";
+        searchBox = new EditBox(font, guiLeft + 8, guiTop + HEADER_SIZE, 220, SEARCH_HEIGHT, Component.literal("SEARCH_HINT"));
+        searchBox.setMaxLength(16);
+        searchBox.setTextColor(0xFFFFFF);
+        searchBox.setValue(string);
+        searchBox.setResponder(this::checkSearchStringUpdate);
+        addWidget(searchBox);
+        addWidget(playerList);
+
+        this.setInitialFocus(searchBox);
+
+        int buttonY = guiTop + HEADER_SIZE + 5 + units * UNIT_SIZE;
+
+        backButton = new ExtendedButton(guiLeft + 129, buttonY, 100, 20, BUTTON_BACK,
+                button -> {
+                    minecraft.gui.setScreen(parent);
+         });
+
+        actionButton = new ExtendedButton(guiLeft + 7, buttonY, 100, 20, BUTTON_TEXT,
+                button -> {
+                buttonAction.accept(selected);
+
+                if(ClientManager.ownFaction != null) ClientManager.ownFaction.removeJoinRequest(selected.getName());
+                this.playerList.setFocused(null);
+                this.playerList.updateEntryList();
+                this.selected = null;
+                this.init();
+        });
+        actionButton.active = false;
+
+        addRenderableWidget(backButton);
+        addRenderableWidget(actionButton);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (playerList != null) playerList.tick();
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        boolean flag = super.keyPressed(event);
+        this.selected = null;
+        this.playerList.setFocused(null);
+        this.actionButton.active = false;
+        return flag;
+    }
+
+    @Override
+    public void onClose() {
+        super.onClose();
+    }
+
+    @Override
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0.0F, 0.0F, xSize, HEADER_SIZE, 256, 256);
+        for (int i = 0; i < units; i++) {
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * i, 0.0F, (float) HEADER_SIZE, xSize, UNIT_SIZE, 256, 256);
+        }
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * units, 0.0F, (float) (HEADER_SIZE + UNIT_SIZE), xSize, FOOTER_SIZE, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft + 10, guiTop + HEADER_SIZE + 6 - 2, (float) xSize, 0.0F, 12, 12, 256, 256);
+    }
+
+    @Override
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.text(font, this.getTitle(), width / 2 - font.width(this.getTitle()) / 2, guiTop + 5, 4210752, false);
+
+        if (!playerList.isEmpty()) {
+            playerList.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+        } else if (!searchBox.getValue().isEmpty()) {
+            guiGraphics.centeredText(font, "EMPTY_SEARCH", width / 2, guiTop + HEADER_SIZE + (units * UNIT_SIZE) / 2 - font.lineHeight / 2, -1);
+        }
+        if (!searchBox.isFocused() && searchBox.getValue().isEmpty()) {
+            guiGraphics.text(font, "", searchBox.getX(), searchBox.getY(), -1);
+        }
+        searchBox.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+    }
+
+    private void checkSearchStringUpdate(String string) {
+        if (!(string = string.toLowerCase(Locale.ROOT)).equals(lastSearch)) {
+            playerList.setFilter(string);
+            lastSearch = string;
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(playerList != null) playerList.mouseClicked(event, doubleClick);
+        boolean flag = super.mouseClicked(event, doubleClick);
+        if(this.playerList.getFocused() != null){
+            this.selected = this.playerList.getFocused().getPlayerInfo();
+            this.actionButton.active = true;
+        }
+        return flag;
+    }
+
+    @Override
+    public Component getTitle() {
+        return title;
+    }
+
+    @Override
+    public RecruitsPlayerInfo getSelected() {
+        return selected;
+    }
+
+    @Override
+    public ListScreenListBase<RecruitsPlayerEntry> getPlayerList() {
+        return playerList;
+    }
+}

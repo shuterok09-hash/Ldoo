@@ -1,0 +1,89 @@
+package com.talhanation.recruits.client.gui.widgets;
+
+import com.talhanation.recruits.client.gui.component.BannerRenderer;
+import com.talhanation.recruits.world.RecruitsFaction;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
+import org.jetbrains.annotations.Nullable;
+
+public class SelectedFactionWidget extends AbstractWidget {
+
+    private static final int NAME_COLOR = ARGB.color(255, 255, 255, 255);
+    private static final int LEADER_COLOR = ARGB.color(255, 180, 180, 180);
+    private static final int BACKGROUND_COLOR = ARGB.color(255, 0, 0, 0);
+
+    private final Font font;
+    private final Button actionButton;
+
+    @Nullable
+    private RecruitsFaction faction;
+    @Nullable
+    private BannerRenderer bannerRenderer;
+
+    public SelectedFactionWidget(Font font, int x, int y, int width, int height, Component buttonLabel, Runnable onPress) {
+        super(x, y, width, height, Component.literal(""));
+        this.font = font;
+        this.actionButton = new ExtendedButton(x + width - 20, y, 20, height, buttonLabel, button -> onPress.run());
+    }
+
+    public void setFaction(@Nullable RecruitsFaction faction) {
+        this.faction = faction;
+        this.bannerRenderer = faction != null ? new BannerRenderer(faction) : null;
+    }
+
+    public void setButtonActive(boolean active) {
+        this.actionButton.active = active;
+    }
+
+    public void setButtonVisible(boolean visible) {
+        this.actionButton.visible = visible;
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        if (faction == null) return;
+
+        int x = getX();
+        int y = getY();
+        int w = getWidth();
+        int h = getHeight();
+
+        guiGraphics.fill(x, y, x + w, y + h, BACKGROUND_COLOR);
+
+        // Banner on the left (small, 18px wide area)
+        if (bannerRenderer != null) {
+            bannerRenderer.renderBanner(guiGraphics, x, y, 20, h, 10);
+        }
+
+        // Faction display name
+        int textX = x + 22;
+        int nameY = h > 20 ? y + (h / 2) - font.lineHeight : y + (h - font.lineHeight) / 2;
+        guiGraphics.text(font, faction.getTeamDisplayName(), textX, nameY, NAME_COLOR, false);
+
+        // Leader name in smaller/lighter text if there's enough space
+        if (h > 20 && faction.getTeamLeaderName() != null && !faction.getTeamLeaderName().isEmpty()) {
+            guiGraphics.text(font, "Leader: " + faction.getTeamLeaderName(), textX, nameY + font.lineHeight + 1, LEADER_COLOR, false);
+        }
+
+        actionButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (actionButton.visible && actionButton.active && actionButton.isMouseOver(event.x(), event.y())) {
+            return actionButton.mouseClicked(event, doubleClick);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+    }
+}

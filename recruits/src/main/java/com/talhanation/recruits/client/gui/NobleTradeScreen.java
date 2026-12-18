@@ -1,0 +1,474 @@
+package com.talhanation.recruits.client.gui;
+
+
+
+
+
+
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import com.talhanation.recruits.Main;
+import com.talhanation.recruits.client.ClientManager;
+import com.talhanation.recruits.client.gui.component.RecruitsMultiLineEditBox;
+import com.talhanation.recruits.client.gui.widgets.ScrollDropDownMenu;
+import com.talhanation.recruits.entities.VillagerNobleEntity;
+import com.talhanation.recruits.network.MessageHireFromNobleVillager;
+import com.talhanation.recruits.world.RecruitsGroup;
+import com.talhanation.recruits.world.RecruitsHireTrade;
+import com.talhanation.recruits.world.RecruitsHireTradesRegistry;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+
+import javax.annotation.Nullable;
+import java.util.Comparator;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.talhanation.recruits.client.ClientManager.currency;
+
+public class NobleTradeScreen extends RecruitsScreenBase {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/noble_villager.png");
+    private static final Component TITLE = Component.translatable("gui.recruits.villager_noble");
+    private static final Component HIRE_BUTTON = Component.translatable("gui.recruits.villager_noble.hire");
+    private static final Component TEXT_VILLAGERS = Component.translatable("gui.recruits.villager_noble.villagers");
+    private static final Component INVENTORY_BUTTON = Component.translatable("gui.recruits.inv.openInventory");
+    private static final Component ERROR_NOT_ENOUGH_VILLAGERS = Component.translatable("gui.recruits.villager_noble.error_no_villagers");
+    private static final Component ERROR_NO_USES = Component.translatable("gui.recruits.villager_noble.error_no_uses");
+    private static final Component ERROR_NOT_ENOUGH_CURRENCY = Component.translatable("gui.recruits.villager_noble.error_not_enough_currency");
+    private static final Component ERROR_HIRE_LIMIT_REACHED = Component.translatable("gui.recruits.villager_noble.error_hire_limit_reached");
+    private final Player player;
+    private final VillagerNobleEntity villagerNoble;
+    private TradeList tradeList;
+    private RecruitsHireTrade selection;
+    private Button hireButton;
+    private List<Villager> villagerList;
+    private MultiLineEditBox descriptionBox;
+    private Component description = Component.empty();
+    private Component tradeTitle = Component.empty();
+    private ScrollDropDownMenu<RecruitsGroup> groupSelectionDropDownMenu;
+    public RecruitsGroup group;
+    private static final int LIST_X = 5;
+    private static final int LIST_Y = 18;
+    private static final int LIST_W = 85;
+    private static final int LIST_H = 170;
+    private static final int TRADE_TITLE_X = 98;
+    private static final int TRADE_TITLE_Y = 78;
+    private static final int LEVEL_BAR_X = 98;
+    private static final int LEVEL_BAR_Y = 18;
+    private static final int BAR_W = 150;
+    private static final int BAR_H = 8;
+    public NobleTradeScreen(VillagerNobleEntity villagerNoble, Player player) {
+        super(TITLE, 256,200);
+        this.player = player;
+        this.villagerNoble = villagerNoble;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (this.tradeList != null) {
+            this.removeWidget(this.tradeList);
+        }
+
+        int listLeft = guiLeft + LIST_X;
+        int listTop = guiTop + LIST_Y;
+        int listBottom = listTop + LIST_H;
+        int listWidth = LIST_W;
+        int listHeight = LIST_H;
+        int itemHeight = 40;
+        int itemWidth = LIST_W - 10;
+
+        this.group = ClientManager.getSelectedGroup();
+
+        this.tradeList = new TradeList(Minecraft.getInstance(), listWidth, listHeight, listTop, listBottom, itemHeight, itemWidth);
+        this.tradeList.setX(listLeft);
+        this.addRenderableWidget(this.tradeList);
+
+        this.hireButton = this.addRenderableWidget(new ExtendedButton(guiLeft + 97, guiTop + 53, 75, 20, HIRE_BUTTON,
+            btn -> {
+                if(ClientManager.configValueNobleNeedsVillagers){
+                    if (selection != null && villagerList != null && !villagerList.isEmpty()) {
+                        Villager villager = villagerList.get(0);
+                        Main.SIMPLE_CHANNEL.sendToServer(new MessageHireFromNobleVillager(villagerNoble.getUUID(), villager.getUUID(), selection, group, true, false));
+
+                        this.selection.uses -= 1;
+                    }
+                }
+                else {
+                    Main.SIMPLE_CHANNEL.sendToServer(new MessageHireFromNobleVillager(villagerNoble.getUUID(), UUID.randomUUID(), selection, group, false, false));
+                    this.selection.uses -= 1;
+                }
+            }
+        ));
+
+
+        this.descriptionBox = RecruitsMultiLineEditBox.create(font, guiLeft + 98, guiTop + 91, 150, 97,
+                Component.empty(), Component.empty(), 0xFFFFFFFF);
+        this.descriptionBox.setValue(description.getString());
+        this.descriptionBox.active = false;
+
+        this.addRenderableWidget(this.descriptionBox);
+        group = ClientManager.getSelectedGroup();
+        groupSelectionDropDownMenu = new ScrollDropDownMenu<>(group, guiLeft + 174,guiTop + 53,  75, 20, ClientManager.groups,
+                RecruitsGroup::getName,
+                (selected) -> {
+                    this.group = selected;
+                    ClientManager.groupSelection = ClientManager.groups.indexOf(group);
+                }
+        );
+        groupSelectionDropDownMenu.setBgFillSelected(ARGB.color(255, 139, 139, 139));
+        addRenderableWidget(groupSelectionDropDownMenu);
+
+        if(isPlayerFactionLeader() || isPlayerClaimLeader() || (player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR) && player.isCreative())){
+            this.addRenderableWidget(new ExtendedButton(guiLeft + 256, guiTop + 172, 75, 20, INVENTORY_BUTTON,
+                btn -> {
+                    this.villagerNoble.openGUI(player);
+                    this.onClose();
+                }
+            ));
+        }
+    }
+
+    public boolean isPlayerFactionLeader(){
+        if(this.villagerNoble.getTeam() != null){
+            String teamID = villagerNoble.getTeam().getName();
+            return ClientManager.ownFaction != null && ClientManager.ownFaction.getStringID().equals(teamID) && ClientManager.ownFaction.getTeamLeaderUUID().equals(player.getUUID());
+        }
+        return false;
+    }
+
+    public boolean isPlayerClaimLeader(){
+        if(this.villagerNoble.getTeam() != null){
+            return ClientManager.currentClaim != null
+                    && ClientManager.currentClaim.getOwnerFaction().getStringID().equals(this.villagerNoble.getTeam().getName())
+                    && ClientManager.currentClaim.getPlayerInfo().getUUID().equals(player.getUUID());
+        }
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if(this.player.tickCount % 20 == 0){
+            this.findVillagers();
+        }
+        this.loadTrades();
+        this.updateHireButtonState();
+    }
+
+    private void loadTrades(){
+        if(tradeList == null) return;
+        this.tradeList.clearEntries();
+        List<RecruitsHireTrade> trades = copyTrades(villagerNoble.getTrades());
+        for (RecruitsHireTrade serverSideTrade : trades) {
+            RecruitsHireTrade clientSideTrade = RecruitsHireTradesRegistry.getByIdentifier(serverSideTrade.resourceLocation);
+            if(clientSideTrade == null) continue;
+
+            serverSideTrade.title = clientSideTrade.title;
+            serverSideTrade.description = clientSideTrade.description;
+
+            this.tradeList.addTradeEntry(this.tradeList.new TradeEntry(serverSideTrade));
+        }
+    }
+
+    private List<RecruitsHireTrade> copyTrades(List<RecruitsHireTrade> original) {
+        if (original == null) return new ArrayList<>();
+        List<RecruitsHireTrade> copy = new ArrayList<>();
+        for (RecruitsHireTrade t : original) {
+            RecruitsHireTrade clone = new RecruitsHireTrade(
+                    t.resourceLocation,
+                    t.cost,
+                    t.title,
+                    t.description
+            );
+            clone.uses = t.uses;
+            clone.maxUses = t.maxUses;
+            copy.add(clone);
+        }
+        return copy;
+    }
+    private void findVillagers() {
+        this.villagerList = this.player.level()
+                .getEntitiesOfClass(Villager.class, this.player.getBoundingBox().inflate(32))
+                .stream()
+                .filter(v -> v.getVillagerData().profession().value().equals(VillagerProfession.NONE) && !v.isBaby())
+                .sorted(Comparator.comparing(v -> v.distanceTo(this.player)))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(event.x(), event.y())) {
+            return groupSelectionDropDownMenu.mouseClicked(event, doubleClick);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double d) {
+        if(groupSelectionDropDownMenu != null) groupSelectionDropDownMenu.mouseScrolled(x,y,0,d);
+        return super.mouseScrolled(x, y, scrollX, d);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+
+        if (groupSelectionDropDownMenu != null) {
+            groupSelectionDropDownMenu.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
+    }
+    int v = 0;
+    @Override
+    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        guiGraphics.text(font, TITLE, guiLeft + 10, guiTop + 7, FONT_COLOR, false);
+        guiGraphics.text(font, Component.literal("Lvl: " + villagerNoble.getTraderLevel()), guiLeft + TRADE_TITLE_X, guiTop + 7, FONT_COLOR, false);
+
+        if(villagerList != null) v = villagerList.size();
+        else v = 0;
+
+        if(ClientManager.configValueNobleNeedsVillagers)
+            guiGraphics.text(font, Component.literal(TEXT_VILLAGERS.getString() + ": " + v), guiLeft + TRADE_TITLE_X, guiTop + 30, FONT_COLOR, false);
+
+        if (selection != null) {
+            int x = guiLeft + TRADE_TITLE_X ;
+            int y = guiTop + TRADE_TITLE_Y;
+            guiGraphics.text(font, tradeTitle, x, y, FONT_COLOR, false);
+        }
+        int progress = (int) (villagerNoble.getTraderProgress() * 1.5);
+        guiGraphics.fill(guiLeft + LEVEL_BAR_X, guiTop + LEVEL_BAR_Y, guiLeft + LEVEL_BAR_X + BAR_W,  guiTop + LEVEL_BAR_Y + BAR_H, 0xFF555555);
+        guiGraphics.fill(guiLeft + LEVEL_BAR_X, guiTop + LEVEL_BAR_Y, guiLeft + LEVEL_BAR_X + progress,  guiTop + LEVEL_BAR_Y + BAR_H, 0xFF00FF00);
+    }
+
+    @Override
+    public void onClose() {
+        super.onClose();
+        Main.SIMPLE_CHANNEL.sendToServer(new MessageHireFromNobleVillager(villagerNoble.getUUID(), UUID.randomUUID(), selection, group, false, true));
+    }
+
+    private void updateHireButtonState() {
+        if (this.hireButton == null) return;
+
+        this.hireButton.setTooltip(getErrorMessage());
+
+        if (this.selection == null) {
+            this.hireButton.active = false;
+            return;
+        }
+
+        int playerMoney = getPlayerCurrencyAmount();
+        boolean hasMoney = (playerMoney >= selection.cost || player.isCreative());
+        boolean hasVillager = true;
+
+        if(ClientManager.configValueNobleNeedsVillagers){
+            hasVillager = villagerList != null && villagerList.size() > 2;
+        }
+
+        this.hireButton.active = selection.uses > 0 && hasMoney && hasVillager && ClientManager.canPlayerHire;
+    }
+
+    private int getPlayerCurrencyAmount(){
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (!stack.isEmpty() && stack.is(currency.getItem())) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    int xOffset = 50;
+    int yOffset = 15;
+
+    /* ===================== List Widget ===================== */
+    private class TradeList extends ObjectSelectionList<TradeList.TradeEntry> {
+        public int itemWidth;
+        public TradeList(Minecraft mc, int width, int height, int top, int bottom, int itemHeight, int itemWidth) {
+            super(mc, width, height, top, itemHeight);
+            this.itemWidth = itemWidth;
+        }
+
+        @Override
+        protected void extractListBackground(GuiGraphicsExtractor guiGraphics) {
+        }
+
+        @Override
+        protected void extractListSeparators(GuiGraphicsExtractor guiGraphics) {
+        }
+
+        @Override
+        protected void extractSelection(GuiGraphicsExtractor guiGraphics, TradeEntry entry, int outlineColor) {
+        }
+
+        @Override
+        protected int scrollBarX() {
+            return this.getRowLeft() + this.getRowWidth() + 5;
+        }
+
+        @Override
+        public int getRowLeft() {
+            return super.getRowLeft() - 7;
+        }
+
+        @Override
+        public int getRowWidth() {
+            return LIST_W - 12;
+        }
+
+        public int addTradeEntry(TradeEntry entry) {
+            return this.addEntry(entry);
+        }
+
+        public void setSelected(@Nullable TradeEntry entry) {
+            super.setSelected(entry);
+            if(entry == null) return;
+            NobleTradeScreen.this.onSelected(entry);
+        }
+
+        public class TradeEntry extends ObjectSelectionList.Entry<TradeEntry> {
+            private final RecruitsHireTrade trade;
+            public TradeEntry(RecruitsHireTrade trade) {
+                this.trade = trade;
+            }
+
+            @Override
+            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+                int top = this.getContentY();
+                int entryHeight = this.getContentHeight();
+                int rowLeft = TradeList.this.getRowLeft();
+                int rowWidth = TradeList.this.itemWidth;
+                int x = rowLeft + 4;
+                int y = top + 3;
+
+                boolean selected = (TradeList.this.getSelected() == this);
+                boolean out = trade.uses <= 0;
+                int textureY = getButtonTextureY(hovered, selected, out);
+
+                
+                // 1.20.2+: widgets.png was split into sprites; 46/66/86 were the disabled/normal/highlighted button rows
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getButtonSprite(textureY), rowLeft, top, rowWidth, entryHeight);
+                
+                guiGraphics.text(font, trade.title, x, y, -2039584, false);
+                guiGraphics.text(font, Component.literal("" + trade.uses), x, y + yOffset + 5, -2039584, false);
+
+                if(currency != null){
+                    currency.setCount(trade.cost);
+                    guiGraphics.fakeItem(currency, x + xOffset, y + yOffset);
+                    guiGraphics.itemDecorations(font, currency, x + xOffset, y + yOffset);
+                }
+            }
+
+            @Override
+            public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+                TradeList.this.setSelected(this);
+                NobleTradeScreen.this.selection = this.trade;
+                NobleTradeScreen.this.updateHireButtonState();
+                return true;
+            }
+
+            @Override
+            public Component getNarration() {
+                return Component.empty();
+            }
+            private net.minecraft.resources.Identifier getButtonSprite(int textureY) {
+                if (textureY == 46) return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_disabled");
+                if (textureY == 86) return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_highlighted");
+                return net.minecraft.resources.Identifier.withDefaultNamespace("widget/button");
+            }
+
+            private int getButtonTextureY(boolean hovered, boolean selected, boolean out) {
+                final int BUTTON_Y_OUT = 46;
+                final int BUTTON_Y_NORMAL = 66;
+                final int BUTTON_Y_HOVER = 86;
+                final int BUTTON_Y_PRESSED = 86;
+
+                if (out) return BUTTON_Y_OUT;
+                if (selected) return BUTTON_Y_PRESSED;
+                if (hovered) return BUTTON_Y_HOVER;
+
+                return BUTTON_Y_NORMAL;
+            }
+        }
+    }
+
+    private void onSelected(TradeList.TradeEntry entry) {
+        this.tradeTitle = entry.trade.title;
+        Component desc = entry.trade.description;
+        this.descriptionBox.setValue(desc.getString());
+    }
+
+    private Tooltip getErrorMessage() {
+        List<HireError> errors = this.getErrors();
+
+        if (errors.isEmpty()) {
+            return Tooltip.create(Component.empty());
+        }
+
+        MutableComponent tooltip = Component.literal("");
+        for (int i = 0; i < errors.size(); i++) {
+            tooltip.append(Component.literal("- ").append(errors.get(i).getMessage()));
+            if (i < errors.size() - 1) {
+                tooltip.append(Component.literal("\n"));
+            }
+        }
+        return Tooltip.create(tooltip);
+    }
+
+    private List<HireError> getErrors() {
+        List<HireError> errorList = new ArrayList<>();
+        if(!ClientManager.canPlayerHire) errorList.add(HireError.HIRE_LIMIT_REACHED);
+        
+        if(ClientManager.configValueNobleNeedsVillagers && (villagerList == null || villagerList.size() < 2)){
+            errorList.add(HireError.NOT_ENOUGH_VILLAGERS_NEARBY);
+        }
+        else if(selection != null){
+            int playerMoney = getPlayerCurrencyAmount();
+            if(!(player.isCreative() || playerMoney >= selection.cost)) errorList.add(HireError.NOT_ENOUGH_CURRENCY);
+            if(selection.uses <= 0) errorList.add(HireError.NO_USES);
+
+        }
+
+        return errorList;
+    }
+
+    public enum HireError {
+        NOT_ENOUGH_CURRENCY(ERROR_NOT_ENOUGH_CURRENCY),
+        NOT_ENOUGH_VILLAGERS_NEARBY(ERROR_NOT_ENOUGH_VILLAGERS),
+        NO_USES(ERROR_NO_USES),
+        HIRE_LIMIT_REACHED(ERROR_HIRE_LIMIT_REACHED);
+        private final Component message;
+
+        HireError(Component message) {
+            this.message = message;
+        }
+
+        public Component getMessage() {
+            return message;
+        }
+    }
+}
+

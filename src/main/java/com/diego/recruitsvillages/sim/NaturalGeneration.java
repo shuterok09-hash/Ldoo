@@ -1,0 +1,170 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.diego.recruitsvillages.sim;
+
+
+import net.neoforged.fml.common.EventBusSubscriber;
+import com.diego.recruitsvillages.RecruitsVillages;
+import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
+import com.diego.recruitsvillages.data.FactionData;
+import com.diego.recruitsvillages.data.LivingVillagesSavedData;
+import com.diego.recruitsvillages.faction.VillageFounder;
+import com.diego.recruitsvillages.faction.VillageNames;
+import com.diego.recruitsvillages.materialize.StructurePlacer;
+import com.diego.recruitsvillages.sim.OfflineSimulation;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+
+@EventBusSubscriber(modid="recruitsvillages")
+public final class NaturalGeneration {
+    private static int counter;
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (!((Boolean)RecruitsVillagesConfig.NATURAL_GEN_ENABLED.get()).booleanValue()) {
+            return;
+        }
+        if (++counter < (Integer)RecruitsVillagesConfig.GEN_SCAN_INTERVAL_TICKS.get()) {
+            return;
+        }
+        counter = 0;
+        MinecraftServer server = event.getServer();
+        if (server == null) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        if (level.players().isEmpty()) {
+            return;
+        }
+        int spacing = (Integer)RecruitsVillagesConfig.VILLAGE_SPACING_CHUNKS.get();
+        int separation = Math.min((Integer)RecruitsVillagesConfig.VILLAGE_SEPARATION_CHUNKS.get(), spacing - 1);
+        int scanR = (Integer)RecruitsVillagesConfig.GEN_SCAN_RADIUS_CHUNKS.get();
+        LivingVillagesSavedData data = LivingVillagesSavedData.get(server);
+        for (ServerPlayer player : level.players()) {
+            int pcx = player.blockPosition().getX() >> 4;
+            int pcz = player.blockPosition().getZ() >> 4;
+            int rxMin = Math.floorDiv(pcx - scanR, spacing);
+            int rxMax = Math.floorDiv(pcx + scanR, spacing);
+            int rzMin = Math.floorDiv(pcz - scanR, spacing);
+            int rzMax = Math.floorDiv(pcz + scanR, spacing);
+            for (int rx = rxMin; rx <= rxMax; ++rx) {
+                for (int rz = rzMin; rz <= rzMax; ++rz) {
+                    if (data.isRegionProcessed(rx, rz)) continue;
+                    NaturalGeneration.tryRegion(level, data, rx, rz, spacing, separation);
+                }
+            }
+        }
+    }
+
+    private static void tryRegion(ServerLevel level, LivingVillagesSavedData data, int regionX, int regionZ, int spacing, int separation) {
+        long seed = level.getSeed() ^ (long)((Integer)RecruitsVillagesConfig.VILLAGE_SALT.get()).intValue();
+        long cellSeed = seed ^ (long)regionX * 341873128712L ^ (long)regionZ * 132897987541L;
+        Random rng = new Random(cellSeed);
+        int range = Math.max(1, spacing - separation);
+        int candChunkX = regionX * spacing + rng.nextInt(range);
+        int candChunkZ = regionZ * spacing + rng.nextInt(range);
+        ServerChunkCache chunks = level.getChunkSource();
+        int rr = (Integer)RecruitsVillagesConfig.CREATE_RENDER_RADIUS_CHUNKS.get();
+        for (int dx = -rr; dx <= rr; ++dx) {
+            for (int dz = -rr; dz <= rr; ++dz) {
+                if (chunks.hasChunk(candChunkX + dx, candChunkZ + dz)) continue;
+                return;
+            }
+        }
+        data.markRegionProcessed(regionX, regionZ);
+        int cx = (candChunkX << 4) + 8;
+        int cz = (candChunkZ << 4) + 8;
+        int cy = level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx, cz);
+        BlockPos center = new BlockPos(cx, cy, cz);
+        if (!NaturalGeneration.isSuitable(level, data, center)) {
+            return;
+        }
+        String name = VillageNames.forRegion(regionX, regionZ);
+        FactionData faction = VillageFounder.found(level, name, center, true);
+        NaturalGeneration.applyCatchupProgress(level, data, faction);
+        RecruitsVillages.LOGGER.info("Natural generation founded '{}' at {} (region {},{})", new Object[]{name, center.toShortString(), regionX, regionZ});
+    }
+
+    private static void applyCatchupProgress(ServerLevel level, LivingVillagesSavedData data, FactionData faction) {
+        if (!((Boolean)RecruitsVillagesConfig.NEW_VILLAGE_CATCHUP.get()).booleanValue()) {
+            return;
+        }
+        long elapsed = data.getElapsedSteps();
+        if (elapsed <= 0L) {
+            return;
+        }
+        double min = (Double)RecruitsVillagesConfig.CATCHUP_MIN_MULT.get();
+        double max = Math.max(min, (Double)RecruitsVillagesConfig.CATCHUP_MAX_MULT.get());
+        Random rng = new Random(faction.getId().getMostSignificantBits() ^ faction.getId().getLeastSignificantBits());
+        double mult = min + rng.nextDouble() * (max - min);
+        int steps = (int)Math.min((long)((Integer)RecruitsVillagesConfig.CATCHUP_MAX_STEPS.get()).intValue(), Math.round((double)elapsed * mult));
+        if (steps <= 0) {
+            return;
+        }
+        for (int i = 0; i < steps; ++i) {
+            OfflineSimulation.advance(level, faction, true);
+        }
+        RecruitsVillages.LOGGER.info("Catch-up: '{}' born with {} step(s) of progress (world age {} x {})", new Object[]{faction.getName(), steps, elapsed, String.format("%.2f", mult)});
+    }
+
+    private static boolean isSuitable(ServerLevel level, LivingVillagesSavedData data, BlockPos center) {
+        Holder biome = level.getBiome(center);
+        boolean biomeOk = false;
+        for (String entry : (List<String>)RecruitsVillagesConfig.GEN_BIOME_TAGS.get()) {
+            String id = entry.startsWith("#") ? entry.substring(1) : entry;
+            Identifier rl = Identifier.tryParse((String)id);
+            if (rl == null || !biome.is(TagKey.create((ResourceKey)Registries.BIOME, (Identifier)rl)) && !biome.is(ResourceKey.create((ResourceKey)Registries.BIOME, (Identifier)rl))) continue;
+            biomeOk = true;
+            break;
+        }
+        if (!biomeOk) {
+            return false;
+        }
+        int s = Math.min((Integer)RecruitsVillagesConfig.GEN_PLOT_CHECK_RADIUS.get(), 20);
+        int h = s / 2;
+        int[][] pts = new int[][]{{0, 0}, {s, 0}, {-s, 0}, {0, s}, {0, -s}, {h, h}, {h, -h}, {-h, h}, {-h, -h}};
+        int min = Integer.MAX_VALUE;
+        int max = Integer.MIN_VALUE;
+        for (int[] p : pts) {
+            int z;
+            int worldTop;
+            int x = center.getX() + p[0];
+            if (!level.getFluidState(new BlockPos(x, (worldTop = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z = center.getZ() + p[1])) - 1, z)).isEmpty()) {
+                return false;
+            }
+            int g = StructurePlacer.terrainGround(level, x, z);
+            min = Math.min(min, g);
+            max = Math.max(max, g);
+        }
+        if (max - min > (Integer)RecruitsVillagesConfig.GEN_MAX_HEIGHT_VARIANCE.get()) {
+            return false;
+        }
+        double minDist = (Double)RecruitsVillagesConfig.GEN_MIN_VILLAGE_DISTANCE.get();
+        double minDistSqr = minDist * minDist;
+        for (FactionData f : data.getFactions()) {
+            if (f.isPlayerFaction() || !(center.distSqr((Vec3i)f.getCenterPos()) < minDistSqr)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    private NaturalGeneration() {
+    }
+}
+

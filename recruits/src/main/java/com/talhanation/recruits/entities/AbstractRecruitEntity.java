@@ -1,0 +1,2369 @@
+package com.talhanation.recruits.entities;
+
+import net.minecraft.world.item.DyeColor;
+import com.talhanation.recruits.network.RecruitsPacketUtils;
+import com.mojang.serialization.Codec;
+
+import net.minecraft.core.UUIDUtil;
+//ezgi&talha kantar
+
+import com.talhanation.recruits.*;
+import com.talhanation.recruits.RecruitEvent;
+import com.talhanation.recruits.compat.musketmod.IWeapon;
+import com.talhanation.recruits.compat.siegeweapons.SiegeWeapon;
+import com.talhanation.recruits.compat.smallships.SmallShips;
+import com.talhanation.recruits.config.RecruitsClientConfig;
+import com.talhanation.recruits.config.RecruitsServerConfig;
+import com.talhanation.recruits.entities.ai.*;
+import com.talhanation.recruits.entities.ai.compat.BlockWithWeapon;
+import com.talhanation.recruits.entities.ai.navigation.RecruitPathNavigation;
+import com.talhanation.recruits.entities.ai.navigation.RecruitsOpenDoorGoal;
+import com.talhanation.recruits.init.ModItems;
+import com.talhanation.recruits.inventory.DebugInvMenu;
+import com.talhanation.recruits.inventory.RecruitHireMenu;
+import com.talhanation.recruits.inventory.RecruitInventoryMenu;
+import com.talhanation.recruits.network.*;
+import com.talhanation.recruits.world.RecruitsDiplomacyManager;
+import com.talhanation.recruits.world.RecruitsFaction;
+import com.talhanation.recruits.world.RecruitsGroup;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.*;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.Team;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.*;
+
+public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
+    // Optional UUID serializers are no longer part of vanilla's built-in serializer list in 26.2.
+    private static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID_SERIALIZER =
+            EntityDataSerializer.forValueType(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional));
+    static {
+        EntityDataSerializers.registerSerializer(OPTIONAL_UUID_SERIALIZER);
+    }
+    private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FOLLOW_STATE = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SHOULD_FOLLOW = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_BLOCK = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_MOUNT = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_PROTECT = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_HOLD_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_MOVE_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<BlockPos>> HOLD_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Optional<BlockPos>> MOVE_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Optional<BlockPos>> UPKEEP_POS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> LISTEN = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IS_FOLLOWING = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<UUID>> MOUNT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Optional<UUID>> PROTECT_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Optional<UUID>> GROUP = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Integer> XP = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> KILLS = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> FLEEING = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> HUNGER = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> MORAL = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Boolean> OWNED = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> COST = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<UUID>> UPKEEP_ID = SynchedEntityData.defineId(AbstractRecruitEntity.class, OPTIONAL_UUID_SERIALIZER);
+    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> COLOR = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> BIOME = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> SHOULD_REST = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOULD_RANGED = SynchedEntityData.defineId(AbstractRecruitEntity.class, EntityDataSerializers.BOOLEAN);
+    public int blockCoolDown;
+    public boolean needsTeamUpdate = true;
+    public boolean needsGroupUpdate = true;
+    public boolean forcedUpkeep;
+    public int dismount = 0;
+    public int upkeepTimer = 0;
+    public int mountTimer = 0;
+    public int despawnTimer = -1;
+    public boolean reachedMovePos;
+    public int attackCooldown = 0;
+    public int paymentTimer;
+    public boolean rotate;
+    public float ownerRot;
+    public int rotateTicks;
+    public int formationPos = -1;
+    private int maxFallDistance;
+    // Stagger periodic work (target search, arrow pickup, LoS re-check) across ticks so the cost
+    // is spread evenly instead of spiking every 20th tick. Derived from the entity id (uniformly
+    // distributed) rather than spawn time, so armies that spawn together still scatter. 60 is the
+    // largest search interval, so id % 60 distributes both the 20-tick and 60-tick cases evenly
+    // (60 is a multiple of 20, so the 20-tick phases stay balanced too).
+    private int getTickPhase() {
+        return Math.floorMod(this.getId(), 60);
+    }
+    public Vec3 holdPosVec;
+    public boolean isInFormation;
+    public boolean holdFormation;
+    public boolean needsColorUpdate = true;
+    public float moveSpeed = 1;
+    public TargetingConditions targetingConditions;
+
+    public AbstractRecruitEntity(EntityType<? extends AbstractInventoryEntity> entityType, Level world) {
+        super(entityType, world);
+        this.xpReward = 6;
+        this.navigation = this.createNavigation(world);
+        this.targetingConditions = TargetingConditions.forCombat().ignoreInvisibilityTesting().ignoreLineOfSight().selector((target, serverLevel) -> this.shouldAttack(target));
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1F);
+        this.setMaxFallDistance(1);
+    }
+
+    ///////////////////////////////////NAVIGATION/////////////////////////////////////////
+    @NotNull
+    protected PathNavigation createNavigation(@NotNull Level level) {
+        return new RecruitPathNavigation(this, level);
+    }
+
+    public @NotNull PathNavigation getNavigation() {
+        return super.getNavigation();
+    }
+
+    public void rideTick() {
+        super.rideTick();
+    }
+
+
+    public int getMaxFallDistance() {
+        return maxFallDistance;
+    }
+
+    public void setMaxFallDistance(int x){
+        this.maxFallDistance = x;
+    }
+
+    ///////////////////////////////////TICK/////////////////////////////////////////
+
+    @Override
+    protected void tickHeadTurn(float yBodyRot) {
+        if (this.rotateTicks > 0 && this.getNavigation().isDone()) {
+            this.yBodyRot = this.ownerRot;
+            this.yHeadRot = this.ownerRot;
+            return;
+        }
+        super.tickHeadTurn(yBodyRot);
+    }
+
+    // @Override
+    public void aiStep(){
+        super.aiStep();
+        updateSwingTime();
+        updateShield();
+
+        if (this.level().isClientSide()) return;
+
+        if(needsColorUpdate && this.getTeam() != null) updateColor(this.getTeam().getName());
+        if(this instanceof IRangedRecruit  && (this.tickCount + getTickPhase()) % 20 == 0) pickUpArrows();
+        if(needsTeamUpdate) updateTeam();
+        if(needsGroupUpdate) updateGroup();
+
+    }
+    public void tick() {
+        super.tick();
+        if(this.level().isClientSide()) return;
+
+        if(despawnTimer > 0) despawnTimer--;
+        if(despawnTimer == 0) recruitCheckDespawn();
+
+        if(RecruitsServerConfig.RecruitsPayment.get()){
+            if(paymentTimer > 0) paymentTimer--;
+            if(paymentTimer == 0) {
+                if(getUpkeepPos() != null || getUpkeepUUID() != null) forcedUpkeep = true;
+                else checkPayment(this.getInventory());
+            }
+        }
+
+        if(getMountTimer() > 0) setMountTimer(getMountTimer() - 1);
+        if(getUpkeepTimer() > 0) setUpkeepTimer(getUpkeepTimer() - 1);
+        if(getHunger() >=  70F && getHealth() < getMaxHealth()){
+            this.heal(1.0F/50F);// 1 hp in 2.5s
+        }
+
+        if(this.reachedMovePos){
+            this.setFollowState(2);
+            this.reachedMovePos = false;
+        }
+
+        if(this.attackCooldown > 0) this.attackCooldown--;
+
+
+        if(this.isAlive() && this.getState() != 3 && (this.tickCount + getTickPhase()) % getTargetSearchInterval() == 0){
+            this.searchForTargets();
+        }
+
+        LivingEntity currentTarget = this.getTarget();
+        if(currentTarget != null && (currentTarget.isDeadOrDying() || currentTarget.isRemoved())) this.setTarget(null);
+
+            // Option 2 safety net: drop a target that is no longer visible, covering the case where a
+            // recruit saw an enemy but lost sight before any attack/move goal took over (e.g. target
+            // stepped behind cover while still out of melee range). Throttled so that, in the worst
+            // case where no goal queried line of sight this tick, we don't run a raycast every tick per
+            // recruit. EntitySensing caches per tick, so when a goal already queried LoS this is free.
+        else if(currentTarget != null && (this.tickCount + getTickPhase()) % 10 == 0 && !this.getSensing().hasLineOfSight(currentTarget)){
+            this.setTarget(null);
+        }
+
+        // Handle face rotation command
+        if(this.rotateTicks > 0) {
+            if(this.getNavigation().isDone()) {
+                this.setYRot(this.ownerRot);
+                this.yRotO = this.ownerRot;
+                this.rotateTicks--;
+            }
+        }
+
+    }
+
+    /**
+     * Adaptive cadence for the (expensive) area target scan.
+     * A recruit that already has a live target does not need to re-scan the full
+     * 80x80x80 box every second - that scan is the real main-thread cost in big battles.
+     * Idle recruits keep the original 20-tick responsiveness for first contact.
+     */
+    private int getTargetSearchInterval() {
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive() && !target.isRemoved()) {
+            return 60;
+        }
+        return 20;
+    }
+
+    public void searchForTargets() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+
+        searchForTargetsSync(serverLevel);
+    }
+
+    private void searchForTargetsSync(ServerLevel serverLevel) {
+        AABB searchBox = this.getBoundingBox().inflate(40);
+        List<LivingEntity> nearby = serverLevel.getEntitiesOfClass(
+                LivingEntity.class,
+                searchBox,
+                potTarget -> potTarget != this && targetingConditions.test(serverLevel, this, potTarget)
+        );
+
+        if (nearby.isEmpty()) return;
+
+        nearby.sort(Comparator.comparingDouble(e -> e.distanceToSqr(this)));
+
+        int pool = Math.min(10, nearby.size());
+        LivingEntity target = nearby.get(this.getRandom().nextInt(pool));
+        this.setTarget(target);
+    }
+
+    private void recruitCheckDespawn() {
+        if(this.isOwned()) return;
+        Entity entity = this.level().getNearestPlayer(this, -1.0D);
+
+        if (entity != null) {
+            double d0 = entity.distanceToSqr(this);
+            int k = this.getType().getCategory().getNoDespawnDistance();
+            int l = k * k;
+
+            if (this.random.nextInt(800) == 0 && d0 > (double) l) {
+                if(this.getVehicle() instanceof LivingEntity livingMount) livingMount.discard();
+                this.discard();
+            }
+        }
+    }
+
+    @Nullable
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance diff, EntitySpawnReason reason, @Nullable SpawnGroupData spawnData) {
+        this.setRandomSpawnBonus();
+        this.createNavigation(world.getLevel());
+        return spawnData;
+    }
+    public void setRandomSpawnBonus(){
+        getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_" + UUID.randomUUID()), this.random.nextDouble() * 0.1D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+
+    ////////////////////////////////////REGISTER////////////////////////////////////
+
+    protected void registerGoals() {
+        this.goalSelector.addGoal(4, new BlockWithWeapon(this));
+        this.goalSelector.addGoal(0, new RecruitFloatGoal(this));
+        this.goalSelector.addGoal(1, new RecruitQuaffGoal(this));
+        this.goalSelector.addGoal(1, new FleeTNT(this));
+        this.goalSelector.addGoal(1, new FleeFire(this));
+        this.goalSelector.addGoal(6, new RecruitsOpenDoorGoal(this, true) {});
+        this.goalSelector.addGoal(1, new RecruitProtectEntityGoal(this));
+        this.goalSelector.addGoal(0, new RecruitEatGoal(this));
+        this.goalSelector.addGoal(5, new RecruitUpkeepPosGoal(this));
+        this.goalSelector.addGoal(6, new RecruitUpkeepEntityGoal(this));
+        this.goalSelector.addGoal(3, new RecruitMountEntityGoal(this));
+        this.goalSelector.addGoal(3, new RecruitDismountEntity(this));
+        this.goalSelector.addGoal(3, new RecruitMoveToPosGoal(this, 1.05D));
+        this.goalSelector.addGoal(2, new RecruitFollowOwnerGoal(this, 1.05D, 300, 100));
+        this.goalSelector.addGoal(2, new RecruitMeleeAttackGoal(this, 1.05D, this.getMeleeStartRange()));
+        this.goalSelector.addGoal(3, new RecruitHoldPosGoal(this, 32.0F));
+        //this.goalSelector.addGoal(7, new RecruitDodgeGoal(this));
+        this.goalSelector.addGoal(4, new RestGoal(this));
+        this.goalSelector.addGoal(10, new RecruitWanderGoal(this));
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        //this.goalSelector.addGoal(13, new RecruitPickupWantedItemGoal(this));
+
+        this.targetSelector.addGoal(1, new RecruitProtectHurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new RecruitOwnerHurtByTargetGoal(this));
+
+        this.targetSelector.addGoal(3, (new RecruitHurtByTargetGoal(this)).setAlertOthers());
+        this.targetSelector.addGoal(4, new RecruitOwnerHurtTargetGoal(this));
+
+        this.targetSelector.addGoal(7, new RecruitDefendVillageFromPlayerGoal(this));
+    }
+
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_REMAINING_ANGER_TIME, 0);
+        builder.define(GROUP, Optional.empty());
+        builder.define(SHOULD_FOLLOW, false);
+        builder.define(SHOULD_BLOCK, false);
+        builder.define(SHOULD_MOUNT, false);
+        builder.define(SHOULD_PROTECT, false);
+        builder.define(SHOULD_HOLD_POS, false);
+        builder.define(SHOULD_MOVE_POS, false);
+        builder.define(FLEEING, false);
+        builder.define(STATE, 0);
+        builder.define(VARIANT, 0);
+        builder.define(XP, 0);
+        builder.define(KILLS, 0);
+        builder.define(LEVEL, 1);
+        builder.define(FOLLOW_STATE, 0);
+        builder.define(HOLD_POS, Optional.empty());
+        builder.define(UPKEEP_POS, Optional.empty());
+        builder.define(MOVE_POS, Optional.empty());
+        builder.define(LISTEN, true);
+        builder.define(MOUNT_ID, Optional.empty());
+        builder.define(PROTECT_ID, Optional.empty());
+        builder.define(IS_FOLLOWING, false);
+        builder.define(HUNGER, 50F);
+        builder.define(MORAL, 50F);
+        builder.define(OWNER_ID, Optional.empty());
+        builder.define(UPKEEP_ID, Optional.empty());
+        builder.define(OWNED, false);
+        builder.define(COST, 1);
+        builder.define(COLOR, (byte) 0);
+        builder.define(BIOME, (byte) 0);
+        builder.define(SHOULD_REST, false);
+        builder.define(SHOULD_RANGED, true);
+        //STATE
+        // 0 = NEUTRAL
+        // 1 = AGGRESSIVE
+        // 2 = RAID
+        // 3 = PASSIVE
+
+        //FOLLOW
+        //0 = wander
+        //1 = follow
+        //2 = hold position
+        //3 = back to position
+        //4 = hold my position
+        //5 = Protect
+        //6 = Work
+
+    }
+    @Override
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("despawnTimer", this.despawnTimer);
+        output.putInt("AggroState", this.getState());
+        output.putInt("FollowState", this.getFollowState());
+        output.putBoolean("ShouldFollow", this.getShouldFollow());
+        output.putBoolean("ShouldMount", this.getShouldMount());
+        output.putBoolean("ShouldProtect", this.getShouldProtect());
+        output.putBoolean("ShouldBlock", this.getShouldBlock());
+        if(this.getGroup() != null) output.putIntArray("Group", UUIDUtil.uuidToIntArray(this.getGroup()));
+        output.putInt("Variant", this.getVariant());
+        output.putBoolean("Listen", this.getListen());
+        output.putBoolean("Fleeing", this.getFleeing());
+        output.putBoolean("isFollowing", this.isFollowing());
+        output.putInt("Xp", this.getXp());
+        output.putInt("Level", this.getXpLevel());
+        output.putInt("Kills", this.getKills());
+        output.putFloat("Hunger", this.getHunger());
+        output.putFloat("Moral", this.getMorale());
+        output.putBoolean("isOwned", this.getIsOwned());
+        output.putInt("Cost", this.getCost());
+        output.putInt("mountTimer", this.getMountTimer());
+        output.putInt("upkeepTimer", this.getUpkeepTimer());
+        output.putInt("Color", this.getColor());
+        output.putInt("Biome", this.getBiome());
+        output.putInt("MaxFallDistance", this.getMaxFallDistance());
+        output.putInt("formationPos", formationPos);
+        output.putBoolean("ShouldRest", this.getShouldRest());
+        output.putBoolean("ShouldRanged", this.getShouldRanged());
+        output.putBoolean("isInFormation", this.isInFormation);
+        output.putBoolean("holdFormation", this.holdFormation);
+        output.putInt("paymentTimer", this.paymentTimer);
+
+        if(this.getHoldPos() != null){
+            output.putDouble("HoldPosX", this.getHoldPos().x());
+            output.putDouble("HoldPosY", this.getHoldPos().y());
+            output.putDouble("HoldPosZ", this.getHoldPos().z());
+            output.putBoolean("ShouldHoldPos", this.getShouldHoldPos());
+        }
+
+        if(this.getMovePos() != null){
+            output.putDouble("MovePosX", this.getMovePos().getX());
+            output.putDouble("MovePosY", this.getMovePos().getY());
+            output.putDouble("MovePosZ", this.getMovePos().getZ());
+            output.putBoolean("ShouldMovePos", this.getShouldMovePos());
+        }
+
+        if(this.getOwnerUUID() != null){
+            output.putIntArray("OwnerUUID", UUIDUtil.uuidToIntArray(this.getOwnerUUID()));
+        }
+
+        if(this.getMountUUID() != null){
+            output.putIntArray("MountUUID", UUIDUtil.uuidToIntArray(this.getMountUUID()));
+        }
+
+        if(this.getProtectUUID() != null){
+            output.putIntArray("ProtectUUID", UUIDUtil.uuidToIntArray(this.getProtectUUID()));
+        }
+
+        if(this.getUpkeepUUID() != null){
+            output.putIntArray("UpkeepUUID", UUIDUtil.uuidToIntArray(this.getUpkeepUUID()));
+        }
+
+        if(this.getUpkeepPos() != null){
+            output.putInt("UpkeepPosX", this.getUpkeepPos().getX());
+            output.putInt("UpkeepPosY", this.getUpkeepPos().getY());
+            output.putInt("UpkeepPosZ", this.getUpkeepPos().getZ());
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+
+        if(input.getInt("despawnTimer").isPresent()) this.despawnTimer = input.getIntOr("despawnTimer", 0);
+        else this.despawnTimer = -1;//fixes random recruits disappearing
+
+        this.setXpLevel(input.getIntOr("Level", 0));
+        this.setAggroState(input.getIntOr("AggroState", 0));
+        this.setFollowState(input.getIntOr("FollowState", 0));
+        this.setShouldFollow(input.getBooleanOr("ShouldFollow", false));
+        this.setShouldMount(input.getBooleanOr("ShouldMount", false));
+        this.setShouldBlock(input.getBooleanOr("ShouldBlock", false));
+        this.setShouldProtect(input.getBooleanOr("ShouldProtect", false));
+        this.setFleeing(input.getBooleanOr("Fleeing", false));
+
+        this.setListen(input.getBooleanOr("Listen", false));
+        this.setIsFollowing(input.getBooleanOr("isFollowing", false));
+        this.setXp(input.getIntOr("Xp", 0));
+        this.setKills(input.getIntOr("Kills", 0));
+        this.setVariant(input.getIntOr("Variant", 0));
+        this.setHunger(input.getFloatOr("Hunger", 0.0f));
+        this.setMoral(input.getFloatOr("Moral", 0.0f));
+        this.setIsOwned(input.getBooleanOr("isOwned", false));
+        this.setCost(input.getIntOr("Cost", 0));
+        this.setMountTimer(input.getIntOr("mountTimer", 0));
+        this.setUpkeepTimer(input.getIntOr("upkeepTimer", input.getIntOr("UpkeepTimer", 0)));
+        this.setColor(input.getByteOr("Color", (byte) 0));
+
+        this.setMaxFallDistance(input.getIntOr("MaxFallDistance", 0));
+        this.formationPos = (input.getIntOr("formationPos", 0));
+        this.setShouldRest(input.getBooleanOr("ShouldRest", false));
+        this.isInFormation = input.getBooleanOr("isInFormation", false);
+        this.holdFormation = input.getBooleanOr("holdFormation", false);
+
+        if(input.getInt("paymentTimer").isPresent()){
+            this.paymentTimer = (input.getIntOr("paymentTimer", 0));
+        }
+        else{
+            resetPaymentTimer();
+        }
+
+        if (input.read("HoldPosX", Codec.DOUBLE).isPresent() && input.read("HoldPosY", Codec.DOUBLE).isPresent() && input.read("HoldPosZ", Codec.DOUBLE).isPresent()) {
+            this.setShouldHoldPos(input.getBooleanOr("ShouldHoldPos", false));
+            this.setHoldPos(new Vec3 (
+                    input.getDoubleOr("HoldPosX", 0.0),
+                    input.getDoubleOr("HoldPosY", 0.0),
+                    input.getDoubleOr("HoldPosZ", 0.0)));
+        }
+
+        if (input.getInt("MovePosX").isPresent() && input.getInt("MovePosY").isPresent() && input.getInt("MovePosZ").isPresent()) {
+            this.setShouldMovePos(input.getBooleanOr("ShouldMovePos", false));
+            this.setMovePos(new BlockPos (
+                    input.getIntOr("MovePosX", 0),
+                    input.getIntOr("MovePosY", 0),
+                    input.getIntOr("MovePosZ", 0)));
+        }
+
+        if (input.getIntArray("OwnerUUID").isPresent()){
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("OwnerUUID").orElse(new int[4])));
+            this.setOwnerUUID(uuid);
+        }
+
+        if (input.getIntArray("ProtectUUID").isPresent()){
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("ProtectUUID").orElse(new int[4])));
+            this.setProtectUUID(uuid);
+        }
+
+        if (input.getIntArray("MountUUID").isPresent()){
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("MountUUID").orElse(new int[4])));
+            this.setMountUUID(uuid);
+        }
+
+        if (input.getIntArray("UpkeepUUID").isPresent()){
+            Optional<UUID> uuid = Optional.of(UUIDUtil.uuidFromIntArray(input.getIntArray("UpkeepUUID").orElse(new int[4])));
+            this.setUpkeepUUID(uuid);
+        }
+
+        if (input.getInt("UpkeepPosX").isPresent() && input.getInt("UpkeepPosY").isPresent() && input.getInt("UpkeepPosZ").isPresent()) {
+            this.setUpkeepPos(new BlockPos (
+                    input.getIntOr("UpkeepPosX", 0),
+                    input.getIntOr("UpkeepPosY", 0),
+                    input.getIntOr("UpkeepPosZ", 0)));
+        }
+
+        if(input.read("Biome", Codec.BYTE).isPresent())this.setBiome(input.getByteOr("Biome", (byte) 0));
+        else applyBiomeAndVariant(this);
+
+        if(this.level().isClientSide()) return;
+
+        Optional<Integer> legacyGroupIndex = input.getInt("Group");
+        if (legacyGroupIndex.isPresent()) {
+            RecruitEvents.handleGroupBackwardCompatibility(this, legacyGroupIndex.get());
+        } else {
+            input.getIntArray("Group").ifPresent(uuidArray -> this.setGroupUUID(UUIDUtil.uuidFromIntArray(uuidArray)));
+        }
+    }
+
+    ////////////////////////////////////GET////////////////////////////////////
+
+    public int getUpkeepTimer(){
+        return this.upkeepTimer;
+    }
+
+    public int getVariant() {
+        return entityData.get(VARIANT);
+    }
+    public int getBlockCoolDown(){
+        return 200;
+    }
+    public UUID getUpkeepUUID(){
+        return  this.entityData.get(UPKEEP_ID).orElse(null);
+    }
+    public BlockPos getUpkeepPos(){
+        return entityData.get(UPKEEP_POS).orElse(null);
+    }
+
+    @Nullable
+    public Player getOwner(){
+        if (this.getOwnerUUID() != null){
+            UUID ownerID = this.getOwnerUUID();
+            return this.level().getPlayerByUUID(ownerID);
+        }
+        else
+            return null;
+    }
+
+    public UUID getOwnerUUID(){
+        return  this.entityData.get(OWNER_ID).orElse(null);
+    }
+
+    public UUID getProtectUUID(){
+        return  this.entityData.get(PROTECT_ID).orElse(null);
+    }
+
+    public UUID getMountUUID(){
+        return  this.entityData.get(MOUNT_ID).orElse(null);
+    }
+
+    public boolean getIsOwned() {
+        return entityData.get(OWNED);
+    }
+
+    public float getMorale() {
+        return this.entityData.get(MORAL);
+    }
+
+    public float getHunger() {
+        return this.entityData.get(HUNGER);
+    }
+    public float getAttackDamage(){
+        return (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+    }
+
+    public float getMovementSpeed(){
+        return (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    public boolean getFleeing() {
+        return entityData.get(FLEEING);
+    }
+
+    public int getKills() {
+        return entityData.get(KILLS);
+    }
+
+    public int getXpLevel() {
+        return entityData.get(LEVEL);
+    }
+
+    public int getXp() {
+        return entityData.get(XP);
+    }
+
+
+    public boolean getShouldMovePos() {
+        return entityData.get(SHOULD_MOVE_POS);
+    }
+    public boolean getShouldHoldPos() {
+        return entityData.get(SHOULD_HOLD_POS);
+    }
+
+    public boolean getShouldMount() {
+        return entityData.get(SHOULD_MOUNT);
+    }
+
+    public boolean getShouldProtect() {
+        return entityData.get(SHOULD_PROTECT);
+    }
+
+    public boolean getShouldFollow() {
+        return entityData.get(SHOULD_FOLLOW);
+    }
+
+    public boolean getShouldBlock() {
+        return entityData.get(SHOULD_BLOCK);
+    }
+
+    public boolean isFollowing(){
+        return entityData.get(IS_FOLLOWING);
+    }
+    public boolean getShouldRest() {
+        return entityData.get(SHOULD_REST);
+    }
+
+    public boolean getShouldRanged() {
+        return entityData.get(SHOULD_RANGED);
+    }
+    public int getState() {
+        return entityData.get(STATE);
+    }
+    //STATE
+    // 0 = NEUTRAL
+    // 1 = AGGRESSIVE
+    // 2 = RAID
+    // 3 = PASSIVE
+    public UUID getGroup(){
+        return getGroupUUID().isPresent() ? getGroupUUID().get() : null;
+    }
+    public Optional<UUID> getGroupUUID() {
+        return this.entityData.get(GROUP);
+    }
+
+
+    //FOLLOW
+    //0 = wander
+    //1 = follow
+    //2 = hold your position
+    //3 = back to position
+    //4 = hold my position
+    //5 = Protect
+    //6 = Work
+    public int getFollowState(){
+        return entityData.get(FOLLOW_STATE);
+    }
+
+    public SoundEvent getHurtSound(@NotNull DamageSource ds) {
+        if (this.isBlocking())
+            return SoundEvents.SHIELD_BLOCK.value();
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_HURT : SoundEvents.GENERIC_HURT);
+    }
+
+    protected SoundEvent getDeathSound() {
+        return (RecruitsClientConfig.RecruitsLookLikeVillagers.get() ? SoundEvents.VILLAGER_DEATH : SoundEvents.GENERIC_DEATH);
+    }
+
+    protected float getSoundVolume() {
+        return 0.4F;
+    }
+
+
+    public int getMaxHeadXRot() {
+        return super.getMaxHeadXRot();
+    }
+
+    public int getMaxSpawnClusterSize() {
+        return 8;
+    }
+
+    public Vec3 getHoldPos(){
+        return this.holdPosVec;
+        //return entityData.get(HOLD_POS).orElse(null);
+    }
+
+    @Nullable
+    public BlockPos getMovePos(){
+        return entityData.get(MOVE_POS).orElse(null);
+    }
+
+    public boolean getListen() {
+        return entityData.get(LISTEN);
+    }
+
+    @Nullable
+    public LivingEntity getProtectingMob(){
+        List<LivingEntity> list = this.level().getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(64D),
+                (living) -> this.getProtectUUID() != null && living.getUUID().equals(this.getProtectUUID()) && living.isAlive()
+        );
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public int getColor() {
+        return entityData.get(COLOR);
+    }
+
+    public int getBiome() {
+        return entityData.get(BIOME);
+    }
+    public DyeColor getDyeColor() {
+        return DyeColor.byId(getColor());
+    }
+
+    ////////////////////////////////////SET////////////////////////////////////
+
+    public void setUpkeepTimer(int x){
+        this.upkeepTimer =  x;
+    }
+    public void setVariant(int variant){
+        entityData.set(VARIANT, variant);
+    }
+    public void setColor(byte color){
+        entityData.set(COLOR, color);
+    }
+    public void setBiome(byte biome){
+        entityData.set(BIOME, biome);
+    }
+    public void setUpkeepUUID(Optional<UUID> id) {
+        this.entityData.set(UPKEEP_ID, id);
+    }
+    public void setCost(int cost){
+        entityData.set(COST, cost);
+    }
+    public void setUpkeepPos(BlockPos pos){
+        this.entityData.set(UPKEEP_POS, Optional.of(pos));
+    }
+
+    public void setIsOwned(boolean bool){
+        entityData.set(OWNED, bool);
+    }
+
+    public void setOwnerUUID(Optional<UUID> id) {
+        this.entityData.set(OWNER_ID,id);
+    }
+
+    public void setProtectUUID(Optional<UUID> id) {
+        this.entityData.set(PROTECT_ID, id);
+    }
+
+    public void setMountUUID(Optional<UUID> id) {
+        this.entityData.set(MOUNT_ID, id);
+    }
+
+    public void setMoral(float value) {
+        this.entityData.set(MORAL, value);
+        this.applyMoralEffects();
+    }
+
+    public void setHunger(float value) {
+        float currentHunger = getHunger();
+        if(value < 0 && currentHunger - value <= 0)
+            this.entityData.set(HUNGER, 0F);
+        else
+            this.entityData.set(HUNGER, value);
+    }
+
+    public void setFleeing(boolean bool){
+        entityData.set(FLEEING, bool);
+    }
+    public void setMountTimer(int x){
+        this.mountTimer = x;
+    }
+
+    public void disband(@Nullable Player player, boolean keepTeam, boolean increaseCost){
+        if (!this.level().isClientSide()) {
+            RecruitEvent.Dismissed dismissEvent = new RecruitEvent.Dismissed(this, player, keepTeam);
+            NeoForge.EVENT_BUS.post(dismissEvent);
+            if (dismissEvent.isCanceled()) return;
+        }
+        String name = this.getName().getString();
+
+        if(player != null){
+            player.sendSystemMessage(TEXT_DISBAND(name));
+        }
+
+        this.setTarget(null);
+        this.setIsOwned(false);
+
+        if(increaseCost) this.recalculateCost();
+
+        if(this.level().isClientSide()) return;
+        RecruitEvents.recruitsPlayerUnitManager.removeRecruits(this.getOwnerUUID(), 1);
+        this.setOwnerUUID(Optional.empty());
+
+        if (this.getTeam() != null && !keepTeam){
+            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.level());
+        }
+
+        if(this.getGroup() != null){
+            RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.level());
+            this.setGroupUUID(null);
+        }
+    }
+
+    public void addXpLevel(int level){
+        int currentLevel = this.getXpLevel();
+        int newLevel = currentLevel + level;
+
+        if(newLevel > RecruitsServerConfig.RecruitsMaxXpLevel.get()){
+            newLevel = RecruitsServerConfig.RecruitsMaxXpLevel.get();
+        }
+        else{
+            this.makeLevelUpSound();
+            this.addLevelBuffs();
+        }
+
+        this.entityData.set(LEVEL, newLevel);
+    }
+
+    public void setKills(int kills){
+        this.entityData.set(KILLS, kills);
+    }
+
+    public void setXpLevel(int XpLevel){
+        this.entityData.set(LEVEL, XpLevel);
+    }
+
+    public void setXp(int xp){
+        this.entityData.set(XP, xp);
+    }
+
+    public void addXp(int xp){
+        int currentXp = this.getXp();
+        int newXp = currentXp + xp;
+
+        this.entityData.set(XP, newXp);
+    }
+
+    public void setShouldHoldPos(boolean bool){
+        entityData.set(SHOULD_HOLD_POS, bool);
+    }
+
+    public void setShouldMovePos(boolean bool){
+        entityData.set(SHOULD_MOVE_POS, bool);
+    }
+    public void setShouldProtect(boolean bool){
+        entityData.set(SHOULD_PROTECT, bool);
+    }
+
+    public void setShouldMount(boolean bool){
+        entityData.set(SHOULD_MOUNT, bool);
+    }
+
+    public void setShouldFollow(boolean bool){
+        entityData.set(SHOULD_FOLLOW, bool);
+    }
+
+    public void setShouldBlock(boolean bool){
+        entityData.set(SHOULD_BLOCK, bool);
+    }
+
+    public void setIsFollowing(boolean bool){
+        entityData.set(IS_FOLLOWING, bool);
+    }
+
+    public void setGroupUUID(UUID uuid){
+        entityData.set(GROUP, uuid == null ? Optional.empty() : Optional.of(uuid));
+    }
+    public void setShouldRest(boolean bool){
+        if(bool) setFollowState(0);
+        entityData.set(SHOULD_REST, bool);
+    }
+
+    public void setShouldRanged(boolean should) {
+        entityData.set(SHOULD_RANGED, should);
+    }
+
+    public void setAggroState(int state) {
+        switch (state){
+            case 0:
+            case 3:
+                setTarget(null);//wird nur 1x aufgerufen
+                break;
+            case 1:
+                break;
+            case 2:
+                setFollowState(0);
+                break;
+        }
+        entityData.set(STATE, state);
+    }
+
+    //STATE
+    // 0 = NEUTRAL
+    // 1 = AGGRESSIVE
+    // 2 = RAID
+    // 3 = PASSIVE
+
+    //FOLLOW
+    //0 = wander
+    //1 = follow
+    //2 = hold position
+    //3 = back to position
+    //4 = hold my position
+    //5 = Protect
+    //6 = Work
+    public void setFollowState(int state){
+        switch (state) {
+            case 0,6 -> {
+                setShouldFollow(false);
+                setShouldHoldPos(false);
+                setShouldProtect(false);
+                setShouldMovePos(false);
+            }
+            case 1 -> {
+                setShouldFollow(true);
+                setShouldHoldPos(false);
+                setShouldProtect(false);
+                setShouldMovePos(false);
+            }
+            case 2 -> {
+                setShouldFollow(false);
+                setShouldHoldPos(true);
+                clearHoldPos();
+                setHoldPos(position());
+                setShouldProtect(false);
+                setShouldMovePos(false);
+            }
+            case 3 -> {
+                setShouldFollow(false);
+                setShouldHoldPos(true);
+                setShouldProtect(false);
+                setShouldMovePos(false);
+            }
+            case 4 -> {
+                setShouldFollow(false);
+                setShouldHoldPos(true);
+                clearHoldPos();
+                setHoldPos(this.getOwner().position());
+                setShouldProtect(false);
+                setShouldMovePos(false);
+                state = 3;
+            }
+            case 5 -> {
+                setShouldFollow(false);
+                setShouldHoldPos(false);
+                setShouldProtect(true);
+                setShouldMovePos(false);
+            }
+        }
+
+        this.entityData.set(FOLLOW_STATE, state);
+    }
+
+    public void setHoldPos(Vec3 holdPos){
+        //this.entityData.set(HOLD_POS, Optional.of(holdPos));
+        this.holdPosVec = holdPos;
+    }
+    public void setMovePos(BlockPos holdPos){
+        this.entityData.set(MOVE_POS, Optional.of(holdPos));
+        reachedMovePos = false;
+    }
+
+    public void clearHoldPos(){
+        // getHoldPos() reads holdPosVec; clear the effective value as well as the
+        // synchronized accessor so a cleared order cannot keep using an old position.
+        this.holdPosVec = null;
+        this.entityData.set(HOLD_POS, Optional.empty());
+    }
+
+    public void clearMovePos(){
+        this.entityData.set(MOVE_POS, Optional.empty());
+    }
+
+    public void setListen(boolean bool) {
+        entityData.set(LISTEN, bool);
+    }
+
+    public void setEquipment(){
+        //Equipment
+        List<List<String>> equipmentSets = getEquipment();
+        if(!equipmentSets.isEmpty()){
+
+            int size = equipmentSets.size();
+            int i = this.random.nextInt(0, size);
+
+            if(i >= 0){
+                List<String> equipmentSet = equipmentSets.get(i);
+                while(equipmentSet.size() < 6) equipmentSet.add("");
+
+                String mainHandStr = equipmentSet.get(0);
+                String offHandStr = equipmentSet.get(1);
+                String feetStr = equipmentSet.get(2);
+                String legsStr = equipmentSet.get(3);
+                String chestStr = equipmentSet.get(4);
+                String headStr = equipmentSet.get(5);
+
+                Optional<Holder.Reference<Item>> holderHead = BuiltInRegistries.ITEM.get(Identifier.tryParse(headStr));
+                holderHead.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.HEAD, itemHolder.value().getDefaultInstance()));
+
+                Optional<Holder.Reference<Item>> holderChest = BuiltInRegistries.ITEM.get(Identifier.tryParse(chestStr));
+                holderChest.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.CHEST, itemHolder.value().getDefaultInstance()));
+
+                Optional<Holder.Reference<Item>> holderLegs = BuiltInRegistries.ITEM.get(Identifier.tryParse(legsStr));
+                holderLegs.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.LEGS, itemHolder.value().getDefaultInstance()));
+
+                Optional<Holder.Reference<Item>> holderFeet = BuiltInRegistries.ITEM.get(Identifier.tryParse(feetStr));
+                holderFeet.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.FEET, itemHolder.value().getDefaultInstance()));
+
+                Optional<Holder.Reference<Item>> holderMainHand = BuiltInRegistries.ITEM.get(Identifier.tryParse(mainHandStr));
+                holderMainHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.MAINHAND, itemHolder.value().getDefaultInstance()));
+
+                Optional<Holder.Reference<Item>> holderOffHand = BuiltInRegistries.ITEM.get(Identifier.tryParse(offHandStr));
+                holderOffHand.ifPresent(itemHolder -> this.setItemSlot(EquipmentSlot.OFFHAND, itemHolder.value().getDefaultInstance()));
+            }
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity p_21544_) {
+        super.setTarget(p_21544_);
+
+        this.setUpkeepTimer(500);
+    }
+
+    public List<List<String>> getEquipment() {
+        return List.of();
+    }
+
+    public double getMeleeStartRange() {
+        return 32D;
+    }
+
+    public abstract void initSpawn();
+
+    public static void applySpawnValues(AbstractRecruitEntity recruit){
+        recruit.setHunger(50);
+        recruit.setMoral(50);
+        recruit.setListen(true);
+        recruit.setXpLevel(1);
+
+        applyBiomeAndVariant(recruit);
+    }
+
+    public static void applyBiomeAndVariant(AbstractRecruitEntity recruit){
+        //ForgeBiomeTagsProvider
+        Holder<Biome> biome = recruit.level().getBiome(recruit.getOnPos());
+        byte biomeByte = 2; //PLAINS
+        int variant = recruit.random.nextInt(0, 14);
+        //DESERT
+        if(biome.is(Biomes.ERODED_BADLANDS) || biome.is(Tags.Biomes.IS_DESERT) || biome.is(Tags.Biomes.IS_SANDY) && !biome.is(Tags.Biomes.IS_WET_OVERWORLD)){
+            biomeByte = 0;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        //TAIGA
+        else if(biome.is(Tags.Biomes.IS_CONIFEROUS_TREE) && biome.is(Tags.Biomes.IS_COLD_OVERWORLD) && !(biome.is(Tags.Biomes.IS_SNOWY))){
+            biomeByte = 6;
+            variant = recruit.random.nextInt(5, 14);
+        }
+        //JUNGLE
+        else if(biome.is(Tags.Biomes.IS_WET_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && !biome.is(Tags.Biomes.IS_SWAMP)){
+            biomeByte = 1;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        //SVANNA
+        else if(biome.is(Tags.Biomes.IS_HOT_OVERWORLD) && biome.is(Tags.Biomes.IS_SPARSE_VEGETATION_OVERWORLD)){
+            biomeByte = 3;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        //SNOWY
+        else if(biome.is(Tags.Biomes.IS_SNOWY)){
+            biomeByte = 4;
+            variant = recruit.random.nextInt(5, 10);
+        }
+        //SWAMP
+        else if(biome.is(Tags.Biomes.IS_SWAMP)){
+            biomeByte = 5;
+            variant = recruit.random.nextInt(5, 14);
+        }
+
+        recruit.setBiome(biomeByte);
+        recruit.setVariant(variant);
+    }
+
+    /**
+     * Applies the biome skin + variant to a recruit based on the {@link VillagerType} of the
+     * villager it was created from, so a desert villager yields a desert recruit, a savanna
+     * villager a savanna recruit, and so on. This mirrors the biome -> (biomeByte, variant range)
+     * mapping used by {@link #applyBiomeAndVariant}, but keyed off the villager's actual type
+     * instead of the recruit's current position (which may not be set yet at creation time, and
+     * would otherwise sample whatever biome the recruit happens to stand in).
+     */
+    public static void applyVariantFromVillager(AbstractRecruitEntity recruit, Villager villager){
+        Holder<VillagerType> type = villager.getVillagerData().type();
+        byte biomeByte;
+        int variant;
+
+        if(type.is(VillagerType.DESERT)){
+            biomeByte = 0;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        else if(type.is(VillagerType.JUNGLE)){
+            biomeByte = 1;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        else if(type.is(VillagerType.SAVANNA)){
+            biomeByte = 3;
+            variant = recruit.random.nextInt(15, 19);
+        }
+        else if(type.is(VillagerType.SNOW)){
+            biomeByte = 4;
+            variant = recruit.random.nextInt(5, 10);
+        }
+        else if(type.is(VillagerType.SWAMP)){
+            biomeByte = 5;
+            variant = recruit.random.nextInt(5, 14);
+        }
+        else if(type.is(VillagerType.TAIGA)){
+            biomeByte = 6;
+            variant = recruit.random.nextInt(5, 14);
+        }
+        else { // VillagerType.PLAINS and any unknown/modded type fall back to plains
+            biomeByte = 2;
+            variant = recruit.random.nextInt(0, 14);
+        }
+
+        recruit.setBiome(biomeByte);
+        recruit.setVariant(variant);
+    }
+
+    public boolean isEffectedByCommand(UUID player_uuid) {
+        return isEffectedByCommand(player_uuid, null);
+    }
+
+    public boolean isEffectedByCommand(UUID player_uuid, UUID group) {
+        if (!this.isOwned() || !this.isAlive() || !this.getListen()) return false;
+
+        if (!this.getOwnerUUID().equals(player_uuid)) return false;
+
+        if (group == null) {
+            return true;
+        }
+
+        return this.getGroup() != null && this.getGroup().equals(group);
+    }
+    public boolean isOwned(){
+        return getIsOwned();
+    }
+
+    public boolean isOwnedBy(Player player){
+        UUID ownerUUID = this.getOwnerUUID();
+        return player != null && ownerUUID != null && player.getUUID().equals(ownerUUID);
+    }
+
+    ////////////////////////////////////ON FUNCTIONS////////////////////////////////////
+
+    public InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        String name = this.getName().getString();
+        Team ownerTeam = this.getTeam();
+        boolean isPlayerTarget = this.getTarget() != null && getTarget().equals(player);
+
+        if(isPlayerTarget) return InteractionResult.PASS;
+
+        if (this.level().isClientSide()) {
+            boolean flag = this.isOwnedBy(player) || !this.canBeHired();
+            return flag ? InteractionResult.CONSUME : InteractionResult.PASS;
+        } else {
+            if (player.isCreative() && player.getItemInHand(hand).getItem().equals(ModItems.RECRUIT_SPAWN_EGG.get())){
+                openDebugScreen(player);
+                //Main.LOGGER.warn("" + this.getName().getString() + " Target: " + getTarget());
+
+                return InteractionResult.SUCCESS;
+            }
+            if(this instanceof VillagerNobleEntity noble && !noble.isTrading){
+                noble.openTradeGUI(player);
+                return InteractionResult.SUCCESS;
+            }
+            if ((this.isOwned() && player.getUUID().equals(this.getOwnerUUID()))) {
+                if (player.isCrouching()) {
+                    this.openGUI(player);
+                    this.navigation.stop();
+                    return InteractionResult.SUCCESS;
+                }
+                if(!player.isCrouching()) {
+
+                    this.setUpkeepTimer(this.getUpkeepCooldown());
+                    if(this.getShouldMount()) this.setShouldMount(false);
+
+                    int state = this.getFollowState();
+                    switch (state) {
+                        default -> {
+                            setFollowState(1);
+                            player.sendSystemMessage(TEXT_FOLLOW(name));
+                        }
+                        case 1 -> {
+                            setFollowState(4);
+                            player.sendSystemMessage(TEXT_HOLD_YOUR_POS(name));
+                        }
+                        case 3 -> {
+                            setFollowState(0);
+                            player.sendSystemMessage(TEXT_WANDER(name));
+                        }
+                    }
+                    if(this instanceof AbstractLeaderEntity) CommandEvents.checkPatrolLeaderState(this);
+                    return InteractionResult.SUCCESS;
+                }
+            }
+            else if(this.isOwned() && this.getTeam() != null && !player.getUUID().equals(this.getOwnerUUID()) &&
+                    FactionEvents.recruitsFactionManager.getFactionByStringID(this.getTeam().getName()).getTeamLeaderUUID().equals(player.getUUID())){
+                RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientOpenTakeOverScreen(this.getUUID()));
+            }
+            else if (!this.isOwned() && !isPlayerTarget && this.canBeHired()) {
+                this.openHireGUI(player);
+                this.dialogue(name, player);
+                this.navigation.stop();
+                return InteractionResult.SUCCESS;
+            }
+            return super.mobInteract(player, hand);
+        }
+    }
+
+    public boolean hire(Player player, RecruitsGroup group, boolean message) {
+        if (!this.level().isClientSide()) {
+            RecruitEvent.Hired hireEvent = new RecruitEvent.Hired(this, player);
+            NeoForge.EVENT_BUS.post(hireEvent);
+            if (hireEvent.isCanceled()) return false;
+        }
+        String name = this.getName().getString() + ": ";
+        Team ownerTeam = player.getTeam();// player is the new owner
+        String stringId = ownerTeam != null ? ownerTeam.getName() : "";
+        if (!RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(stringId, player.getUUID())) {
+
+            player.sendSystemMessage(INFO_RECRUITING_MAX(name));
+            return false;
+        }
+        else {
+            this.makeHireSound();
+
+            this.resetPaymentTimer();
+            this.setOwnerUUID(Optional.of(player.getUUID()));
+            this.setIsOwned(true);
+            this.navigation.stop();
+            this.setTarget(null);
+            this.setFollowState(2);
+            this.setAggroState(0);
+            if(group != null) this.setGroupUUID(group.getUUID());
+            this.despawnTimer = -1;
+
+            if(!this.level().isClientSide()){
+                RecruitEvents.recruitsPlayerUnitManager.addRecruits(player.getUUID(), 1);
+
+                if(group != null){
+                    RecruitEvents.recruitsGroupsManager.addMember(group.getUUID(), this.getUUID(),  (ServerLevel) this.level());
+                    RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
+                }
+
+                if(ownerTeam != null){
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
+                }
+            }
+
+            if(message){
+                int i = this.random.nextInt(4);
+                switch (i) {
+                    default -> {
+                        player.sendSystemMessage(TEXT_RECRUITED1(name));
+                    }
+                    case 2 -> {
+                        player.sendSystemMessage(TEXT_RECRUITED2(name));
+                    }
+                    case 3 -> {
+                        player.sendSystemMessage(TEXT_RECRUITED3(name));
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public void dialogue(String name, Player player) {
+        int i = this.random.nextInt(4);
+        switch (i) {
+            case 1 -> {
+                player.sendSystemMessage(TEXT_HELLO_1(name));
+            }
+            case 2 -> {
+                player.sendSystemMessage(TEXT_HELLO_2(name));
+            }
+            case 3 -> {
+                player.sendSystemMessage(TEXT_HELLO_3(name));
+            }
+        }
+    }
+
+    ////////////////////////////////////ATTACK FUNCTIONS////////////////////////////////////
+
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource dmg, float amt) {
+        if (this.isInvulnerableTo(serverLevel, dmg)) {
+            return false;
+        } else {
+            Entity entity = dmg.getEntity();
+            if (entity != null && !(entity instanceof Player) && !(entity instanceof AbstractArrow)) {
+                amt = (amt + 1.0F) / 2.0F;
+            }
+            if(this.getMorale() > 0) this.setMoral(this.getMorale() - 0.25F);
+
+            if(entity instanceof LivingEntity living && RecruitEvents.canAttack(this, living)){
+                if(this.getFollowState() == 5){//Protecting
+                    List<AbstractRecruitEntity> list = this.level().getEntitiesOfClass(AbstractRecruitEntity.class, this.getBoundingBox().inflate(32D));
+                    for(AbstractRecruitEntity recruit : list){
+                        if (recruit.getUUID().equals(recruit.getProtectUUID()) && recruit.isAlive() && !recruit.equals(living)){
+                            //Patrolleader
+                            recruit.setTarget(living);
+                        }
+                    }
+                }
+
+
+                if(this.getTarget() != null){
+                    double d1 = this.distanceToSqr(this.getTarget());
+                    double d2 = this.distanceToSqr(living);
+
+                    if(d2 < d1) this.setTarget(living);
+                }
+                else
+                    this.setTarget(living);
+
+                if(this.getShouldProtect() && this.getProtectingMob() instanceof AbstractRecruitEntity patrolLeader){
+                    patrolLeader.setTarget(living);
+                }
+            }
+            return super.hurtServer(serverLevel, dmg, amt);
+        }
+    }
+
+    public boolean doHurtTarget(@NotNull Entity entity) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return false;
+        net.minecraft.world.damagesource.DamageSource damageSource = this.damageSources().mobAttack(this);
+        float f = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        f = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damageSource, f);
+
+        boolean flag = entity.hurtServer(serverLevel, damageSource, f);
+        if (flag) {
+            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+            this.setLastHurtMob(entity);
+        }
+        this.addXp(1);
+        if(this.getHunger() > 0) this.setHunger(this.getHunger() - 0.1F);
+        this.checkLevel();
+        if(this.getMorale() < 100) this.setMoral(this.getMorale() + 0.25F);
+        this.damageMainHandItem();
+        return true;
+    }
+
+    public void addLevelBuffs(){
+        int level = getXpLevel();
+        if(level <= 10){
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
+            getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));
+        }
+        if(level > 10){
+            getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    public void addLevelBuffsForLevel(int level){
+
+        for(int i = 0; i < level; i++) {
+            if (level <= 10) {
+                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "attack_bonus_level_" + UUID.randomUUID()), 0.03D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "knockback_bonus_level_" + UUID.randomUUID()), 0.0012D, AttributeModifier.Operation.ADD_VALUE));
+                getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "speed_bonus_level_" + UUID.randomUUID()), 0.0025D, AttributeModifier.Operation.ADD_VALUE));}
+            if (level > 10) {
+                getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath(Main.MOD_ID, "heath_bonus_level_" + UUID.randomUUID()), 2D, AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
+    }
+
+
+    /*
+           .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.1D)
+                .add(Attributes.ATTACK_DAMAGE, 1.0D)
+                .add(Attributes.FOLLOW_RANGE, 32.0D);
+    */
+    /**
+     Important for mod compat: See smallships or siege weapons mod
+     **/
+    public boolean isAlliedTo(@Nullable Team team) {
+        if(team == null) return false;
+        Team recTeam = this.getTeam();
+        if(!this.level().isClientSide() && recTeam != null){
+            RecruitsDiplomacyManager.DiplomacyStatus status = FactionEvents.recruitsDiplomacyManager.getRelation(recTeam.getName(), team.getName());
+            return status == RecruitsDiplomacyManager.DiplomacyStatus.ALLY;
+        }
+        return super.isAlliedTo(team);
+    }
+
+    public void die(DamageSource dmg) {
+        Component deathMessage = this.getCombatTracker().getDeathMessage();
+        super.die(dmg);
+        if (this.dead) {
+            if (this.level().isClientSide()) return;
+
+            if (this.level() instanceof ServerLevel serverLevel
+                    && serverLevel.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)
+                    && this.getOwner() instanceof ServerPlayer) {
+                this.getOwner().sendSystemMessage(deathMessage);
+            }
+
+            if(this.getTeam() != null){
+                RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.getTeam().getName());
+                if(faction != null) faction.addNPCs(-1);
+                FactionEvents.recruitsFactionManager.broadcastToFactionPlayers(this.getTeam().getName(), (ServerLevel) this.level());
+            }
+
+            if(this.getGroup() != null){
+                RecruitEvents.recruitsGroupsManager.removeMember(this.getGroup(), this.getUUID(), (ServerLevel) this.level());
+            }
+
+            if(this.isOwned()){
+                RecruitEvents.recruitsPlayerUnitManager.removeRecruits(this.getOwnerUUID(), 1);
+            }
+            FactionEvents.removeRecruitFromTeam(this, this.getTeam(), (ServerLevel) this.level());
+        }
+    }
+
+    ////////////////////////////////////OTHER FUNCTIONS////////////////////////////////////
+
+    public void updateMorale(){
+        if(this instanceof VillagerNobleEntity){
+            return;
+        }
+        //fast recovery
+        float currentMorale = getMorale();
+        float newMorale = currentMorale;
+
+        if (isStarving() && this.isOwned()){
+            if(currentMorale > 0) newMorale -= 2F;
+        }
+
+        if (this.isOwned() && !isSaturated()){
+            if(currentMorale > 35) newMorale -= 1F;
+        }
+
+        if(this.isSaturated() || getHealth() >= getMaxHealth() * 0.85){
+            if(currentMorale < 65) newMorale += 2F;
+        }
+
+        if(newMorale < 0) newMorale = 0;
+
+        this.setMoral(newMorale);
+    }
+
+    public void applyMoralEffects(){
+        boolean confused =  0 <= getMorale() && getMorale() < 20;
+        boolean lowMoral =  20 <= getMorale() && getMorale() < 40;
+        boolean highMoral =  90 <= getMorale() && getMorale() <= 100;
+
+        if (confused) {
+            if (!this.hasEffect(MobEffects.WEAKNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 3, false, false, true));
+            if (!this.hasEffect(MobEffects.SLOWNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 2, false, false, true));
+            if (!this.hasEffect(MobEffects.NAUSEA))
+                this.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 1, false, false, true));
+        }
+
+        if (lowMoral) {
+            if (!this.hasEffect(MobEffects.WEAKNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, false, true));
+            if (!this.hasEffect(MobEffects.SLOWNESS))
+                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, false, true));
+        }
+
+        if (highMoral) {
+            if (!this.hasEffect(MobEffects.STRENGTH))
+                this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 0, false, false, true));
+            if (!this.hasEffect(MobEffects.RESISTANCE))
+                this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0, false, false, true));
+        }
+    }
+
+    public void updateHunger(){
+        if(this instanceof VillagerNobleEntity){
+            return;
+        }
+
+        float hunger = getHunger();
+
+        if (this.getFollowState() == 2) {
+            hunger -= 1/60F;
+        }
+        else{
+            hunger -= 2/60F;
+        }
+
+        if (hunger < 0) hunger = 0;
+
+        this.setHunger(hunger);
+
+        if(RecruitsServerConfig.RecruitsStarving.get()){
+            if(hunger == 0){
+                this.hurt(this.damageSources().starve(), 0.25F);
+            }
+        }
+    }
+
+    public boolean needsToGetFood(){
+        int timer = this.getUpkeepTimer();
+        boolean needsToEat = this.needsToEat();
+        boolean hasFood = this.hasFoodInInv();
+        boolean isChest = this.getUpkeepPos() != null;
+        boolean isEntity = this.getUpkeepUUID() != null;
+
+        return (forcedUpkeep || (!hasFood && timer == 0 && needsToEat) && (isChest || isEntity)) && !getShouldProtect();
+    }
+
+    public boolean hasFoodInInv(){
+        return this.getInventory().items
+                .stream()
+                .anyMatch(s -> s.has(net.minecraft.core.component.DataComponents.FOOD));
+    }
+
+    public boolean needsToEat(){
+        if (getHunger() <= 50F){
+            return true;
+        }
+        if (getHunger() <= 70F && getHealth() != getMaxHealth() && this.getTarget() == null && this.getIsOwned()){
+            return true;
+        }
+        else return getHealth() <= (getMaxHealth() * 0.30) && this.getTarget() == null;
+    }
+
+    public boolean needsToPotion(){
+        LivingEntity target = this.getTarget();
+        if(target != null){
+            return getHealth() <= (getMaxHealth() * 0.60) || target.getHealth() > this.getHealth();
+        }
+        return false;
+    }
+
+    public boolean isStarving(){
+        return (getHunger() <= 1F );
+    }
+
+    public boolean isSaturated(){
+        return (getHunger() >= 90F);
+    }
+
+    public void checkLevel(){
+        int currentXp = this.getXp();
+        if (currentXp >= RecruitsServerConfig.RecruitsMaxXpForLevelUp.get()){
+            this.addXpLevel(1);
+            this.setXp(0);
+            this.heal(10F);
+            this.recalculateCost();
+
+            if(this.getMorale() < 100)
+                this.setMoral(getMorale() + 5F);
+            if (!this.level().isClientSide()) {
+                NeoForge.EVENT_BUS.post(new RecruitEvent.LevelUp(this, this.getXpLevel()));
+            }
+        }
+    }
+
+    private void recalculateCost() {
+        int currCost = getCost();
+        int armorBonus = this.getArmorValue() * 2;
+        //Main.LOGGER.debug("armorBonus: " + armorBonus);
+
+        int weaponBonus = 4;
+        //Main.LOGGER.debug("weaponBonus: " + weaponBonus);
+
+        int speedBonus = (int) (this.getSpeed() * 2);
+        //Main.LOGGER.debug("speedBonus: " + speedBonus);
+
+        int shieldBonus = this.getOffhandItem().getItem() instanceof ShieldItem ? 10 : 0;
+        //Main.LOGGER.debug("shieldBonus: " + shieldBonus);
+
+        int newCost = Math.abs((shieldBonus + speedBonus + weaponBonus + armorBonus + currCost + getXpLevel() * 2));
+        this.setCost(newCost);
+    }
+
+    public void makeLevelUpSound() {
+        this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.level().getRandom().nextFloat());
+
+        if(RecruitsClientConfig.RecruitsLookLikeVillagers.get())
+            this.level().playSound(null, this.getX(), this.getY() + 1 , this.getZ(), SoundEvents.VILLAGER_CELEBRATE, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.level().getRandom().nextFloat());
+    }
+
+    public void makeHireSound() {
+        if(RecruitsClientConfig.RecruitsLookLikeVillagers.get())
+            this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, 0.8F + 0.4F * this.level().getRandom().nextFloat());
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    public int getCost(){
+        return entityData.get(COST);
+    }
+
+    private static boolean isResistantArmor(ItemStack stack, DamageSource source) {
+        net.minecraft.world.item.component.DamageResistant resistant =
+                stack.get(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT);
+        return resistant != null && resistant.isResistantTo(source);
+    }
+
+    protected void hurtArmor(@NotNull DamageSource damageSource, float damage) {
+        if(this.level().isClientSide()) return;
+
+        ItemStack headArmor = this.getItemBySlot(EquipmentSlot.HEAD);
+        boolean hasHeadArmor = !headArmor.isEmpty();
+
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(headArmor, damageSource)) && headArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+            //damage
+            headArmor.hurtAndBreak(1, this, EquipmentSlot.HEAD);
+        }
+
+        if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && hasHeadArmor) {
+            this.inventory.setItem(0, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequip(EquipmentSlot.HEAD);
+        }
+
+        ItemStack chestArmor = this.getItemBySlot(EquipmentSlot.CHEST);
+        boolean hasChestArmor = !chestArmor.isEmpty();
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(chestArmor, damageSource)) && chestArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+            //damage
+            chestArmor.hurtAndBreak(1, this, EquipmentSlot.CHEST);
+        }
+        if (this.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && hasChestArmor) {
+            this.inventory.setItem(1, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequip(EquipmentSlot.CHEST);
+        }
+
+        ItemStack legsArmor = this.getItemBySlot(EquipmentSlot.LEGS);
+        boolean hasLegsArmor = !legsArmor.isEmpty();
+
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(legsArmor, damageSource)) && legsArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+            //damage
+            legsArmor.hurtAndBreak(1, this, EquipmentSlot.LEGS);
+        }
+        if (this.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && hasLegsArmor) {
+            this.inventory.setItem(2, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequip(EquipmentSlot.LEGS);
+        }
+
+
+        ItemStack feetArmor = this.getItemBySlot(EquipmentSlot.FEET);
+        boolean hasFeetArmor = !feetArmor.isEmpty();
+
+        if (((!(damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE)) || !isResistantArmor(feetArmor, damageSource)) && feetArmor.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null)){
+            //damage
+            feetArmor.hurtAndBreak(1, this, EquipmentSlot.FEET);
+
+        }
+        if (this.getItemBySlot(EquipmentSlot.FEET).isEmpty() && hasFeetArmor) {
+            this.inventory.setItem(3, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequip(EquipmentSlot.FEET);
+        }
+    }
+
+    public void damageMainHandItem() {
+        if(this.level().isClientSide()) return;
+
+        ItemStack handItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
+        boolean hasHandItem = !handItem.isEmpty();
+
+        this.getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+
+        if (this.getMainHandItem().isEmpty() && hasHandItem) {
+            this.inventory.setItem(5, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequip(EquipmentSlot.MAINHAND);
+        }
+    }
+
+    public void tryToReequip(EquipmentSlot equipmentSlot){
+        for(int i = 6; i < 15; i++){
+            ItemStack itemStack = this.getInventory().getItem(i);
+            if(canEquipItemToSlot(itemStack, equipmentSlot)) {
+                this.setItemSlot(equipmentSlot, itemStack);
+                this.inventory.setItem(getInventorySlotIndex(equipmentSlot), itemStack);
+                this.inventory.removeItemNoUpdate(i);
+                net.minecraft.world.item.equipment.Equippable equipable = itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+                if(equipable != null)
+                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
+            }
+        }
+    }
+
+    public void tryToReequipShield(){
+        for(ItemStack itemStack : this.getInventory().items){
+            if(itemStack.getItem() instanceof ShieldItem){
+                this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
+                this.inventory.setItem(getInventorySlotIndex(EquipmentSlot.OFFHAND), itemStack);
+                net.minecraft.world.item.equipment.Equippable equipable = itemStack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+                if(equipable != null)
+                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F);
+
+                itemStack.shrink(1);
+            }
+        }
+    }
+
+    @Override
+    protected void blockUsingItem(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity attacker, net.minecraft.world.damagesource.DamageSource source, float damage) {
+        if(this.level().isClientSide()) return;
+
+        this.getOffhandItem().hurtAndBreak(1, this, EquipmentSlot.OFFHAND);
+
+        if (this.getOffhandItem().isEmpty()) {
+            this.inventory.setItem(4, ItemStack.EMPTY);
+            this.getInventory().setChanged();
+            this.playSound(SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
+            this.tryToReequipShield();
+        }
+    }
+
+    @Override
+    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity living, @NotNull DamageSource source) {
+        super.killedEntity(level, living, source);
+
+        this.addXp(5);
+        this.setKills(this.getKills() + 1);
+        if(this.getMorale() < 100) this.setMoral(this.getMorale() + 1);
+
+        if(living instanceof Player){
+            this.addXp(45);
+            if(this.getMorale() < 100) this.setMoral(this.getMorale() + 9);
+        }
+
+        if(living instanceof Raider){
+            this.addXp(5);
+            if(this.getMorale() < 100) this.setMoral(this.getMorale() + 2);
+        }
+
+        if(living instanceof Villager villager){
+            if (villager.isBaby()) if(this.getMorale() > 0) this.setMoral(this.getMorale() - 10);
+            else {
+                if (this.getMorale() > 0) this.setMoral(this.getMorale() - 2);
+            }
+        }
+
+        if(living instanceof WitherBoss){
+            this.addXp(99);
+            if(this.getMorale() < 100) this.setMoral(this.getMorale() + 9);
+        }
+
+        if(living instanceof IronGolem){
+            this.addXp(49);
+            if(this.getMorale() > 0) this.setMoral(this.getMorale() - 1);
+        }
+
+        if(living instanceof EnderDragon){
+            this.addXp(999);
+            if(this.getMorale() < 100) this.setMoral(this.getMorale() + 49);
+        }
+
+        this.checkLevel();
+        return true;
+    }
+
+    public void disableShield() {
+        this.blockCoolDown = this.getBlockCoolDown();
+        this.stopUsingItem();
+        this.level().broadcastEntityEvent(this, (byte) 30);
+    }
+
+    public boolean canBlock(){
+        return this.blockCoolDown == 0;
+    }
+
+    public void updateShield(){
+        if(this.blockCoolDown > 0){
+            this.blockCoolDown--;
+        }
+    }
+
+    public int getMountTimer() {
+        return this.mountTimer;
+    }
+
+    @Override
+    public void openGUI(Player player) {
+        if (player instanceof ServerPlayer) {
+            ((ServerPlayer) player).openMenu(new MenuProvider() {
+                @Override
+                public @NotNull Component getDisplayName() {
+                    return getName();
+                }
+
+                @Override
+                public @NotNull AbstractContainerMenu createMenu(int i, @NotNull Inventory playerInventory, @NotNull Player playerEntity) {
+                    return new RecruitInventoryMenu(i, AbstractRecruitEntity.this, playerInventory);
+                }
+            }, packetBuffer -> {packetBuffer.writeUUID(getUUID());});
+        } else {
+            Main.SIMPLE_CHANNEL.sendToServer(new MessageRecruitGui(player, this.getUUID()));
+        }
+    }
+
+    public void openDebugScreen(Player player) {
+        if (player instanceof ServerPlayer) {
+            ((ServerPlayer) player).openMenu(new MenuProvider() {
+                @Override
+                public @NotNull Component getDisplayName() {
+                    return getName();
+                }
+
+                @Override
+                public AbstractContainerMenu createMenu(int i, @NotNull Inventory playerInventory, @NotNull Player playerEntity) {
+                    return new DebugInvMenu(i, AbstractRecruitEntity.this, playerInventory);
+                }
+            }, packetBuffer -> {packetBuffer.writeUUID(getUUID());});
+        } else {
+            Main.SIMPLE_CHANNEL.sendToServer(new MessageDebugScreen(player, this.getUUID()));
+        }
+    }
+
+    public static void openTakeOverGUI(Player player) {
+
+    }
+    public boolean canBeHired(){
+        return true;
+    }
+    @Override
+    public boolean canAttack(@Nonnull LivingEntity target) {
+        if(target instanceof MessengerEntity messenger && messenger.isAtMission()) return false;
+        if(RecruitsServerConfig.TargetBlackList.get().contains(target.getEncodeId())) return false;
+        return RecruitEvents.canAttack(this, target);
+    }
+    // 0 = NEUTRAL
+    // 1 = AGGRESSIVE
+    // 2 = RAID
+    // 3 = PASSIVE
+    public boolean shouldAttack(LivingEntity target) {
+        return switch (this.getState()) {
+            case 3 -> false; // Passive mode: never attack
+            case 0 -> shouldAttackOnNeutral(target) && canAttack(target);
+            case 1 -> (shouldAttackOnNeutral(target) || shouldAttackOnAggressive(target)) && canAttack(target);
+            case 2 -> !RecruitEvents.isAlly(this.getTeam(), target.getTeam()) && canAttack(target);
+            default -> canAttack(target);
+        };
+    }
+
+    private boolean shouldAttackOnNeutral(LivingEntity target){
+        if(isMonster(target) || isAttackingOwnerOrSelf(this, target)) return true;
+
+        if(target instanceof Villager) return false;
+
+        return RecruitEvents.isEnemy(this.getTeam(), target.getTeam());
+    }
+
+    private boolean shouldAttackOnAggressive(LivingEntity target){
+        if(target instanceof Villager) return false;
+
+        return (target instanceof AbstractRecruitEntity || target instanceof Player) && (RecruitEvents.isNeutral(this.getTeam(), target.getTeam()) || RecruitEvents.isEnemy(this.getTeam(), target.getTeam()));
+    }
+
+    private boolean isMonster(LivingEntity target) {
+        return target instanceof Enemy;
+    }
+
+    private boolean isAttackingOwnerOrSelf(AbstractRecruitEntity recruit, LivingEntity target) {
+        return target.getLastHurtByMob() != null &&
+                (target.getLastHurtByMob().equals(recruit) || target.getLastHurtByMob().equals(recruit.getOwner()));
+    }
+
+    //
+    /*********************************************************
+     * Update the current team of the recruit in following conditions:
+     * - If recruit team is not the same team as the owner
+     * - If recruit team is null but owner team != null
+     * - If recruit team is != null but owner team is null
+     *********************************************************/
+    public void updateTeam(){
+        if(this.isOwned() && !this.level().isClientSide()){
+            Player owner = getOwner();
+            if(owner != null) {
+                Team recruitTeam = this.getTeam();
+                Team ownerTeam = owner.getTeam();
+
+                if (ownerTeam == null) {
+                    if(recruitTeam != null){
+                        //Remove from current team because ownerTeam is null
+                        FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.level());
+                        FactionEvents.addNPCToData((ServerLevel) this.level(), recruitTeam.getName(), -1 );
+                    }
+                    //recruit team is also null, so no do nothing
+                    needsTeamUpdate = false;
+                }
+                else if(recruitTeam == null){
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), ownerTeam.getName(), +1 );
+                    needsTeamUpdate = false;
+                }
+                else if(recruitTeam == ownerTeam){
+                    updateColor(ownerTeam.getName());
+                    needsTeamUpdate = false;
+                }
+                else{
+                    FactionEvents.removeRecruitFromTeam(this, recruitTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), recruitTeam.getName(), -1 );
+
+                    FactionEvents.addRecruitToTeam(this, ownerTeam, (ServerLevel) this.level());
+                    FactionEvents.addNPCToData((ServerLevel) this.level(), ownerTeam.getName(), +1 );
+                    needsTeamUpdate = false;
+                }
+            }
+        }
+    }
+
+    private void updateColor(String name) {
+        if(!this.level().isClientSide()){
+            RecruitsFaction recruitsFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(name);
+            if(recruitsFaction != null && recruitsFaction.getUnitColor() != this.getColor()){
+                this.setColor(recruitsFaction.getUnitColor());
+                this.needsColorUpdate = false;
+            }
+        }
+    }
+
+    public void updateGroup() {
+        if (this.level().isClientSide()) return;
+
+        this.needsGroupUpdate = false;
+        if (this.getGroup() == null) return;
+
+        UUID raw = this.getGroup();
+        UUID resolved = RecruitEvents.recruitsGroupsManager.resolveGroup(raw);
+        UUID finalGroup = RecruitEvents.recruitsGroupsManager.resolveRecruit(this.getUUID(), resolved);
+
+        if (!finalGroup.equals(raw)) {
+            this.setGroupUUID(finalGroup);
+        }
+
+        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(finalGroup);
+
+        if (group == null) {
+            this.setGroupUUID(null);
+            return;
+        }
+
+        if (!group.members.contains(this.getUUID())) {
+            this.setGroupUUID(null);
+            return;
+        }
+
+        if (group.disbandContext != null && group.disbandContext.disband) {
+            this.disband(null, group.disbandContext.keepTeam, group.disbandContext.increaseCost);
+            this.needsTeamUpdate = true;
+            return;
+        }
+
+        if (this.isOwned() && !this.getOwnerUUID().equals(group.getPlayerUUID())) {
+            this.assignToPlayer(group.getPlayerUUID(), group.getUUID());
+        }
+
+        this.needsTeamUpdate = true;
+    }
+
+
+    public void openHireGUI(Player player) {
+        if (player instanceof ServerPlayer) {
+            this.navigation.stop();
+            Team ownerTeam = player.getTeam();
+            String stringId = ownerTeam != null ? ownerTeam.getName() : "";
+            boolean canHire = RecruitEvents.recruitsPlayerUnitManager.canPlayerRecruit(stringId, player.getUUID());
+            RecruitsPacketUtils.sendTo((ServerPlayer) player, new MessageToClientUpdateHireState(canHire));
+            ((ServerPlayer) player).openMenu(new MenuProvider() {
+                @Override
+                public @NotNull Component getDisplayName() {
+                    return getName();
+                }
+
+                @Override
+                public AbstractContainerMenu createMenu(int i, @NotNull Inventory playerInventory, @NotNull Player playerEntity) {
+                    return new RecruitHireMenu(i, playerInventory.player, AbstractRecruitEntity.this, playerInventory);
+                }
+            }, packetBuffer -> {packetBuffer.writeUUID(getUUID());});
+        } else {
+            Main.SIMPLE_CHANNEL.sendToServer(new MessageHireGui(player, this.getUUID()));
+        }
+    }
+
+    public void assignToPlayer(UUID newOwner, UUID newGroupUUID){
+        RecruitsGroup currentGroup = RecruitEvents.recruitsGroupsManager.getGroup(this.getGroup());
+        if(currentGroup != null){
+            currentGroup.removeMember(this.getUUID());
+        }
+
+        this.setGroupUUID(newGroupUUID);
+        RecruitsGroup newGroup = RecruitEvents.recruitsGroupsManager.getGroup(newGroupUUID);
+
+        this.disband(null, false, false);
+
+        this.setOwnerUUID(Optional.of(newOwner));
+
+        if(getOwner() != null){
+            this.hire(getOwner(), newGroup, true);
+            this.setFollowState(1);
+        }
+    }
+
+    public void shouldMount(boolean should, UUID mount_uuid) {
+        if (!this.isPassenger()){
+            this.setShouldMount(should);
+            if(mount_uuid != null) {
+                this.setMountUUID(Optional.of(mount_uuid));
+            }
+            else
+                this.setMountUUID(Optional.empty());
+        }
+        if(should) this.dismount = 0;
+    }
+
+    public void shouldProtect(boolean should, UUID protect_uuid) {
+        this.setShouldProtect(should);
+        if(protect_uuid != null) this.setProtectUUID(Optional.of(protect_uuid));
+        else this.setProtectUUID(Optional.empty());
+    }
+
+    public void clearUpkeepPos() {
+        this.entityData.set(UPKEEP_POS, Optional.empty());
+    }
+
+    public void clearUpkeepEntity() {
+        this.entityData.set(UPKEEP_ID, Optional.empty());
+    }
+
+    public boolean hasUpkeep(){
+        return this.getUpkeepPos() != null || this.getUpkeepUUID() != null;
+    }
+
+    public void upkeepReequip(@NotNull Container container) {
+        //Try to reequip
+        for(int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemstack = container.getItem(i);
+            ItemStack equipment;
+            if (!this.canEatItemStack(itemstack) && this.level() instanceof ServerLevel serverLevel
+                    && this.wantsToPickUp(serverLevel, itemstack)) {
+                if (this.canEquipItem(itemstack)) {
+                    equipment = itemstack.copy();
+                    equipment.setCount(1);
+                    this.equipItem(equipment);
+                    itemstack.shrink(1);
+                }
+                if(this instanceof CrossBowmanEntity crossBowmanEntity && Main.isMusketModLoaded && IWeapon.isMusketModWeapon(crossBowmanEntity.getMainHandItem()) && BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cartridge")){
+                    if(this.canTakeCartridge()){
+                        equipment = itemstack.copy();
+                        this.inventory.addItem(equipment);
+                        itemstack.shrink(equipment.getCount());
+                    }
+                }
+                else if (this instanceof IRangedRecruit && itemstack.is(ItemTags.ARROWS)){ //all that are ranged
+                    if(this.canTakeArrows()){
+                        equipment = itemstack.copy();
+                        this.inventory.addItem(equipment);
+                        itemstack.shrink(equipment.getCount());
+                    }
+                }
+            }
+
+            if (this instanceof CaptainEntity && Main.isSmallShipsLoaded){
+                if(BuiltInRegistries.ITEM.getKey(itemstack.getItem()).toString().contains("cannon_ball")){
+                    if(this.canTakeCannonBalls()){
+                        equipment = itemstack.copy();
+                        this.inventory.addItem(equipment);
+                        itemstack.shrink(equipment.getCount());
+                    }
+                }
+                else if (itemstack.is(ItemTags.PLANKS)){
+                    if(this.canTakePlanks()){
+                        equipment = itemstack.copy();
+                        this.inventory.addItem(equipment);
+                        itemstack.shrink(equipment.getCount());
+                    }
+                }
+                else if (itemstack.is(Items.IRON_NUGGET)){
+                    if(this.canTakeIronNuggets()){
+                        equipment = itemstack.copy();
+                        this.inventory.addItem(equipment);
+                        itemstack.shrink(equipment.getCount());
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean canMountEntity(Entity mount) {
+        return mount instanceof AbstractHorse ||
+                RecruitsServerConfig.MountWhiteList.get().contains(mount.getEncodeId()) ||
+                this instanceof SiegeEngineerEntity && SiegeWeapon.isSiegeWeapon(mount)||
+                this instanceof CaptainEntity && SmallShips.isSmallShip(mount);
+    }
+
+    public void clearTarget() {
+        this.setTarget(null);
+        this.setLastHurtByPlayer((Player) null, 0);
+        this.setLastHurtMob(null);
+        this.setLastHurtByMob(null);
+    }
+
+    public static enum ArmPose {
+        ATTACKING,
+        BLOCKING,
+        BOW_AND_ARROW,
+        CROSSBOW_HOLD,
+        CROSSBOW_CHARGE,
+        CELEBRATING,
+        NEUTRAL;
+    }
+
+    public int getUpkeepCooldown() {
+        return 3000;
+    }
+
+    public AbstractRecruitEntity.ArmPose getArmPose() {
+        return AbstractRecruitEntity.ArmPose.NEUTRAL;
+    }
+
+    private MutableComponent TEXT_RECRUITED1(String name) {
+        return Component.translatable("chat.recruits.text.recruited1", name);
+    }
+
+    private MutableComponent TEXT_RECRUITED2(String name) {
+        return Component.translatable("chat.recruits.text.recruited2", name);
+    }
+
+    private MutableComponent TEXT_RECRUITED3(String name) {
+        return Component.translatable("chat.recruits.text.recruited3", name);
+    }
+
+    private Component INFO_RECRUITING_MAX(String name) {
+        return Component.translatable("chat.recruits.info.reached_max", name);
+    }
+
+    private MutableComponent TEXT_DISBAND(String name) {
+        return Component.translatable("chat.recruits.text.disband", name);
+    }
+
+    private MutableComponent TEXT_WANDER(String name) {
+        return Component.translatable("chat.recruits.text.wander", name);
+    }
+
+    private MutableComponent TEXT_HOLD_YOUR_POS(String name) {
+        return Component.translatable("chat.recruits.text.holdPos", name);
+    }
+
+    private MutableComponent TEXT_FOLLOW(String name) {
+        return Component.translatable("chat.recruits.text.follow", name);
+    }
+
+    private MutableComponent TEXT_HELLO_1(String name) {
+        return Component.translatable("chat.recruits.text.hello_1", name);
+    }
+
+    private MutableComponent TEXT_HELLO_2(String name) {
+        return Component.translatable("chat.recruits.text.hello_2", name);
+    }
+
+    private MutableComponent TEXT_HELLO_3(String name) {
+        return Component.translatable("chat.recruits.text.hello_3", name);
+    }
+
+    private MutableComponent TEXT_NO_PAYMENT(String name) {
+        return Component.translatable("chat.recruits.text.noPaymentInUpkeep", name);
+    }
+
+    private void pickUpArrows() {
+        this.level().getEntitiesOfClass(
+                AbstractArrow.class,
+                this.getBoundingBox().inflate(7D),
+                (arrow) -> arrow.onGround() &&
+                        arrow.pickup == AbstractArrow.Pickup.ALLOWED &&
+                        this.getInventory().canAddItem(Items.ARROW.getDefaultInstance())
+        ).forEach((arrow) -> {
+            this.getInventory().addItem(Items.ARROW.getDefaultInstance());
+            arrow.setPos(this.position());
+            arrow.discard();
+        });
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
+        this.setMountUUID(Optional.of(entity.getUUID()));
+        return super.startRiding(entity, force, sendEventAndTriggers);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double p_21542_) {
+        return false;
+    }
+
+
+    public boolean canEatItemStack(ItemStack stack){
+        Identifier location = BuiltInRegistries.ITEM.getKey(stack.getItem());
+
+        if(RecruitsServerConfig.FoodBlackList.get().contains(location.toString())){
+            return false;
+        }
+        return stack.has(net.minecraft.core.component.DataComponents.FOOD);
+    }
+
+    public void checkPayment(Container container) {
+        if(RecruitsServerConfig.RecruitsPayment.get() && isOwned()){
+            if(isPaymentInContainer(container)){
+                doPayment(container);
+            }
+            else{
+                if(isPaymentInContainer(this.getInventory())){
+                    doPayment(this.getInventory());
+                }
+                else{
+                    this.doNoPaymentAction();
+                    if(this.getOwner() != null){
+                        this.getOwner().sendSystemMessage(TEXT_NO_PAYMENT(this.getName().getString()));
+                    }
+                }
+
+
+            }
+
+            resetPaymentTimer();
+        }
+    }
+
+    public void doNoPaymentAction(){
+        NoPaymentAction action = RecruitsServerConfig.RecruitsNoPaymentAction.get();
+        switch (action){
+            case MORALE_LOSS -> {
+                float current = this.getMorale();
+                float newMorale = (float) Math.max(0, current * 0.7);//30% loss
+                this.setMoral(newMorale);
+            }
+
+            case DISBAND_KEEP_TEAM -> {
+                this.disband(this.getOwner(), true, true);
+            }
+
+            case DISBAND -> {
+                this.disband(this.getOwner(), false, true);
+            }
+
+            case DESPAWN -> {
+                this.discard();
+            }
+        }
+
+    }
+
+    public void resetPaymentTimer(){
+        int interval = RecruitsServerConfig.RecruitsPaymentInterval.get();
+        this.paymentTimer = 20*60*interval;
+    }
+
+    public enum NoPaymentAction{
+        MORALE_LOSS,
+        DISBAND,
+        DISBAND_KEEP_TEAM,
+        DESPAWN;
+
+        public static NoPaymentAction fromString(String name) {
+            try {
+                return NoPaymentAction.valueOf(name.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                return MORALE_LOSS;
+            }
+        }
+    }
+}
