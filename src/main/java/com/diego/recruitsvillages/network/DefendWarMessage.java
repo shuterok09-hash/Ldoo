@@ -27,6 +27,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class DefendWarMessage implements CustomPacketPayload {
+    private static final int MAX_GROUPS = 128;
+    private static final int MAX_GROUP_NAME_LENGTH = 64;
     public static final CustomPacketPayload.Type<DefendWarMessage> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "defend_war"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DefendWarMessage> STREAM_CODEC =
@@ -47,9 +49,12 @@ private final List<String> groups;
 
     public static DefendWarMessage decode(FriendlyByteBuf buf) {
         int n = buf.readVarInt();
+        if (n < 0 || n > MAX_GROUPS) {
+            throw new IllegalArgumentException("Invalid defend-war group count: " + n);
+        }
         ArrayList<String> groups = new ArrayList<String>(n);
         for (int i = 0; i < n; ++i) {
-            groups.add(buf.readUtf());
+            groups.add(buf.readUtf(MAX_GROUP_NAME_LENGTH));
         }
         return new DefendWarMessage(groups);
     }

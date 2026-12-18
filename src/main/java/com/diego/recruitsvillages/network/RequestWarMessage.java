@@ -36,6 +36,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class RequestWarMessage implements CustomPacketPayload {
+    private static final int MAX_GROUPS = 128;
+    private static final int MAX_GROUP_NAME_LENGTH = 64;
+    private static final int MAX_SUPPORT_VILLAGES = 256;
     public static final CustomPacketPayload.Type<RequestWarMessage> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_war"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestWarMessage> STREAM_CODEC =
@@ -66,11 +69,17 @@ private final UUID targetVillageId;
     public static RequestWarMessage decode(FriendlyByteBuf buf) {
         UUID target = buf.readUUID();
         int gN = buf.readVarInt();
+        if (gN < 0 || gN > MAX_GROUPS) {
+            throw new IllegalArgumentException("Invalid request-war group count: " + gN);
+        }
         ArrayList<String> groups = new ArrayList<String>(gN);
         for (int i = 0; i < gN; ++i) {
-            groups.add(buf.readUtf());
+            groups.add(buf.readUtf(MAX_GROUP_NAME_LENGTH));
         }
         int sN = buf.readVarInt();
+        if (sN < 0 || sN > MAX_SUPPORT_VILLAGES) {
+            throw new IllegalArgumentException("Invalid request-war support-village count: " + sN);
+        }
         ArrayList<UUID> support = new ArrayList<UUID>(sN);
         for (int i = 0; i < sN; ++i) {
             support.add(buf.readUUID());

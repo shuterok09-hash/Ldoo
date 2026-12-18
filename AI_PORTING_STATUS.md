@@ -140,6 +140,10 @@ The grouped corrections address these issues:
 
 The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
 
+### Client packet bounds — source audit
+
+`DefendWarMessage` and `RequestWarMessage` previously trusted VarInt list lengths from the client before using them as `ArrayList` capacities. A malformed small packet could therefore request an enormous allocation or send a negative capacity. Both decoders now reject out-of-range counts before allocating and cap group-name lengths; request-war support village counts are separately bounded. Normal UI requests remain unchanged. Validate malformed-packet disconnect handling and normal war/defence selection in a multiplayer test.
+
 ### Runtime war-state reset — source audit
 
 Live wars, abstract sieges, participant indexes, pending player offers and delayed corpse-cleanup entries are runtime-only static state rather than SavedData. They were not cleared when a new integrated-server instance started in the same client JVM, allowing stale UUID mappings and old `ServerLevel` references to leak between worlds. `WarManager.resetRuntimeState()` now clears those ephemeral collections and counters at `ServerAboutToStartEvent`; saved faction data and battle history are not touched. Verify by starting a siege, leaving the world, opening another world, and confirming no old war markers/offers or stale cleanup references remain.
