@@ -5,6 +5,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AssassinLeaderEntity;
+import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsFaction;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,14 +40,18 @@ public class MessageAssassinGui implements Message<MessageAssassinGui> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        if (!player.getUUID().equals(uuid)) {
+        if (!player.getUUID().equals(uuid) || this.recruit == null || player.getTeam() == null
+                || FactionEvents.recruitsFactionManager == null) {
             return;
         }
+        RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(player.getTeam().getName());
+        if (faction == null || !player.getUUID().equals(faction.getTeamLeaderUUID())) return;
 
         player.level().getEntitiesOfClass(
                 AssassinLeaderEntity.class,
                 player.getBoundingBox().inflate(16.0D),
-                v -> v.getUUID().equals(this.recruit) && v.isAlive() && v.isOwnedBy(player)
+                v -> v.getUUID().equals(this.recruit) && v.isAlive()
+                        && v.getTeam() != null && player.getTeam().getName().equals(v.getTeam().getName())
         ).forEach(recruit -> recruit.openGUI(player));
     }
 

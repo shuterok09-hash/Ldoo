@@ -143,6 +143,10 @@ The source review does not replace multiplayer testing. Verify creative/survival
 - `AbstractRecruitEntity.isOwnedBy(...)` now compares owner UUID values with `equals` rather than Java reference identity. Companion assignment/unassignment now saves the changed leader UUID immediately through the groups SavedData manager.
 - Group ownership transfer now iterates the group's persisted member UUIDs and updates every currently loaded member, rather than only recruits within 100 blocks of the sender. Unloaded recruits retain the existing deferred `needsGroupUpdate` path and reconcile when loaded.
 - Assassin count/GUI, GUI aggression and GUI clear-target packets now verify entity ownership against the authenticated player; assassin counts and aggression states are range-checked before applying.
+### Faction settings and group unassignment — authorization
+
+`MessageSaveTeamSettings` now requires the sender to be the current leader of the matching faction, rejects missing/mismatched faction data and negative client-supplied costs before calling the mutation service. `MessageApplyNoGroup` now checks the authenticated owner and group owner, updates only the saved member UUIDs, clears canonical membership/leader fields, persists and broadcasts the group. Assassin leader packets use the authenticated faction leader and matching scoreboard team because `AssassinLeaderEntity` has no per-player owner UUID field.
+
 ### Faction and messenger packet authorization — source audit
 
 Faction member recruitment/removal, NPC roster adjustments, and diplomacy changes now require the authenticated faction leader and the sender's own faction ID. Messenger send/treaty commands require an owned messenger and bounded message/duration values; messenger replies are accepted only from the player named as the messenger's recipient, and treaty replies only for treaty messengers.

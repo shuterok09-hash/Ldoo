@@ -5,6 +5,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
+import com.talhanation.recruits.RecruitEvents;
+import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -34,18 +36,26 @@ public class MessageApplyNoGroup implements Message<MessageApplyNoGroup> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        List<AbstractRecruitEntity> recruitList = new ArrayList<>();
+        if (this.owner == null || this.groupID == null || !player.getUUID().equals(this.owner)
+                || RecruitEvents.recruitsGroupsManager == null) return;
+
+        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(this.groupID);
+        if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
 
         ServerLevel serverLevel = (ServerLevel) player.level();
-
-        for(Entity entity : serverLevel.getEntities().getAll()){
-            if(entity instanceof AbstractRecruitEntity recruit && recruit.getGroup() != null && recruit.getGroup().equals(groupID))
-                recruitList.add(recruit);
+        for (UUID recruitId : new ArrayList<>(group.members)) {
+            Entity entity = serverLevel.getEntity(recruitId);
+            if (entity instanceof AbstractRecruitEntity recruit
+                    && group.getUUID().equals(recruit.getGroup())) {
+                recruit.setGroupUUID(null);
+            }
         }
 
-        for(AbstractRecruitEntity recruit : recruitList){
-            recruit.setGroupUUID(null);
-        }
+        group.members.clear();
+        group.setSize(0);
+        group.leaderUUID = null;
+        RecruitEvents.recruitsGroupsManager.save(serverLevel);
+        RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
     }
     public MessageApplyNoGroup fromBytes(RegistryFriendlyByteBuf buf) {
         this.owner = buf.readUUID();
