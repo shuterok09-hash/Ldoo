@@ -92,10 +92,25 @@ public class FactionEvents {
     }
 
     @SubscribeEvent
-    public void onWorldSave(LevelEvent.Save event){
-        recruitsFactionManager.save(server.overworld());
-        recruitsDiplomacyManager.save(server.overworld());
-        recruitsTreatyManager.save(server.overworld());
+    public void onWorldSave(LevelEvent.Save event) {
+        // The integrated server can perform an initial save before ServerStartingEvent.
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+
+        MinecraftServer savingServer = level.getServer();
+        if (savingServer == null
+                || savingServer != server
+                || recruitsFactionManager == null
+                || recruitsDiplomacyManager == null
+                || recruitsTreatyManager == null) {
+            return;
+        }
+
+        ServerLevel overworld = savingServer.overworld();
+        recruitsFactionManager.save(overworld);
+        recruitsDiplomacyManager.save(overworld);
+        recruitsTreatyManager.save(overworld);
     }
 
     @SubscribeEvent
