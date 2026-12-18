@@ -73,6 +73,19 @@ public final class MaterializationManager {
     private static final Map<UUID, Long> LAST_HIRE = new HashMap<UUID, Long>();
     private static final long REHIRE_WARN_TICKS = 200L;
 
+    /**
+     * Drops transient per-world indexes after materialized villagers/recruits have been captured.
+     * This prevents UUIDs and ServerLevel instances from one integrated-server world leaking
+     * into the next world in the same client JVM.
+     */
+    public static void resetRuntimeState() {
+        ACTIVE.clear();
+        ENTITY_TO_FACTION.clear();
+        VILLAGER_TO_FACTION.clear();
+        WORKER_TO_FACTION.clear();
+        LAST_HIRE.clear();
+    }
+
     public static void tagUnit(Entity entity, UUID factionId, UUID unitId) {
         entity.getPersistentData().putIntArray(UNIT_FACTION_TAG, UUIDUtil.uuidToIntArray(factionId));
         entity.getPersistentData().putIntArray(UNIT_ID_TAG, UUIDUtil.uuidToIntArray(unitId));

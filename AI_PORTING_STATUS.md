@@ -153,6 +153,10 @@ Several serverbound group-management packets used client-supplied group/entity U
 
 `DefendWarMessage` and `RequestWarMessage` previously trusted VarInt list lengths from the client before using them as `ArrayList` capacities. A malformed small packet could therefore request an enormous allocation or send a negative capacity. Both decoders now reject out-of-range counts before allocating and cap group-name lengths; request-war support village counts are separately bounded. Normal UI requests remain unchanged. Validate malformed-packet disconnect handling and normal war/defence selection in a multiplayer test.
 
+### Server world lifecycle — static runtime state
+
+The server-stop handler already dematerialized villages, but static materialization indexes (`ACTIVE`, entity/villager/worker UUID maps and `LAST_HIRE`) could retain stale UUIDs or old `ServerLevel` references if an entry did not correspond to a currently saved faction. A shared `resetRuntimeState()` now clears those indexes after dematerialization on stop and again before a new server starts. The simulation ticker also resets its interval counter and per-village failure set at startup. Verify by materializing villages, hiring workers, stopping a singleplayer world and opening another world in the same client process.
+
 ### Runtime war-state reset — source audit
 
 Live wars, abstract sieges, participant indexes, pending player offers and delayed corpse-cleanup entries are runtime-only static state rather than SavedData. They were not cleared when a new integrated-server instance started in the same client JVM, allowing stale UUID mappings and old `ServerLevel` references to leak between worlds. `WarManager.resetRuntimeState()` now clears those ephemeral collections and counters at `ServerAboutToStartEvent`; saved faction data and battle history are not touched. Verify by starting a siege, leaving the world, opening another world, and confirming no old war markers/offers or stale cleanup references remain.

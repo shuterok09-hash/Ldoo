@@ -8,6 +8,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import com.diego.recruitsvillages.RecruitsVillages;
 import com.diego.recruitsvillages.config.RecruitsVillagesConfig;
 import com.diego.recruitsvillages.war.WarManager;
+import com.diego.recruitsvillages.materialize.MaterializationManager;
+import com.diego.recruitsvillages.sim.SimulationTicker;
 import com.talhanation.recruits.SiegeEvent;
 import com.talhanation.recruits.config.RecruitsServerConfig;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
@@ -30,6 +32,8 @@ public final class WarEvents {
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
         counter = 0;
         WarManager.resetRuntimeState();
+        MaterializationManager.resetRuntimeState();
+        SimulationTicker.resetRuntimeState();
         int want = (Integer)RecruitsVillagesConfig.SIEGE_TRIGGER_RECRUITS.get();
         try {
             if ((Integer)RecruitsServerConfig.SiegeClaimsRecruitsAmount.get() != want) {

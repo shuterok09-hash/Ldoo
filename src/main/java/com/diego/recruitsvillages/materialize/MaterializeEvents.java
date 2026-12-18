@@ -188,6 +188,7 @@ public final class MaterializeEvents {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         MaterializationManager.dematerializeAll();
+        MaterializationManager.resetRuntimeState();
     }
 
     private static void tickSmiths(@Nullable MinecraftServer server) {

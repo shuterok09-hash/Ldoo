@@ -29,6 +29,11 @@ public final class SimulationTicker {
     private static int counter;
     private static final Set<UUID> FAILED;
 
+    public static void resetRuntimeState() {
+        counter = 0;
+        FAILED.clear();
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (++counter < (Integer)RecruitsVillagesConfig.SIM_INTERVAL_TICKS.get()) {
