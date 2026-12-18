@@ -81,7 +81,6 @@ public class WaypointEditPopup {
         waitField = new EditBox(Minecraft.getInstance().font, fieldX, fieldY + 2, fieldW, 8, Component.empty());
         waitField.setMaxLength(5);
         waitField.setValue(pendingWaitFieldValue);
-        waitField.setFilter(s -> s.chars().allMatch(Character::isDigit));
         waitField.setFocused(true);
         waitField.setBordered(false);
         waitField.setTextColor(TEXT_COLOR);
