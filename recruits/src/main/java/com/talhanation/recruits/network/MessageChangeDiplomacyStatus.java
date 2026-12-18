@@ -51,8 +51,8 @@ public class MessageChangeDiplomacyStatus implements Message<MessageChangeDiplom
         );
     }
     public MessageChangeDiplomacyStatus fromBytes(RegistryFriendlyByteBuf buf) {
-        this.ownTeam = buf.readUtf();
-        this.otherTeam = buf.readUtf();
+        this.ownTeam = buf.readUtf(32);
+        this.otherTeam = buf.readUtf(32);
         this.status = buf.readByte();
         return this;
     }

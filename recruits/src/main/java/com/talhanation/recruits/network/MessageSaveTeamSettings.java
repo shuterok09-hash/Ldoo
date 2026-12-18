@@ -111,7 +111,7 @@ public class MessageSaveTeamSettings implements Message<MessageSaveTeamSettings>
     @Override
     public MessageSaveTeamSettings fromBytes(RegistryFriendlyByteBuf buf) {
         this.nbt = buf.readNbt();
-        this.stringID = buf.readUtf();
+        this.stringID = buf.readUtf(32);
         this.cost = buf.readInt();
         return this;
     }

@@ -34,19 +34,25 @@ public class MessageAddPlayerToTeam implements Message<MessageAddPlayerToTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        if (this.teamName == null || this.namePlayerToAdd == null || FactionEvents.recruitsFactionManager == null) return;
+        if (this.teamName == null || this.teamName.isBlank() || this.teamName.length() > 32
+                || this.namePlayerToAdd == null || this.namePlayerToAdd.isBlank()
+                || this.namePlayerToAdd.length() > 16 || FactionEvents.recruitsFactionManager == null) return;
         RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.teamName);
         if (faction == null || player.getTeam() == null
                 || !this.teamName.equals(player.getTeam().getName())
                 || !player.getUUID().equals(faction.getTeamLeaderUUID())) return;
 
         ServerLevel world = (ServerLevel) player.level();
-        FactionEvents.addPlayerToTeam(player, world, this.teamName, this.namePlayerToAdd);
+        ServerPlayer playerToAdd = world.getServer().getPlayerList().getPlayerByName(this.namePlayerToAdd);
+        if (playerToAdd == null || playerToAdd.getTeam() != null
+                || !faction.getJoinRequests().contains(playerToAdd.getName().getString())) return;
+
+        FactionEvents.addPlayerToTeam(player, world, this.teamName, playerToAdd.getName().getString());
     }
 
     public MessageAddPlayerToTeam fromBytes(RegistryFriendlyByteBuf buf) {
-        this.teamName = buf.readUtf();
-        this.namePlayerToAdd = buf.readUtf();
+        this.teamName = buf.readUtf(32);
+        this.namePlayerToAdd = buf.readUtf(16);
         return this;
     }
 

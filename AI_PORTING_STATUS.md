@@ -154,6 +154,13 @@ The source review does not replace multiplayer testing. Verify creative/survival
 
 Faction member recruitment/removal, NPC roster adjustments, and diplomacy changes now require the authenticated faction leader and the sender's own faction ID. Messenger send/treaty commands require an owned messenger and bounded message/duration values; messenger replies are accepted only from the player named as the messenger's recipient, and treaty replies only for treaty messengers.
 
+A follow-up review closed two additional authorization/accounting gaps:
+- `MessageAddPlayerToTeam` now accepts only an online player with a pending join request for that exact faction and no current scoreboard team. This prevents a forged add-player request from pulling a member out of another faction or double-counting someone already in the roster.
+- `MessageRemoveFromTeam` resolves online targets through the server player list and requires the target to be in the sender's exact faction. Self-removal through the kick packet is rejected, and the shared removal helper repeats the leader/team checks. The helper also no longer subtracts the leader's recruit count after `leaveTeam()` has already accounted for the removed player's recruits.
+- The affected faction identifiers and player-name fields now use bounded packet string decoders.
+
+These are server-source checks only. Multiplayer tests should cover pending-request acceptance, attempts to add an existing member or a player from another faction, attempts to remove a player from another faction, self-removal through the kick packet, and unit counts after a legitimate member removal.
+
 ### Serverbound recruit and patrol commands — ownership validation
 
 The remaining leader patrol toggle packets, target-priority packet, and mount/dismount packets now resolve the actual sender and require ownership of the affected entity before mutating it. Numeric patrol/target-priority states are range-checked before enum conversion. Mount selection now matches the requested UUID and allowed mount type together, rather than accepting any nearby small ship or siege engine due to operator precedence.

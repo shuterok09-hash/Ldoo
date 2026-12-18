@@ -497,20 +497,26 @@ public class FactionEvents {
     }
 
     public static void tryToRemoveFromTeam(Team team, ServerPlayer serverPlayer, ServerPlayer potentialRemovePlayer, ServerLevel level, String nameToRemove, boolean menu) {
-        if (potentialRemovePlayer != null && team != null) {
-            boolean isPlayerToRemove = potentialRemovePlayer.getName().getString().equals(nameToRemove);
+        if (serverPlayer == null || potentialRemovePlayer == null || team == null
+                || serverPlayer.getUUID().equals(potentialRemovePlayer.getUUID())) return;
 
-            if (isPlayerToRemove) {
-                FactionEvents.leaveTeam(false, potentialRemovePlayer, null, level, true);
-                potentialRemovePlayer.sendSystemMessage(PLAYER_REMOVED);
-                if(menu)serverPlayer.sendSystemMessage(REMOVE_PLAYER_LEADER(potentialRemovePlayer.getDisplayName().getString()));
+        Team senderTeam = serverPlayer.getTeam();
+        Team targetTeam = potentialRemovePlayer.getTeam();
+        if (senderTeam == null || targetTeam == null
+                || !team.getName().equals(senderTeam.getName())
+                || !team.getName().equals(targetTeam.getName())
+                || !potentialRemovePlayer.getName().getString().equals(nameToRemove)
+                || recruitsFactionManager == null) return;
 
-                List<AbstractRecruitEntity> recruits = getRecruitsOfPlayer(serverPlayer.getUUID(), level);
-                int recruitCount = recruits.size();
+        RecruitsFaction faction = recruitsFactionManager.getFactionByStringID(team.getName());
+        if (faction == null || !serverPlayer.getUUID().equals(faction.getTeamLeaderUUID())) return;
 
-                addNPCToData(level, team.getName(), -recruitCount);
-                removeRecruitFromTeam(recruits, team, level);
-            }
+        // leaveTeam() already adjusts the removed player's recruit count and removes
+        // their recruits from the faction. Do not subtract the leader's units here.
+        FactionEvents.leaveTeam(false, potentialRemovePlayer, null, level, true);
+        potentialRemovePlayer.sendSystemMessage(PLAYER_REMOVED);
+        if (menu) {
+            serverPlayer.sendSystemMessage(REMOVE_PLAYER_LEADER(potentialRemovePlayer.getDisplayName().getString()));
         }
     }
 

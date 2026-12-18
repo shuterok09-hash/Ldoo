@@ -45,7 +45,7 @@ public class MessageAddRecruitToTeam implements Message<MessageAddRecruitToTeam>
     }
 
     public MessageAddRecruitToTeam fromBytes(RegistryFriendlyByteBuf buf) {
-        this.teamName = buf.readUtf();
+        this.teamName = buf.readUtf(32);
         this.x = buf.readInt();
         return this;
     }
