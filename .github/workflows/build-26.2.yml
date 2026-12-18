@@ -57,6 +57,19 @@ jobs:
       - name: Build both mod jars
         run: gradle --no-daemon --stacktrace build :recruits:build
 
+      - name: Verify NeoForge mod metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          living_jar="$(find build/libs -maxdepth 1 -type f -name 'living-settlements-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          recruits_jar="recruits/build/libs/recruits-1.15.2+26.2.jar"
+          test -n "$living_jar"
+          test -f "$recruits_jar"
+          jar tf "$living_jar" | grep -Fxq 'META-INF/neoforge.mods.toml'
+          jar tf "$recruits_jar" | grep -Fxq 'META-INF/neoforge.mods.toml'
+          unzip -p "$living_jar" META-INF/neoforge.mods.toml | grep -Fq 'modId="recruitsvillages"'
+          unzip -p "$recruits_jar" META-INF/neoforge.mods.toml | grep -Fq 'modId="recruits"'
+
       - name: Upload mod artifacts
         uses: actions/upload-artifact@v4
         with:
