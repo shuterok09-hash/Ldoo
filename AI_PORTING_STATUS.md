@@ -150,7 +150,7 @@ Live wars, abstract sieges, participant indexes, pending player offers and delay
 
 ### Living:Settlements food delivery — source audit
 
-The live-army food-delivery path previously ignored the leftover count returned by each recruit inventory's `addItem()`. When inventories were full, undelivered food disappeared while the worker's XP was still calculated from an assumed recipient count. The delivery path now stores those leftovers in the faction's existing `PendingFood` queue and awards worker XP only for the item count actually accepted by recruit inventories. This still needs an in-game check with full and partially full recruit inventories, including dematerialize/rematerialize delivery.
+The live-army food-delivery path previously ignored the leftover count returned by each recruit inventory's `addItem()`. When inventories were full, undelivered food disappeared while the worker's XP was still calculated from an assumed recipient count. The delivery path now stores those leftovers in the faction's existing `PendingFood` queue, awards worker XP only for the item count actually accepted by recruit inventories, and retries the pending queue during subsequent live-sync passes so food can be delivered once inventory space becomes available. This still needs an in-game check with full and partially full recruit inventories, including dematerialize/rematerialize delivery.
 
 ### Claims, siege lifecycle and world protection — source audit
 

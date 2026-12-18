@@ -405,6 +405,8 @@ public final class MaterializationManager {
         ArmourTrim.refresh(level, faction);
         MaterializationManager.rearmGunners(level, faction, active);
         Smith.claimDisplay(level, faction);
+        // Retry food that did not fit into recruit inventories during earlier syncs.
+        FoodProduction.deliverPending(level, faction);
     }
 
     private static void rearmGunners(ServerLevel level, FactionData faction, Active active) {
