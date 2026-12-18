@@ -327,14 +327,19 @@ public class MessengerEntity extends AbstractChunkLoaderEntity implements ICompa
             ServerLevel serverLevel = (ServerLevel) level();
 
             MinecraftServer server = serverLevel.getServer();
-            ServerPlayer targetPlayer = server.getPlayerList().getPlayer(this.getTargetPlayerInfo().getUUID());
-            if(this.getOwner() != null){
-                if(targetPlayer == null || targetPlayer.equals(this.getOwner())){
-                    this.getOwner().sendSystemMessage(PLAYER_NOT_FOUND());
-                    return;
-                }
-                else
-                    this.getOwner().sendSystemMessage(MESSENGER_INFO_ON_MY_WAY());
+            RecruitsPlayerInfo targetInfo = this.getTargetPlayerInfo();
+            if (targetInfo == null || targetInfo.getUUID() == null) {
+                if (this.getOwner() != null) this.getOwner().sendSystemMessage(PLAYER_NOT_FOUND());
+                return;
+            }
+
+            ServerPlayer targetPlayer = server.getPlayerList().getPlayer(targetInfo.getUUID());
+            if (targetPlayer == null || (this.getOwner() != null && targetPlayer.equals(this.getOwner()))) {
+                if (this.getOwner() != null) this.getOwner().sendSystemMessage(PLAYER_NOT_FOUND());
+                return;
+            }
+            if (this.getOwner() != null) {
+                this.getOwner().sendSystemMessage(MESSENGER_INFO_ON_MY_WAY());
             }
 
             this.setListen(false);
