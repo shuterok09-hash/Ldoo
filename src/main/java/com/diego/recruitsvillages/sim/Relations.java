@@ -272,7 +272,7 @@ public final class Relations {
             if (claim == null || claim.getClaimedChunks() == null) continue;
             for (ChunkPos c : claim.getClaimedChunks()) {
                 if (c == null) continue;
-                out.add(ChunkPos.pack(c.x()(), c.z()()));
+                out.add(ChunkPos.pack(c.x(), c.z()));
             }
         }
         return out;

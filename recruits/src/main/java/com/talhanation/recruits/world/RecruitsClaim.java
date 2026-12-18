@@ -176,8 +176,8 @@ public class RecruitsClaim {
         ListTag chunkList = new ListTag();
         for (ChunkPos pos : claimedChunks) {
             CompoundTag chunkTag = new CompoundTag();
-            chunkTag.putInt("x", pos.x()());
-            chunkTag.putInt("z", pos.z()());
+            chunkTag.putInt("x", pos.x());
+            chunkTag.putInt("z", pos.z());
             chunkList.add(chunkTag);
         }
         nbt.put("chunks", chunkList);

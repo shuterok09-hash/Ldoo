@@ -116,7 +116,7 @@ public class WorldMapScreen extends Screen {
         net.minecraft.client.multiplayer.ClientLevel level = minecraft.level;
         if (level == null) return 64;
         ChunkPos chunk = new ChunkPos(worldX >> 4, worldZ >> 4);
-        if (level.getChunkSource().getChunk(chunk.x()(), chunk.z()(), false) == null) return 64;
+        if (level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) == null) return 64;
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, worldX, worldZ) - 1;
         return Math.max(y, level.getMinY());
     }
@@ -296,10 +296,10 @@ public class WorldMapScreen extends Screen {
                     guiGraphics, font, player, offsetX, offsetZ, scale, settingsPanel.usePlayerArrow());
 
             if (selectedChunk != null && (selectedClaim == null || contextMenu.isVisible())) {
-                renderChunkOutline(guiGraphics, selectedChunk.x()(), selectedChunk.z()(), CHUNK_SELECTION_COLOR);
+                renderChunkOutline(guiGraphics, selectedChunk.x(), selectedChunk.z(), CHUNK_SELECTION_COLOR);
             }
 
-            if (hoveredChunk != null) renderChunkHighlight(guiGraphics, hoveredChunk.x()(), hoveredChunk.z()());
+            if (hoveredChunk != null) renderChunkHighlight(guiGraphics, hoveredChunk.x(), hoveredChunk.z());
 
             if (selectedRoute != null) {
                 RouteRenderer.renderRoute(
@@ -337,7 +337,7 @@ public class WorldMapScreen extends Screen {
         // the real surface Y. If not loaded, resolveSurfaceY would return the
         // fallback value (64) which could place the waypoint underground.
         if (minecraft.level == null
-                || minecraft.level.getChunkSource().getChunk(chunk.x()(), chunk.z()(), false) == null) return;
+                || minecraft.level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) == null) return;
 
         String name = Component.translatable(
                 "gui.recruits.map.waypoint.default_name",
@@ -350,7 +350,7 @@ public class WorldMapScreen extends Screen {
         if (minecraft.level == null) return false;
         ChunkPos chunk = new ChunkPos(worldX >> 4, worldZ >> 4);
         if (!mapCache.isChunkExplored(chunk)) return false;
-        return minecraft.level.getChunkSource().getChunk(chunk.x()(), chunk.z()(), false) != null;
+        return minecraft.level.getChunkSource().getChunk(chunk.x(), chunk.z(), false) != null;
     }
 
     public void openWaypointEditPopup(double mouseX, double mouseY) {

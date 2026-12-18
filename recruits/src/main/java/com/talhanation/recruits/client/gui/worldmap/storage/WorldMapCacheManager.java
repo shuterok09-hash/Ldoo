@@ -324,7 +324,7 @@ public class WorldMapCacheManager {
     private boolean shouldDiscoverLoadedChunks(long now) {
         if (mc.player == null) return false;
 
-        long centerChunkKey = chunkKey(mc.player.chunkPosition().x()(), mc.player.chunkPosition().z()());
+        long centerChunkKey = chunkKey(mc.player.chunkPosition().x(), mc.player.chunkPosition().z());
         return centerChunkKey != lastEnqueueCenterChunkKey
                 || now - lastDiscoveryTime >= DISCOVERY_INTERVAL_MS;
     }

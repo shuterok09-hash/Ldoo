@@ -873,7 +873,7 @@ public final class WarManager {
             ChunkPos c = ChunkPos.containing(defender.getCenterPos());
             int maxD = 0;
             for (ChunkPos cp : claim.getClaimedChunks()) {
-                maxD = Math.max(maxD, Math.max(Math.abs(cp.x()() - c.x()()), Math.abs(cp.z()() - c.z()())));
+                maxD = Math.max(maxD, Math.max(Math.abs(cp.x() - c.x()), Math.abs(cp.z() - c.z())));
             }
             chunks = Math.max(chunks, maxD);
         }
