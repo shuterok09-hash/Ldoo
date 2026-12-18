@@ -190,9 +190,25 @@ public class RecruitEvents {
     }
 
     @SubscribeEvent
-    public void onWorldSave(LevelEvent.Save event){
-        recruitsPlayerUnitManager.save(server.overworld());
-        recruitsGroupsManager.save(server.overworld());
+    public void onWorldSave(LevelEvent.Save event) {
+        // IntegratedServer performs an initial save during initServer, before
+        // ServerStartingEvent has loaded the Recruits SavedData managers.
+        // Ignore that pre-initialization save; normal saves are handled below.
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+
+        MinecraftServer savingServer = level.getServer();
+        if (savingServer == null
+                || savingServer != server
+                || recruitsPlayerUnitManager == null
+                || recruitsGroupsManager == null) {
+            return;
+        }
+
+        ServerLevel overworld = savingServer.overworld();
+        recruitsPlayerUnitManager.save(overworld);
+        recruitsGroupsManager.save(overworld);
     }
 
     @SubscribeEvent
