@@ -20,13 +20,16 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
 public class RecruitsGroupsSaveData extends SavedData {
-    private static final String FILE_ID = "recruitsGroups";
+    // SavedData identifiers require lowercase paths; keep the old flat filename
+    // separately so worlds from the previous port are imported without data loss.
+    private static final String DATA_ID = "recruits_groups";
+    private static final String LEGACY_FILE_ID = "recruitsGroups";
     private static final Codec<RecruitsGroupsSaveData> CODEC = CompoundTag.CODEC.xmap(
             tag -> load(tag, null),
             data -> data.save(new CompoundTag(), null)
     );
     private static final SavedDataType<RecruitsGroupsSaveData> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath("recruits", FILE_ID),
+            Identifier.fromNamespaceAndPath("recruits", DATA_ID),
             RecruitsGroupsSaveData::new,
             CODEC,
             null
