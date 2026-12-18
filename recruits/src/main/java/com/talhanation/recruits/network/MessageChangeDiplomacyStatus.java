@@ -12,6 +12,7 @@ import de.maxhenkel.corelib.net.Message;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.api.distmarker.Dist;
+import java.util.Objects;
 public class MessageChangeDiplomacyStatus implements Message<MessageChangeDiplomacyStatus> {
     public static final CustomPacketPayload.Type<MessageChangeDiplomacyStatus> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruits", "messagechangediplomacystatus"));
