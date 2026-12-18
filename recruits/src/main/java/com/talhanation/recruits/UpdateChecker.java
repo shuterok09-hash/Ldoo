@@ -5,6 +5,7 @@ import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import java.net.URI;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -26,7 +27,7 @@ public class UpdateChecker {
                     if(player != null){
 						player.sendSystemMessage(Component.literal("A new version of Villager Recruits is available!").withStyle(ChatFormatting.GOLD));
 						MutableComponent link = Component.literal("Download the update " + ChatFormatting.BLUE + "here").withStyle(ChatFormatting.GREEN);
-						link.withStyle(link.getStyle().withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://modrinth.com/mod/villager-recruits/versions")));
+						link.withStyle(link.getStyle().withClickEvent(new ClickEvent.OpenUrl(URI.create("https://modrinth.com/mod/villager-recruits/versions"))));
 						player.sendSystemMessage(link);
                     }
                     else{
