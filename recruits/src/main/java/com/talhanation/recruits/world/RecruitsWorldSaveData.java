@@ -13,13 +13,15 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import java.util.UUID;
 
 public class RecruitsWorldSaveData extends SavedData {
-    private static final String FILE_ID = "recruitsWorldId";
+    // Use a lowercase 26.2 SavedData id, retaining the old flat filename for import.
+    private static final String DATA_ID = "recruits_world_id";
+    private static final String LEGACY_FILE_ID = "recruitsWorldId";
     private static final Codec<RecruitsWorldSaveData> CODEC = CompoundTag.CODEC.xmap(
             tag -> load(tag, null),
             data -> data.save(new CompoundTag(), null)
     );
     private static final SavedDataType<RecruitsWorldSaveData> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath("recruits", FILE_ID),
+            Identifier.fromNamespaceAndPath("recruits", DATA_ID),
             () -> new RecruitsWorldSaveData(null),
             CODEC,
             null
