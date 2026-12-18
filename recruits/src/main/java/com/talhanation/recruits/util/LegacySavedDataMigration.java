@@ -20,18 +20,18 @@ import java.util.function.Function;
  */
 public final class LegacySavedDataMigration {
 
-    private static final String NAMESPACE = "recruits";
-
     private LegacySavedDataMigration() {
     }
 
     public static <T extends SavedData> T getOrMigrateFromFlatFile(
             ServerLevel requestedLevel,
             SavedDataType<T> type,
+            String currentNamespace,
+            String currentPath,
             String legacyFileName,
             Function<CompoundTag, T> decoder
     ) {
-        // These records describe the server world/player state, not an individual dimension.
+        // These records describe server-world state, not an individual dimension.
         ServerLevel overworld = requestedLevel.getServer().overworld();
         var storage = overworld.getDataStorage();
 
@@ -44,8 +44,8 @@ public final class LegacySavedDataMigration {
                 .getWorldPath(LevelResource.ROOT)
                 .resolve("data");
         Path namespacedFile = dataDirectory
-                .resolve(NAMESPACE)
-                .resolve(legacyFileName + ".dat");
+                .resolve(currentNamespace)
+                .resolve(currentPath + ".dat");
 
         // A current-format file always wins over a legacy backup.
         if (Files.isRegularFile(namespacedFile)) {
@@ -64,8 +64,10 @@ public final class LegacySavedDataMigration {
             storage.set(type, migrated);
 
             Main.LOGGER.info(
-                    "Imported legacy Recruits SavedData '{}' into the 26.2 namespaced location; keeping the original file as a backup",
-                    legacyFileName
+                    "Imported legacy Recruits SavedData '{}' into {}/{}; keeping the original file as a backup",
+                    legacyFileName,
+                    currentNamespace,
+                    currentPath
             );
             return migrated;
         } catch (IOException | RuntimeException exception) {
