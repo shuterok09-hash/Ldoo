@@ -4,6 +4,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 
 import com.talhanation.recruits.ClaimEvents;
 import com.talhanation.recruits.world.RecruitsClaim;
@@ -33,13 +34,15 @@ public class MessageDeleteClaim implements Message<MessageDeleteClaim> {
         return PacketFlow.SERVERBOUND;
     }
 
-    public void executeServerSide(IPayloadContext context){
-        if (this.claimId == null || ((ServerPlayer) context.player()) == null) return;
-        if (((ServerPlayer) context.player()).level().dimension() != Level.OVERWORLD) return;
+    public void executeServerSide(IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer sender) || this.claimId == null) return;
+        if (sender.level().dimension() != Level.OVERWORLD) return;
 
-        ClaimEvents.recruitsClaimManager.removeClaim(
-                (ServerLevel) ((ServerPlayer) context.player()).level(),
-                this.claimId);
+        // Keep this legacy payload consistent with MessageUpdateClaim.validateDeleteClaim:
+        // only a creative player with moderator permission may delete a whole claim.
+        if (!sender.isCreative() || !sender.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+
+        ClaimEvents.recruitsClaimManager.removeClaim((ServerLevel) sender.level(), this.claimId);
     }
     public MessageDeleteClaim fromBytes(RegistryFriendlyByteBuf buf) {
         this.claimId = buf.readBoolean() ? buf.readUUID() : null;

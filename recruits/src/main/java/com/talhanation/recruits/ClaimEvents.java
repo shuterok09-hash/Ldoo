@@ -232,6 +232,15 @@ public class ClaimEvents {
                 updateParties(claim, attackers, defenders);
 
                 claim.setUnderSiege(true, level);
+                if (!claim.isUnderSiege) {
+                    // A SiegeEvent.Start listener may cancel this attempt. Do not leave an
+                    // active-siege entry or stale parties for a siege that never began.
+                    claim.attackingParties.clear();
+                    claim.defendingParties.clear();
+                    claim.setSiegeSpeedPercent(0f);
+                    continue;
+                }
+
                 recruitsClaimManager.addActiveSiege(claim);
                 recruitsClaimManager.broadcastClaimUpdateToAll(level, claim);
                 sendVillagersHome(level, claim);
@@ -424,7 +433,8 @@ public class ClaimEvents {
     }
     @SubscribeEvent
     public void onBlockBreakEvent(BreakBlockEvent event) {
-        if(event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel eventLevel)
+                || eventLevel.dimension() != Level.OVERWORLD) return;
 
         ChunkAccess access = server.overworld().getChunk(event.getPos());
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
@@ -449,7 +459,8 @@ public class ClaimEvents {
 
     @SubscribeEvent
     public void onBlockPlaceEvent(BlockEvent.EntityPlaceEvent event) {
-        if(event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel eventLevel)
+                || eventLevel.dimension() != Level.OVERWORLD) return;
 
         ChunkAccess access = server.overworld().getChunk(event.getPos());
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
@@ -472,7 +483,8 @@ public class ClaimEvents {
     }
     @SubscribeEvent
     public void onExplosion(ExplosionEvent.Start event) {
-        if(event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel eventLevel)
+                || eventLevel.dimension() != Level.OVERWORLD) return;
         Vec3 vec = event.getExplosion().center();
         BlockPos pos = new BlockPos((int) vec.x, (int) vec.y, (int) vec.z);
         ChunkAccess access = server.overworld().getChunk(pos);
@@ -492,7 +504,8 @@ public class ClaimEvents {
     // resolving the same target the bucket would act on.
     @SubscribeEvent
     public void onBucketInteract(PlayerInteractEvent.RightClickItem event) {
-        if(event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel eventLevel)
+                || eventLevel.dimension() != Level.OVERWORLD) return;
         if(!(event.getItemStack().getItem() instanceof BucketItem bucket)) return;
 
         Player player = event.getEntity();
@@ -519,7 +532,8 @@ public class ClaimEvents {
 
     @SubscribeEvent
     public void onBlockInteract(PlayerInteractEvent.RightClickBlock event) {
-        if(event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel eventLevel)
+                || eventLevel.dimension() != Level.OVERWORLD) return;
         ChunkAccess access = server.overworld().getChunk(event.getPos());
         RecruitsClaim claim = recruitsClaimManager.getClaim(access.getPos());
         if(claim == null) return;

@@ -6,7 +6,7 @@ Target platform: Minecraft 26.2 / NeoForge 26.2
 
 ## Verified build status
 
-GitHub Actions run [#184](https://github.com/shuterok09-hash/Ldoo/actions/runs/50315138069), triggered by navigation commit `508bf24e3ad7d91f67f636c5a8d2ad298e1d0fa0`, completed successfully on 2026-12-18.
+GitHub Actions run [#185](https://github.com/shuterok09-hash/Ldoo/actions/runs/50316694515), triggered by economy/faction commit `9e53863dac069a402b0408da242443a40619694e`, completed successfully on 2026-12-18.
 
 The run completed all relevant steps:
 - `Migrate legacy Forge APIs`
@@ -14,9 +14,9 @@ The run completed all relevant steps:
 - `Build both mod jars`
 - `Upload mod artifacts`
 
-The migration step pushed follow-up commit `b2eb9c8beaa43e2600c2f64b3759cdeab105ea1a` to the port branch. This verifies compilation and packaging of the navigation group and the earlier source batches present in that branch; it does not verify in-game behavior.
+The migration step pushed follow-up commit `3ef989e6971133ea49640475ebaec294df999e31` to the port branch. This verifies compilation and packaging of the economy/faction group and the earlier source batches present in that branch; it does not verify in-game behavior.
 
-The earlier tactical hotfix also passed the same build pipeline in run [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937). The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
+The earlier navigation group also passed the same build pipeline in run [#184](https://github.com/shuterok09-hash/Ldoo/actions/runs/50315138069). The workflow's migration step can commit and push source changes. A concurrency group serializes 26.2 workflow runs and prevents parallel migration jobs from racing to push to the same branch.
 
 ## Resolved CI diagnostic
 
@@ -137,6 +137,18 @@ The grouped corrections address these issues:
 
 The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
 
+### Claims, siege lifecycle and world protection — source audit
+
+The claim path was reviewed across claim-edit payloads, deletion payloads, manager indexes, siege start/cancel events, and block-interaction protections.
+
+The grouped corrections address three issues:
+
+- The standalone `MessageDeleteClaim` server handler called the manager directly and bypassed the moderator/creative check already enforced by the main `MessageUpdateClaim` deletion path. It now applies the same creative-plus-moderator permission requirement before removing a claim.
+- A canceled `SiegeEvent.Start` left the claim outside the `isUnderSiege` state, but the detection loop still registered it as an active siege. The caller now checks that the state transition actually succeeded; canceled attempts clear transient parties/speed and are not indexed or broadcast as active.
+- Claims are stored and validated against Overworld chunks only, but block break/place, explosions, buckets and block interactions previously looked up those coordinates in the Overworld even when the event occurred in the Nether or End. These handlers now return unless the event belongs to the server Overworld.
+
+The Pre and Post server-tick handlers are intentionally retained together: the old phase-less Forge callback ran at both START and END, and the port keeps that invocation frequency. The source review is not an in-game test; validate claim edit/delete permissions, canceled siege starts with an event listener, and equivalent chunk coordinates across dimensions.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
@@ -144,7 +156,7 @@ The source review does not replace multiplayer testing. Verify creative/survival
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
 5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
-6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, faction caps, diplomacy, embargoes, treaties and commands.
+6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, faction caps, diplomacy, embargoes, treaties, claims, siege state and commands.
 7. Test and implement a thread-safe immutable-snapshot pathfinding worker before marking `UseAsyncPathfinding` as ported.
 8. Re-run both Gradle build tasks after every source migration batch and record the result here.
 
