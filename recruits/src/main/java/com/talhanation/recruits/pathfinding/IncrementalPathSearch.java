@@ -28,6 +28,7 @@ public final class IncrementalPathSearch {
     private final BinaryHeap openSet = new BinaryHeap();
     private final Node[] neighbours = new Node[32];
     private final List<Map.Entry<Target, BlockPos>> targets = new ArrayList<>();
+    private final Set<BlockPos> requestedTargets;
     private final List<Map.Entry<Target, BlockPos>> reachedTargets = new ArrayList<>();
     private final float maxPathLength;
     private final int reachRange;
@@ -53,6 +54,7 @@ public final class IncrementalPathSearch {
     ) {
         this.evaluator = evaluator;
         this.mob = mob;
+        this.requestedTargets = targetPositions == null ? Set.of() : Set.copyOf(targetPositions);
         this.maxPathLength = Math.max(1.0F, maxPathLength);
         this.reachRange = Math.max(0, reachRange);
         this.maxVisitedNodes = Math.max(1, maxVisitedNodes);
@@ -220,6 +222,10 @@ public final class IncrementalPathSearch {
             evaluatorPrepared = false;
             evaluator.done();
         }
+    }
+
+    public boolean hasSameTargets(Set<BlockPos> positions) {
+        return this.requestedTargets.equals(positions);
     }
 
     public boolean isDone() {

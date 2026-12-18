@@ -50,31 +50,39 @@ public class AsyncGroundPathNavigation extends AsyncPathNavigation {
         return new Vec3(this.mob.getX(), this.getSurfaceY(), this.mob.getZ());
     }
 
-    public Path createPath(BlockPos p_26475_, int p_26476_) {
-        if (this.level.getBlockState(p_26475_).isAir()) {
-            BlockPos blockpos;
-            for(blockpos = p_26475_.below(); blockpos.getY() > this.level.getMinY() && this.level.getBlockState(blockpos).isAir(); blockpos = blockpos.below()) {}
-
-            if (blockpos.getY() > this.level.getMinY()) {
-                return super.createPath(blockpos.above(), p_26476_);
+    @Override
+    protected BlockPos adjustPathTarget(BlockPos target) {
+        if (this.level.getBlockState(target).isAir()) {
+            BlockPos below;
+            for (below = target.below(); below.getY() > this.level.getMinY()
+                    && this.level.getBlockState(below).isAir(); below = below.below()) {
             }
 
-            while(blockpos.getY() < this.level.getMaxY() && this.level.getBlockState(blockpos).isAir()) {
-                blockpos = blockpos.above();
+            if (below.getY() > this.level.getMinY()) {
+                target = below.above();
+            } else {
+                while (below.getY() < this.level.getMaxY()
+                        && this.level.getBlockState(below).isAir()) {
+                    below = below.above();
+                }
+                target = below;
             }
-
-            p_26475_ = blockpos;
         }
 
-        if (!this.level.getBlockState(p_26475_).isSolid()) {
-            return super.createPath(p_26475_, p_26476_);
-        } else {
-            BlockPos blockpos1;
-            for(blockpos1 = p_26475_.above(); blockpos1.getY() < this.level.getMaxY() && this.level.getBlockState(blockpos1).isSolid(); blockpos1 = blockpos1.above()) {
-            }
-
-            return super.createPath(blockpos1, p_26476_);
+        if (!this.level.getBlockState(target).isSolid()) {
+            return target;
         }
+
+        BlockPos above;
+        for (above = target.above(); above.getY() < this.level.getMaxY()
+                && this.level.getBlockState(above).isSolid(); above = above.above()) {
+        }
+        return above;
+    }
+
+    @Override
+    public Path createPath(BlockPos target, int reachRange) {
+        return super.createPath(this.adjustPathTarget(target), reachRange);
     }
 
     public Path createPath(Entity p_26465_, int p_26466_) {

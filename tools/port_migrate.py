@@ -1784,197 +1784,198 @@ def migrate_recruits_26_2_followup() -> None:
             source = source.replace("import net.minecraft.world.item.Item;", "import net.minecraft.world.item.Item;\nimport net.minecraft.world.item.ItemStack;")
         write_if_changed(path, source)
 
-    # The asynchronous path implementation subclasses Path, which is final in 26.2.
-    # Preserve the custom navigations and node evaluators, but execute path searches on
-    # the supported vanilla PathFinder rather than mutating path internals off-thread.
-    nav = ROOT / "com/talhanation/recruits/pathfinding/AsyncPathNavigation.java"
-    if nav.exists():
-        source = nav.read_text(encoding="utf-8")
-        source = source.replace(
-            "import com.talhanation.recruits.config.RecruitsServerConfig;\n", ""
-        )
-        source = source.replace("import net.neoforged.fml.util.thread.SidedThreadGroups;\n", "")
-        source = source.replace("import java.util.Objects;\n", "")
-        source = replace_method(
-            source,
-            "    protected @NotNull PathFinder createPathFinder(int p_26531_)",
-            """    protected @NotNull PathFinder createPathFinder(int p_26531_) {
-        return new PathFinder(this.nodeEvaluator, p_26531_);
-    }"""
-        )
-        source = replace_method(
-            source,
-            "    protected Path createPath(Set<BlockPos> p_148223_",
-            """    protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
-        if (positions.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
-            return null;
+    if not (ROOT / "com/talhanation/recruits/pathfinding/IncrementalPathSearch.java").exists():
+        # The asynchronous path implementation subclasses Path, which is final in 26.2.
+        # Preserve the custom navigations and node evaluators, but execute path searches on
+        # the supported vanilla PathFinder rather than mutating path internals off-thread.
+        nav = ROOT / "com/talhanation/recruits/pathfinding/AsyncPathNavigation.java"
+        if nav.exists():
+            source = nav.read_text(encoding="utf-8")
+            source = source.replace(
+                "import com.talhanation.recruits.config.RecruitsServerConfig;\n", ""
+            )
+            source = source.replace("import net.neoforged.fml.util.thread.SidedThreadGroups;\n", "")
+            source = source.replace("import java.util.Objects;\n", "")
+            source = replace_method(
+                source,
+                "    protected @NotNull PathFinder createPathFinder(int p_26531_)",
+                """    protected @NotNull PathFinder createPathFinder(int p_26531_) {
+            return new PathFinder(this.nodeEvaluator, p_26531_);
+        }"""
+            )
+            source = replace_method(
+                source,
+                "    protected Path createPath(Set<BlockPos> p_148223_",
+                """    protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
+            if (positions.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
+                return null;
+            }
+            BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
+            int margin = (int) (followRange + regionPadding);
+            PathNavigationRegion region = new PathNavigationRegion(
+                    this.level,
+                    start.offset(-margin, -margin, -margin),
+                    start.offset(margin, margin, margin)
+            );
+            Path path = this.pathFinder.findPath(region, this.mob, positions, followRange, reachRange, 1.0F);
+            if (!positions.isEmpty()) {
+                this.targetPos = positions.iterator().next();
+            }
+            if (path != null) {
+                this.reachRange = reachRange;
+                this.resetStuckTimeout();
+            }
+            return path;
+        }"""
+            )
+            source = replace_method(
+                source,
+                "    public boolean moveTo(@Nullable Path p_26537_",
+                """    public boolean moveTo(@Nullable Path path, double speed) {
+            if (path == null) {
+                this.path = null;
+                return false;
+            }
+            if (!path.sameAs(this.path)) {
+                this.path = path;
+            }
+            if (this.isDone()) {
+                return false;
+            }
+            this.trimPath();
+            if (this.path.getNodeCount() <= 0) {
+                return false;
+            }
+            this.speedModifier = speed;
+            Vec3 position = this.getTempMobPos();
+            this.lastStuckCheck = this.tick;
+            this.lastStuckCheckPos = position;
+            return true;
+        }"""
+            )
+            source = source.replace(
+                "        if (this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed()) return;\n", ""
+            )
+            source = source.replace(
+                "        if ((this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed())) return;\n", ""
+            )
+            write_if_changed(nav, source)
+    
+        ground = ROOT / "com/talhanation/recruits/pathfinding/AsyncGroundPathNavigation.java"
+        if ground.exists():
+            source = ground.read_text(encoding="utf-8")
+            source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+            source = replace_method(
+                source,
+                "    protected @NotNull PathFinder createPathFinder(int p_26453_)",
+                """    protected @NotNull PathFinder createPathFinder(int range) {
+            this.nodeEvaluator = new WalkNodeEvaluator();
+            this.nodeEvaluator.setCanPassDoors(true);
+            this.nodeEvaluator.setCanFloat(true);
+            return new PathFinder(this.nodeEvaluator, range);
+        }"""
+            )
+            write_if_changed(ground, source)
+    
+        horseNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitsHorsePathNavigation.java"
+        if horseNav.exists():
+            source = horseNav.read_text(encoding="utf-8")
+            source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+            source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
+            source = source.replace("import com.talhanation.recruits.pathfinding.NodeEvaluatorGenerator;\n", "")
+            source = replace_method(
+                source,
+                "    protected @NotNull PathFinder createPathFinder(int range)",
+                """    protected @NotNull PathFinder createPathFinder(int range) {
+            this.nodeEvaluator = new RecruitsPathNodeEvaluator();
+            this.nodeEvaluator.setCanOpenDoors(true);
+            this.nodeEvaluator.setCanPassDoors(true);
+            this.nodeEvaluator.setCanFloat(true);
+            return new PathFinder(this.nodeEvaluator, range);
+        }"""
+            )
+            source = source.replace(
+                "this.createPathAsync(x, y, z, 0)", "this.createPath(new net.minecraft.core.BlockPos((int) x, (int) y, (int) z), 0)"
+            )
+            source = source.replace(
+                "    private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {\n        NodeEvaluator nodeEvaluator = new RecruitsPathNodeEvaluator();\n        nodeEvaluator.setCanOpenDoors(true);\n        nodeEvaluator.setCanPassDoors(true);\n        nodeEvaluator.setCanFloat(true);\n        return nodeEvaluator;\n    };\n\n", ""
+            )
+            write_if_changed(horseNav, source)
+    
+        customNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitPathNavigation.java"
+        if customNav.exists():
+            source = customNav.read_text(encoding="utf-8")
+            source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
+            source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
+            source = source.replace(
+                "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (p_26453_, nodeEvaluator) -> new PathFinder(nodeEvaluator, p_26453_);",
+                "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = PathFinder::new;"
+            )
+            source = source.replace(
+                """        if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
+                pathfinderSupplier = (p_26453_, nodeEvaluator) -> new AsyncPathfinder(nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
+            }
+    """, ""
+            )
+            write_if_changed(customNav, source)
+    
+        # Retain lifecycle hooks for compatibility while removing the unsupported Path subclass.
+        write_if_changed(
+            ROOT / "com/talhanation/recruits/pathfinding/AsyncPath.java",
+            """package com.talhanation.recruits.pathfinding;
+    
+    /** Async path objects were replaced by the vanilla immutable Path implementation in 26.2. */
+    @Deprecated(forRemoval = false)
+    public final class AsyncPath {
+        private AsyncPath() {
         }
-        BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
-        int margin = (int) (followRange + regionPadding);
-        PathNavigationRegion region = new PathNavigationRegion(
-                this.level,
-                start.offset(-margin, -margin, -margin),
-                start.offset(margin, margin, margin)
-        );
-        Path path = this.pathFinder.findPath(region, this.mob, positions, followRange, reachRange, 1.0F);
-        if (!positions.isEmpty()) {
-            this.targetPos = positions.iterator().next();
-        }
-        if (path != null) {
-            this.reachRange = reachRange;
-            this.resetStuckTimeout();
-        }
-        return path;
-    }"""
-        )
-        source = replace_method(
-            source,
-            "    public boolean moveTo(@Nullable Path p_26537_",
-            """    public boolean moveTo(@Nullable Path path, double speed) {
-        if (path == null) {
-            this.path = null;
-            return false;
-        }
-        if (!path.sameAs(this.path)) {
-            this.path = path;
-        }
-        if (this.isDone()) {
-            return false;
-        }
-        this.trimPath();
-        if (this.path.getNodeCount() <= 0) {
-            return false;
-        }
-        this.speedModifier = speed;
-        Vec3 position = this.getTempMobPos();
-        this.lastStuckCheck = this.tick;
-        this.lastStuckCheckPos = position;
-        return true;
-    }"""
-        )
-        source = source.replace(
-            "        if (this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed()) return;\n", ""
-        )
-        source = source.replace(
-            "        if ((this.path instanceof AsyncPath asyncPath && !asyncPath.isProcessed())) return;\n", ""
-        )
-        write_if_changed(nav, source)
-
-    ground = ROOT / "com/talhanation/recruits/pathfinding/AsyncGroundPathNavigation.java"
-    if ground.exists():
-        source = ground.read_text(encoding="utf-8")
-        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
-        source = replace_method(
-            source,
-            "    protected @NotNull PathFinder createPathFinder(int p_26453_)",
-            """    protected @NotNull PathFinder createPathFinder(int range) {
-        this.nodeEvaluator = new WalkNodeEvaluator();
-        this.nodeEvaluator.setCanPassDoors(true);
-        this.nodeEvaluator.setCanFloat(true);
-        return new PathFinder(this.nodeEvaluator, range);
-    }"""
-        )
-        write_if_changed(ground, source)
-
-    horseNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitsHorsePathNavigation.java"
-    if horseNav.exists():
-        source = horseNav.read_text(encoding="utf-8")
-        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
-        source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
-        source = source.replace("import com.talhanation.recruits.pathfinding.NodeEvaluatorGenerator;\n", "")
-        source = replace_method(
-            source,
-            "    protected @NotNull PathFinder createPathFinder(int range)",
-            """    protected @NotNull PathFinder createPathFinder(int range) {
-        this.nodeEvaluator = new RecruitsPathNodeEvaluator();
-        this.nodeEvaluator.setCanOpenDoors(true);
-        this.nodeEvaluator.setCanPassDoors(true);
-        this.nodeEvaluator.setCanFloat(true);
-        return new PathFinder(this.nodeEvaluator, range);
-    }"""
-        )
-        source = source.replace(
-            "this.createPathAsync(x, y, z, 0)", "this.createPath(new net.minecraft.core.BlockPos((int) x, (int) y, (int) z), 0)"
-        )
-        source = source.replace(
-            "    private static final NodeEvaluatorGenerator nodeEvaluatorGenerator = () -> {\n        NodeEvaluator nodeEvaluator = new RecruitsPathNodeEvaluator();\n        nodeEvaluator.setCanOpenDoors(true);\n        nodeEvaluator.setCanPassDoors(true);\n        nodeEvaluator.setCanFloat(true);\n        return nodeEvaluator;\n    };\n\n", ""
-        )
-        write_if_changed(horseNav, source)
-
-    customNav = ROOT / "com/talhanation/recruits/entities/ai/navigation/RecruitPathNavigation.java"
-    if customNav.exists():
-        source = customNav.read_text(encoding="utf-8")
-        source = source.replace("import com.talhanation.recruits.config.RecruitsServerConfig;\n", "")
-        source = source.replace("import com.talhanation.recruits.pathfinding.AsyncPathfinder;\n", "")
-        source = source.replace(
-            "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = (p_26453_, nodeEvaluator) -> new PathFinder(nodeEvaluator, p_26453_);",
-            "private static BiFunction<Integer, NodeEvaluator, PathFinder> pathfinderSupplier = PathFinder::new;"
-        )
-        source = source.replace(
-            """        if(RecruitsServerConfig.UseAsyncPathfinding.get()) {
-            pathfinderSupplier = (p_26453_, nodeEvaluator) -> new AsyncPathfinder(nodeEvaluator, p_26453_, nodeEvaluatorGenerator, this.level);
-        }
-""", ""
-        )
-        write_if_changed(customNav, source)
-
-    # Retain lifecycle hooks for compatibility while removing the unsupported Path subclass.
-    write_if_changed(
-        ROOT / "com/talhanation/recruits/pathfinding/AsyncPath.java",
-        """package com.talhanation.recruits.pathfinding;
-
-/** Async path objects were replaced by the vanilla immutable Path implementation in 26.2. */
-@Deprecated(forRemoval = false)
-public final class AsyncPath {
-    private AsyncPath() {
     }
-}
-"""
-    )
-    write_if_changed(
-        ROOT / "com/talhanation/recruits/pathfinding/AsyncPathfinder.java",
-        """package com.talhanation.recruits.pathfinding;
-
-import net.minecraft.world.level.pathfinder.NodeEvaluator;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.Level;
-
-/** Compatibility wrapper: 26.2 paths are produced by the supported synchronous PathFinder. */
-@Deprecated(forRemoval = false)
-public class AsyncPathfinder extends PathFinder {
-    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes) {
-        super(evaluator, maxVisitedNodes);
+    """
+        )
+        write_if_changed(
+            ROOT / "com/talhanation/recruits/pathfinding/AsyncPathfinder.java",
+            """package com.talhanation.recruits.pathfinding;
+    
+    import net.minecraft.world.level.pathfinder.NodeEvaluator;
+    import net.minecraft.world.level.pathfinder.PathFinder;
+    import net.minecraft.world.level.Level;
+    
+    /** Compatibility wrapper: 26.2 paths are produced by the supported synchronous PathFinder. */
+    @Deprecated(forRemoval = false)
+    public class AsyncPathfinder extends PathFinder {
+        public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes) {
+            super(evaluator, maxVisitedNodes);
+        }
+    
+        public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, Level level) {
+            super(evaluator, maxVisitedNodes);
+        }
+    
+        public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, NodeEvaluatorGenerator generator, Level level) {
+            super(evaluator, maxVisitedNodes);
+        }
     }
-
-    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, Level level) {
-        super(evaluator, maxVisitedNodes);
+    """
+        )
+        write_if_changed(
+            ROOT / "com/talhanation/recruits/pathfinding/AsyncPathProcessor.java",
+            """package com.talhanation.recruits.pathfinding;
+    
+    /** Kept as a no-op compatibility hook; pathfinding uses the safe vanilla 26.2 API. */
+    public final class AsyncPathProcessor {
+        private AsyncPathProcessor() {
+        }
+    
+        public static void start() {
+        }
+    
+        public static void shutdown() {
+        }
     }
-
-    public AsyncPathfinder(NodeEvaluator evaluator, int maxVisitedNodes, NodeEvaluatorGenerator generator, Level level) {
-        super(evaluator, maxVisitedNodes);
-    }
-}
-"""
-    )
-    write_if_changed(
-        ROOT / "com/talhanation/recruits/pathfinding/AsyncPathProcessor.java",
-        """package com.talhanation.recruits.pathfinding;
-
-/** Kept as a no-op compatibility hook; pathfinding uses the safe vanilla 26.2 API. */
-public final class AsyncPathProcessor {
-    private AsyncPathProcessor() {
-    }
-
-    public static void start() {
-    }
-
-    public static void shutdown() {
-    }
-}
-"""
-    )
-
-    # Recruits SavedData now uses a Codec-backed SavedDataType rather than Factory/storage ids.
+    """
+        )
+    
+        # Recruits SavedData now uses a Codec-backed SavedDataType rather than Factory/storage ids.
     claims = ROOT / "com/talhanation/recruits/world/RecruitsClaimSaveData.java"
     if claims.exists():
         write_if_changed(

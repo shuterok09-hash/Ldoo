@@ -1,6 +1,7 @@
 package com.talhanation.recruits.pathfinding;
 
 import com.google.common.collect.ImmutableSet;
+import com.talhanation.recruits.config.RecruitsServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
@@ -26,6 +27,8 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     private BlockPos targetPos;
     private int reachRange;
     private final PathFinder pathFinder;
+    @Nullable private IncrementalPathSearch pendingSearch;
+    private long pathRequestGeneration;
 
     public AsyncPathNavigation(PathfinderMob p_26515_, Level p_26516_) {
         super(p_26515_, p_26516_);
@@ -78,8 +81,13 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     }
 
 
+    protected BlockPos adjustPathTarget(BlockPos target) {
+        return target;
+    }
+
     @Nullable
     protected Path createPath(Set<BlockPos> positions, int regionPadding, boolean fromAbove, int reachRange, float followRange) {
+        cancelPendingSearch();
         if (positions.isEmpty() || this.mob.getY() < this.level.getMinY() || !this.canUpdatePath()) {
             return null;
         }
@@ -101,10 +109,19 @@ public abstract class AsyncPathNavigation extends PathNavigation {
         return path;
     }
 
+    protected boolean isAsyncPathfindingEnabled() {
+        return !this.level.isClientSide()
+                && RecruitsServerConfig.UseAsyncPathfinding.get()
+                && AsyncPathProcessor.isRunning();
+    }
+
     @Override
-    public boolean moveTo(double p_26520_, double p_26521_, double p_26522_, double p_26523_) {
-        Path path = this.createPath(BlockPos.containing(p_26520_, p_26521_, p_26522_), 1);
-        return this.moveTo(path, p_26523_);
+    public boolean moveTo(double x, double y, double z, double speed) {
+        BlockPos target = this.adjustPathTarget(BlockPos.containing(x, y, z));
+        if (this.isAsyncPathfindingEnabled()) {
+            return this.moveToAsync(Set.of(target), 8, false, 1, speed, false);
+        }
+        return this.moveTo(this.createPath(target, 1), speed);
     }
 
     // Paper start - optimise pathfinding
@@ -113,33 +130,120 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     // Paper end
 
     @Override
-    public boolean moveTo(@NotNull Entity p_26532_, double p_26533_) {
-        if (this.level.isClientSide()) return false;
+    public boolean moveTo(@NotNull Entity target, double speed) {
+        if (this.level.isClientSide() || target.level() != this.level) {
+            return false;
+        }
         long currentTick = this.level.getGameTime();
-        // Paper start - Pathfinding optimizations
         if (this.pathfindFailures > 10 && this.path == null && currentTick < this.lastFailure + 40) {
             return false;
         }
-        // Paper end
-        Path path = this.createPath(p_26532_, 1);
-        // Paper start - Pathfinding optimizations
-        if (path != null && this.moveTo(path, p_26533_)) {
+
+        if (this.isAsyncPathfindingEnabled()) {
+            BlockPos targetPos = this.adjustPathTarget(target.blockPosition());
+            return this.moveToAsync(Set.of(targetPos), 16, true, 1, speed, false);
+        }
+
+        Path path = this.createPath(target, 1);
+        if (path != null && this.moveTo(path, speed)) {
             this.lastFailure = 0;
             this.pathfindFailures = 0;
             return true;
-        } else {
-            this.pathfindFailures++;
-            this.lastFailure = currentTick;
+        }
+        this.pathfindFailures++;
+        this.lastFailure = currentTick;
+        return false;
+    }
+
+    /**
+     * Starts a cooperative path search. NodeEvaluator and region access remain on the
+     * server thread; the processor advances a bounded number of A* nodes per tick.
+     */
+    protected boolean moveToAsync(Set<BlockPos> requestedTargets, int regionPadding,
+                                  boolean fromAbove, int requestedReachRange, double speed,
+                                  boolean forceRecompute) {
+        if (requestedTargets == null || requestedTargets.isEmpty()
+                || this.level.isClientSide() || !this.canUpdatePath()
+                || this.mob.getY() < this.level.getMinY()
+                || !AsyncPathProcessor.isRunning()) {
             return false;
         }
-        // Paper end
+
+        Set<BlockPos> targets = Set.copyOf(requestedTargets);
+        if (this.pendingSearch != null && this.pendingSearch.hasSameTargets(targets)) {
+            return true;
+        }
+        if (!forceRecompute && this.path != null && !this.path.isDone()
+                && this.targetPos != null && targets.contains(this.targetPos)) {
+            return true;
+        }
+
+        cancelPendingSearch();
+        long requestId = ++this.pathRequestGeneration;
+        BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        float followRange = (float) this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+        int maxVisitedNodes = Math.max(1, Mth.floor(followRange * 16.0F));
+        int margin = Mth.ceil(followRange + regionPadding);
+        PathNavigationRegion region = new PathNavigationRegion(
+                this.level,
+                start.offset(-margin, -margin, -margin),
+                start.offset(margin, margin, margin)
+        );
+
+        this.targetPos = targets.iterator().next();
+        this.reachRange = requestedReachRange;
+        try {
+            IncrementalPathSearch search = new IncrementalPathSearch(
+                    region, this.mob, this.nodeEvaluator, targets, followRange,
+                    requestedReachRange, maxVisitedNodes, path -> {
+                        if (requestId != this.pathRequestGeneration) {
+                            return;
+                        }
+                        this.pendingSearch = null;
+                        if (!this.mob.isAlive() || this.mob.level() != this.level) {
+                            return;
+                        }
+                        if (path == null) {
+                            this.pathfindFailures++;
+                            this.lastFailure = this.level.getGameTime();
+                            return;
+                        }
+
+                        this.targetPos = path.getTarget();
+                        this.reachRange = requestedReachRange;
+                        this.resetStuckTimeout();
+                        if (super.moveTo(path, speed)) {
+                            this.lastFailure = 0;
+                            this.pathfindFailures = 0;
+                        } else {
+                            this.pathfindFailures++;
+                            this.lastFailure = this.level.getGameTime();
+                        }
+                    }
+            );
+            this.pendingSearch = search;
+            AsyncPathProcessor.submit(search);
+            return true;
+        } catch (RuntimeException exception) {
+            this.pendingSearch = null;
+            this.pathfindFailures++;
+            this.lastFailure = this.level.getGameTime();
+            com.talhanation.recruits.Main.LOGGER.error("Could not start incremental recruit path search", exception);
+            return false;
+        }
+    }
+
+    private void cancelPendingSearch() {
+        this.pathRequestGeneration++;
+        if (this.pendingSearch != null) {
+            this.pendingSearch.cancel();
+            this.pendingSearch = null;
+        }
     }
 
     @Override
     public boolean moveTo(@Nullable Path path, double speed) {
-        // The 26.2 pathfinder now returns a complete vanilla Path synchronously.
-        // Delegate lifecycle bookkeeping to PathNavigation instead of maintaining
-        // a second copy of its path/stuck state.
+        cancelPendingSearch();
         return super.moveTo(path, speed);
     }
 
@@ -204,10 +308,20 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     public void recomputePath() {
         if (this.level.getGameTime() - this.timeLastRecompute > 20L) {
             if (this.targetPos != null) {
-                this.path = null;
-                this.path = this.createPath(this.targetPos, this.reachRange);
-                this.timeLastRecompute = this.level.getGameTime();
-                this.hasDelayedRecomputation = false;
+                BlockPos target = this.targetPos;
+                int range = this.reachRange;
+                if (this.isAsyncPathfindingEnabled()) {
+                    if (this.moveToAsync(Set.of(this.adjustPathTarget(target)), 8, false,
+                            range, this.speedModifier, true)) {
+                        this.timeLastRecompute = this.level.getGameTime();
+                        this.hasDelayedRecomputation = false;
+                    }
+                } else {
+                    this.path = null;
+                    this.path = this.createPath(target, range);
+                    this.timeLastRecompute = this.level.getGameTime();
+                    this.hasDelayedRecomputation = false;
+                }
             }
         } else {
             this.hasDelayedRecomputation = true;
@@ -227,6 +341,7 @@ public abstract class AsyncPathNavigation extends PathNavigation {
 
     @Override
     public void stop() {
+        cancelPendingSearch();
         super.stop();
         this.targetPos = null;
         this.reachRange = 0;
