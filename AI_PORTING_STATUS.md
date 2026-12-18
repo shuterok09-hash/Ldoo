@@ -4,15 +4,19 @@ Last updated: 2026-12-18
 Target branch: `port/26.2-neoforge`  
 Target platform: Minecraft 26.2 / NeoForge 26.2
 
-## Verified build baseline
+## Verified build status
 
-GitHub Actions run [#171](https://github.com/shuterok09-hash/Ldoo/actions/runs/50306075514), commit `bbdceeffa10d10808914e7ebec2eef9ab30e63ae`, completed successfully on 2026-12-18.
+GitHub Actions run [#175](https://github.com/shuterok09-hash/Ldoo/actions/runs/50310075972), event commit `8ef6092288d76b93cade2ccadc12b7ad13e47707`, completed successfully on 2026-12-18.
 
-The successful workflow included both:
+The run completed all relevant steps:
+- `Migrate legacy Forge APIs`
 - `Compile Living:Settlements and Recruits`
 - `Build both mod jars`
+- `Upload mod artifacts`
 
-This verifies compilation and packaging at that commit. It does **not** establish that the mod has been launched or that every gameplay system has been tested in-game. Re-run CI after subsequent code changes.
+This run includes the `RecruitFollowOwnerGoal` constructor-distance correction described below. It verifies compilation and packaging, not in-game behavior. A later successful build should be recorded here after further source changes.
+
+The workflow's migration step can commit and push source changes. A concurrency group has now been added to serialize 26.2 workflow runs and prevent parallel migration jobs from racing to push to the same branch.
 
 ## Recruits AI inventory
 
