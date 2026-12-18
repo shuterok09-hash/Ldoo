@@ -5,6 +5,7 @@ import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,7 @@ public class SelectedFactionWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (faction == null) return;
 
         int x = getX();
@@ -71,22 +72,15 @@ public class SelectedFactionWidget extends AbstractWidget {
             guiGraphics.text(font, "Leader: " + faction.getTeamLeaderName(), textX, nameY + font.lineHeight + 1, LEADER_COLOR, false);
         }
 
-        actionButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        actionButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (actionButton.isMouseOver(mx, my) && actionButton.active && actionButton.visible) {
-            actionButton.onClick(mx, my);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (actionButton.visible && actionButton.active && actionButton.isMouseOver(event.x(), event.y())) {
+            return actionButton.mouseClicked(event, doubleClick);
         }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public void onClick(double mx, double my) {
-        if (actionButton.isMouseOver(mx, my) && actionButton.active && actionButton.visible) {
-            actionButton.onClick(mx, my);
-        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

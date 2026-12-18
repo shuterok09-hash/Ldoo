@@ -9,6 +9,7 @@ import com.talhanation.recruits.network.MessageAssassinate;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -40,12 +41,10 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     private int count;
 
     public AssassinLeaderScreen(AssassinLeaderMenu container, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, container, playerInventory, Component.literal(""));
+        super(RESOURCE_LOCATION, container, playerInventory, Component.literal(""), 176, 218);
         this.playerInventory = playerInventory;
         this.assassinLeaderEntity = container.getEntity();
         this.count = assassinLeaderEntity.getCount();
-        imageWidth = 176;
-        imageHeight = 218;
     }
 
     @Override
@@ -91,8 +90,8 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
         /*
         int k = 79;//rechst links
         int l = 19;//höhe
@@ -104,20 +103,20 @@ public class AssassinLeaderScreen extends ScreenBase<AssassinLeaderMenu> {
     }
 
 
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
 
     }
 
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             minecraft.player.closeContainer();
             return true;
         }
 
-        return textField.keyPressed(key, a, b) || textField.canConsumeInput() || super.keyPressed(key, a, b);
+        return (textField != null && textField.keyPressed(event)) || (textField != null && textField.canConsumeInput()) || super.keyPressed(event);
     }
 
     @Override

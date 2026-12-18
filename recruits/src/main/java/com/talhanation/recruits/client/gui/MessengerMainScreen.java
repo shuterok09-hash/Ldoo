@@ -1,13 +1,12 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.diplomacy.EmbargoScreen;
 import com.talhanation.recruits.entities.MessengerEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -44,19 +43,19 @@ public class MessengerMainScreen extends RecruitsScreenBase {
         int btnX = guiLeft + (xSize - btnWidth) / 2;
 
         Button messagesButton = new ExtendedButton(btnX, guiTop + 30, btnWidth, 20, BUTTON_MESSAGES,
-                button -> minecraft.setScreen(new MessengerScreen(messenger, player))
+                button -> minecraft.gui.setScreen(new MessengerScreen(messenger, player))
         );
         addRenderableWidget(messagesButton);
 
         Button treatyButton = new ExtendedButton(btnX, guiTop + 55, btnWidth, 20, BUTTON_TREATIES,
-                button -> minecraft.setScreen(new MessengerTreatyScreen(messenger, player))
+                button -> minecraft.gui.setScreen(new MessengerTreatyScreen(messenger, player))
         );
         treatyButton.active = ClientManager.ownFaction != null
                 && ClientManager.ownFaction.getTeamLeaderUUID().equals(player.getUUID());
         addRenderableWidget(treatyButton);
 
         Button embargoButton = new ExtendedButton(btnX, guiTop + 80, btnWidth, 20, BUTTON_EMBARGOES,
-                button -> minecraft.setScreen(new EmbargoScreen(this, player))
+                button -> minecraft.gui.setScreen(new EmbargoScreen(this, player))
         );
         embargoButton.active = ClientManager.ownFaction != null
                 && ClientManager.ownFaction.getTeamLeaderUUID().equals(player.getUUID());
@@ -65,10 +64,7 @@ public class MessengerMainScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0.0F, 0.0F, xSize, ySize, 256, 256);
     }
 
     @Override

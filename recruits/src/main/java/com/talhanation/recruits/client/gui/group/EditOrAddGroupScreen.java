@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.group;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
 import com.talhanation.recruits.client.gui.ConfirmScreen;
@@ -11,11 +10,12 @@ import com.talhanation.recruits.network.*;
 import com.talhanation.recruits.world.RecruitsGroup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -98,10 +98,10 @@ public class EditOrAddGroupScreen extends Screen {
 
         Button buttonDisbandGroup = new ExtendedButton(leftPos + 7, topPos + 50, 180, 20, DISBAND_GROUP,
             btn -> {
-                minecraft.setScreen(new ConfirmScreen(DISBAND_GROUP, TOOLTIP_KEEP_TEAM,
+                minecraft.gui.setScreen(new ConfirmScreen(DISBAND_GROUP, TOOLTIP_KEEP_TEAM,
                         () ->  Main.SIMPLE_CHANNEL.sendToServer(new MessageDisbandGroup(this.player.getUUID(), this.groupToEdit.getUUID(), true)),
                         () ->  Main.SIMPLE_CHANNEL.sendToServer(new MessageDisbandGroup(this.player.getUUID(), this.groupToEdit.getUUID(), false)),
-                        () ->  minecraft.setScreen(EditOrAddGroupScreen.this)
+                        () ->  minecraft.gui.setScreen(EditOrAddGroupScreen.this)
                 ));
             }
         );
@@ -111,7 +111,7 @@ public class EditOrAddGroupScreen extends Screen {
 
         Button buttonAssignGroup = new ExtendedButton(leftPos + 7, topPos + 70, 180, 20, ASSIGN_GROUP_TO_PLAYER,
                 btn -> {
-                    minecraft.setScreen(new SelectPlayerScreen(this, player, ASSIGN_GROUP_TO_PLAYER, ASSIGN_GROUP_TO_PLAYER, TOOLTIP_ASSIGN_GROUP_TO_PLAYER, false, PlayersList.FilterType.NONE,
+                    minecraft.gui.setScreen(new SelectPlayerScreen(this, player, ASSIGN_GROUP_TO_PLAYER, ASSIGN_GROUP_TO_PLAYER, TOOLTIP_ASSIGN_GROUP_TO_PLAYER, false, PlayersList.FilterType.NONE,
                         (playerInfo) -> {
                             Main.SIMPLE_CHANNEL.sendToServer(new MessageAssignGroupToPlayer(this.player.getUUID(), playerInfo, this.groupToEdit.getUUID()));
                             onClose();
@@ -124,10 +124,10 @@ public class EditOrAddGroupScreen extends Screen {
 
         Button mergeButton = new ExtendedButton(leftPos + 7, topPos + 90, 90, 20, BUTTON_MERGE,
             btn -> {
-                minecraft.setScreen(new SelectGroupScreen(this, groupToEdit, TITLE_MERGE_GROUP, BUTTON_MERGE, TOOLTIP_MERGE_GROUP,
+                minecraft.gui.setScreen(new SelectGroupScreen(this, groupToEdit, TITLE_MERGE_GROUP, BUTTON_MERGE, TOOLTIP_MERGE_GROUP,
                         (selectedGroup) -> {
                             Main.SIMPLE_CHANNEL.sendToServer(new MessageMergeGroup(this.groupToEdit.getUUID(), selectedGroup.getUUID()));
-                            minecraft.setScreen(this.parent);
+                            minecraft.gui.setScreen(this.parent);
                         }));
             }
         );
@@ -138,7 +138,7 @@ public class EditOrAddGroupScreen extends Screen {
         Button splitButton = new ExtendedButton(leftPos + 97, topPos + 90, 90, 20, BUTTON_SPLIT,
             btn -> {
                 Main.SIMPLE_CHANNEL.sendToServer(new MessageSplitGroup(this.groupToEdit.getUUID()));
-                minecraft.setScreen(this.parent);
+                minecraft.gui.setScreen(this.parent);
             }
         );
         splitButton.active = groupToEdit != null;
@@ -147,7 +147,7 @@ public class EditOrAddGroupScreen extends Screen {
         Button putRecruits = new ExtendedButton(leftPos + 7, topPos + 110, 180, 20, BUTTON_NEARBY,
             btn -> {
                 Main.SIMPLE_CHANNEL.sendToServer(new MessageAssignNearbyRecruitsInGroup(this.groupToEdit.getUUID()));
-                minecraft.setScreen(this.parent);
+                minecraft.gui.setScreen(this.parent);
             }
         );
         putRecruits.setTooltip(Tooltip.create(TOOLTIP_PUT_NEARBY));
@@ -163,7 +163,7 @@ public class EditOrAddGroupScreen extends Screen {
         }));
 
         this.addRenderableWidget(new ExtendedButton(leftPos + 97, topPos + 135, 90, 20, TEXT_CANCEL, button -> {
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }));
     }
 
@@ -183,7 +183,7 @@ public class EditOrAddGroupScreen extends Screen {
             Main.SIMPLE_CHANNEL.sendToServer(new MessageUpdateGroup(newGroup));
             ClientManager.groups.add(newGroup);
 
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 
@@ -194,7 +194,7 @@ public class EditOrAddGroupScreen extends Screen {
 
             Main.SIMPLE_CHANNEL.sendToServer(new MessageUpdateGroup(groupToEdit));
 
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 
@@ -210,27 +210,24 @@ public class EditOrAddGroupScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int p_94697_) {
-        if(imageDropdownMatrix != null) imageDropdownMatrix.onMouseClicked(x,y);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(imageDropdownMatrix != null) imageDropdownMatrix.onMouseClicked(event.x(), event.y());
 
-        return super.mouseClicked(x, y, p_94697_);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         guiGraphics.text(font, groupToEdit == null? TEXT_ADD_TITLE : TEXT_EDIT_TITLE, leftPos + 7, topPos + 5, fontColor, false);
     }
     @Override
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        guiGraphics.blit(RESOURCE_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        this.extractTransparentBackground(guiGraphics);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RESOURCE_LOCATION, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        // 1.20.1: renderBackground(GuiGraphicsExtractor) (dimmed background) + own texture. Screen#render now calls
-        // renderBackground(GuiGraphicsExtractor, int, int, float) (the texture) itself.
-        this.renderTransparentBackground(guiGraphics);
+        // extractBackground renders the dimmed background and the group panel texture.
         super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         this.renderForeground(guiGraphics, mouseX, mouseY, delta);
     }

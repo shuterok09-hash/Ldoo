@@ -1,6 +1,7 @@
 package com.talhanation.recruits.client.gui.component;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -11,13 +12,13 @@ public class ActivateableButton extends ExtendedButton {
     }
 
     @Override
-    public boolean mouseClicked(double p_93641_, double p_93642_, int p_93643_) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (this.visible) {
-            if (this.isValidClickButton(p_93643_)) {
-                boolean flag = this.clicked(p_93641_, p_93642_);
+            if (this.isValidClickButton(event.buttonInfo())) {
+                boolean flag = this.clicked(event.x(), event.y());
                 if (flag) {
                     this.playDownSound(Minecraft.getInstance().getSoundManager());
-                    this.onClick(p_93641_, p_93642_);
+                    this.onClick(event, doubleClick);
                     return true;
                 }
             }

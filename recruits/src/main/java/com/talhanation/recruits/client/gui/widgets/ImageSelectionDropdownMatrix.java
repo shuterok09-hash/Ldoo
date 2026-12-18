@@ -1,11 +1,10 @@
 package com.talhanation.recruits.client.gui.widgets;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.client.gui.group.EditOrAddGroupScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -44,14 +43,12 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
     // ------------------------------------------------------------
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         gui.fill(getX(), getY(), getX() + width, getY() + height, BG_FILL_SELECTED);
 
         // Selected Image
         if (selectedOption != null) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, selectedOption);
-            gui.blit(selectedOption, getX() + 3, getY() + 3, 0, 0, height - 6, height - 6, height - 6, height - 6);
+            gui.blit(RenderPipelines.GUI_TEXTURED, selectedOption, getX() + 3, getY() + 3, 0.0F, 0.0F, height - 6, height - 6, height - 6, height - 6);
         }
 
         // Dropdown
@@ -75,9 +72,7 @@ public class ImageSelectionDropdownMatrix extends AbstractWidget {
                     gui.fill(ox, oy, ox + cellSize, oy + cellSize, BG_FILL);
 
                 // Image
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderTexture(0, img);
-                gui.blit(img, ox + 3, oy + 3, 0, 0, 16, 16, 16, 16);
+                gui.blit(RenderPipelines.GUI_TEXTURED, img, ox + 3, oy + 3, 0.0F, 0.0F, 16, 16, 16, 16);
             }
         }
     }

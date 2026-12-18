@@ -53,7 +53,7 @@ public class DiplomacyTeamEntry extends ListScreenEntryBase<DiplomacyTeamEntry> 
 
         guiGraphics.fill(left, top, left + width, top + height, BG_FILL);
 
-        renderElement(guiGraphics, index, top, left, width, height, mouseX, mouseY, hovered, delta, skinX, skinY, textX, textY);
+        renderElement(guiGraphics, 0, top, left, width, height, mouseX, mouseY, hovered, delta, skinX, skinY, textX, textY);
     }
 
     public void renderElement(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta, int skinX, int skinY, int textX, int textY) {

@@ -8,6 +8,9 @@ import com.talhanation.recruits.network.MessageDebugGui;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -43,9 +46,7 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
     private int follow;
     private int aggro;
     public DebugInvScreen(DebugInvMenu commandContainer, Inventory playerInventory, Component title) {
-        super(RESOURCE_LOCATION, commandContainer, playerInventory, Component.literal(""));
-        imageWidth = 201;
-        imageHeight = 250;
+        super(RESOURCE_LOCATION, commandContainer, playerInventory, Component.literal(""), 201, 250);
         this.recruit = commandContainer.getRecruit();
         this.player = playerInventory.player;
         this.playerInventory = playerInventory;
@@ -93,22 +94,22 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
     }
 
 
-    public boolean mouseClicked(double p_100753_, double p_100754_, int p_100755_) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (this.textField.isFocused()) {
-            this.textField.mouseClicked(p_100753_, p_100754_, p_100755_);
+            this.textField.mouseClicked(event, doubleClick)
         }
-        return super.mouseClicked(p_100753_, p_100754_, p_100755_);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             this.onClose();
             return true;
         }
         setFocused(textField);
 
-        return textField.keyPressed(key, a, b) || textField.canConsumeInput() || super.keyPressed(key, a, b);
+        return textField.keyPressed(event) || textField.canConsumeInput() || super.keyPressed(event);
     }
     @Override
     public void onClose() {
@@ -262,8 +263,8 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
         int health = Mth.ceil(recruit.getHealth());
         int maxHealth = Mth.ceil(recruit.getMaxHealth());
         int moral = Mth.ceil(recruit.getMorale());
@@ -425,7 +426,7 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
         int damage = Math.round(recruit.getAttackDamage());
         Main.LOGGER.debug("damage: " + damage);
         ItemStack handItem = recruit.getItemInHand(InteractionHand.MAIN_HAND);
-        if (handItem.getItem() instanceof SwordItem || handItem.getItem() instanceof AxeItem){
+        if (handItem.is(ItemTags.SWORDS) || handItem.is(ItemTags.AXES)){
 
             damage += handItem.getDamageValue();
             Main.LOGGER.debug("Sword damage: " + handItem.getDamageValue());

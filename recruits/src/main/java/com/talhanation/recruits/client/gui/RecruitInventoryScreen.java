@@ -384,8 +384,8 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(mouseX, mouseY)) {
-            groupSelectionDropDownMenu.onMouseClick(mouseX, mouseY);
+        if (groupSelectionDropDownMenu != null && groupSelectionDropDownMenu.isMouseOver(event.x(), event.y())) {
+            groupSelectionDropDownMenu.onMouseClick(event.x(), event.y());
             return true;
         }
         return super.mouseClicked(event, doubleClick);

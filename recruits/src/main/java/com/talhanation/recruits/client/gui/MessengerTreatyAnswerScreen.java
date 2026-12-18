@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.component.RecruitsMultiLineEditBox;
 import com.talhanation.recruits.client.gui.widgets.BlackShowingTextField;
@@ -9,7 +8,9 @@ import com.talhanation.recruits.entities.MessengerEntity;
 import com.talhanation.recruits.network.MessageAnswerTreaty;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
     private final RecruitsPlayerInfo senderInfo;
 
     private SelectedFactionWidget senderFactionWidget;
-    private RecruitsMultiLineEditBox descriptionBox;
+    private MultiLineEditBox descriptionBox;
 
     public MessengerTreatyAnswerScreen(MessengerEntity messenger, Player player, int durationHours, RecruitsPlayerInfo senderInfo) {
         super(TITLE, 195, 200);
@@ -44,12 +45,12 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             this.onClose();
             return true;
         }
-        return super.keyPressed(key, a, b);
+        return super.keyPressed(event);
     }
 
     @Override
@@ -83,9 +84,9 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
 
         int descY = durationY + 23;
         int descH = 45;
-        descriptionBox = new RecruitsMultiLineEditBox(font, guiLeft + 10, descY, 175, descH, Component.empty(), Component.empty());
+        descriptionBox = RecruitsMultiLineEditBox.create(font, guiLeft + 10, descY, 175, descH, Component.empty(), Component.empty(), 0xFFFFFF);
         descriptionBox.setValue(DESCRIPTION_TEXT.getString());
-        descriptionBox.setEnableEditing(false);
+        descriptionBox.active = false;
         descriptionBox.setScrollAmount(0);
         addRenderableWidget(descriptionBox);
 
@@ -112,10 +113,7 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0.0F, 0.0F, xSize, ySize, 256, 256);
     }
 
     @Override
@@ -124,7 +122,7 @@ public class MessengerTreatyAnswerScreen extends RecruitsScreenBase {
         guiGraphics.text(font, TITLE, guiLeft + xSize / 2 - font.width(TITLE) / 2, guiTop + 8, FONT_COLOR, false);
 
         if(!messenger.getMainHandItem().isEmpty()){
-            guiGraphics.renderFakeItem(messenger.getMainHandItem(), guiLeft + 70, guiTop + ySize - 63);
+            guiGraphics.fakeItem(messenger.getMainHandItem(), guiLeft + 70, guiTop + ySize - 63);
             guiGraphics.itemDecorations(font, messenger.getMainHandItem(),guiLeft + 70, guiTop + ySize - 63);
         }
     }
