@@ -86,8 +86,13 @@ public final class FoodProduction {
             faction.addPendingFood(String.valueOf(BuiltInRegistries.ITEM.getKey(out.item())), out.count());
             return Math.min(out.count(), faction.getRecruitCount());
         }
-        FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
-        return Math.min(out.count(), army.size());
+        int undelivered = FoodProduction.dealStack(level, army, out.item(), out.count(), visible);
+        int delivered = out.count() - undelivered;
+        if (undelivered > 0) {
+            String itemId = String.valueOf(BuiltInRegistries.ITEM.getKey(out.item()));
+            faction.addPendingFood(itemId, undelivered);
+        }
+        return delivered;
     }
 
     private static int dealStack(ServerLevel level, List<AbstractRecruitEntity> army, Item item, int count, boolean visible) {

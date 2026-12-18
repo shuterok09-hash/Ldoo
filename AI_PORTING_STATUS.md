@@ -140,6 +140,10 @@ The grouped corrections address these issues:
 
 The source review does not replace multiplayer testing. Verify creative/survival hiring, custom recruit currency, full and unlimited faction caps, traders with exhausted offers, villager-based offers, group ownership and faction IDs that share prefixes.
 
+### Living:Settlements food delivery — source audit
+
+The live-army food-delivery path previously ignored the leftover count returned by each recruit inventory's `addItem()`. When inventories were full, undelivered food disappeared while the worker's XP was still calculated from an assumed recipient count. The delivery path now stores those leftovers in the faction's existing `PendingFood` queue and awards worker XP only for the item count actually accepted by recruit inventories. This still needs an in-game check with full and partially full recruit inventories, including dematerialize/rematerialize delivery.
+
 ### Claims, siege lifecycle and world protection — source audit
 
 The claim path was reviewed across claim-edit payloads, deletion payloads, manager indexes, siege start/cancel events, and block-interaction protections.
