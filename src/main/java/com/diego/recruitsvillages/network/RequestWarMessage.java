@@ -41,7 +41,7 @@ public final class RequestWarMessage implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestWarMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), RequestWarMessage::decode);
 
-    private static final int MAX_GROUPS = 128;
+private static final int MAX_GROUPS = 128;
     private static final int MAX_GROUP_NAME_LENGTH = 64;
     private static final int MAX_SUPPORT_VILLAGES = 256;
 private final UUID targetVillageId;
