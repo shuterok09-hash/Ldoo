@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.faction.SelectFactionScreen;
 import com.talhanation.recruits.client.gui.widgets.BlackShowingTextField;
@@ -10,14 +9,14 @@ import com.talhanation.recruits.network.MessageSendTreaty;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
-import org.lwjgl.glfw.GLFW;
 
 public class MessengerTreatyScreen extends RecruitsScreenBase {
 
@@ -48,12 +47,12 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
     }
 
     @Override
-    public boolean keyPressed(int key, int a, int b) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape()) {
             this.onClose();
             return true;
         }
-        return super.keyPressed(key, a, b);
+        return super.keyPressed(event);
     }
 
     @Override
@@ -94,7 +93,7 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
                 Component.literal("-"),
                 button -> {
                     int x = 1;
-                    if(hasShiftDown()) x = 5;
+                    if(minecraft.hasShiftDown()) x = 5;
 
                     durationHours = Math.max(1, durationHours - x);
                     setButtons();
@@ -107,7 +106,7 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
                 Component.literal("+"),
                 button -> {
                     int x = 1;
-                    if(hasShiftDown()) x = 5;
+                    if(minecraft.hasShiftDown()) x = 5;
 
                     durationHours = Math.min(48, durationHours + x);
                     setButtons();
@@ -134,13 +133,13 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
     }
 
     private void openFactionSelect() {
-        minecraft.setScreen(new SelectFactionScreen(this, player,
+        minecraft.setScreenAndShow(new SelectFactionScreen(this, player,
                 Component.literal("Select Faction for Treaty"),
                 Component.literal("Select"),
                 Component.literal("Select this Faction for Treaty"),
                 faction -> {
                     MessengerTreatyScreen.selectedFaction = faction;
-                    minecraft.setScreen(this);
+                    minecraft.setScreenAndShow(this);
                 },
                 false
         ));
@@ -148,10 +147,7 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+                                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
     }
 
     @Override
@@ -162,7 +158,7 @@ public class MessengerTreatyScreen extends RecruitsScreenBase {
         guiGraphics.text(font, LABEL_DURATION, guiLeft + 5, guiTop + 77, FONT_COLOR, false);
 
         if(!messenger.getMainHandItem().isEmpty()){
-            guiGraphics.renderFakeItem(messenger.getMainHandItem(), guiLeft + 145, guiTop + ySize - 28);
+            guiGraphics.fakeItem(messenger.getMainHandItem(), guiLeft + 145, guiTop + ySize - 28);
             guiGraphics.itemDecorations(font, messenger.getMainHandItem(),guiLeft + 145, guiTop + ySize - 28);
         }
     }

@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.faction;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.RecruitsScreenBase;
@@ -10,10 +9,10 @@ import com.talhanation.recruits.network.MessageAddPlayerToTeam;
 import com.talhanation.recruits.network.MessageRemoveFromTeam;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -55,7 +54,7 @@ public class FactionManageScreen extends RecruitsScreenBase {
         clearWidgets();
         Button addPlayer = addRenderableWidget(new ExtendedButton(guiLeft + 32, guiTop + ySize - 120 - 7, 130, 20, ADD_PLAYER,
             btn -> {
-                minecraft.setScreen(new SelectPlayerScreen(this, player, TOOLTIP_ADD_PLAYER,  ADD_PLAYER, Component.literal(""), false, PlayersList.FilterType.TEAM_JOIN_REQUEST,
+                minecraft.setScreenAndShow(new SelectPlayerScreen(this, player, TOOLTIP_ADD_PLAYER,  ADD_PLAYER, Component.literal(""), false, PlayersList.FilterType.TEAM_JOIN_REQUEST,
                     (playerInfo) -> {
                         if(recruitsFaction.canAddPlayer()){
                             recruitsFaction.removeJoinRequest(playerInfo.getName());
@@ -68,7 +67,7 @@ public class FactionManageScreen extends RecruitsScreenBase {
         addPlayer.setTooltip(Tooltip.create(TOOLTIP_ADD_PLAYER));
         Button removePlayer = addRenderableWidget(new ExtendedButton(guiLeft + 32, guiTop + ySize - 98 - 7, 130, 20, REMOVE_PLAYER,
             btn -> {
-                minecraft.setScreen(new SelectPlayerScreen(this, player, TOOLTIP_REMOVE_PLAYER,  REMOVE_PLAYER, Component.literal(""), false, PlayersList.FilterType.SAME_TEAM,
+                minecraft.setScreenAndShow(new SelectPlayerScreen(this, player, TOOLTIP_REMOVE_PLAYER,  REMOVE_PLAYER, Component.literal(""), false, PlayersList.FilterType.SAME_TEAM,
                     (playerInfo) -> {
                         Main.SIMPLE_CHANNEL.sendToServer(new MessageRemoveFromTeam(playerInfo.getName()));
                     }
@@ -89,7 +88,7 @@ public class FactionManageScreen extends RecruitsScreenBase {
                 button -> {
                     FactionEditScreen.leaderInfo = null;
                     FactionEvents.openTeamEditScreen(player);
-                    //minecraft.setScreen(new TeamEditScreen(this, player, recruitsTeam));
+                    //minecraft.setScreenAndShow(new TeamEditScreen(this, player, recruitsTeam));
                 });
         addRenderableWidget(editButton);
 
@@ -103,7 +102,7 @@ public class FactionManageScreen extends RecruitsScreenBase {
 
         Button back = addRenderableWidget(new ExtendedButton(guiLeft + 32, guiTop + ySize - 32 - 7, 130, 20, BACK,
             btn -> {
-                minecraft.setScreen(parent);
+                minecraft.setScreenAndShow(parent);
             }
         ));
     }
@@ -111,10 +110,7 @@ public class FactionManageScreen extends RecruitsScreenBase {
 
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize);
+                                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
     }
 
     @Override
