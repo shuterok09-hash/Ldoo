@@ -26,6 +26,19 @@ The earlier navigation group also passed the same build pipeline in run [#184](h
 
 GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) initially failed at compilation because two siege-controller source files were missing `net.minecraft.core.BlockPos` imports. The grouped correction is in commit `abee2627c82eb90403d8073e1108251a28ad9002`; replacement build [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937) completed successfully, including compilation and packaging of both mods.
 
+## Integrated-server first-save regression — 2026-12-18
+
+A user-provided Minecraft 26.2 client log exposed a startup-only failure that the dedicated-server smoke test did not cover. During `IntegratedServer.initServer()`, Minecraft emits an initial `LevelEvent.Save` before Recruits receives `ServerStartingEvent`. The Recruits managers are therefore not initialized yet. The earlier handlers dereferenced static server/manager fields unconditionally, causing a null-pointer failure during creation of a new singleplayer world.
+
+The initialization guard has been applied to all three Recruits save listeners:
+- `RecruitEvents.onWorldSave` checks the saving level's server identity and both player-unit/group managers.
+- `ClaimEvents.onWorldSave` checks the server identity and claim manager. Claim manager and server references are also cleared after the matching server stops.
+- `FactionEvents.onWorldSave` checks the server identity and faction, diplomacy and treaty managers.
+
+The early pre-initialization save is intentionally ignored because no Recruits SavedData managers have been loaded at that point. Normal world saves after `ServerStartingEvent` continue saving to the Overworld. The Living:Settlements event audit did not find an equivalent `LevelEvent.Save` listener.
+
+The source fix is committed on `fix/26.2-runtime-audit`. Compile, automated tests, JAR packaging and the dedicated-server startup smoke test must pass again. The exact integrated-singleplayer startup path still requires client-side verification; do not mark it as gameplay-tested based on the dedicated-server smoke test alone.
+
 ## Recruits AI inventory
 
 The 26.2 source tree contains implementations for the main AI areas, including:
