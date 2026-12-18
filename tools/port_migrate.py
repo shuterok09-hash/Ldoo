@@ -2717,11 +2717,21 @@ if (ROOT / "com/talhanation/recruits/Main.java").exists():
         # Item registry keys replace removed ItemStack#getDescriptionId translations.
         source = re.sub(
             r"((?:this\.)?[A-Za-z_]\w*(?:\.get[A-Za-z_]\w*\(\))*)\.getDescriptionId\(\)",
-            lambda match: "BuiltInRegistries.ITEM.getKey(" + match.group(1) + ".getItem()).toString()",
+            lambda match: "BuiltInRegistries.ITEM.getKey(" + (match.group(1) if match.group(1).endswith(".getItem()") else match.group(1) + ".getItem()") + ").toString()",
             source
         )
         source = source.replace('"item.musketmod.', '"musketmod:')
-        if "BuiltInRegistries.ITEM.getKey(" in source:
+        if java_file.name == "CommandEvents.java":
+            source = source.replace(
+                "BuiltInRegistries.ITEM.getKey(item.getItem()).toString()",
+                "BuiltInRegistries.ITEM.getKey(item).toString()"
+            )
+        if java_file.name == "MessageWriteSpawnEgg.java":
+            source = source.replace(
+                'BuiltInRegistries.ITEM.getKey(type.getItem()).toString().equals("entity.recruits.',
+                'BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().equals("recruits:'
+            )
+        if "BuiltInRegistries.ITEM.getKey(" in source or "BuiltInRegistries.ENTITY_TYPE.getKey(" in source:
             source = ensure_java_import(source, "import net.minecraft.core.registries.BuiltInRegistries;")
 
         # Item data components and tags replace removed item subclasses/abilities.
