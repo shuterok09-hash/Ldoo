@@ -1,22 +1,18 @@
 package com.talhanation.recruits.client.gui.worldmap.render.tile;
 
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
 
-import java.io.IOException;
 import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Keeps many map tiles in one persistent texture. Besides avoiding texture allocation churn, this
- * lets the renderer submit one batch per atlas.
+ * Keeps map tiles in one persistent dynamic texture.
+ *
+ * Minecraft 26.2 routes texture updates through its GPU abstraction. The CPU-backed
+ * DynamicTexture is used here instead of binding a GL texture directly.
  */
 final class WorldMapTextureAtlas implements AutoCloseable {
     static final int ATLAS_SIZE = 1024;
@@ -24,7 +20,8 @@ final class WorldMapTextureAtlas implements AutoCloseable {
     private static final int CAPACITY = SLOTS_PER_SIDE * SLOTS_PER_SIDE;
     private static final AtomicLong ATLAS_SEQUENCE = new AtomicLong();
 
-    private final PixelTexture texture = new PixelTexture();
+    private final DynamicTexture texture =
+            new DynamicTexture("Recruits world map atlas", ATLAS_SIZE, ATLAS_SIZE, true);
     private final Identifier textureId =
             Identifier.fromNamespaceAndPath(Main.MOD_ID, "worldmap/atlas_" + ATLAS_SEQUENCE.incrementAndGet());
     private final BitSet usedSlots = new BitSet(CAPACITY);
@@ -47,7 +44,7 @@ final class WorldMapTextureAtlas implements AutoCloseable {
         }
     }
 
-    void upload(Slot slot, int[] pixels, WorldMapTextureUploader uploader) {
+    void upload(Slot slot, int[] pixels, WorldMapTextureUploader ignoredUploader) {
         uploadRegion(
                 slot,
                 pixels,
@@ -55,7 +52,7 @@ final class WorldMapTextureAtlas implements AutoCloseable {
                 0,
                 WorldMapRenderTileKey.PIXEL_SIZE,
                 WorldMapRenderTileKey.PIXEL_SIZE,
-                uploader);
+                ignoredUploader);
     }
 
     void uploadRegion(
@@ -65,20 +62,31 @@ final class WorldMapTextureAtlas implements AutoCloseable {
             int y,
             int width,
             int height,
-            WorldMapTextureUploader uploader) {
+            WorldMapTextureUploader ignoredUploader) {
         if (slot == null || slot.atlas != this || !usedSlots.get(slot.index)) {
             throw new IllegalStateException("Invalid world map atlas slot");
         }
-        uploader.uploadRegion(
-                texture.getId(),
-                slot.pixelX() + x,
-                slot.pixelY() + y,
-                pixels,
-                WorldMapRenderTileKey.PIXEL_SIZE,
-                x,
-                y,
-                width,
-                height);
+        if (pixels == null || pixels.length != WorldMapRenderTileKey.PIXEL_SIZE * WorldMapRenderTileKey.PIXEL_SIZE) {
+            throw new IllegalArgumentException("Invalid world map render tile pixel count");
+        }
+        if (x < 0 || y < 0 || width <= 0 || height <= 0
+                || x + width > WorldMapRenderTileKey.PIXEL_SIZE
+                || y + height > WorldMapRenderTileKey.PIXEL_SIZE) {
+            throw new IllegalArgumentException("Invalid world map render tile upload area");
+        }
+
+        var image = texture.getPixels();
+        int destX = slot.pixelX() + x;
+        int destY = slot.pixelY() + y;
+        for (int row = 0; row < height; row++) {
+            int sourceRow = (y + row) * WorldMapRenderTileKey.PIXEL_SIZE + x;
+            for (int column = 0; column < width; column++) {
+                image.setPixel(destX + column, destY + row, pixels[sourceRow + column]);
+            }
+        }
+
+        // DynamicTexture submits the updated CPU image using the active GPU backend.
+        texture.upload();
     }
 
     Identifier textureId() {
@@ -122,27 +130,6 @@ final class WorldMapTextureAtlas implements AutoCloseable {
 
         float v2() {
             return (float) (pixelY() + WorldMapRenderTileKey.PIXEL_SIZE) / ATLAS_SIZE;
-        }
-    }
-
-    private static final class PixelTexture extends AbstractTexture {
-        private PixelTexture() {
-            RenderSystem.assertOnRenderThreadOrInit();
-            TextureUtil.prepareImage(getId(), ATLAS_SIZE, ATLAS_SIZE);
-            setFilter(false, false);
-            RenderSystem.bindTexture(getId());
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-        }
-
-        @Override
-        public void load(ResourceManager resourceManager) throws IOException {}
-
-        @Override
-        public void close() {
-            releaseId();
         }
     }
 }
