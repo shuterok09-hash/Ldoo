@@ -33,8 +33,6 @@ public class RecruitsClaimSaveData extends SavedData {
         return LegacySavedDataMigration.getOrMigrateFromFlatFile(
                 level,
                 TYPE,
-                "recruits",
-                "claims",
                 "recruitsClaims",
                 tag -> load(tag, level.registryAccess())
         );
