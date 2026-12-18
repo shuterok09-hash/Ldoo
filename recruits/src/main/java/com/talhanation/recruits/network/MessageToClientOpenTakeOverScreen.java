@@ -4,15 +4,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import com.talhanation.recruits.client.gui.faction.TakeOverScreen;
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import de.maxhenkel.corelib.net.Message;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.UUID;
 public class MessageToClientOpenTakeOverScreen implements Message<MessageToClientOpenTakeOverScreen> {
 
@@ -34,17 +28,19 @@ public class MessageToClientOpenTakeOverScreen implements Message<MessageToClien
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
-        Player player = Minecraft.getInstance().player;
-        player.level().getEntitiesOfClass(AbstractRecruitEntity.class, player.getBoundingBox()
-                        .inflate(16.0D), v -> v
-                        .getUUID()
-                        .equals(this.recruit))
-                .stream()
-                .filter(Entity::isAlive)
-                .findAny()
-                .ifPresent(recruit -> Minecraft.getInstance().gui.setScreen(new TakeOverScreen(recruit, player)));
+        // Keep client GUI and entity lookup classes out of this common payload.
+        if (!FMLEnvironment.getDist().isClient()) {
+            return;
+        }
+
+        try {
+            Class<?> handler = Class.forName(
+                    "com.talhanation.recruits.client.network.TakeOverScreenHandler");
+            handler.getMethod("open", UUID.class).invoke(null, recruit);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to open the takeover screen", exception);
+        }
     }
 
     @Override
