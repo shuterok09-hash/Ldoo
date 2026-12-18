@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -104,7 +105,7 @@ public class MessageSaveTeamSettings implements Message<MessageSaveTeamSettings>
         if (!Objects.equals(oldBanner, newBanner)) changes++;
 
         int serverCost = changes * RecruitsServerConfig.FactionCreationCost.get();
-        FactionEvents.modifyTeam(player.serverLevel(), this.stringID, editedTeam, player, serverCost);
+        FactionEvents.modifyTeam((ServerLevel) player.level(), this.stringID, editedTeam, player, serverCost);
     }
 
     @Override
