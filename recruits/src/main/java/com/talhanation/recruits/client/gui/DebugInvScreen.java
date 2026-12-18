@@ -96,7 +96,7 @@ public class DebugInvScreen extends ScreenBase<DebugInvMenu> {
 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (this.textField.isFocused()) {
-            this.textField.mouseClicked(event, doubleClick)
+            this.textField.mouseClicked(event, doubleClick);
         }
         return super.mouseClicked(event, doubleClick);
     }
