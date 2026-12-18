@@ -514,6 +514,17 @@ public class WorldMapCacheManager {
         if (localX == 15) markChunkDirty(chunkX + 1, chunkZ, true, BLOCK_UPDATE_SETTLE_NANOS);
         if (localZ == 0) markChunkDirty(chunkX, chunkZ - 1, true, BLOCK_UPDATE_SETTLE_NANOS);
         if (localZ == 15) markChunkDirty(chunkX, chunkZ + 1, true, BLOCK_UPDATE_SETTLE_NANOS);
+        // A corner update can affect the diagonally adjacent chunk as well.
+        // Keep all four corners symmetric so cached map pixels never remain stale.
+        if (localX == 0 && localZ == 0) {
+            markChunkDirty(chunkX - 1, chunkZ - 1, true, BLOCK_UPDATE_SETTLE_NANOS);
+        }
+        if (localX == 0 && localZ == 15) {
+            markChunkDirty(chunkX - 1, chunkZ + 1, true, BLOCK_UPDATE_SETTLE_NANOS);
+        }
+        if (localX == 15 && localZ == 0) {
+            markChunkDirty(chunkX + 1, chunkZ - 1, true, BLOCK_UPDATE_SETTLE_NANOS);
+        }
         if (localX == 15 && localZ == 15) {
             markChunkDirty(chunkX + 1, chunkZ + 1, true, BLOCK_UPDATE_SETTLE_NANOS);
         }
