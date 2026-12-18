@@ -36,14 +36,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class RequestWarMessage implements CustomPacketPayload {
-    private static final int MAX_GROUPS = 128;
-    private static final int MAX_GROUP_NAME_LENGTH = 64;
-    private static final int MAX_SUPPORT_VILLAGES = 256;
     public static final CustomPacketPayload.Type<RequestWarMessage> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "request_war"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestWarMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), RequestWarMessage::decode);
 
+    private static final int MAX_GROUPS = 128;
+    private static final int MAX_GROUP_NAME_LENGTH = 64;
+    private static final int MAX_SUPPORT_VILLAGES = 256;
 private final UUID targetVillageId;
     private final List<String> groups;
     private final List<UUID> supportVillageIds;

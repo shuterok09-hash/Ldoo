@@ -27,13 +27,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 public final class DefendWarMessage implements CustomPacketPayload {
-    private static final int MAX_GROUPS = 128;
-    private static final int MAX_GROUP_NAME_LENGTH = 64;
     public static final CustomPacketPayload.Type<DefendWarMessage> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("recruitsvillages", "defend_war"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DefendWarMessage> STREAM_CODEC =
             StreamCodec.of((buf, value) -> encode(value, buf), DefendWarMessage::decode);
 
+    private static final int MAX_GROUPS = 128;
+    private static final int MAX_GROUP_NAME_LENGTH = 64;
 private final List<String> groups;
 
     public DefendWarMessage(List<String> groups) {
