@@ -522,17 +522,17 @@ public class RecruitInventoryScreen extends ScreenBase<RecruitInventoryMenu> {
         guiGraphics.pose().scale(0.8F, 0.8F);
 
         if(profItem2 != null){
-            guiGraphics.item(profItem2, 90, 4);
+            guiGraphics.fakeItem(profItem2, 90, 4);
         }
 
         if(profItem1 != null){
-            guiGraphics.item(profItem1, 80, 4);
+            guiGraphics.fakeItem(profItem1, 80, 4);
         }
         guiGraphics.pose().popMatrix();
     }
 
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks)
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
 
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;

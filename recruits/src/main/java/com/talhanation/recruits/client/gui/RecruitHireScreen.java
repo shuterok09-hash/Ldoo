@@ -152,7 +152,7 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
         guiGraphics.text(font, ""+ armor, k + 90, l + 30, fontColor, false);
 
         if(ClientManager.currency != null){
-            guiGraphics.item(ClientManager.currency, 70, this.imageHeight - 122);
+            guiGraphics.fakeItem(ClientManager.currency, 70, this.imageHeight - 122);
             guiGraphics.itemDecorations(font, ClientManager.currency, 70, this.imageHeight - 122);
         }
     }
@@ -167,7 +167,7 @@ public class RecruitHireScreen extends ScreenBase<RecruitHireMenu> {
     }
 
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks)
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
 
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
