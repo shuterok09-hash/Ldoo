@@ -1,7 +1,5 @@
 package com.talhanation.recruits.world;
 
-import com.talhanation.recruits.util.LegacySavedDataMigration;
-
 import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -31,12 +29,7 @@ public class RecruitsTeamSaveData extends SavedData {
     );
 
     public static RecruitsTeamSaveData get(ServerLevel level) {
-        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
-                level,
-                TYPE,
-                "recruitsTeamSaveData",
-                tag -> load(tag, level.registryAccess())
-        );
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static RecruitsTeamSaveData load(CompoundTag nbt, HolderLookup.Provider provider) {
