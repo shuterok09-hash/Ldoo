@@ -54,7 +54,10 @@ jobs:
             echo "Dedicated server did not reach the ready state."
             exit 1
           fi
-          if grep -E 'IdentifierException|ExceptionInInitializerError|NullPointerException|Encountered an unexpected exception|Exception caught during firing event|\\[Server thread/(ERROR|FATAL)\\]|\\[FATAL\\]' recruits-server-smoke.log; then
+          if grep -E 'IdentifierException|ExceptionInInitializerError|NullPointerException|Encountered an unexpected exception|Exception caught during firing event' recruits-server-smoke.log \
+              || grep -Fq '[Server thread/ERROR]' recruits-server-smoke.log \
+              || grep -Fq '[Server thread/FATAL]' recruits-server-smoke.log \
+              || grep -Fq '[FATAL]' recruits-server-smoke.log; then
             echo "Dedicated server logged a fatal startup/runtime error."
             exit 1
           fi
