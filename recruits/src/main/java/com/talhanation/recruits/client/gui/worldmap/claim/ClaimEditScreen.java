@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.worldmap.claim;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.RecruitsScreenBase;
 import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
@@ -107,9 +106,9 @@ public class ClaimEditScreen extends RecruitsScreenBase {
                                 (playerInfo) -> {
                                     this.playerInfo = playerInfo;
                                     this.claim.setPlayer(playerInfo);
-                                    minecraft.setScreen(this);
+                                    minecraft.gui.setScreen(this);
                                 });
-                        minecraft.setScreen(selectPlayerScreen);
+                        minecraft.gui.setScreen(selectPlayerScreen);
                     }));
             this.addRenderableWidget(selectPlayerButton);
         }
@@ -136,7 +135,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
         addRenderableWidget(blockInteractionCheckBox);
 
         backButton = new ExtendedButton(x + 5, y + 90, 70, 20, BUTTON_BACK,
-                button -> this.minecraft.setScreen(this.parent));
+                button -> this.minecraft.gui.setScreen(this.parent));
         addRenderableWidget(backButton);
 
         saveButton = new ExtendedButton(x - 75, y + 90, 70, 20, BUTTON_SAVE,
@@ -151,7 +150,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
 
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageUpdateClaim(this.claim));
 
-                    this.minecraft.setScreen(this.parent);
+                    this.minecraft.gui.setScreen(this.parent);
                 });
         addRenderableWidget(saveButton);
         this.checkSaveActive();
@@ -162,7 +161,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
                     ClientManager.recruitsClaims.remove(this.claim);
                     Main.SIMPLE_CHANNEL.sendToServer(new MessageDeleteClaim(this.claim));
 
-                    this.minecraft.setScreen(this.parent);
+                    this.minecraft.gui.setScreen(this.parent);
                 });
         addRenderableWidget(deleteButton);
 
@@ -214,10 +213,10 @@ public class ClaimEditScreen extends RecruitsScreenBase {
         Font font = mc.font;
 
         // Chunk-Grenzen bestimmen
-        int minX = chunks.stream().mapToInt(c -> c.x).min().orElse(0);
-        int maxX = chunks.stream().mapToInt(c -> c.x).max().orElse(0);
-        int minZ = chunks.stream().mapToInt(c -> c.z).min().orElse(0);
-        int maxZ = chunks.stream().mapToInt(c -> c.z).max().orElse(0);
+        int minX = chunks.stream().mapToInt(ChunkPos::x).min().orElse(0);
+        int maxX = chunks.stream().mapToInt(ChunkPos::x).max().orElse(0);
+        int minZ = chunks.stream().mapToInt(ChunkPos::z).min().orElse(0);
+        int maxZ = chunks.stream().mapToInt(ChunkPos::z).max().orElse(0);
 
         int chunkWidth = maxX - minX + 1;
         int chunkHeight = maxZ - minZ + 1;
@@ -234,9 +233,7 @@ public class ClaimEditScreen extends RecruitsScreenBase {
         float offsetY = y + (height - usedHeight) / 2f;
 
         // Scissor aktivieren
-        int scale = (int) mc.getWindow().getGuiScale();
-        int screenHeight = mc.getWindow().getHeight();
-        RenderSystem.enableScissor(x * scale, screenHeight - (y + height) * scale, width * scale, height * scale);
+        guiGraphics.enableScissor(x, y, x + width, y + height);
 
         // Farbwerte vorbereiten
         int alpha = 190;
@@ -295,6 +292,6 @@ public class ClaimEditScreen extends RecruitsScreenBase {
         guiGraphics.text(
                 font, claim.getName(), (int) (cx - textWidth / 2f), (int) (cz - 6), 0xFFFFFF, false);
 
-        RenderSystem.disableScissor();
+        guiGraphics.disableScissor();
     }
 }
