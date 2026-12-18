@@ -1,0 +1,62 @@
+name: Validate Minecraft 26.2 port audit
+
+on:
+  push:
+    branches:
+      - fix/26.2-runtime-audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out audit branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install Gradle
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-9.2.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-9.2.1/bin" >> "$GITHUB_PATH"
+
+      - name: Compile both mods
+        run: gradle --no-daemon --stacktrace compileJava :recruits:compileJava
+
+      - name: Run available automated tests
+        run: gradle --no-daemon --stacktrace test :recruits:test
+
+      - name: Build both mod jars
+        run: gradle --no-daemon --stacktrace build :recruits:build
+
+      - name: Verify packaged NeoForge metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          living_jar="$(find build/libs -maxdepth 1 -type f -name 'living-settlements-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          recruits_jar="recruits/build/libs/recruits-1.15.2+26.2.jar"
+          test -n "$living_jar"
+          test -f "$recruits_jar"
+          jar tf "$living_jar" | grep -Fxq 'META-INF/neoforge.mods.toml'
+          jar tf "$recruits_jar" | grep -Fxq 'META-INF/neoforge.mods.toml'
+          unzip -p "$living_jar" META-INF/neoforge.mods.toml | grep -Fq 'modId="recruitsvillages"'
+          unzip -p "$recruits_jar" META-INF/neoforge.mods.toml | grep -Fq 'modId="recruits"'
+
+      - name: Upload mod artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Living-Settlements-and-Recruits-26.2-runtime-audit
+          path: |
+            build/libs/*.jar
+            recruits/build/libs/recruits-1.15.2+26.2.jar
+          if-no-files-found: error
