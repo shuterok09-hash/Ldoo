@@ -22,9 +22,9 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
 
             horse.setPathfindingMalus(PathType.WATER, 32.0F);
             horse.setPathfindingMalus(PathType.TRAPDOOR, -1.0F);
-            horse.setPathfindingMalus(PathType.DAMAGE_FIRE, 32.0F);
+            horse.setPathfindingMalus(PathType.FIRE, 32.0F);
             horse.setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, 32.0F);
-            horse.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
+            horse.setPathfindingMalus(PathType.ON_TOP_OF_POWDER_SNOW, -1.0F);
             horse.setPathfindingMalus(PathType.DOOR_WOOD_CLOSED, 0.0F);
             horse.setPathfindingMalus(PathType.FENCE, -1.0F);
             horse.setPathfindingMalus(PathType.LAVA, -1.0F);

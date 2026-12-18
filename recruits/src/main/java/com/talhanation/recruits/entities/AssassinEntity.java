@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 public class AssassinEntity extends AbstractOrderAbleEntity {
     private int despawnTimer = 0;
     private final Predicate<ItemEntity> ALLOWED_ITEMS = (item) ->
-            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && this.wantsToPickUp(item.getItem()));
+            (!item.hasPickUpDelay() && item.isAlive() && getInventory().canAddItem(item.getItem()) && (this.level() instanceof ServerLevel serverLevel && this.wantsToPickUp(serverLevel, item.getItem())));
 
     public AssassinEntity(EntityType<? extends AbstractOrderAbleEntity> entityType, Level world) {
         super(entityType, world);

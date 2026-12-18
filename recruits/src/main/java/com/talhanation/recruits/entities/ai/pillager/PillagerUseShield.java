@@ -59,7 +59,7 @@ public class PillagerUseShield extends Goal {
             boolean isClose = target.distanceTo(this.pillager) <= 3.75D;
             boolean isFar = target.distanceTo(this.pillager) >= 20.0D;
             boolean inRange =  !isFar && target.distanceTo(this.pillager) <= 15.0D;
-            boolean isDanger = itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackinHand) || itemInHand instanceof AxeItem || itemInHand instanceof PickaxeItem || itemInHand instanceof SwordItem;
+            boolean isDanger = itemInHand instanceof CrossbowItem && CrossbowItem.isCharged(itemStackinHand) || itemStackinHand.is(ItemTags.AXES) || itemStackinHand.is(ItemTags.PICKAXES) || itemStackinHand.is(ItemTags.SWORDS);
 
             if (target instanceof RangedAttackMob && inRange ) {
                 return true;

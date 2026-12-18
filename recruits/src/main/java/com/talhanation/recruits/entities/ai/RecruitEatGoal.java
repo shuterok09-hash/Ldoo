@@ -74,10 +74,10 @@ public class RecruitEatGoal extends Goal {
         Main.LOGGER.debug("Start--------------:");
         */
 
-        recruit.heal(Objects.requireNonNull(foodStack.getItem().getFoodProperties(foodStack, recruit)).saturation() * 1);
+        recruit.heal(Objects.requireNonNull(foodStack.get(net.minecraft.core.component.DataComponents.FOOD)).saturation() * 1);
         if (!recruit.isSaturated()){
-            float saturation = Objects.requireNonNull(foodStack.getItem().getFoodProperties(foodStack, recruit)).saturation();
-            float nutrition = Objects.requireNonNull(foodStack.getItem().getFoodProperties(foodStack, recruit)).nutrition() * 5;
+            float saturation = Objects.requireNonNull(foodStack.get(net.minecraft.core.component.DataComponents.FOOD)).saturation();
+            float nutrition = Objects.requireNonNull(foodStack.get(net.minecraft.core.component.DataComponents.FOOD)).nutrition() * 5;
 
             float currentHunger = recruit.getHunger();
             float newHunger = currentHunger + saturation + nutrition;

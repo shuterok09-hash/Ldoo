@@ -32,7 +32,7 @@ public class RestGoal extends Goal {
         return recruit.getMorale() < 45;
     }
     private boolean isNight() {
-        long timeOfDay = Math.floorMod(this.recruit.level().getDayTime(), 24000L);
+        long timeOfDay = Math.floorMod(this.recruit.level().getOverworldClockTime(), 24000L);
         return timeOfDay >= 13000L && timeOfDay < 23000L;
     }
 

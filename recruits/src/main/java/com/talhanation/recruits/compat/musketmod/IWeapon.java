@@ -28,12 +28,12 @@ public interface IWeapon {
     void performRangedAttackIWeapon(AbstractRecruitEntity shooter, double x, double y, double z, float projectileSpeed);
 
     static boolean isMusketModWeapon(ItemStack stack){
-        return stack.getItem().getDescriptionId().equals("item.musketmod.musket") ||
-                stack.getItem().getDescriptionId().equals("item.musketmod.musket_with_bayonet") ||
-                stack.getItem().getDescriptionId().equals("item.musketmod.musket_with_scope") ||
-                stack.getItem().getDescriptionId().equals("item.musketmod.blunderbuss") ||
-                stack.getItem().getDescriptionId().equals("item.musketmod.cartridge") ||
-                stack.getItem().getDescriptionId().equals("item.musketmod.pistol");
+        return stack.getItem().getDescriptionId().equals("musketmod:musket") ||
+                stack.getItem().getDescriptionId().equals("musketmod:musket_with_bayonet") ||
+                stack.getItem().getDescriptionId().equals("musketmod:musket_with_scope") ||
+                stack.getItem().getDescriptionId().equals("musketmod:blunderbuss") ||
+                stack.getItem().getDescriptionId().equals("musketmod:cartridge") ||
+                stack.getItem().getDescriptionId().equals("musketmod:pistol");
     }
 
     boolean isLoaded(ItemStack stack);

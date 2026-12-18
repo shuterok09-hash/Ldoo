@@ -25,7 +25,7 @@ public class BlockWithWeapon extends Goal {
     public boolean canUse() {
         if(Main.isEpicKnightsLoaded && recruit.blockCoolDown == 0){
             boolean noItemInOffhand = this.recruit.getOffhandItem().isEmpty();
-            boolean canBlockWithItem = this.recruit.getMainHandItem().getDescriptionId().contains("magistu");
+            boolean canBlockWithItem = BuiltInRegistries.ITEM.getKey(this.recruit.getMainHandItem().getItem()).toString().contains("magistu");
 
             return canBlockWithItem && shouldBlock() && !recruit.isFollowing() && recruit.canBlock() && !recruit.getShouldMovePos() && noItemInOffhand && !this.recruit.swinging;
         }

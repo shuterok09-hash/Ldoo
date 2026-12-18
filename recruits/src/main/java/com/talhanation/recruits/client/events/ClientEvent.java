@@ -35,39 +35,39 @@ public class ClientEvent {
         if(RecruitsClientConfig.RecruitsLookLikeVillagers.get()){
             event.registerEntityRenderer(ModEntityTypes.RECRUIT.get(), RecruitVillagerRenderer::new );
             event.registerEntityRenderer(ModEntityTypes.BOWMAN.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.NOMAD.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.HORSEMAN.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.CROSSBOWMAN.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.RECRUIT_SHIELDMAN.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.NOMAD.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.HORSEMAN.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.CROSSBOWMAN.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.RECRUIT_SHIELDMAN.get(), RecruitVillagerRenderer::new );
 
             //COMPANIONS
-            EntityRenderers.register(ModEntityTypes.MESSENGER.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.SCOUT.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.PATROL_LEADER.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.CAPTAIN.get(), RecruitVillagerRenderer::new );
-            EntityRenderers.register(ModEntityTypes.SIEGE_ENGINEER.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.MESSENGER.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.SCOUT.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.PATROL_LEADER.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.CAPTAIN.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.SIEGE_ENGINEER.get(), RecruitVillagerRenderer::new );
 
             //OTHER
-            EntityRenderers.register(ModEntityTypes.VILLAGER_NOBLE.get(), RecruitVillagerRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.VILLAGER_NOBLE.get(), RecruitVillagerRenderer::new );
 
         }
         else{
-            EntityRenderers.register(ModEntityTypes.RECRUIT.get(), RecruitHumanRenderer::new);
-            EntityRenderers.register(ModEntityTypes.BOWMAN.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.NOMAD.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.HORSEMAN.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.CROSSBOWMAN.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.RECRUIT_SHIELDMAN.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.RECRUIT.get(), RecruitHumanRenderer::new);
+            event.registerEntityRenderer(ModEntityTypes.BOWMAN.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.NOMAD.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.HORSEMAN.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.CROSSBOWMAN.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.RECRUIT_SHIELDMAN.get(), RecruitHumanRenderer::new );
 
             //COMPANIONS
-            EntityRenderers.register(ModEntityTypes.MESSENGER.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.SCOUT.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.PATROL_LEADER.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.CAPTAIN.get(), RecruitHumanRenderer::new );
-            EntityRenderers.register(ModEntityTypes.SIEGE_ENGINEER.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.MESSENGER.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.SCOUT.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.PATROL_LEADER.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.CAPTAIN.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.SIEGE_ENGINEER.get(), RecruitHumanRenderer::new );
 			
             //OTHER
-            EntityRenderers.register(ModEntityTypes.VILLAGER_NOBLE.get(), RecruitHumanRenderer::new );
+            event.registerEntityRenderer(ModEntityTypes.VILLAGER_NOBLE.get(), RecruitHumanRenderer::new );
 
   
 

@@ -143,7 +143,7 @@ public class RecruitRangedCrossbowAttackGoal extends Goal {
                         if (i >= weapon.getWeaponLoadTime()) {
                             this.crossBowman.releaseUsingItem();
                             this.crossBowman.playSound(this.weapon.getLoadSound(), 1.0F, 1.0F / (crossBowman.getRandom().nextFloat() * 0.4F + 0.8F));
-                            this.crossBowman.getMainHandItem().set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW)));
+                            this.crossBowman.getMainHandItem().set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.ARROW)));
 
                             this.state = State.AIMING;
                         }
@@ -186,7 +186,7 @@ public class RecruitRangedCrossbowAttackGoal extends Goal {
                         if (i >= weapon.getWeaponLoadTime()) {
                             this.crossBowman.releaseUsingItem();
                             this.crossBowman.playSound(this.weapon.getLoadSound(), 1.0F, 1.0F / (crossBowman.getRandom().nextFloat() * 0.4F + 0.8F));
-                            this.crossBowman.getMainHandItem().set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW)));
+                            this.crossBowman.getMainHandItem().set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.ARROW)));
 
                             this.state = State.AIMING;
                         }

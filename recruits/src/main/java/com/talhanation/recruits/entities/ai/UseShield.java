@@ -38,16 +38,16 @@ public class UseShield extends Goal {
     }
 
     public void start() {
-        if (this.entity.getOffhandItem().getItem().canPerformAction(entity.getOffhandItem(), ItemAbilities.SHIELD_BLOCK)){
+        if (this.entity.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)){
             this.entity.startUsingItem(InteractionHand.OFF_HAND);
             this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.12D);
         }
     }
     public boolean hasShieldInHand(){
         if(entity instanceof AbstractRecruitEntity recruit){
-            recruit.switchOffHandItem(itemStack -> itemStack.getItem().canPerformAction(entity.getOffhandItem(), ItemAbilities.SHIELD_BLOCK));
+            recruit.switchOffHandItem(itemStack -> itemStack.has(DataComponents.BLOCKS_ATTACKS));
         }
-        return this.entity.getOffhandItem().getItem().canPerformAction(entity.getOffhandItem(), ItemAbilities.SHIELD_BLOCK);
+        return this.entity.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
     }
     public  void stop(){
         this.entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3D);
@@ -82,7 +82,7 @@ public class UseShield extends Goal {
             double distanceToTarget = this.entity.distanceToSqr(target);
             boolean isTargetInReachToBlock = this.entity instanceof HorsemanEntity horseman && horseman.getVehicle() instanceof AbstractHorse ?  70 > distanceToTarget :  120 > distanceToTarget ;
 
-            boolean isDanger = itemInHand instanceof AxeItem || itemInHand instanceof PickaxeItem || itemInHand instanceof SwordItem;
+            boolean isDanger = itemStackInHand.is(ItemTags.AXES) || itemStackInHand.is(ItemTags.PICKAXES) || itemStackInHand.is(ItemTags.SWORDS);
 
             if(isSelfTargeted){
                 //For Ranged

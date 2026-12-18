@@ -3,7 +3,7 @@ package com.talhanation.recruits.compat.corpse;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.entities.AbstractInventoryEntity;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import de.maxhenkel.corelib.death.Death;
+import de.maxhenkel.corpse.corelib.death.Death;
 import de.maxhenkel.corpse.entities.CorpseEntity;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;

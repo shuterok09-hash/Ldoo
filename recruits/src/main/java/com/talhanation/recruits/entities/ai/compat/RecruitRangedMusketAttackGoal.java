@@ -72,23 +72,23 @@ public class RecruitRangedMusketAttackGoal extends Goal {
     protected boolean isWeaponInHand() {
         ItemStack itemStack = crossBowman.getMainHandItem();
 
-        if(itemStack.getDescriptionId().equals("item.musketmod.musket")) {
+        if(itemStack.getDescriptionId().equals("musketmod:musket")) {
             this.weapon = new MusketWeapon();
             return true;
         }
-        else if(itemStack.getDescriptionId().equals("item.musketmod.musket_with_bayonet")){
+        else if(itemStack.getDescriptionId().equals("musketmod:musket_with_bayonet")){
             this.weapon = new MusketBayonetWeapon();
             return true;
         }
-        else if(itemStack.getDescriptionId().equals("item.musketmod.musket_with_scope")){
+        else if(itemStack.getDescriptionId().equals("musketmod:musket_with_scope")){
             this.weapon = new MusketScopeWeapon();
             return true;
         }
-        else if(itemStack.getDescriptionId().equals("item.musketmod.blunderbuss")){
+        else if(itemStack.getDescriptionId().equals("musketmod:blunderbuss")){
             this.weapon = new BlunderbussWeapon();
             return true;
         }
-        else if(itemStack.getDescriptionId().equals("item.musketmod.pistol")){
+        else if(itemStack.getDescriptionId().equals("musketmod:pistol")){
             this.weapon = new PistolWeapon();
             return true;
         }
@@ -99,11 +99,11 @@ public class RecruitRangedMusketAttackGoal extends Goal {
     public static boolean isMusket(ItemStack itemStack){
        String disc = itemStack.getDescriptionId();
 
-       return disc.equals("item.musketmod.musket")
-               || disc.equals("item.musketmod.musket_with_bayonet")
-               || disc.equals("item.musketmod.musket_with_scope")
-               || disc.equals("item.musketmod.blunderbuss")
-               || disc.equals("item.musketmod.pistol");
+       return disc.equals("musketmod:musket")
+               || disc.equals("musketmod:musket_with_bayonet")
+               || disc.equals("musketmod:musket_with_scope")
+               || disc.equals("musketmod:blunderbuss")
+               || disc.equals("musketmod:pistol");
     }
 
     public void tick() {
@@ -277,7 +277,7 @@ public class RecruitRangedMusketAttackGoal extends Goal {
         List<ItemStack> items = this.crossBowman.getInventory().items;
 
         for (ItemStack stack : items) {
-            if (stack.getDescriptionId().equals("item.musketmod.cartridge")) {
+            if (stack.getDescriptionId().equals("musketmod:cartridge")) {
                 stack.shrink(1);
                 break;
             }
@@ -286,7 +286,7 @@ public class RecruitRangedMusketAttackGoal extends Goal {
 
     private boolean canLoad(){
         if(RecruitsServerConfig.RangedRecruitsNeedArrowsToShoot.get())
-            return this.crossBowman.getInventory().items.stream().anyMatch(itemStack -> itemStack.getDescriptionId().equals("item.musketmod.cartridge"));
+            return this.crossBowman.getInventory().items.stream().anyMatch(itemStack -> itemStack.getDescriptionId().equals("musketmod:cartridge"));
         else
             return true;
     }
