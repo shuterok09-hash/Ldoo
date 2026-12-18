@@ -34,8 +34,6 @@ public class RecruitsTeamSaveData extends SavedData {
         return LegacySavedDataMigration.getOrMigrateFromFlatFile(
                 level,
                 TYPE,
-                "recruits",
-                "teams",
                 "recruitsTeamSaveData",
                 tag -> load(tag, level.registryAccess())
         );
