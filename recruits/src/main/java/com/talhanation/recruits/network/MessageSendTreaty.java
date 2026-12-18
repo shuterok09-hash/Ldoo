@@ -46,11 +46,13 @@ public class MessageSendTreaty implements Message<MessageSendTreaty> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.targetPlayerNbt == null
+                || (this.start && (this.durationHours < 1 || this.durationHours > 8760))) return;
         player.level().getEntitiesOfClass(
                 MessengerEntity.class,
                 player.getBoundingBox().inflate(16D),
-                (messenger) -> messenger.getUUID().equals(this.recruit)
-        ).forEach((messenger) -> {
+                messenger -> messenger.getUUID().equals(this.recruit) && messenger.isAlive() && messenger.isOwnedBy(player)
+        ).forEach(messenger -> {
             if (messenger.getUUID().equals(this.recruit)) {
 
                 if (!this.targetPlayerNbt.isEmpty()) {

@@ -42,6 +42,7 @@ public class MessageAnswerTreaty implements Message<MessageAnswerTreaty> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null) return;
         ServerLevel level = (ServerLevel) player.level();
 
         List<MessengerEntity> list = level.getEntitiesOfClass(
@@ -50,7 +51,10 @@ public class MessageAnswerTreaty implements Message<MessageAnswerTreaty> {
         );
 
         for (MessengerEntity messenger : list) {
-            if (messenger.getUUID().equals(this.recruit)) {
+            if (messenger.getUUID().equals(this.recruit) && messenger.isAlive()
+                    && messenger.isTreatyMessenger()
+                    && messenger.getTargetPlayerInfo() != null
+                    && player.getUUID().equals(messenger.getTargetPlayerInfo().getUUID())) {
                 if (accepted) {
                     handleTreatyAccepted(messenger, player, level);
                 }

@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsFaction;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +32,10 @@ public class MessageRemoveFromTeam implements Message<MessageRemoveFromTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer sender = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel level = sender.level();
+        if (sender.getTeam() == null || FactionEvents.recruitsFactionManager == null) return;
+        RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(sender.getTeam().getName());
+        if (faction == null || !sender.getUUID().equals(faction.getTeamLeaderUUID())) return;
+        ServerLevel level = (ServerLevel) sender.level();
 
         boolean foundOnline = false;
         for (ServerPlayer serverPlayer : level.players()) {

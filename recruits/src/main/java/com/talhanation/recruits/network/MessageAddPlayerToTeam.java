@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsFaction;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -33,8 +34,13 @@ public class MessageAddPlayerToTeam implements Message<MessageAddPlayerToTeam> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        ServerLevel world = player.level();
+        if (this.teamName == null || this.namePlayerToAdd == null || FactionEvents.recruitsFactionManager == null) return;
+        RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.teamName);
+        if (faction == null || player.getTeam() == null
+                || !this.teamName.equals(player.getTeam().getName())
+                || !player.getUUID().equals(faction.getTeamLeaderUUID())) return;
 
+        ServerLevel world = (ServerLevel) player.level();
         FactionEvents.addPlayerToTeam(player, world, this.teamName, this.namePlayerToAdd);
     }
 

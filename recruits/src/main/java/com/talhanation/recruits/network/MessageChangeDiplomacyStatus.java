@@ -6,6 +6,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.server.level.ServerPlayer;
 
 import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsFaction;
 import com.talhanation.recruits.world.RecruitsDiplomacyManager;
 import com.talhanation.recruits.world.RecruitsFaction;
 import de.maxhenkel.corelib.net.Message;
@@ -33,10 +34,21 @@ public class MessageChangeDiplomacyStatus implements Message<MessageChangeDiplom
     }
 
     public void executeServerSide(IPayloadContext context){
-        RecruitsDiplomacyManager.DiplomacyStatus status = RecruitsDiplomacyManager.DiplomacyStatus.fromByte(this.status);
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.ownTeam == null || this.otherTeam == null || this.ownTeam.equals(this.otherTeam)
+                || this.status < 0 || this.status > 2
+                || FactionEvents.recruitsFactionManager == null
+                || FactionEvents.recruitsDiplomacyManager == null || player.getTeam() == null
+                || !this.ownTeam.equals(player.getTeam().getName())) return;
+        RecruitsFaction faction = FactionEvents.recruitsFactionManager.getFactionByStringID(this.ownTeam);
+        if (faction == null || !player.getUUID().equals(faction.getTeamLeaderUUID())
+                || FactionEvents.recruitsFactionManager.getFactionByStringID(this.otherTeam) == null) return;
 
-        FactionEvents.recruitsDiplomacyManager.setRelation(ownTeam, otherTeam, status, (ServerLevel) ((ServerPlayer) context.player()).level());
-
+        RecruitsDiplomacyManager.DiplomacyStatus status =
+                RecruitsDiplomacyManager.DiplomacyStatus.fromByte(this.status);
+        FactionEvents.recruitsDiplomacyManager.setRelation(
+                this.ownTeam, this.otherTeam, status, (ServerLevel) player.level()
+        );
     }
     public MessageChangeDiplomacyStatus fromBytes(RegistryFriendlyByteBuf buf) {
         this.ownTeam = buf.readUtf();

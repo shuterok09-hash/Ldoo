@@ -142,6 +142,10 @@ The source review does not replace multiplayer testing. Verify creative/survival
 
 - `AbstractRecruitEntity.isOwnedBy(...)` now compares owner UUID values with `equals` rather than Java reference identity. Companion assignment/unassignment now saves the changed leader UUID immediately through the groups SavedData manager.
 - Group ownership transfer now iterates the group's persisted member UUIDs and updates every currently loaded member, rather than only recruits within 100 blocks of the sender. Unloaded recruits retain the existing deferred `needsGroupUpdate` path and reconcile when loaded.
+### Faction and messenger packet authorization — source audit
+
+Faction member recruitment/removal, NPC roster adjustments, and diplomacy changes now require the authenticated faction leader and the sender's own faction ID. Messenger send/treaty commands require an owned messenger and bounded message/duration values; messenger replies are accepted only from the player named as the messenger's recipient, and treaty replies only for treaty messengers.
+
 ### Serverbound recruit and patrol commands — ownership validation
 
 The remaining leader patrol toggle packets, target-priority packet, and mount/dismount packets now resolve the actual sender and require ownership of the affected entity before mutating it. Numeric patrol/target-priority states are range-checked before enum conversion. Mount selection now matches the requested UUID and allowed mount type together, rather than accepting any nearby small ship or siege engine due to operator precedence.

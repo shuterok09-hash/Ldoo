@@ -29,14 +29,17 @@ public class MessageAnswerMessenger implements Message<MessageAnswerMessenger> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        ServerPlayer player = ((ServerPlayer) context.player());
-        List<MessengerEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null) return;
+        List<MessengerEntity> list = player.level().getEntitiesOfClass(
                 MessengerEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(16D)
         );
         for (MessengerEntity messenger : list){
 
-            if (messenger.getUUID().equals(this.recruit)){
+            if (messenger.getUUID().equals(this.recruit) && messenger.isAlive()
+                    && messenger.getTargetPlayerInfo() != null
+                    && player.getUUID().equals(messenger.getTargetPlayerInfo().getUUID())){
 
                 messenger.teleportWaitTimer = 100;
                 ((ServerPlayer) context.player()).sendSystemMessage(messenger.MESSENGER_INFO_ON_MY_WAY());
