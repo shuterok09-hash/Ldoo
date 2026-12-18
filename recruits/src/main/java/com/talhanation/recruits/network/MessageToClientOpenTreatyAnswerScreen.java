@@ -4,17 +4,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import com.talhanation.recruits.client.gui.MessengerTreatyAnswerScreen;
 import com.talhanation.recruits.entities.MessengerEntity;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import de.maxhenkel.corelib.net.Message;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.UUID;
 
 public class MessageToClientOpenTreatyAnswerScreen implements Message<MessageToClientOpenTreatyAnswerScreen> {
@@ -40,15 +35,17 @@ public class MessageToClientOpenTreatyAnswerScreen implements Message<MessageToC
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
-        Player player = Minecraft.getInstance().player;
-        player.level().getEntitiesOfClass(MessengerEntity.class, player.getBoundingBox()
-                        .inflate(16.0D), v -> v.getUUID().equals(this.recruitUUID))
-                .stream()
-                .filter(Entity::isAlive)
-                .findAny()
-                .ifPresent(messenger -> Minecraft.getInstance().gui.setScreen(new MessengerTreatyAnswerScreen(messenger, player, durationHours, RecruitsPlayerInfo.getFromNBT(nbt))));
+        if (!FMLEnvironment.getDist().isClient()) {
+            return;
+        }
+        try {
+            Class<?> handler = Class.forName(
+                    "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
+            handler.getMethod("openTreatyAnswer", undefined).invoke(null, undefined);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
+        }
     }
 
     @Override

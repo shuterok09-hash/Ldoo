@@ -4,14 +4,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import com.talhanation.recruits.client.ClientManager;
-import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapCacheManager;
-import com.talhanation.recruits.client.gui.worldmap.storage.WorldMapStorageId;
 import de.maxhenkel.corelib.net.Message;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.UUID;
 
 public class MessageToClientWorldMapIdentity implements Message<MessageToClientWorldMapIdentity> {
@@ -32,17 +27,17 @@ public class MessageToClientWorldMapIdentity implements Message<MessageToClientW
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
-        if (worldId == null) return;
-
-        WorldMapStorageId.setServerWorldId(worldId);
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) {
-            WorldMapCacheManager.getInstance().initialize(mc.level);
+        if (!FMLEnvironment.getDist().isClient()) {
+            return;
         }
-        ClientManager.loadRoutes();
-        ClientManager.loadSpecialStates();
+        try {
+            Class<?> handler = Class.forName(
+                    "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
+            handler.getMethod("setWorldIdentity", undefined).invoke(null, undefined);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
+        }
     }
 
     @Override

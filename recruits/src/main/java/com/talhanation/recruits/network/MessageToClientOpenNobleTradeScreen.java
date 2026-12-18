@@ -4,15 +4,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import com.talhanation.recruits.client.gui.NobleTradeScreen;
 import com.talhanation.recruits.entities.VillagerNobleEntity;
 import de.maxhenkel.corelib.net.Message;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.UUID;
 
 public class MessageToClientOpenNobleTradeScreen implements Message<MessageToClientOpenNobleTradeScreen> {
@@ -35,17 +30,17 @@ public class MessageToClientOpenNobleTradeScreen implements Message<MessageToCli
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void executeClientSide(IPayloadContext context) {
-        Player player = Minecraft.getInstance().player;
-        player.level().getEntitiesOfClass(VillagerNobleEntity.class, player.getBoundingBox()
-                        .inflate(16.0D), v -> v
-                        .getUUID()
-                        .equals(this.recruit_uuid))
-                .stream()
-                .filter(Entity::isAlive)
-                .findAny()
-                .ifPresent(nobleVillager -> Minecraft.getInstance().gui.setScreen(new NobleTradeScreen(nobleVillager, player)));
+        if (!FMLEnvironment.getDist().isClient()) {
+            return;
+        }
+        try {
+            Class<?> handler = Class.forName(
+                    "com.talhanation.recruits.client.network.ClientboundUiPayloadHandler");
+            handler.getMethod("openNobleTrade", undefined).invoke(null, undefined);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to handle clientbound UI payload", exception);
+        }
     }
 
     @Override
