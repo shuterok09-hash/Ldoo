@@ -43,9 +43,9 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
         mob.setPathfindingMalus(PathType.WATER, 128.0F);
         mob.setPathfindingMalus(PathType.WATER_BORDER, 128.0F);
         mob.setPathfindingMalus(PathType.TRAPDOOR, -1.0F);
-        mob.setPathfindingMalus(PathType.DAMAGE_FIRE, 32.0F);
+        mob.setPathfindingMalus(PathType.FIRE, 32.0F);
         mob.setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, 32.0F);
-        mob.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
+        mob.setPathfindingMalus(PathType.ON_TOP_OF_POWDER_SNOW, -1.0F);
         mob.setPathfindingMalus(PathType.DOOR_WOOD_CLOSED, 0.0F);
         mob.setPathfindingMalus(PathType.FENCE, -1.0F);
         mob.setPathfindingMalus(PathType.LAVA, -1.0F);
@@ -127,7 +127,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
                     if (fluidstate.is(FluidTags.LAVA)) {
                         return PathType.LAVA;
                     } else if (isBurningBlock(blockstate)) {
-                        return PathType.DAMAGE_FIRE;
+                        return PathType.FIRE;
                     } else if (block instanceof DoorBlock) {
                         DoorBlock doorblock = (DoorBlock)block;
                         if (blockstate.getValue(DoorBlock.OPEN)) {
@@ -158,7 +158,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
                     return PathType.DAMAGE_CAUTIOUS;
                 }
             } else {
-                return PathType.DAMAGE_OTHER;
+                return PathType.DAMAGING;
             }
         } else {
             return PathType.TRAPDOOR;
@@ -200,7 +200,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
                 i = Mth.floor(this.mob.getY() + 0.5D);
             } else {
                 BlockPos blockpos;
-                for(blockpos = this.mob.blockPosition(); (this.currentContext.getBlockState(blockpos).isAir() || this.currentContext.getBlockState(blockpos).isPathfindable(PathComputationType.LAND)) && blockpos.getY() > this.mob.level().getMinBuildHeight(); blockpos = blockpos.below()) {
+                for(blockpos = this.mob.blockPosition(); (this.currentContext.getBlockState(blockpos).isAir() || this.currentContext.getBlockState(blockpos).isPathfindable(PathComputationType.LAND)) && blockpos.getY() > this.mob.level().getMinY(); blockpos = blockpos.below()) {
                 }
 
                 i = blockpos.above().getY();
@@ -388,7 +388,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
                         return node;
                     }
 
-                    while(p_164727_ > this.mob.level().getMinBuildHeight()) {
+                    while(p_164727_ > this.mob.level().getMinY()) {
                         --p_164727_;
                         blockpathtypes = this.getCachedBlockType(this.mob, p_164726_, p_164727_, p_164728_);
                         if (blockpathtypes != PathType.WATER) {
@@ -405,7 +405,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
 
                     while(blockpathtypes == PathType.OPEN) {
                         --p_164727_;
-                        if (p_164727_ < this.mob.level().getMinBuildHeight()) {
+                        if (p_164727_ < this.mob.level().getMinY()) {
                             return this.getBlockedNode(p_164726_, i, p_164728_);
                         }
 
@@ -556,15 +556,15 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
         int j = p_77606_.getY();
         int k = p_77606_.getZ();
         PathType blockpathtypes = getBlockPathTypeRaw(p_77605_, p_77606_);
-        if (blockpathtypes == PathType.OPEN && j >= p_77605_.getMinBuildHeight() + 1) {
+        if (blockpathtypes == PathType.OPEN && j >= p_77605_.getMinY() + 1) {
             PathType blockpathtypes1 = getBlockPathTypeRaw(p_77605_, p_77606_.set(i, j - 1, k));
             blockpathtypes = blockpathtypes1 != PathType.WALKABLE && blockpathtypes1 != PathType.OPEN && blockpathtypes1 != PathType.WATER && blockpathtypes1 != PathType.LAVA ? PathType.WALKABLE : PathType.OPEN;
-            if (blockpathtypes1 == PathType.DAMAGE_FIRE) {
-                blockpathtypes = PathType.DAMAGE_FIRE;
+            if (blockpathtypes1 == PathType.FIRE) {
+                blockpathtypes = PathType.FIRE;
             }
 
-            if (blockpathtypes1 == PathType.DAMAGE_OTHER) {
-                blockpathtypes = PathType.DAMAGE_OTHER;
+            if (blockpathtypes1 == PathType.DAMAGING) {
+                blockpathtypes = PathType.DAMAGING;
             }
 
             if (blockpathtypes1 == PathType.STICKY_HONEY) {
@@ -572,7 +572,7 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
             }
 
             if (blockpathtypes1 == PathType.POWDER_SNOW) {
-                blockpathtypes = PathType.DANGER_POWDER_SNOW;
+                blockpathtypes = PathType.ON_TOP_OF_POWDER_SNOW;
             }
 
             if (blockpathtypes1 == PathType.DAMAGE_CAUTIOUS) {
@@ -604,11 +604,11 @@ public class RecruitsPathNodeEvaluator extends NodeEvaluator {
                         PathType fluidPathType = fluidState.getAdjacentBlockPathType(p_77608_, p_77609_, null, p_77610_);
                         if (fluidPathType != null) return fluidPathType;
                         if (blockstate.is(Blocks.CACTUS) || blockstate.is(Blocks.SWEET_BERRY_BUSH)) {
-                            return PathType.DANGER_OTHER;
+                            return PathType.DAMAGING_IN_NEIGHBOR;
                         }
 
                         if (isBurningBlock(blockstate)) {
-                            return PathType.DANGER_FIRE;
+                            return PathType.FIRE_IN_NEIGHBOR;
                         }
 
                         if (p_77608_.getFluidState(p_77609_).is(FluidTags.WATER)) {

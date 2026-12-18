@@ -29,7 +29,7 @@ public class HorseRiddenByRecruitGoal extends Goal {
     private void applyHorseSpeed() {
         double speed;
         if(this.horse.getPersistentData().contains("oldSpeed")){
-            speed = horse.getPersistentData().getDouble("oldSpeed");
+            speed = horse.getPersistentData().getDouble("oldSpeed").orElse(this.horse.getAttribute(Attributes.MOVEMENT_SPEED).getValue());
         }
         else{
             speed = this.horse.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
@@ -62,7 +62,7 @@ public class HorseRiddenByRecruitGoal extends Goal {
     @Override
     public void stop() {
         super.stop();
-        double oldSpeed = horse.getPersistentData().getDouble("oldSpeed");
-        this.horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(oldSpeed);
+        horse.getPersistentData().getDouble("oldSpeed").ifPresent(oldSpeed ->
+                this.horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(oldSpeed));
     }
 }
