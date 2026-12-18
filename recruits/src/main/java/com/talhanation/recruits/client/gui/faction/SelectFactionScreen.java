@@ -1,12 +1,14 @@
 package com.talhanation.recruits.client.gui.faction;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.gui.widgets.ListScreenBase;
 import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
 import com.talhanation.recruits.world.RecruitsFaction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -93,7 +95,7 @@ public class SelectFactionScreen extends ListScreenBase implements IFactionSelec
 
         backButton = new ExtendedButton(guiLeft + 129, buttonY, 100, 20, BUTTON_BACK,
                 button -> {
-                    minecraft.setScreen(parent);
+                    minecraft.setScreenAndShow(parent);
                 });
 
         actionButton = new ExtendedButton(guiLeft + 7, buttonY, 100, 20, BUTTON_TEXT,
@@ -123,8 +125,8 @@ public class SelectFactionScreen extends ListScreenBase implements IFactionSelec
     }
 
     @Override
-    public boolean keyPressed(int p_96552_, int p_96553_, int p_96554_) {
-        boolean flag = super.keyPressed(p_96552_, p_96553_, p_96554_);
+    public boolean keyPressed(KeyEvent event) {
+        boolean flag = super.keyPressed(event);
         this.selected = null;
         this.factionList.setFocused(null);
         this.actionButton.active = false;
@@ -140,12 +142,12 @@ public class SelectFactionScreen extends ListScreenBase implements IFactionSelec
     @Override
     public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         RenderSystem.setShaderTexture(0, TEXTURE);
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, HEADER_SIZE, 256, 256);
         for (int i = 0; i < units; i++) {
-            guiGraphics.blit(TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * i, 0, HEADER_SIZE, xSize, UNIT_SIZE);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * i, 0, HEADER_SIZE, xSize, UNIT_SIZE, 256, 256);
         }
-        guiGraphics.blit(TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * units, 0, HEADER_SIZE + UNIT_SIZE, xSize, FOOTER_SIZE);
-        guiGraphics.blit(TEXTURE, guiLeft + 10, guiTop + HEADER_SIZE + 6 - 2, xSize, 0, 12, 12);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop + HEADER_SIZE + UNIT_SIZE * units, 0, HEADER_SIZE + UNIT_SIZE, xSize, FOOTER_SIZE, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft + 10, guiTop + HEADER_SIZE + 6 - 2, xSize, 0, 12, 12, 256, 256);
     }
 
     @Override
@@ -153,14 +155,14 @@ public class SelectFactionScreen extends ListScreenBase implements IFactionSelec
         guiGraphics.text(font, getTitle(), width / 2 - font.width(getTitle()) / 2, guiTop + 5, 4210752, false);
 
         if (!factionList.isEmpty()) {
-            factionList.render(guiGraphics, mouseX, mouseY, delta);
+            factionList.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         } else if (!searchBox.getValue().isEmpty()) {
             guiGraphics.centeredText(font, "EMPTY_SEARCH", width / 2, guiTop + HEADER_SIZE + (units * UNIT_SIZE) / 2 - font.lineHeight / 2, -1);
         }
         if (!searchBox.isFocused() && searchBox.getValue().isEmpty()) {
             guiGraphics.text(font, "", searchBox.getX(), searchBox.getY(), -1);
         }
-        searchBox.render(guiGraphics, mouseX, mouseY, delta);
+        searchBox.extractRenderState(guiGraphics, mouseX, mouseY, delta);
     }
 
     private void checkSearchStringUpdate(String string) {
@@ -171,9 +173,9 @@ public class SelectFactionScreen extends ListScreenBase implements IFactionSelec
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int z) {
-        if(factionList != null) factionList.mouseClicked(x,y,z);
-        boolean flag = super.mouseClicked(x, y, z);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(factionList != null) factionList.mouseClicked(event, doubleClick);
+        boolean flag = super.mouseClicked(event, doubleClick);
         if(this.factionList.getFocused() != null){
             this.selected = this.factionList.getFocused().getTeamInfo();
 

@@ -1,6 +1,5 @@
 package com.talhanation.recruits.client.gui.faction;
 
-
 import com.talhanation.recruits.client.gui.component.BannerRenderer;
 import com.talhanation.recruits.client.gui.widgets.ListScreenEntryBase;
 import com.talhanation.recruits.client.gui.widgets.ListScreenListBase;
@@ -39,38 +38,22 @@ public class RecruitsFactionEntry extends ListScreenEntryBase<RecruitsFactionEnt
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
-        int skinX = left + PADDING;
-        int skinY = top + (height - SKIN_SIZE) / 2;
-        int textX = skinX + SKIN_SIZE + PADDING;
-        int textY = top + (height - minecraft.font.lineHeight) / 2;
-
-        guiGraphics.fill(left, top, left + width, top + height, BG_FILL);
-
-        renderElement(guiGraphics, index, top, left, width, height, mouseX, mouseY, hovered, delta, skinX, skinY, textX, textY);
-    }
-
-    public void renderElement(GuiGraphicsExtractor guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta, int skinX, int skinY, int textX, int textY) {
+    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        int left = getX();
+        int top = getY();
+        int width = getWidth();
+        int height = getHeight();
         boolean selected = team.equalsFaction(screen.getSelected());
-        if (selected) {
-            guiGraphics.fill(left, top, left + width, top + height, BG_FILL_SELECTED);
-        } else if (hovered) {
-            guiGraphics.fill(left, top, left + width, top + height, BG_FILL_HOVERED);
-        } else {
-            guiGraphics.fill(left, top, left + width, top + height, BG_FILL);
+        int background = selected ? BG_FILL_SELECTED : hovered ? BG_FILL_HOVERED : BG_FILL;
+        graphics.fill(left, top, left + width, top + height, background);
+
+        int textX = left + PADDING + SKIN_SIZE + PADDING;
+        int textY = top + (height - minecraft.font.lineHeight) / 2;
+        bannerRenderer.renderBanner(graphics, left, top, width, height, 15);
+        graphics.text(minecraft.font, team.getTeamDisplayName(), textX + 10, textY, PLAYER_NAME_COLOR, false);
+        if (showPlayerCount) {
+            graphics.text(minecraft.font, getPlayersText(team.getPlayers()).getString(), textX + 120, textY, PLAYER_NAME_COLOR, false);
         }
-
-        bannerRenderer.renderBanner(guiGraphics, left, top, width, height, 15);
-        /*
-        Integer teamColor = ChatFormatting.getById(team.getTeamColor()).getColor();
-        int unitColor = TeamCreationScreen.RecruitColorID.get(team.getUnitColor());
-
-        GuiComponent.fill(guiGraphics, left + 10, top , left + 200,top + 10, 0xFFFF0000);
-
-        GuiComponent.fill(guiGraphics, left + 10, top + 20, left + 200,top + 10, 0x8000FF00);
-         */
-        guiGraphics.text(minecraft.font, team.getTeamDisplayName(), (float) textX + 10, (float) textY,  PLAYER_NAME_COLOR, false);
-        if(showPlayerCount) guiGraphics.text(minecraft.font, getPlayersText(team.getPlayers()).getString(), (float) textX + 120, (float) textY, PLAYER_NAME_COLOR, false);
     }
 
     @Nullable
@@ -83,13 +66,10 @@ public class RecruitsFactionEntry extends ListScreenEntryBase<RecruitsFactionEnt
         return screen.getFactionList();
     }
 
-    private Component getPlayersText(int players){
-        if(team.maxPlayers > 0){
+    private Component getPlayersText(int players) {
+        if (team.maxPlayers > 0) {
             return Component.translatable("gui.recruits.team_list.players_count", players, team.maxPlayers);
         }
-        else
-            return  Component.translatable("gui.recruits.team_list.players_no_count", players);
-
-
+        return Component.translatable("gui.recruits.team_list.players_no_count", players);
     }
 }
