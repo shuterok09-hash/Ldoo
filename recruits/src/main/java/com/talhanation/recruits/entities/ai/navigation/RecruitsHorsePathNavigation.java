@@ -24,7 +24,15 @@ public class RecruitsHorsePathNavigation extends AsyncGroundPathNavigation {
     }
 
     public boolean moveTo(double x, double y, double z, double speed) {
-        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget(net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(y), net.minecraft.util.Mth.floor(z));
-        return this.moveTo(this.createPath(net.minecraft.core.BlockPos.containing(x, y, z), 0), speed);
+        ((RecruitsPathNodeEvaluator) this.nodeEvaluator).setTarget(
+                net.minecraft.util.Mth.floor(x),
+                net.minecraft.util.Mth.floor(y),
+                net.minecraft.util.Mth.floor(z)
+        );
+        net.minecraft.core.BlockPos target = this.adjustPathTarget(net.minecraft.core.BlockPos.containing(x, y, z));
+        if (this.isAsyncPathfindingEnabled()) {
+            return this.moveToAsync(java.util.Set.of(target), 8, false, 0, speed, false);
+        }
+        return this.moveTo(this.createPath(target, 0), speed);
     }
 }
