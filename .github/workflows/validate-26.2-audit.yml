@@ -39,6 +39,25 @@ jobs:
       - name: Build both mod jars
         run: gradle --no-daemon --stacktrace build :recruits:build
 
+      - name: Smoke-test Recruits dedicated server startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p recruits/run
+          printf 'eula=true\n' > recruits/run/eula.txt
+          set +e
+          timeout --signal=TERM --kill-after=15s 120s gradle --no-daemon --stacktrace :recruits:runServer > recruits-server-smoke.log 2>&1
+          server_status=$?
+          set -e
+          cat recruits-server-smoke.log
+          if ! grep -Fq 'Done (' recruits-server-smoke.log; then
+            echo "Dedicated server did not reach the ready state."
+            exit 1
+          fi
+          if [ "$server_status" -ne 0 ] && [ "$server_status" -ne 124 ] && [ "$server_status" -ne 143 ]; then
+            exit "$server_status"
+          fi
+
       - name: Verify packaged NeoForge metadata
         shell: bash
         run: |
