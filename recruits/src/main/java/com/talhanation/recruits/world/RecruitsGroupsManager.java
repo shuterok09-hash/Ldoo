@@ -39,10 +39,11 @@ public class RecruitsGroupsManager {
         data.setDirty();
     }
     public void addOrUpdateGroup(ServerLevel level, ServerPlayer player, RecruitsGroup incoming) {
-        if (incoming == null || level == null) return;
-
+        if (incoming == null || level == null || player == null || incoming.getUUID() == null
+                || !player.getUUID().equals(incoming.getPlayerUUID())) return;
         UUID id = resolveGroup(incoming.getUUID());
         RecruitsGroup existing = groupMap.get(id);
+        if (existing != null && !player.getUUID().equals(existing.getPlayerUUID())) return;
 
         if (existing != null) {
             incoming.members = existing.members;

@@ -44,30 +44,35 @@ public class MessageAssignGroupToPlayer implements Message<MessageAssignGroupToP
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
-        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-        ServerLevel serverLevel = (ServerLevel) player.level();
-        if(group == null) return;
-
-        RecruitsPlayerInfo newOwner = RecruitsPlayerInfo.getFromNBT(tag);
+        if (!(context.player() instanceof ServerPlayer player)
+                || this.owner == null || !player.getUUID().equals(this.owner)
+                || this.groupUUID == null || this.tag == null
+                || RecruitEvents.recruitsGroupsManager == null) return;
+        RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(this.groupUUID);
+        if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
+        RecruitsPlayerInfo requestedOwner = RecruitsPlayerInfo.getFromNBT(this.tag);
+        if (requestedOwner == null || requestedOwner.getUUID() == null
+                || player.getUUID().equals(requestedOwner.getUUID())) return;
+        ServerPlayer target = player.getServer().getPlayerList().getPlayer(requestedOwner.getUUID());
+        if (target == null) return;
+        RecruitsFaction targetFaction = null;
+        if (target.getTeam() != null && FactionEvents.recruitsFactionManager != null) {
+            targetFaction = FactionEvents.recruitsFactionManager.getFactionByStringID(target.getTeam().getName());
+        }
+        RecruitsPlayerInfo newOwner = new RecruitsPlayerInfo(target.getUUID(), target.getName().getString(), targetFaction);
+        ServerLevel serverLevel = player.serverLevel();
         group.setPlayer(newOwner);
-
-        List<AbstractRecruitEntity> list = player.level().getEntitiesOfClass(
-                AbstractRecruitEntity.class,
-                player.getBoundingBox().inflate(100D)
-        );
-
-        for(AbstractRecruitEntity recruit : list){
-            if(recruit.getGroup() != null && recruit.getGroup().equals(groupUUID)){
+        List<AbstractRecruitEntity> nearby = serverLevel.getEntitiesOfClass(
+                AbstractRecruitEntity.class, player.getBoundingBox().inflate(100.0D));
+        for (AbstractRecruitEntity recruit : nearby) {
+            if (group.getUUID().equals(recruit.getGroup())) {
                 recruit.setOwnerUUID(Optional.of(newOwner.getUUID()));
                 recruit.needsGroupUpdate = true;
             }
         }
-
         RecruitEvents.recruitsGroupsManager.save(serverLevel);
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
-        RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer((ServerLevel) player.level(), newOwner.getUUID());
-
+        RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverLevel, newOwner.getUUID());
         FactionEvents.notifyPlayer(serverLevel, newOwner, 2, group.getName());
     }
 

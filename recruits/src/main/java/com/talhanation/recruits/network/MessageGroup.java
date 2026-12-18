@@ -44,13 +44,17 @@ public class MessageGroup implements Message<MessageGroup> {
     }
 
     public void setGroup(AbstractRecruitEntity recruit, ServerPlayer player , UUID groupUUID){
+        if (recruit == null || player == null || groupUUID == null
+                || !recruit.isEffectedByCommand(player.getUUID())
+                || RecruitEvents.recruitsGroupsManager == null) return;
         RecruitsGroup oldGroup = RecruitEvents.recruitsGroupsManager.getGroup(recruit.getGroup());
         RecruitsGroup newGroup = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-        if(oldGroup != null && newGroup != null && oldGroup.getUUID().equals(newGroup.getUUID())) return;
-
-        if(oldGroup != null) RecruitEvents.recruitsGroupsManager.removeMember(oldGroup.getUUID(), recruit.getUUID(), player.level());
-        if(newGroup != null) RecruitEvents.recruitsGroupsManager.addMember(newGroup.getUUID(), recruit.getUUID(), player.level());
-
+        if (newGroup == null || !player.getUUID().equals(newGroup.getPlayerUUID())) return;
+        if (oldGroup != null && !player.getUUID().equals(oldGroup.getPlayerUUID())) return;
+        if (oldGroup != null && oldGroup.getUUID().equals(newGroup.getUUID())) return;
+        if (oldGroup != null) RecruitEvents.recruitsGroupsManager.removeMember(
+                oldGroup.getUUID(), recruit.getUUID(), player.serverLevel());
+        RecruitEvents.recruitsGroupsManager.addMember(newGroup.getUUID(), recruit.getUUID(), player.serverLevel());
         recruit.setGroupUUID(newGroup.getUUID());
     }
 

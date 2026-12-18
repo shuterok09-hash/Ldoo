@@ -38,9 +38,10 @@ public class MessageDisbandGroup implements Message<MessageDisbandGroup> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.owner == null || this.groupUUID == null || !player.getUUID().equals(this.owner)
+                || RecruitEvents.recruitsGroupsManager == null) return;
         RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-        if(group == null) return;
-
+        if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
         group.setDisbandContext(new RecruitsGroup.DisbandContext(true, keepTeam, true));
 
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);

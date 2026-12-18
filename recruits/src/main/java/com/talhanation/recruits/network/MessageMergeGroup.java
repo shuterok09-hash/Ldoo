@@ -36,12 +36,14 @@ public class MessageMergeGroup implements Message<MessageMergeGroup> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (RecruitEvents.recruitsGroupsManager == null) return;
         RecruitsGroup groupToMerge = RecruitEvents.recruitsGroupsManager.getGroup(mergeUUID);
         RecruitsGroup baseGroup = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-
-        if(groupToMerge == null || baseGroup == null) return;
-
-        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.level());
+        if (groupToMerge == null || baseGroup == null
+                || groupToMerge.getUUID().equals(baseGroup.getUUID())
+                || !player.getUUID().equals(groupToMerge.getPlayerUUID())
+                || !player.getUUID().equals(baseGroup.getPlayerUUID())) return;
+        RecruitEvents.recruitsGroupsManager.mergeGroups(groupToMerge, baseGroup, player.serverLevel());
     }
 
     public MessageMergeGroup fromBytes(RegistryFriendlyByteBuf buf) {

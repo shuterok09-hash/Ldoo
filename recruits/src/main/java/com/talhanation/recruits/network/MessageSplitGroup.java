@@ -32,11 +32,10 @@ public class MessageSplitGroup implements Message<MessageSplitGroup> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (RecruitEvents.recruitsGroupsManager == null) return;
         RecruitsGroup groupToSplit = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-
-        if(groupToSplit == null) return;
-
-        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.level());
+        if (groupToSplit == null || !player.getUUID().equals(groupToSplit.getPlayerUUID())) return;
+        RecruitEvents.recruitsGroupsManager.splitGroup(groupToSplit, player.serverLevel());
     }
 
     public MessageSplitGroup fromBytes(RegistryFriendlyByteBuf buf) {

@@ -33,8 +33,9 @@ public class MessageAssignNearbyRecruitsInGroup implements Message<MessageAssign
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (RecruitEvents.recruitsGroupsManager == null || this.groupUUID == null) return;
         RecruitsGroup newGroup = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-        if(newGroup == null) return;
+        if (newGroup == null || !player.getUUID().equals(newGroup.getPlayerUUID())) return;
 
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
@@ -48,15 +49,16 @@ public class MessageAssignNearbyRecruitsInGroup implements Message<MessageAssign
     }
 
     public void setGroup(AbstractRecruitEntity recruit, RecruitsGroup group){
-        if(recruit.getGroupUUID().isPresent() && recruit.getGroupUUID().get().equals(group)){
-            return;
-        }
-
-        group.addMember(recruit.getUUID());
+        if (recruit == null || group == null || !recruit.isOwned() || !recruit.isAlive()
+                || !recruit.getListen() || recruit.getOwnerUUID() == null
+                || !recruit.getOwnerUUID().equals(group.getPlayerUUID())) return;
+        if (recruit.getGroupUUID().isPresent()
+                && recruit.getGroupUUID().get().equals(group.getUUID())) return;
         RecruitsGroup oldGroup = RecruitEvents.recruitsGroupsManager.getGroup(recruit.getGroup());
-        if(oldGroup != null) oldGroup.removeMember(recruit.getUUID());
-
-        recruit.setGroupUUID(groupUUID);
+        if (oldGroup != null && !oldGroup.getPlayerUUID().equals(recruit.getOwnerUUID())) return;
+        if (oldGroup != null) oldGroup.removeMember(recruit.getUUID());
+        group.addMember(recruit.getUUID());
+        recruit.setGroupUUID(group.getUUID());
     }
 
     public MessageAssignNearbyRecruitsInGroup fromBytes(RegistryFriendlyByteBuf buf) {

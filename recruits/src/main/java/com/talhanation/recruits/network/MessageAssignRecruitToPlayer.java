@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsFaction;
 import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
 import de.maxhenkel.corelib.net.Message;
@@ -35,16 +36,26 @@ public class MessageAssignRecruitToPlayer implements Message<MessageAssignRecrui
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer serverPlayer = ((ServerPlayer) context.player());
-        List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(64.0D));
-        ServerLevel serverLevel = (ServerLevel) serverPlayer.level();
-
-        for (AbstractRecruitEntity recruit : list) {
-            if(recruit.getUUID().equals(this.recruit)){
-                recruit.assignToPlayer(newOwner, null);
-                FactionEvents.notifyPlayer(serverLevel, new RecruitsPlayerInfo(newOwner, ""), 0, serverPlayer.getName().getString());
-                break;
-            }
+        if (!(context.player() instanceof ServerPlayer serverPlayer)
+                || this.recruit == null || this.newOwner == null
+                || !serverPlayer.getUUID().equals(this.newOwner)
+                || FactionEvents.recruitsFactionManager == null) return;
+        ServerLevel serverLevel = serverPlayer.serverLevel();
+        List<AbstractRecruitEntity> nearby = serverLevel.getEntitiesOfClass(
+                AbstractRecruitEntity.class, serverPlayer.getBoundingBox().inflate(64.0D),
+                entity -> entity.getUUID().equals(this.recruit)
+        );
+        for (AbstractRecruitEntity recruit : nearby) {
+            if (!recruit.isAlive() || !recruit.isOwned() || recruit.getTeam() == null
+                    || serverPlayer.getUUID().equals(recruit.getOwnerUUID())) continue;
+            RecruitsFaction faction = FactionEvents.recruitsFactionManager
+                    .getFactionByStringID(recruit.getTeam().getName());
+            if (faction == null || !serverPlayer.getUUID().equals(faction.getTeamLeaderUUID())) return;
+            recruit.assignToPlayer(serverPlayer.getUUID(), null);
+            FactionEvents.notifyPlayer(serverLevel,
+                    new RecruitsPlayerInfo(serverPlayer.getUUID(), serverPlayer.getName().getString(), faction),
+                    0, serverPlayer.getName().getString());
+            return;
         }
     }
 

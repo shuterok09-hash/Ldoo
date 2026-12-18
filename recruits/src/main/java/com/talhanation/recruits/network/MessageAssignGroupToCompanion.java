@@ -38,39 +38,31 @@ public class MessageAssignGroupToCompanion implements Message<MessageAssignGroup
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer serverPlayer =  ((ServerPlayer) context.player());
-        ServerLevel serverLevel =  serverPlayer.level();
-
-        AbstractLeaderEntity companionEntity = null;
-
-        List<LivingEntity> list = serverLevel.getEntitiesOfClass(
-                LivingEntity.class,
-                serverPlayer.getBoundingBox().inflate(100)
-        );
-
-        for (LivingEntity companion : list){
-            if(companion.getUUID().equals(this.companionUUID)){
-                companionEntity = (AbstractLeaderEntity) companion;
-                break;
-            }
-        }
-        if(companionEntity == null) return;
-
-
+        if (!(context.player() instanceof ServerPlayer serverPlayer)
+                || this.ownerUUID == null || this.companionUUID == null
+                || !serverPlayer.getUUID().equals(this.ownerUUID)
+                || RecruitEvents.recruitsGroupsManager == null) return;
+        ServerLevel serverLevel = serverPlayer.serverLevel();
+        AbstractLeaderEntity companionEntity = serverLevel.getEntitiesOfClass(
+                AbstractLeaderEntity.class, serverPlayer.getBoundingBox().inflate(100.0D),
+                leader -> leader.isAlive() && leader.getUUID().equals(this.companionUUID)
+                        && serverPlayer.getUUID().equals(leader.getOwnerUUID())
+        ).stream().findFirst().orElse(null);
+        if (companionEntity == null) return;
         RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(companionEntity.getGroup());
-        if(group == null) return;
-
-        list.removeIf(living -> !(living instanceof AbstractRecruitEntity recruit)
-                || (recruit.getGroup() == null || !recruit.getGroup().equals(group.getUUID()))
-                || recruit.getUUID().equals(this.companionUUID));
-
-        for (LivingEntity living : list) {
-            if(living instanceof AbstractRecruitEntity recruit) ICompanion.assignToLeaderCompanion(companionEntity, recruit);
+        if (group == null || !serverPlayer.getUUID().equals(group.getPlayerUUID())) return;
+        List<LivingEntity> members = serverLevel.getEntitiesOfClass(
+                LivingEntity.class, serverPlayer.getBoundingBox().inflate(100.0D),
+                living -> living instanceof AbstractRecruitEntity recruit
+                        && group.getUUID().equals(recruit.getGroup())
+                        && !recruit.getUUID().equals(this.companionUUID)
+        );
+        for (LivingEntity living : members) {
+            if (living instanceof AbstractRecruitEntity recruit) ICompanion.assignToLeaderCompanion(companionEntity, recruit);
         }
-        companionEntity.army = new NPCArmy(serverLevel, list, null);
+        companionEntity.army = new NPCArmy(serverLevel, members, null);
         group.leaderUUID = companionUUID;
         companionEntity.setGroupUUID(group.getUUID());
-
         RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverPlayer);
     }
 

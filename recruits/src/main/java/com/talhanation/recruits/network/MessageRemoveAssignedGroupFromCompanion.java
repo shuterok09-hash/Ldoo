@@ -41,30 +41,29 @@ public class MessageRemoveAssignedGroupFromCompanion implements Message<MessageR
     }
 
     public void executeServerSide(IPayloadContext context) {
-        ServerPlayer serverPlayer = ((ServerPlayer) context.player());
-        serverPlayer.level().getEntitiesOfClass(AbstractLeaderEntity.class,
-                ((ServerPlayer) context.player()).getBoundingBox().inflate(100D),
-                (leader) -> leader.getUUID().equals(this.companion)
-        ).forEach((companionEntity) -> {
-            if(companionEntity == null) return;
-
+        if (!(context.player() instanceof ServerPlayer serverPlayer)
+                || this.owner == null || this.companion == null
+                || !serverPlayer.getUUID().equals(this.owner)
+                || RecruitEvents.recruitsGroupsManager == null) return;
+        serverPlayer.serverLevel().getEntitiesOfClass(
+                AbstractLeaderEntity.class, serverPlayer.getBoundingBox().inflate(100.0D),
+                leader -> leader.isAlive() && leader.getUUID().equals(this.companion)
+                        && serverPlayer.getUUID().equals(leader.getOwnerUUID())
+        ).forEach(companionEntity -> {
             RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(companionEntity.getGroup());
-            if(group == null) return;
+            if (group == null || !serverPlayer.getUUID().equals(group.getPlayerUUID())) return;
             group.leaderUUID = null;
             companionEntity.setGroupUUID(group.getUUID());
-
-
-            if(companionEntity.getArmySize() > 0){
+            if (companionEntity.getArmySize() > 0 && companionEntity.army != null) {
                 RecruitCommanderUtil.setRecruitsListen(companionEntity.army.getAllRecruitUnits(), true);
                 RecruitCommanderUtil.setRecruitsFollow(companionEntity.army.getAllRecruitUnits(), null);
                 RecruitCommanderUtil.setRecruitsHoldPos(companionEntity.army.getAllRecruitUnits());
                 RecruitCommanderUtil.setRecruitsMoveSpeed(companionEntity.army.getAllRecruitUnits(), 1F);
             }
-
             companionEntity.army = null;
             RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(serverPlayer);
-
-            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
+            RecruitsPacketUtils.sendTo(serverPlayer, new MessageToClientUpdateLeaderScreen(
+                    companionEntity.WAYPOINTS, companionEntity.WAYPOINT_ITEMS, companionEntity.getArmySize()));
         });
     }
 
