@@ -27,7 +27,7 @@ public final class MapSourceTintSampler implements BlockAndLightGetter, MapTintS
 
     public MapSourceTintSampler(ClientLevel level, BiomeLookup biomeLookup) {
         this.level = level;
-        this.biomeRegistry = level.registryAccess().registryOrThrow(Registries.BIOME);
+        this.biomeRegistry = level.registryAccess().lookupOrThrow(Registries.BIOME);
         this.biomeLookup = biomeLookup;
     }
 
