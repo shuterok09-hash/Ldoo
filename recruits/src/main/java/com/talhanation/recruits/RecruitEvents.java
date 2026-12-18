@@ -668,7 +668,15 @@ public class RecruitEvents {
         tickCounter = 0;
 
 
-        List<AbstractArrow> arrows = event.getLevel().getEntitiesOfClass(AbstractArrow.class, event.getLevel().getWorldBorder().getCollisionShape().bounds());
+        // The 26.2 world-border collision shape can span section coordinates
+        // outside EntitySectionStorage's valid range. Iterate loaded entities
+        // directly instead of building one enormous world-border AABB query.
+        List<AbstractArrow> arrows = new ArrayList<>();
+        for (Entity entity : event.getLevel().getEntities().getAll()) {
+            if (entity instanceof AbstractArrow arrow) {
+                arrows.add(arrow);
+            }
+        }
         trackedArrows.addAll(arrows);
 
 
