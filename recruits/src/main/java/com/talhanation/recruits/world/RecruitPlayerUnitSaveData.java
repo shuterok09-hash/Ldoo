@@ -1,16 +1,13 @@
 package com.talhanation.recruits.world;
 
-
-
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.resources.Identifier;
 import com.mojang.serialization.Codec;
+import com.talhanation.recruits.util.LegacySavedDataMigration;
 import net.minecraft.core.HolderLookup;
-
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +27,7 @@ public class RecruitPlayerUnitSaveData extends SavedData {
             null
     );
 
-    public RecruitPlayerUnitSaveData(){
+    public RecruitPlayerUnitSaveData() {
         recruitCountMap.clear();
         this.setDirty();
     }
@@ -64,12 +61,16 @@ public class RecruitPlayerUnitSaveData extends SavedData {
         this.setDirty();
     }
 
-    public Map<UUID, Integer> getRecruitCountMap(){
+    public Map<UUID, Integer> getRecruitCountMap() {
         return recruitCountMap;
     }
+
     public static RecruitPlayerUnitSaveData get(ServerLevel level) {
-        return level
-                .getDataStorage()
-                .computeIfAbsent(TYPE);
+        return LegacySavedDataMigration.getOrMigrateFromFlatFile(
+                level,
+                TYPE,
+                DATA_NAME,
+                tag -> load(tag, level.registryAccess())
+        );
     }
 }
