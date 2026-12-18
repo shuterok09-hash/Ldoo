@@ -166,6 +166,88 @@ public abstract class AsyncPathNavigation extends PathNavigation {
     }
 
     /**
+     * Requests a path for controllers that need to inspect the resulting nodes
+     * themselves (ship steering and siege-vehicle movement). The callback is
+     * invoked on the logical server thread after the bounded search completes.
+     *
+     * @return true when the request was queued; false when callers should use
+     *         the synchronous createPath API instead.
+     */
+    public boolean requestPathAsync(Set<BlockPos> requestedTargets, int regionPadding,
+                                    boolean fromAbove, int requestedReachRange,
+                                    java.util.function.Consumer<Path> completion) {
+        if (!this.isAsyncPathfindingEnabled()
+                || requestedTargets == null || requestedTargets.isEmpty()
+                || !this.canUpdatePath()
+                || this.mob.getY() < this.level.getMinY()) {
+            return false;
+        }
+
+        Set<BlockPos> targets = requestedTargets.stream()
+                .map(this::adjustPathTarget)
+                .collect(Collectors.toUnmodifiableSet());
+        if (targets.isEmpty()) {
+            return false;
+        }
+
+        cancelPendingSearch();
+        long requestId = ++this.pathRequestGeneration;
+        BlockPos start = fromAbove ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        float followRange = (float) this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+        int maxVisitedNodes = Math.max(1, Mth.floor(followRange * 16.0F));
+        int margin = Mth.ceil(followRange + regionPadding);
+        PathNavigationRegion region = new PathNavigationRegion(
+                this.level,
+                start.offset(-margin, -margin, -margin),
+                start.offset(margin, margin, margin)
+        );
+
+        this.targetPos = targets.iterator().next();
+        this.reachRange = requestedReachRange;
+        try {
+            IncrementalPathSearch search = new IncrementalPathSearch(
+                    region, this.mob, this.nodeEvaluator, targets, followRange,
+                    requestedReachRange, maxVisitedNodes, path -> {
+                        if (requestId != this.pathRequestGeneration) {
+                            return;
+                        }
+                        this.pendingSearch = null;
+                        this.pendingSpeed = Double.NaN;
+                        if (!this.mob.isAlive() || this.mob.level() != this.level) {
+                            return;
+                        }
+                        if (path != null) {
+                            this.targetPos = path.getTarget();
+                            this.reachRange = requestedReachRange;
+                            this.resetStuckTimeout();
+                        }
+                        if (completion != null) {
+                            completion.accept(path);
+                        }
+                    }
+            );
+            this.pendingSearch = search;
+            this.pendingSpeed = Double.NaN;
+            AsyncPathProcessor.submit(search);
+            return true;
+        } catch (RuntimeException exception) {
+            this.pendingSearch = null;
+            this.pendingSpeed = Double.NaN;
+            com.talhanation.recruits.Main.LOGGER.error(
+                    "Could not start controller path search", exception);
+            return false;
+        }
+    }
+
+    /**
+     * Cancels a pending callback-based request without changing the navigation's
+     * currently active vanilla path.
+     */
+    public void cancelAsyncPathRequest() {
+        cancelPendingSearch();
+    }
+
+    /**
      * Starts a cooperative path search. NodeEvaluator and region access remain on the
      * server thread; the processor advances a bounded number of A* nodes per tick.
      */

@@ -44,6 +44,8 @@ public class SiegeWeaponBallistaController implements ISiegeController {
     public boolean forward;
     public double reach;
     private int recalcPath;
+    private boolean pathRequestPending;
+    private long pathRequestGeneration;
 
     // Face rotation
     private float faceYaw;
@@ -67,6 +69,7 @@ public class SiegeWeaponBallistaController implements ISiegeController {
     }
 
     public void tryDismount() {
+        cancelPathRequest();
         this.reset();
         Entity entity = this.siegeEngineer.getVehicle();
         if (SiegeWeapon.isSiegeWeapon(entity)) {
@@ -106,11 +109,15 @@ public class SiegeWeaponBallistaController implements ISiegeController {
 
         // Movement
         calculateMovementPos();
-        if(movementPos == null) return;
+        if(movementPos == null) {
+            cancelPathRequest();
+            return;
+        }
 
         distanceToMovementPos = siegeEngineer.distanceToSqr(movementPos.x(), siegeEngineer.getY(), movementPos.z());
         reach = siegeEngineer.getFollowState() == 1 || siegeEngineer.getFollowState() == 5 ? REACH * 2 : REACH;
         if(distanceToMovementPos < reach){
+            cancelPathRequest();
             currentNode = null;
             path = null;
             this.forward = false;
@@ -148,19 +155,39 @@ public class SiegeWeaponBallistaController implements ISiegeController {
 
         // Pathfinding
         if (--recalcPath <= 0) {
-            recalcPath = RECALCULATION_TIME;
-            if(movementPos == null) return;
-
-            this.path = pathNavigation.createPath(this.movementPos.x, this.movementPos.y, this.movementPos.z, 0);
-            if(DEBUG && siegeEngineer.getOwner() != null)
-                this.siegeEngineer.getOwner().sendSystemMessage(Component.literal(siegeEngineer.getName().getString() + ": CREATING PATH"));
-
-            if(path != null){
-                try {
-                    this.currentNode = path.getNextNode();
+            if (pathRequestPending) {
+                recalcPath = 1;
+            } else {
+                recalcPath = RECALCULATION_TIME;
+                if (movementPos == null) {
+                    cancelPathRequest();
+                    return;
                 }
-                catch (IndexOutOfBoundsException e) {
-                    this.currentNode = path.nodes.isEmpty() ? null : path.nodes.get(path.nodes.size() - 1);
+
+                BlockPos requestedTarget = BlockPos.containing(movementPos.x, movementPos.y, movementPos.z);
+                long requestId = ++pathRequestGeneration;
+                boolean queued = pathNavigation.requestPathAsync(
+                        java.util.Set.of(requestedTarget), 8, false, 0, result -> {
+                            if (requestId != pathRequestGeneration) {
+                                return;
+                            }
+                            pathRequestPending = false;
+                            if (movementPos == null || !BlockPos.containing(
+                                    movementPos.x, movementPos.y, movementPos.z).equals(requestedTarget)) {
+                                path = null;
+                                currentNode = null;
+                                recalcPath = 0;
+                                return;
+                            }
+                            applyPathResult(result);
+                        });
+                if (queued) {
+                    pathRequestPending = true;
+                } else {
+                    applyPathResult(pathNavigation.createPath(requestedTarget, 0));
+                }
+                if (DEBUG && siegeEngineer.getOwner() != null) {
+                    siegeEngineer.getOwner().sendSystemMessage(Component.literal(siegeEngineer.getName().getString() + ": CREATING PATH"));
                 }
             }
         }
@@ -469,7 +496,27 @@ public class SiegeWeaponBallistaController implements ISiegeController {
     }
 
     public void calculatePath() {
+        cancelPathRequest();
         this.recalcPath = 0;
+        this.path = null;
+        this.currentNode = null;
+    }
+
+    private void cancelPathRequest() {
+        this.pathRequestGeneration++;
+        this.pathRequestPending = false;
+        this.pathNavigation.cancelAsyncPathRequest();
+    }
+
+    private void applyPathResult(Path result) {
+        this.path = result;
+        this.currentNode = null;
+        if (result != null && result.getNodeCount() > 0) {
+            this.currentNode = result.getNextNode();
+            if (this.currentNode == null) {
+                this.currentNode = result.getNode(result.getNodeCount() - 1);
+            }
+        }
     }
 
     public void reset(){

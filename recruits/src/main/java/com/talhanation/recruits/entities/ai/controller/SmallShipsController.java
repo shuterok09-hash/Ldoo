@@ -29,6 +29,8 @@ public class SmallShipsController {
     public SmallShips ship;
     private int recalcPath;
     private Node currentNode;
+    private boolean pathRequestPending;
+    private long pathRequestGeneration;
     public double distanceToSailPos;
     public WaterObstacleScanner waterObstacleScanner;
     public int faceTicks;
@@ -47,14 +49,38 @@ public class SmallShipsController {
     }
 
     public void tryDisMountShip() {
+        cancelPathRequest();
         Entity entity = this.captain.getVehicle();
         if (entity instanceof Boat boat && SmallShips.isSmallShip(boat)) {
             ship = null;
         }
         waterObstacleScanner = null;
     }
+
     public void calculatePath() {
+        cancelPathRequest();
         this.recalcPath = 0;
+        this.path = null;
+        this.currentNode = null;
+    }
+
+    private void cancelPathRequest() {
+        this.pathRequestGeneration++;
+        this.pathRequestPending = false;
+        this.pathNavigation.cancelAsyncPathRequest();
+    }
+
+    private void applyPathResult(Path result) {
+        this.path = result;
+        this.currentNode = null;
+        if (result != null && result.getNodeCount() > 0) {
+            this.currentNode = result.getEndNode();
+            if (this.currentNode == null) {
+                this.currentNode = result.getNode(result.getNodeCount() - 1);
+            }
+            this.sailState = 4;
+            this.reach = REACH;
+        }
     }
 
     public void startFaceRotation(float yaw) {
@@ -189,20 +215,37 @@ public class SmallShipsController {
                 }
             }
 
-            //DEFAULT PATHFINDING
+            // DEFAULT PATHFINDING
             if (--recalcPath <= 0) {
-                recalcPath = RECALCULATION_TIME;
-                this.path = pathNavigation.createPath(this.captain.getSailPos(), 32, false, 0);
-                if(DEBUG && captain.getOwner() != null) this.captain.getOwner().sendSystemMessage(Component.literal(captain.getName().getString() + ": CREATING PATH"));
-                if(path != null){
-                    try {
-                        this.currentNode = path.getEndNode();// FIX for "IndexOutOfBoundsException: Index 23 out of bounds for length 23" or "Index 1 out of bounds for length 1"
-
-                    } catch (IndexOutOfBoundsException e) {
-                        this.currentNode = path.nodes.get(path.nodes.size() - 1);
+                if (pathRequestPending) {
+                    recalcPath = 1;
+                } else {
+                    recalcPath = RECALCULATION_TIME;
+                    BlockPos requestedTarget = this.captain.getSailPos();
+                    long requestId = ++pathRequestGeneration;
+                    boolean queued = pathNavigation.requestPathAsync(
+                            java.util.Set.of(requestedTarget), 32, false, 0, result -> {
+                                if (requestId != pathRequestGeneration) {
+                                    return;
+                                }
+                                pathRequestPending = false;
+                                BlockPos currentTarget = captain.getSailPos();
+                                if (currentTarget == null || !currentTarget.equals(requestedTarget)) {
+                                    path = null;
+                                    currentNode = null;
+                                    recalcPath = 0;
+                                    return;
+                                }
+                                applyPathResult(result);
+                            });
+                    if (queued) {
+                        pathRequestPending = true;
+                    } else {
+                        applyPathResult(pathNavigation.createPath(requestedTarget, 32, false, 0));
                     }
-                    sailState = 4;
-                    reach = REACH;
+                    if (DEBUG && captain.getOwner() != null) {
+                        captain.getOwner().sendSystemMessage(Component.literal(captain.getName().getString() + ": CREATING PATH"));
+                    }
                 }
             }
 
