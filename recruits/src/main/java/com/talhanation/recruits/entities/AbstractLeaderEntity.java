@@ -170,18 +170,28 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
         nbt.getIntArray("routeId").ifPresent(uuid -> this.setRouteID(UUIDUtil.uuidFromIntArray(uuid)));
 
         WAYPOINT_ITEMS.clear();
+        int nextWaypointItem = 0;
         for (ValueInput itemInput : nbt.childrenListOrEmpty("WaypointItems")) {
+            int waypointIndex = Byte.toUnsignedInt(itemInput.getByteOr("WaypointItem", (byte) nextWaypointItem));
             ItemStack itemStack = itemInput.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY);
-            WAYPOINT_ITEMS.push(itemStack);
+            while (WAYPOINT_ITEMS.size() <= waypointIndex) {
+                WAYPOINT_ITEMS.push(ItemStack.EMPTY);
+            }
+            WAYPOINT_ITEMS.set(waypointIndex, itemStack);
+            nextWaypointItem = Math.max(nextWaypointItem, waypointIndex + 1);
         }
 
         WAYPOINTS.clear();
         for (ValueInput waypoint : nbt.childrenListOrEmpty("Waypoints")) {
+            int waypointIndex = Byte.toUnsignedInt(waypoint.getByteOr("Waypoint", (byte) WAYPOINTS.size()));
             BlockPos pos = new BlockPos(
                     waypoint.getIntOr("PosX", 0),
                     waypoint.getIntOr("PosY", 0),
                     waypoint.getIntOr("PosZ", 0));
-            WAYPOINTS.push(pos);
+            while (WAYPOINTS.size() <= waypointIndex) {
+                WAYPOINTS.push(BlockPos.ZERO);
+            }
+            WAYPOINTS.set(waypointIndex, pos);
         }
 
         WAYPOINT_WAIT_SECONDS.clear();

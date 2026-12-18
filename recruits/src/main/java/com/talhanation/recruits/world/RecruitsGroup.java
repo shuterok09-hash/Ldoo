@@ -204,6 +204,7 @@ public class RecruitsGroup {
 
         RecruitsGroup group = new RecruitsGroup(name, playerUUID, playerName, size, image, disbandContext);
         group.setUUID(uuid);
+        group.setDisabled(tag.getBooleanOr("disabled", false));
         group.removed = removed;
 
         if(tag.contains("leaderUUID")){

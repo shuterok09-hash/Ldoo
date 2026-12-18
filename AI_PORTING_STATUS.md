@@ -20,7 +20,7 @@ The workflow's migration step can commit and push source changes. A concurrency 
 
 ## Latest CI diagnostic
 
-GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) reached the compile step and failed on two missing `net.minecraft.core.BlockPos` imports in the ballista and catapult strategic-fire controllers. Gradle setup and the legacy migration step both succeeded; jar builds were skipped because compilation stopped. The import-only correction for both controllers is committed separately; its replacement build is the next required verification.
+GitHub Actions run [#181](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313317362) reached the compile step and failed on two missing `net.minecraft.core.BlockPos` imports in the ballista and catapult strategic-fire controllers. Gradle setup and the legacy migration step both succeeded; jar builds were skipped because compilation stopped. The import-only correction for both controllers is committed in `abee2627c82eb90403d8073e1108251a28ad9002`; replacement build [#182](https://github.com/shuterok09-hash/Ldoo/actions/runs/50313745937) is in progress.
 
 ## Recruits AI inventory
 
@@ -94,6 +94,18 @@ The grouped changes address two connected failure paths:
 
 Patrol strategy, ship maneuvering, and siege weapon movement were reviewed without changing range thresholds or tactical balance. This is a source-level correction, not an in-game test; test line/typed formations, invalid strategic-fire commands, and both siege weapons in a loaded world.
 
+### Recruit, patrol, and group persistence — source audit
+
+The persistence path was reviewed across recruit entity NBT, leader patrol routes, army UUID restoration, and saved group data.
+
+The grouped corrections address three round-trip issues:
+
+- Recruit upkeep time is now read from the same lower-camel-case key (`upkeepTimer`) that the save method writes. The previous uppercase-only read returned the default for normally saved recruits; an uppercase fallback is retained for compatibility with any existing nonstandard data.
+- Leader route entries now restore their saved waypoint indices. Previously the serialized `Waypoint` and `WaypointItem` indices were ignored, and sparse icon/item entries could shift to the wrong waypoint after reload.
+- Group deserialization now restores the `disabled` flag that was already written to NBT.
+
+`NPCArmy` retains recruit UUIDs and resolves them when the leader is loaded; group membership, redirects, owner IDs, route data, waypoint wait times, and the leader's army data were audited as part of this path. This is a source review only; world save/reload must still be tested in-game with non-empty upkeep timers, routes containing gaps in waypoint icons, and groups with a disabled state.
+
 ## Next verification tasks
 
 1. Launch a 26.2 client and dedicated server with Recruits installed.
@@ -101,7 +113,7 @@ Patrol strategy, ship maneuvering, and siege weapon movement were reviewed witho
 3. Test target acquisition, melee, passive-mode transitions, protected animals, village-defense reputation targeting, diplomacy/friendly-fire filtering, bow, crossbow, musket integration (when installed), shieldman/horseman speed restoration, Epic Knights blocking, and horse mounting/dismounting.
 4. Test line and typed move-and-hold formations, saved formation positions, strategic fire with and without a selected block, and ballista/catapult targeting and ammunition states.
 5. Test patrol/ship maneuvering and siege controllers with and without their optional dependency.
-6. Test client/server synchronization and save/reload of recruit state, equipment, targets, groups and commands.
+6. Test client/server synchronization and save/reload of recruit state, upkeep timers, equipment, targets, groups, leader armies, waypoint positions/items/waits, and commands.
 7. Re-run both Gradle build tasks after every source migration batch and record the result here.
 
 ## Reporting rule

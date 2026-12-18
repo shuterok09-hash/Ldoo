@@ -522,7 +522,7 @@ public abstract class AbstractRecruitEntity extends AbstractInventoryEntity{
         this.setIsOwned(input.getBooleanOr("isOwned", false));
         this.setCost(input.getIntOr("Cost", 0));
         this.setMountTimer(input.getIntOr("mountTimer", 0));
-        this.setUpkeepTimer(input.getIntOr("UpkeepTimer", 0));
+        this.setUpkeepTimer(input.getIntOr("upkeepTimer", input.getIntOr("UpkeepTimer", 0)));
         this.setColor(input.getByteOr("Color", (byte) 0));
 
         this.setMaxFallDistance(input.getIntOr("MaxFallDistance", 0));
