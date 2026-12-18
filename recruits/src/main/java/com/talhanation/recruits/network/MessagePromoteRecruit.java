@@ -35,12 +35,13 @@ public class MessagePromoteRecruit implements Message<MessagePromoteRecruit> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.profession < 0 || this.profession > 4) return;
+        player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
-                ((ServerPlayer) context.player()).getBoundingBox().inflate(16D),
-                livingEntity -> livingEntity.getUUID().equals(this.recruit)
-        ).forEach((recruit) -> RecruitEvents.promoteRecruit(recruit, profession, name, ((ServerPlayer) context.player())));
-
+                player.getBoundingBox().inflate(16D),
+                recruit -> recruit.getUUID().equals(this.recruit) && recruit.isAlive() && recruit.isOwnedBy(player)
+        ).forEach(recruit -> RecruitEvents.promoteRecruit(recruit, profession, name, player));
     }
     public MessagePromoteRecruit fromBytes(RegistryFriendlyByteBuf buf) {
         this.recruit = buf.readUUID();

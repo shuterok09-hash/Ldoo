@@ -38,6 +38,7 @@ public class MessageUpkeepEntity implements Message<MessageUpkeepEntity> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player_uuid == null || !player.getUUID().equals(this.player_uuid)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 ((ServerPlayer) context.player()).getBoundingBox().inflate(100)

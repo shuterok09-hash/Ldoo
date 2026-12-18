@@ -43,17 +43,18 @@ public class MessageSetLeaderGroup implements Message<MessageSetLeaderGroup> {
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.leaderUUID == null || RecruitEvents.recruitsGroupsManager == null) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100D),
-                leader -> leader.getUUID().equals(this.leaderUUID) && leader.isAlive()
+                leader -> leader.getUUID().equals(this.leaderUUID) && leader.isAlive() && leader.isOwnedBy(player)
         ).forEach(leader -> {
             if (groupUUID == null) {
                 leader.setGroupUUID(null);
                 return;
             }
             RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupUUID);
-            if (group == null) return;
+            if (group == null || !player.getUUID().equals(group.getPlayerUUID())) return;
             leader.setGroupUUID(group.getUUID());
             RecruitEvents.recruitsGroupsManager.broadCastGroupsToPlayer(player);
         });

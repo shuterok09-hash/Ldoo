@@ -58,10 +58,11 @@ public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderS
     @Override
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.waypoints == null || this.waitSeconds == null) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(64.0D),
-                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive()
+                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive() && leader.isOwnedBy(player)
         ).forEach(leader -> {
             if (routeId != null) {
                 leader.setRouteID(routeId);
@@ -93,7 +94,11 @@ public class MessagePatrolLeaderSetRoute implements Message<MessagePatrolLeaderS
         }
         List<Integer> decodedWaits = new ArrayList<>(waitCount);
         for (int i = 0; i < waitCount; i++) {
-            decodedWaits.add(buf.readVarInt());
+            int waitSeconds = buf.readVarInt();
+            if (waitSeconds < 0 || waitSeconds > 86400) {
+                throw new IllegalArgumentException("Invalid patrol waypoint wait time: " + waitSeconds);
+            }
+            decodedWaits.add(waitSeconds);
         }
         this.waitSeconds = decodedWaits;
         return this;

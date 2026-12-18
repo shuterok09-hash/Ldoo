@@ -6,6 +6,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.server.level.ServerPlayer;
 
 import com.talhanation.recruits.CommandEvents;
+import com.talhanation.recruits.RecruitEvents;
 import com.talhanation.recruits.world.RecruitsGroup;
 import de.maxhenkel.corelib.net.Message;
 import net.minecraft.nbt.CompoundTag;
@@ -37,8 +38,17 @@ public class MessageSaveFormationFollowMovement implements Message<MessageSaveFo
     }
 
     public void executeServerSide(IPayloadContext context){
-        CommandEvents.saveFormation(((ServerPlayer) context.player()), formation);
-        CommandEvents.saveUUIDList(((ServerPlayer) context.player()), "ActiveGroups", RecruitsGroup.uuidListFromNbt(groups));
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player_uuid == null || !player.getUUID().equals(this.player_uuid) || this.groups == null
+                || RecruitEvents.recruitsGroupsManager == null) return;
+        List<UUID> activeGroups = RecruitsGroup.uuidListFromNbt(groups);
+        if (activeGroups.size() > 128) return;
+        activeGroups.removeIf(groupId -> {
+            RecruitsGroup group = RecruitEvents.recruitsGroupsManager.getGroup(groupId);
+            return group == null || !player.getUUID().equals(group.getPlayerUUID());
+        });
+        CommandEvents.saveFormation(player, formation);
+        CommandEvents.saveUUIDList(player, "ActiveGroups", activeGroups);
     }
 
     public MessageSaveFormationFollowMovement fromBytes(RegistryFriendlyByteBuf buf) {

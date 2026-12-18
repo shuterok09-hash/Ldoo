@@ -34,11 +34,12 @@ public class MessagePatrolLeaderSetWaitTime implements Message<MessagePatrolLead
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.time < 0 || this.time > 1440) return;
         player.level().getEntitiesOfClass(
                 AbstractLeaderEntity.class,
                 player.getBoundingBox().inflate(100.0D),
-                (leader) -> leader.getUUID().equals(this.recruit)
-        ).forEach((leader) -> leader.setWaitTimeInMin(this.time));
+                leader -> leader.getUUID().equals(this.recruit) && leader.isAlive() && leader.isOwnedBy(player)
+        ).forEach(leader -> leader.setWaitTimeInMin(this.time));
     }
 
     public MessagePatrolLeaderSetWaitTime fromBytes(RegistryFriendlyByteBuf buf) {

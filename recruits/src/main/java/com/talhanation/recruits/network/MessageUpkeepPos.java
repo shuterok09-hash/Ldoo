@@ -37,6 +37,7 @@ public class MessageUpkeepPos implements Message<MessageUpkeepPos> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.player == null || !player.getUUID().equals(this.player)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100)

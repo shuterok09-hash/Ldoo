@@ -38,6 +38,7 @@ public class MessageProtectEntity implements Message<MessageProtectEntity> {
 
     public void executeServerSide(IPayloadContext context){
         ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.uuid == null || !player.getUUID().equals(this.uuid)) return;
         player.level().getEntitiesOfClass(
                 AbstractRecruitEntity.class,
                 player.getBoundingBox().inflate(100)

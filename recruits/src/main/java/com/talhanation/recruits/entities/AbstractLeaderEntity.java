@@ -755,6 +755,7 @@ public abstract class AbstractLeaderEntity extends AbstractChunkLoaderEntity imp
 
         WAYPOINT_ITEMS.push(itemStack);
         WAYPOINTS.push(pos);
+        WAYPOINT_WAIT_SECONDS.add(0);
     }
 
     public int getArmySize() {

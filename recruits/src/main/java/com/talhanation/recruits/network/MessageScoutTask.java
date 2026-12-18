@@ -32,14 +32,14 @@ public class MessageScoutTask implements Message<MessageScoutTask> {
     }
 
     public void executeServerSide(IPayloadContext context){
-        List<ScoutEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(ScoutEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(16D));
-        for (ScoutEntity scoutEntity : list){
-
-            if (scoutEntity.getUUID().equals(this.recruit)){
-
-                scoutEntity.startTask(ScoutEntity.State.fromIndex(state));
-                break;
-            }
+        ServerPlayer player = Objects.requireNonNull(((ServerPlayer) context.player()));
+        if (this.recruit == null || this.state < 0 || this.state >= ScoutEntity.State.values().length) return;
+        List<ScoutEntity> nearby = player.level().getEntitiesOfClass(
+                ScoutEntity.class, player.getBoundingBox().inflate(16D),
+                scout -> scout.getUUID().equals(this.recruit) && scout.isAlive() && scout.isOwnedBy(player)
+        );
+        for (ScoutEntity scoutEntity : nearby) {
+            scoutEntity.startTask(ScoutEntity.State.fromIndex(this.state));
         }
     }
     public MessageScoutTask fromBytes(RegistryFriendlyByteBuf buf) {

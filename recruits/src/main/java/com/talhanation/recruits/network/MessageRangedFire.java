@@ -37,6 +37,7 @@ public class MessageRangedFire implements Message<MessageRangedFire> {
 
     public void executeServerSide(IPayloadContext context) {
         ServerPlayer serverPlayer = ((ServerPlayer) context.player());
+        if (this.player == null || !serverPlayer.getUUID().equals(this.player)) return;
         List<AbstractRecruitEntity> list = Objects.requireNonNull(((ServerPlayer) context.player())).level().getEntitiesOfClass(AbstractRecruitEntity.class, ((ServerPlayer) context.player()).getBoundingBox().inflate(100));
         for (AbstractRecruitEntity recruits : list) {
                 CommandEvents.onRangedFireCommand(serverPlayer, this.player, recruits, group, should);
